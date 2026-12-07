@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-04 Drawdown analysis — 7 December 2026
+
+- Added drawdown peaks, troughs, recovery times, duration and open episodes to saved results and the Results view.
+
 ## P5-03 Risk-adjusted performance — 7 December 2026
 
 - Added annualized volatility, Sharpe, Sortino and eligible return counts to the registry and Results.

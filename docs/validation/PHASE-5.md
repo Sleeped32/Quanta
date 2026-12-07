@@ -19,3 +19,9 @@ The locked native Foundation gate with isolation tests enabled passed 227 automa
 An independent calculation for +1%, −1% and +2% returns matched the annualised volatility, Sharpe and Sortino to nine decimal places. Flat marks produced zero volatility and unavailable ratios. A duplicate mark and a gap were excluded from sampling. A standard worker replay recorded registry version 3, observation count and undefined ratios. Native Results showed all three measures and the eligible return count for the six-candle profitability fixture.
 
 The locked native Foundation gate with isolation tests enabled passed 230 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-04 — Drawdown analysis
+
+The hand-calculated equity trace matched exact depths and peak, trough and recovery timestamps. The reference buy-and-hold replay stored a deepest 20% drawdown recovered after two minutes and a later open episode. Native Results displayed both episodes, the deepest timestamps and the longest observed duration. A flat or empty trace generated no episodes, and a zero starting-equity trace kept maximum drawdown unavailable.
+
+The locked native Foundation gate with isolation tests enabled passed 233 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

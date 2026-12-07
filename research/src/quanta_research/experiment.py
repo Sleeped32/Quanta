@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
+from quanta_research.drawdown_analysis import analyze_drawdowns
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.python_components import is_sha256
 from quanta_research.metric_registry import METRIC_REGISTRY_VERSION, MetricInputs, calculate_metrics
@@ -67,6 +68,8 @@ def exact(value):
         return format(value,"f")
     if isinstance(value, dict):
         return {k:exact(v) for k,v in value.items()}
+    if isinstance(value, list):
+        return [exact(item) for item in value]
     return value
 
 
@@ -108,8 +111,6 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     windows = close_windows(events, program.lookback_bars if program else config.period)
     decisions, marks = [], []
     mark = None
-    peak = Fraction(initial)
-    max_drawdown = Fraction(0)
     for event in events:
         check_cancelled()
         if isinstance(event,OpenEvent):
@@ -123,9 +124,6 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             benchmark_entry = True
         mark = account.mark(latest.candle["close"])
         marks.append(dict(at_ms=event.time_ms, source_open_ms=latest.candle["openTimeMs"], **exact(asdict(mark))))
-        peak = max(peak,mark.equity)
-        if peak:
-            max_drawdown = max(max_drawdown,(peak-mark.equity)/peak)
         balances = Portfolio(Decimal(exact(account.cash)),Decimal(exact(account.quantity)))
         view = StrategyView(trigger,history,balances)
         evaluated = graph.evaluate(view) if graph and trigger == latest else None
@@ -166,18 +164,20 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     equity = mark.equity if mark is not None else Fraction(initial)
     benchmark.finish(events[-1].time_ms if events else 0)
     baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
+    drawdowns = analyze_drawdowns(marks, Fraction(initial))
     metrics = calculate_metrics(MetricInputs(
         Fraction(initial), equity, len(account.fills),
         sum((fill.fee for fill in account.fills), Fraction(0)),
-        max_drawdown if initial else None,
+        drawdowns.max_depth,
         mark.realized if mark is not None else Fraction(0),
         mark.unrealized if mark is not None else Fraction(0),
         risk_statistics(marks, manifest["timeframeMs"]),
+        drawdowns.longest_duration_ms,
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
@@ -185,4 +185,4 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             "orders":[exact(asdict(o)) for o in account.orders.orders],
             "fills":[exact(asdict(f)) for f in account.fills], "marks":marks,
             "metricRegistryVersion": METRIC_REGISTRY_VERSION, "quoteAsset": manifest["instrument"]["quoteAsset"],
-            "metrics": exact(metrics)}
+            "metrics": exact(metrics), "drawdownAnalysis": exact(drawdowns.payload())}

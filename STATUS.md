@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P5-03 added annualized volatility, Sharpe, Sortino and eligible return counts. [Evidence](docs/validation/PHASE-5.md#p5-03--risk-adjusted-performance-metrics)
+**7 December 2026.** P5-04 added exact drawdown episodes, recovery times and elapsed durations. [Evidence](docs/validation/PHASE-5.md#p5-04--drawdown-analysis)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 5 — Analytics Studio. |
-| Next task | P5-04 drawdown analysis. [Analytics Studio tracker](TASKS.md#phase-5--analytics-studio) |
-| Latest verification | The locked native Foundation gate passed 230 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native risk-metrics walkthrough and independent formula checks passed. [Evidence](docs/validation/PHASE-5.md#p5-03--risk-adjusted-performance-metrics) |
+| Next task | P5-05 return distributions. [Analytics Studio tracker](TASKS.md#phase-5--analytics-studio) |
+| Latest verification | The locked native Foundation gate passed 233 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native drawdown walkthrough and exact peak/trough checks passed. [Evidence](docs/validation/PHASE-5.md#p5-04--drawdown-analysis) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

@@ -12,8 +12,20 @@ def summary(root,key):
     result=reopen_result(root/"experiments",key)
     version = result.get("metricRegistryVersion")
     definitions = [metric for metric in metric_catalog() if metric["key"] in result["metrics"]]
+    drawdown_analysis = result.get("drawdownAnalysis")
+    drawdowns = None
+    if drawdown_analysis is not None:
+        episodes = drawdown_analysis["episodes"]
+        deepest = drawdown_analysis["deepestIndex"]
+        longest = drawdown_analysis["longestIndex"]
+        drawdowns = {
+            "count": len(episodes),
+            "deepest": episodes[deepest] if deepest is not None else None,
+            "longest": episodes[longest] if longest is not None else None,
+            "open": episodes[-1] if episodes and episodes[-1]["recovered_ms"] is None else None,
+        }
     return {"id":key,"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
-            "metricRegistryVersion":version, "quoteAsset":result.get("quoteAsset"),
+            "metricRegistryVersion":version, "quoteAsset":result.get("quoteAsset"), "drawdowns":drawdowns,
             "metricDefinitions": definitions if version in COMPATIBLE_METRIC_REGISTRIES else [],
             "decisions":len(result["decisions"]),"orders":len(result["orders"]),
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}

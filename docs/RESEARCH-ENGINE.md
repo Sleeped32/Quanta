@@ -48,6 +48,10 @@ Registry version 3 adds annualised volatility, Sharpe, Sortino and the eligible 
 
 Annualisation scales by the square root of the number of pinned bar intervals in 365 days. Volatility uses sample standard deviation. Sharpe uses a zero risk-free return. Sortino uses a zero target and the root mean square of negative returns across all eligible bars. At least two returns are required. A zero denominator leaves the corresponding ratio undefined. The result stores decimal values rounded half-even to twelve fractional places.
 
+### P5-04 Drawdown episodes
+
+Registry version 4 adds the longest observed drawdown duration. An episode starts at the last equity peak before a decline and recovers at the first known mark at or above that peak. The trough is the earliest lowest mark within the episode. An episode still open at the final mark records its observed duration and uses an empty recovery time. Depth uses exact equity ratios. The result separately identifies the deepest and longest episodes.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.
