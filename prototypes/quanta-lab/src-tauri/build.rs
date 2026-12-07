@@ -11,6 +11,10 @@ fn main() {
             "compare_python_ipc",
             "worker_queue",
             "read_market_window",
+            "go_snapshot",
+            "go_discover",
+            "go_chat",
+            "go_cancel",
         ]));
     tauri_build::try_build(attributes).expect("failed to run tauri-build");
 }

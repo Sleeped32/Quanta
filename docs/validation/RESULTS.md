@@ -245,6 +245,20 @@ The reference checkpoint covers the Python simulator and JSON runner. Desktop ru
 
 The performance measurements include full in-memory trace generation. The timing excludes Parquet I/O, CLI serialization and desktop rendering. The result establishes a reusable batch path for the measured contract. [Benchmark details](BENCHMARKS.md#p0-12--batch-strategy-on-arch)
 
+## P0-13 — OpenCode Go runtime integration
+
+**Local and public discovery passed, 7 December 2026. Authenticated live inference is blocked.** Quanta Lab Diagnostics now has a Rust-owned Go Chat Completions adapter and a native conversation view. Tests ran on Arch Linux, Sway 1.12 and WebKitGTK 2.54.4. [Configuration and commands](../AI-INTEGRATION.md#quanta-lab-p0-13) · [Sanitized evidence](evidence/p0-13-arch.json)
+
+| Check | Observed result |
+|---|---|
+| Public Go model discovery | The unauthenticated catalog returned HTTP 200 with 37 entries. The adapter’s text Chat Completions filter selected 18 compatible entries, 13 advertising reasoning effort and nine advertising structured output. The native panel displayed live choices and disabled Send without a Quanta key. An initial probe with Python’s default HTTP user agent returned 403. The native client identifies itself as Quanta Lab and discovery succeeded. |
+| Native mock conversation | The native panel streamed a reply and completed it. A second turn sent just the completed pair and new prompt. Stop closed the loopback connection and retained the partial reply. Retrying sent an identical payload and replaced the same local turn. Restart restored the two completed turns. |
+| Context, reasoning and structured mock | Selecting the synthetic catalog preview added only that fixed summary. The mock returned a validated JSON summary. The native turn indicated reasoning data had arrived, and only that flag was retained. Rust tests confirmed the advertised reasoning option on the wire, malformed and duplicate structured fields, and failure on unexpected tool calls. |
+| Error and persistence paths | Native discovery with only a down loopback interface and no routes showed a network error and created no conversation. Loopback tests covered rate limit and retry, early EOF, redacted diagnostics, auth/entitlement/quota and stale-model errors, file permission refusal, reopen as interrupted, and protection from a second app process overwriting the transcript. Mock and live profiles used separate private files. |
+| Authenticated live inference | Quanta had no key-file override or default Quanta key file. No authenticated discovery or inference request was sent. Account entitlement, multi-turn live completions and model-specific reasoning and structured output still need live verification. The development CLI credential store was not accessed. |
+
+Twelve Go tests passed in a loopback-only network namespace alongside all 22 existing Rust tests. Rust formatting, strict Clippy, the locked Tauri build, the TypeScript/Vite build, four frontend tests, 19 strategy/reference tests, five storage tests and four market-adapter tests also passed. The native mock, mock reopen, online public catalog and network-isolated launches each exited 0 after a targeted window close. P0-13 remains incomplete until an authenticated conversation is verified. [Phase 0 criteria](PLAN.md#p0-13--opencode-go-runtime-integration)
+
 ## P0-14 — Development delegation
 
 **Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.

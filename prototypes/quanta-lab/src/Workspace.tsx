@@ -10,6 +10,7 @@ import {
 } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import RuntimeDiagnostics from "./RuntimeDiagnostics";
+import GoDiagnostics from "./GoDiagnostics";
 import {
   lazy,
   Suspense,
@@ -254,6 +255,7 @@ function DiagnosticsPanel() {
   return (
     <section className="panel-content diagnostics" aria-label="Desktop diagnostics">
       <h2>Diagnostics</h2>
+      <GoDiagnostics />
       <RuntimeDiagnostics />
       {error && <p role="alert" className="error">Error: {error}</p>}
       <div className="validation-section">

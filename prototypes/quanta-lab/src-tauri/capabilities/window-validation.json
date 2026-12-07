@@ -15,6 +15,10 @@
     "allow-restart-python-runtime",
     "allow-compare-python-ipc",
     "allow-worker-queue",
-    "allow-read-market-window"
+    "allow-read-market-window",
+    "allow-go-snapshot",
+    "allow-go-discover",
+    "allow-go-chat",
+    "allow-go-cancel"
   ]
 }

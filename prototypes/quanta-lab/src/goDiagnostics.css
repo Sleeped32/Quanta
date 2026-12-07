@@ -1,0 +1,43 @@
+.go-conversation form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.go-conversation form p,
+.go-turns p {
+  margin: 0;
+}
+.go-conversation textarea {
+  background: #242933;
+  color: #eceff4;
+  border: 1px solid #4c566a;
+  border-radius: 4px;
+  padding: 0.4rem;
+  resize: vertical;
+  font: inherit;
+}
+.go-conversation select {
+  max-width: 100%;
+}
+.go-turns {
+  max-height: 15rem;
+  overflow: auto;
+  padding-left: 1.5rem;
+}
+.go-turns li {
+  margin-bottom: 0.65rem;
+}
+.go-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.go-conversation .go-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.go-conversation .go-option input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}

@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-07",
+  "environment": {
+    "os": "Arch Linux x86_64",
+    "sway": "1.12",
+    "webkitgtk": "2.54.4"
+  },
+  "public_catalog": {
+    "http_status": 200,
+    "authentication": "none",
+    "catalog_entries": 37,
+    "compatible_text_chat": 18,
+    "advertise_reasoning": 13,
+    "advertise_structured": 9,
+    "native_model_selection_visible": true,
+    "native_send_without_key_enabled": false
+  },
+  "authenticated_live": {
+    "status": "blocked",
+    "reason": "No configured Quanta OpenCode Go key file",
+    "requests_sent": 0
+  },
+  "native_mock": {
+    "visible_wayland": true,
+    "observed_streaming_text": true,
+    "socket_closed_on_stop": true,
+    "partial_reply_saved_on_stop": true,
+    "same_turn_retried": true,
+    "completed_turns_after_restart": 2,
+    "final_transcript_turns": 4,
+    "file_mode": "0600",
+    "directory_mode": "0700",
+    "structured_mock_summary_valid": true,
+    "reasoning_text_retained": false,
+    "server_events": [
+      {
+        "probe": "catalog",
+        "status": 200
+      },
+      {
+        "probe": "chat",
+        "roles": [
+          "user"
+        ],
+        "demo": false,
+        "structured": false,
+        "reasoning": null,
+        "same_request": null
+      },
+      {
+        "probe": "hold",
+        "roles": [
+          "user",
+          "assistant",
+          "user"
+        ],
+        "demo": false,
+        "structured": false,
+        "reasoning": null,
+        "same_request": true
+      },
+      {
+        "probe": "cancel",
+        "socket_closed": true
+      },
+      {
+        "probe": "retry",
+        "roles": [
+          "user",
+          "assistant",
+          "user"
+        ],
+        "demo": false,
+        "structured": false,
+        "reasoning": null,
+        "same_request": true
+      },
+      {
+        "probe": "catalog",
+        "status": 200
+      },
+      {
+        "probe": "chat",
+        "roles": [
+          "system",
+          "user",
+          "assistant",
+          "user",
+          "assistant",
+          "user"
+        ],
+        "demo": true,
+        "structured": false,
+        "reasoning": null,
+        "same_request": null
+      },
+      {
+        "probe": "chat",
+        "roles": [
+          "system",
+          "user",
+          "assistant",
+          "user",
+          "assistant",
+          "user",
+          "assistant",
+          "user"
+        ],
+        "demo": true,
+        "structured": true,
+        "reasoning": null,
+        "same_request": null
+      }
+    ]
+  },
+  "native_offline": {
+    "message": "Cannot reach Go. Check the network and retry.",
+    "interfaces": [
+      {
+        "name": "lo",
+        "state": "down"
+      }
+    ],
+    "routes": []
+  },
+  "native_exit": {
+    "mock": 0,
+    "mock_reopen": 0,
+    "public": 0,
+    "offline": 0
+  },
+  "automated": {
+    "go_tests": 12,
+    "rust_total": 34,
+    "frontend_tests": 4,
+    "reference_tests": 19,
+    "storage_tests": 5,
+    "market_tests": 4
+  }
+}

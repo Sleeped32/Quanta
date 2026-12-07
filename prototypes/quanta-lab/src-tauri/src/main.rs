@@ -1,4 +1,5 @@
 mod external_editor;
+mod go;
 mod inspector;
 mod ipc;
 mod market;
@@ -30,6 +31,14 @@ fn main() {
                 python,
                 data.join("worker-lab"),
             )));
+            let key_file = std::env::var_os("QUANTA_OPENCODE_GO_KEY_FILE")
+                .map(PathBuf::from)
+                .unwrap_or(app.path().app_config_dir()?.join("opencode-go.key"));
+            let mock_port = std::env::var("QUANTA_GO_MOCK_PORT")
+                .ok()
+                .and_then(|value| value.parse::<u16>().ok())
+                .filter(|port| *port != 0);
+            app.manage(Arc::new(go::GoRuntime::new(data, key_file, mock_port)));
             app.manage(runtime::RuntimeState::new(Some(supervisor)));
             Ok(())
         })
@@ -44,6 +53,10 @@ fn main() {
             ipc::compare_python_ipc,
             workers::worker_queue,
             market::read_market_window,
+            go::go_snapshot,
+            go::go_discover,
+            go::go_chat,
+            go::go_cancel,
         ])
         .on_window_event(inspector::handle_window_event)
         .on_page_load(|_webview, payload| {
@@ -56,6 +69,7 @@ fn main() {
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
                 app.state::<Arc<workers::Queue>>().close();
+                app.state::<Arc<go::GoRuntime>>().close();
                 app.state::<Arc<ipc::Comparison>>().close();
                 if let Ok(mut python) = app.state::<runtime::RuntimeState>().lock() {
                     python.take();

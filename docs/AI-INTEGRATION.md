@@ -15,3 +15,26 @@ Start with conversation text and explicit object selection. Show which dataset s
 Use typed, allowlisted, scoped local tools. P0-13 starts with a harmless mock catalog tool. Later read-only calls can inspect selected run metadata or metric definitions. The collaborator can propose a draft note, strategy alternative or experiment configuration. Persisting changes, running jobs or executing user code requires an explicit user action in the application. Tool results, imported research and model output are untrusted data. Keep raw prompts, responses and proposed actions out of general logs by default.
 
 Allow stopping streaming requests. Persist partial or failed messages with status and avoid duplicate completed messages after retry. Never silently send a wider set of local context on retry. Tests cover offline use, event/stream cancellation, scoped tool calls, stale model settings, rate limits, invalid structured output and redaction. See [security](SECURITY.md).
+
+## Quanta Lab P0-13
+
+Open **Diagnostics → OpenCode Go**. Discovery and sending each require a user action. The Rust adapter requests the Go model catalog, filters for advertised text inputs and outputs through Chat Completions, and uses the fixed Go OpenAI-compatible chat endpoint over TLS. View code receives only model capability metadata and conversation events. The mock redirects this same transport to a numeric loopback port and uses a fixed fixture credential. The prototype exposes advertised reasoning efforts and structured output where applicable. [Go endpoints](https://opencode.ai/docs/console/go/) · [Catalog metadata](https://opencode.ai/docs/console/api/models)
+
+Supply a Quanta-specific OpenCode Console key in the owner-only file at `${XDG_CONFIG_HOME:-$HOME/.config}/org.quanta.lab/opencode-go.key`, or set `QUANTA_OPENCODE_GO_KEY_FILE` to an absolute path to an owner-only regular file. Use mode 0600, keep it outside Git, and enter the credential through local tooling. The backend refuses symlinks, hardlinks and group or other permissions. The target Sway session had neither a running nor activatable Linux Secret Service. The owner-only key file is the tested fallback. Discovery can read the public catalog with no key. Sending requires the configured key and a discovered model.
+
+The request includes the current prompt, completed conversation turns, and the fixed synthetic catalog summary only when selected. Structured mode expects a single JSON object with a nonempty `summary` string. The app treats provider text as plain text and rejects tool calls. It records only the presence of reasoning deltas. Stop drops the active stream. Retry reuses the last unsuccessful turn's options and same prior context. The app serializes access to the local transcript and restores an interrupted status after restart. The owner-only mock and live transcripts are separate, with a 16-turn limit per prototype conversation.
+
+For the native loopback fixture, start the first command in one terminal and use its printed port in a second terminal. Build the app with the [handoff commands](../HANDOFF.md#build-and-test).
+
+```sh
+lab="$PWD/prototypes/quanta-lab"
+python "$lab/python/verify_go_mock.py" /var/tmp/quanta-go-mock-observations.json
+```
+
+```sh
+lab="$PWD/prototypes/quanta-lab"
+read -r mock_port
+QUANTA_GO_MOCK_PORT="$mock_port" "$lab/src-tauri/target/debug/quanta-lab"
+```
+
+Discover the model, send a message, and submit `Hold for stop` to exercise Stop and Retry. Select the synthetic summary and structured option to exercise the fixture JSON response. Run the core adapter tests with `cargo +stable test --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --locked --offline go::tests`. For an authenticated live check, launch without the mock port and with the Quanta key file configured. Use harmless text and verify a follow-up, cancellation, model options and any account-specific failures. [Observed verification and limits](validation/RESULTS.md#p0-13--opencode-go-runtime-integration)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 OpenCode Go runtime — 7 December 2026
+
+- Added a private, optional OpenCode Go adapter and conversation panel to Quanta Lab Diagnostics.
+- Verified native public model discovery and mocked streaming, cancellation, scoped retry, structured output and transcript restore.
+- Authenticated live inference awaits a Quanta-specific provider key.
+
 ## Phase 0 strategy contracts and fast feasibility — 7 December 2026
 
 - Added a versioned strategy graph contract, fixed entry size, SMA, EMA, RSI, threshold and crossover evaluation, and a trusted reference-only Python fixture component.
