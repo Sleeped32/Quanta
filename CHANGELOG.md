@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 0 reference spot simulator — 7 December 2026
+
+- Added a headless BTC/USDT reference simulation with next-open fills, explicit fees and slippage, long-only accounting, and deterministic order and equity traces.
+- Verified independent accounting fixtures and replayed the catalogued P0-10 data with networking disabled.
+
 ## Phase 0 historical spot data — 7 December 2026
 
 - Added a checksum-verified Binance public spot archive importer for Quanta Lab.

@@ -214,6 +214,24 @@ Build the desktop with the [handoff commands](../../HANDOFF.md#build-and-test). 
 
 The two live days and archive adapter are an architecture fixture for one instrument and interval, with an import range capped at 14 days from 1 January 2025. Exchange coverage beyond the tested days, sustained ingestion and cold-disk or end-to-end render latency were not measured. P0-09's storage scenarios were rerun successfully after adding the read-only snapshot and shared candle publisher. The P0-09 run IDs in its historical evidence include that checkpoint's source digest.
 
+## P0-11 — Reference engine
+
+**Passed, 7 December 2026.** The headless Quanta Lab simulator implements one long-only BTC/USDT spot account with completed-minute signals, next-open market fills, configurable quote fees and slippage, integer accounting, and deterministic decision and valuation traces. CPython 3.14.10 on Arch Linux passed ten independent fixture tests with networking disabled. [Execution and accounting policy](../RESEARCH-ENGINE.md#p0-11-reference-spot-policy) · [Hand calculations](../../tests/reference/spot-accounting.json) · [Raw evidence](evidence/p0-11-arch.json)
+
+| Fixture | Independently expected final equity (USDT) | Observed result |
+|---|---:|---|
+| Rising, 100 buy → 120 sell, 0.1% fees | 1,197.60239760 | Exact. Bought 9.99000999 BTC. Buy fee 0.99900100 USDT and sell fee 1.19880120 USDT. |
+| Falling, 100 buy → 80 sell, 0.1% fees | 798.40159840 | Exact. Realized loss 201.59840160 USDT. |
+| Constant, two fills at 100, 0.1% fees | 998.00199800 | Exact. Loss equaled the two rounded fees. |
+| No trade, changing marks | 1,000.00000000 | Exact. Cash stayed constant, with no position or fills. |
+| End of input with an open position | 1,098.90109890 | Exact. 98.90109890 USDT unrealized. The final sell signal remained unfilled and was cancelled. |
+
+An independent rational-arithmetic oracle checked the full-capital fee example and brute-forced the largest affordable integer quantity across 27 budget, price and fee combinations. Additional fixtures checked adverse slippage in both directions, rounded partial-sale cost basis, invalid quantities, insufficient cash and inventory, same-candle stop/target rejection, missing next opens, duplicate events, invalid input ordering and availability, warm-up and undefined returns. A modified future-only suffix left the preceding observations, orders and marks unchanged. The fixtures reconciled cash, marked holdings, equity, and realized plus unrealized P&L at every applicable mark, with zero tolerance in integer units.
+
+A separate offline run used the full 2,880-candle P0-10 catalog snapshot. It bought and sold 0.01 BTC with a 10-basis-point quote fee and 15-basis-point slippage. Fraction-based arithmetic using the Spot API opens recorded in P0-10 independently matched both fills and the final 995.72912736 USDT. Each of the two independent fixture runs and two independent catalog runs reproduced its own result bytes and SHA-256 with networking disabled. The raw evidence records the pinned dataset ID, engine and scenario fingerprints, rounded fills and result hashes. [P0-10 data provenance](#p0-10--historical-data-acquisition)
+
+The reference checkpoint covers the Python simulator and JSON runner. Desktop run controls, forced liquidation, higher-timeframe signals, advanced orders, risk ratios and fast-engine parity are outside this checkpoint. The five storage checks, four market-adapter tests, four frontend tests, TypeScript/Vite build and all 22 Rust tests passed on the same checkout.
+
 ## P0-14 — Development delegation
 
 **Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.

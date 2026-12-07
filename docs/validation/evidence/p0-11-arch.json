@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-07",
+  "environment": {
+    "os": "Arch Linux x86_64",
+    "python": "3.14.10",
+    "offline": "Linux network namespace with no external network"
+  },
+  "engine": {
+    "policy": "quanta-spot-market-v1",
+    "source_sha256": "73df5f4ea8095e0538de93f00078ec78a05414594ea54ced155ffde27245225f"
+  },
+  "independent_fixtures": {
+    "tests": 10,
+    "brute_force_fraction_combinations": 27,
+    "expectations": "tests/reference/spot-accounting.json",
+    "rising_scenario_sha256": "1736567f8f667e50c03443f0c966d9260eca95c136b4b22a0de1529771dadd7b",
+    "normalized_input_sha256": "4ddc7cd961a5a089e0b514f9083f4fb4d7a5fd9429aaf45968cefc5a5ead3ec8",
+    "rising_result_sha256": "1fd13e3f995f6e36238328984945c36291d451fb5b5ce654a1895285792a6e86",
+    "independent_process_repeats": 2,
+    "rising_fills": [
+      {
+        "at_ms": 60000,
+        "basis_change": 100000000000,
+        "cash_delta": -100000000000,
+        "fee": 99900100,
+        "gross": 99900099900,
+        "price_ticks": 10000000000,
+        "quantity": 999000999,
+        "realized": 0,
+        "reference_ticks": 10000000000,
+        "slippage_quote": 0
+      },
+      {
+        "at_ms": 120000,
+        "basis_change": -100000000000,
+        "cash_delta": 119760239760,
+        "fee": 119880120,
+        "gross": 119880119880,
+        "price_ticks": 12000000000,
+        "quantity": 999000999,
+        "realized": 19760239760,
+        "reference_ticks": 12000000000,
+        "slippage_quote": 0
+      }
+    ],
+    "rising_final": {
+      "at_ms": 180000,
+      "basis": 0,
+      "cash": 119760239760,
+      "close_ticks": 12000000000,
+      "equity": 119760239760,
+      "mark_value": 0,
+      "open_ms": 120000,
+      "quantity": 0,
+      "realized": 19760239760,
+      "unrealized": 0
+    }
+  },
+  "catalog_read": {
+    "scenario": {
+      "config": {
+        "initial_cash": 100000000000,
+        "fee_bps": 10,
+        "slippage_bps": 15
+      },
+      "dataset_id": "5edb73521010ea7615fb446b615a8a8f31bf5e6ae59b319ba4571d61faf3438c",
+      "orders": [
+        {
+          "open_ms": 1735689600000,
+          "side": "buy",
+          "quantity": 1000000
+        },
+        {
+          "open_ms": 1735689660000,
+          "side": "sell"
+        }
+      ]
+    },
+    "scenario_sha256": "8a70a095867a26235bcf734c64aff86c1bab84d59e19dd0b45ad08354b25ec62",
+    "normalized_input_sha256": "758014f62315dc7b3c16e53ef9051ee0f3400e0fc44b092a25bf52444ccb97aa",
+    "result_sha256": "b45074a27cc25d454c8ccc6d6ee533f00334b99dd570658faa1f3989ec6dedf1",
+    "independent_process_repeats": 2,
+    "marks": 2880,
+    "fills": [
+      {
+        "at_ms": 1735689660000,
+        "fill": {
+          "at_ms": 1735689660000,
+          "basis_change": 93845097742,
+          "cash_delta": -93845097742,
+          "fee": 93751347,
+          "gross": 93751346395,
+          "price_ticks": 9375134639500,
+          "quantity": 1000000,
+          "realized": 0,
+          "reference_ticks": 9361093000000,
+          "slippage_quote": 140416395
+        },
+        "id": 1,
+        "intent": {
+          "order_type": "market",
+          "quantity": 1000000,
+          "side": "buy"
+        },
+        "reason": null,
+        "status": "filled",
+        "submitted_ms": 1735689660000
+      },
+      {
+        "at_ms": 1735689720000,
+        "fill": {
+          "at_ms": 1735689720000,
+          "basis_change": -93845097742,
+          "cash_delta": 93418010478,
+          "fee": 93511522,
+          "gross": 93511522000,
+          "price_ticks": 9351152200000,
+          "quantity": 1000000,
+          "realized": -427087264,
+          "reference_ticks": 9365200000000,
+          "slippage_quote": 140478000
+        },
+        "id": 2,
+        "intent": {
+          "order_type": "market",
+          "quantity": null,
+          "side": "sell"
+        },
+        "reason": null,
+        "status": "filled",
+        "submitted_ms": 1735689720000
+      }
+    ],
+    "parquet_sha256": "3bcecc3eec29ce299b7138f3b43c51bafb154acea85ed6aa69bbfa42ab6079e2",
+    "final": {
+      "at_ms": 1735862400000,
+      "basis": 0,
+      "cash": 99572912736,
+      "close_ticks": 9698479000000,
+      "equity": 99572912736,
+      "mark_value": 0,
+      "open_ms": 1735862340000,
+      "quantity": 0,
+      "realized": -427087264,
+      "unrealized": 0
+    },
+    "independent_cross_check": "Fraction-derived fill accounting from the P0-10 public Spot API opening prices"
+  }
+}

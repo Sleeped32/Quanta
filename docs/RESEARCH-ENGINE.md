@@ -20,6 +20,39 @@ Represent balances, reservations, quantities, costs and marks with declared prec
 
 Results use a versioned common contract across compatible engines. Expose period, clock, units, baselines, valuation, input identities and defined tolerances. Register metric definitions with key/name, formula, units, sampling and annualisation rules, benchmark conventions and reasons for undefined results. Keep cost/decision traces linked by IDs. Publish provenance alongside aggregate charts and exports.
 
+## P0-11 reference spot policy
+
+The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.
+
+### Clock and orders
+
+For each candle, consume its open and resolve the preceding pending order before exposing its close to the strategy. A completed candle becomes available exactly one minute after its open. At the same UTC timestamp, the preceding close and its new signal run before the next open. The open of the signal candle has already passed. A market order fills at the next open only if it is the expected UTC minute, and executes in full or is rejected. A missing open cancels the order at detection. A gap emits no synthetic candles or valuations. Warm-up counts observed closes, and the history window contains at most the configured number of observations.
+
+Exact repeated candles are counted and skipped. Conflicting duplicate opens, out-of-order rows, invalid OHLCV or invalid availability reject the replay. Higher-timeframe data is outside the strategy view. The one pending order is resolved before another can be submitted, so balances cannot be committed twice. The final close marks any open inventory, and a remaining order is cancelled as end of data. Stops, targets and other non-market orders are rejected upon submission, including same-candle stop/target ambiguity.
+
+### Fill and accounting rules
+
+| Item | Rule |
+|---|---|
+| Quantity | An explicit quantity uses base atoms. An omitted buy quantity uses the maximum affordable amount including fees. An omitted sell quantity uses all available inventory. |
+| Execution price | Apply adverse slippage to the next open. Round a buy up to the next price tick and a sell down. Execution uses that modeled price even if it falls outside the observed range. |
+| Quote amount and fees | Round buy gross up and sell gross down to a quote atom. Charge the configured fee on gross, rounded up to a quote atom on each fill. Reject sales whose rounded gross is zero. |
+| Cash and cost basis | A buy debits gross plus quote fee and adds that amount to inventory basis. A sell credits gross less quote fee and removes its weighted-average share of basis, rounded down. The remaining basis stays with the remaining assets and is fully released on the final sale. |
+| Valuation and returns | Mark inventory at the observed close, rounded down in quote atoms. Equity is quote cash plus marked inventory. Realized P&L is cumulative net sale proceeds less allocated basis. Unrealized P&L is marked inventory less remaining basis. Net return is an exact numerator and denominator, or carries an unavailable reason for no marks or zero starting cash. |
+
+Every result includes the policy version, configuration, and SHA-256 of the normalized input sequence. The runner records the engine source SHA-256, the canonical scenario SHA-256, and the pinned catalog dataset ID when applicable. The trace includes close decisions with linked order IDs, fill prices and costs, and every recorded close valuation.
+
+Run the independent fixture and test suite from the repository root.
+
+```sh
+lab="$PWD/prototypes/quanta-lab"
+"$lab/python/.venv/bin/python" "$lab/python/run_reference_spot.py" tests/reference/spot-rising-run.json
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$lab/python" "$lab/python/.venv/bin/python" \
+  -m unittest discover -s tests/reference -p 'test_reference_spot.py'
+```
+
+The example candle arrays contain open UTC milliseconds, availability UTC milliseconds, open, high, low, close and base volume. Prices and volumes are integer ticks and atoms. For a catalog replay, replace `candles` with a full `dataset_id` string, schedule against that dataset’s UTC opens and pass `--store` with the local market store path. Catalog mode uses the pinned storage dependencies and verified P0-10 BTC/USDT data. See the [validation report and results](validation/RESULTS.md#p0-11--reference-engine).
+
 ## Fast mode and experiment lifecycle
 
 A fast engine uses the same compatible typed strategies, component semantics and accounting contract. Determine eligibility before execution. Explicitly reject unsupported custom code, stateful behavior, order types or execution assumptions unless parity is verified. Compare decisions, fill price/quantity/timing, ledger and reported equity against event-driven fixtures under identical configuration and documented tolerances. Benchmark only after equivalence.

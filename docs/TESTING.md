@@ -24,4 +24,6 @@ Use small auditable fixtures and precise assertions that cover the following.
 - Deliberate data gaps and ambiguous same-candle stop/target triggers follow the declared policy. Verify cost model, rounding, calendar and period boundaries, event ordering and repeatability.
 - Test empty performance series, zero volatility, missing returns, and undefined ratios. Metric output includes explicit unavailable reasons. Match benchmarks to the intended period and assumptions.
 
+The P0-11 hand-calculated expectations, runnable rising-price scenario and rational-arithmetic tests live in [tests/reference](../tests/reference). The prototype compares integer amounts exactly. [Reference policy and test commands](RESEARCH-ENGINE.md#p0-11-reference-spot-policy)
+
 Set decimal rounding and parity tolerance per documented contract. Track fixture provenance and check independent computations before treating a golden result as authoritative. Capture return codes and artifact hashes for reproducibility. See the [Phase 0 validation plan](validation/PLAN.md) for evidence requirements.

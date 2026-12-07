@@ -1,0 +1,38 @@
+{
+  "provenance": "Hand-calculated from docs/TESTING.md, in integer quote and base atoms (eight decimal places). No simulator output was used.",
+  "initial_quote_atoms": 100000000000,
+  "fee_bps": 10,
+  "buy_open_quote": 100,
+  "expected_buy": {
+    "quantity": 999000999,
+    "gross": 99900099900,
+    "fee": 99900100,
+    "cash_delta": -100000000000
+  },
+  "round_trips": [
+    {
+      "case": "rising",
+      "sell_open_quote": 120,
+      "sell_gross": 119880119880,
+      "sell_fee": 119880120,
+      "final_quote": 119760239760,
+      "realized": 19760239760
+    },
+    {
+      "case": "falling",
+      "sell_open_quote": 80,
+      "sell_gross": 79920079920,
+      "sell_fee": 79920080,
+      "final_quote": 79840159840,
+      "realized": -20159840160
+    },
+    {
+      "case": "constant",
+      "sell_open_quote": 100,
+      "sell_gross": 99900099900,
+      "sell_fee": 99900100,
+      "final_quote": 99800199800,
+      "realized": -199800200
+    }
+  ]
+}

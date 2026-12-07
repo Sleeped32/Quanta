@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P0-01 through P0-10 are verified. Quanta Lab imported 2,880 public Binance BTC/USDT spot candles, rendered them from local Parquet and reopened the same dataset on Sway with networking disabled. [Evidence and commands](docs/validation/RESULTS.md#p0-10--historical-data-acquisition)
+**7 December 2026.** P0-01 through P0-11 are verified. The headless reference simulator passed independent accounting fixtures and replayed the pinned 2,880-candle BTC/USDT dataset with networking disabled. [Evidence and commands](docs/validation/RESULTS.md#p0-11--reference-engine)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 0 — Architecture validation |
-| Next task | P0-11 is ready. Validate reference simulation and accounting. |
-| Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. The historical Preview reads checksum-verified Parquet pages through DuckDB. |
+| Next task | P0-12 is ready. Validate strategy contracts and fast-engine feasibility. |
+| Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator opens a pinned catalog snapshot and emits deterministic order, fill and equity traces. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Optional OpenCode Go API integration is pending under P0-13. Live checks require user-configured access. |
 | Development workflow | Codex executes directly. No OpenCode agent delegation. P0-14 is blocked under the current workflow, with existing smoke evidence preserved. |
