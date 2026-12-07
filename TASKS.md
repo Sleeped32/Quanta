@@ -6,12 +6,12 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 
 | ID | Task | State |
 |---|---|---|
-| P4-01 | Establish canonical structured strategy representation | Ready |
-| P4-02 | Implement component registration and discovery | Planned |
-| P4-03 | Implement typed component inputs and outputs | Planned |
-| P4-04 | Implement parameter schema validation | Planned |
-| P4-05 | Implement logical condition groups | Planned |
-| P4-06 | Implement reusable composite components | Planned |
+| P4-01 | Establish canonical structured strategy representation | Passed. [Evidence](docs/validation/PHASE-4.md#p4-01--canonical-structured-strategies) |
+| P4-02 | Implement component registration and discovery | Passed. [Evidence](docs/validation/PHASE-4.md#p4-02--component-registration-and-discovery) |
+| P4-03 | Implement typed component inputs and outputs | Passed. [Evidence](docs/validation/PHASE-4.md#p4-03--typed-component-ports) |
+| P4-04 | Implement parameter schema validation | Passed. [Evidence](docs/validation/PHASE-4.md#p4-04--component-parameter-validation) |
+| P4-05 | Implement logical condition groups | Passed. [Evidence](docs/validation/PHASE-4.md#p4-05--logical-condition-groups) |
+| P4-06 | Implement reusable composite components | Ready |
 | P4-07 | Expand indicator library | Planned |
 | P4-08 | Expand signal and filter library | Planned |
 | P4-09 | Expand sizing and risk components | Planned |

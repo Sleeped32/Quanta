@@ -103,5 +103,10 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-97 | P3-25, 7 December 2026 | Enter the passive benchmark after the first known close at the same next-open eligibility, fee, rounding and slippage settings as the active strategy. |
 | D-98 | P3-26, 7 December 2026 | Persist the canonical candle checksum, pinned dataset ID, engine source fingerprint, configuration, policy version and benchmark with each result. |
 | D-99 | P3-27, 7 December 2026 | Check simulated outcomes against both hand-calculated fixture ledgers and independently reconciled public-data fills. |
+| D-100 | P4-01, 7 December 2026 | Promote the validated v1 structured strategy contract with stable IDs, component versions, typed references, allocation and entry/exit roots. |
+| D-101 | P4-02, 7 December 2026 | Discover registered trusted built-ins from the compiler catalog; keep imported executable extensions outside this path. |
+| D-102 | P4-03, 7 December 2026 | Resolve each reference against a declared numeric or boolean output type before constructing a deterministic acyclic execution plan. |
+| D-103 | P4-04, 7 December 2026 | Require explicit parameter types and version-specific fields; accept bounded signed integers and positive bounded periods. |
+| D-104 | P4-05, 7 December 2026 | Support nested AND, OR and NOT predicate nodes with explicit unknown propagation during warm-up. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

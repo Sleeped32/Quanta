@@ -1,5 +1,25 @@
 # Changelog
 
+## P4-05 Logical condition groups — 7 December 2026
+
+- Support nested AND, OR and NOT predicate nodes with explicit unknown propagation during warm-up.
+
+## P4-04 Component parameter validation — 7 December 2026
+
+- Require explicit parameter types and version-specific fields; accept bounded signed integers and positive bounded periods.
+
+## P4-03 Typed component ports — 7 December 2026
+
+- Resolve each reference against a declared numeric or boolean output type before constructing a deterministic acyclic execution plan.
+
+## P4-02 Component registration and discovery — 7 December 2026
+
+- Discover registered trusted built-ins from the compiler catalog; keep imported executable extensions outside this path.
+
+## P4-01 Canonical structured strategies — 7 December 2026
+
+- Promote the validated v1 structured strategy contract with stable IDs, component versions, typed references, allocation and entry/exit roots.
+
 ## v0.3 Research workstation — 7 December 2026
 
 - Verified the native configure, run, reopen and reproduce workflow for historical spot simulation.
