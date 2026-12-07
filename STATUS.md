@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P5-11 added time-in-market and marked gross exposure. [Evidence](docs/validation/PHASE-5.md#p5-11--exposure-analysis)
+**7 December 2026.** P5-12 added causal market trend and volatility labels. [Evidence](docs/validation/PHASE-5.md#p5-12--market-regime-classification)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 5 — Analytics Studio. |
-| Next task | P5-12 market regime classification. [Analytics Studio tracker](TASKS.md#phase-5--analytics-studio) |
-| Latest verification | The locked native Foundation gate passed 245 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native exposure walkthrough and independent duration and marked-equity checks passed. [Evidence](docs/validation/PHASE-5.md#p5-11--exposure-analysis) |
+| Next task | P5-13 regime performance analysis. [Analytics Studio tracker](TASKS.md#phase-5--analytics-studio) |
+| Latest verification | The locked native Foundation gate passed 248 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native regime walkthrough and causal-label fixtures passed. [Evidence](docs/validation/PHASE-5.md#p5-12--market-regime-classification) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

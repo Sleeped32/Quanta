@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-12 Market regime classification — 7 December 2026
+
+- Added causal trend and volatility classifications, warm-up coverage and a saved classification trace for each fresh market close.
+
 ## P5-11 Exposure analysis — 7 December 2026
 
 - Added time in market, invested duration and mean and peak marked exposure to Results.

@@ -29,10 +29,18 @@ def summary(root,key):
                         if trade_statistics is not None else None)
     excursions = result.get("tradeExcursions")
     excursion_projection = {"open": excursions["open"]} if excursions is not None else None
+    regimes = result.get("marketRegimes")
+    regime_projection = None
+    if regimes is not None:
+        samples = regimes["samples"]
+        regime_projection = {
+            "policy": regimes["policy"], "latest": samples[-1] if samples else None,
+            "trendCounts": regimes["trendCounts"], "volatilityCounts": regimes["volatilityCounts"],
+        }
     return {"id":key,"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
             "metricRegistryVersion":version, "quoteAsset":result.get("quoteAsset"), "drawdowns":drawdowns,
             "returnDistribution":result.get("returnDistribution"), "tradeStatistics":trade_projection,
-            "tradeExcursions":excursion_projection, "tradeStreaks":result.get("tradeStreaks"),
+            "tradeExcursions":excursion_projection, "tradeStreaks":result.get("tradeStreaks"), "marketRegimes":regime_projection,
             "metricDefinitions": definitions if version in COMPATIBLE_METRIC_REGISTRIES else [],
             "decisions":len(result["decisions"]),"orders":len(result["orders"]),
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}

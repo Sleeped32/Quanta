@@ -67,3 +67,9 @@ The locked native Foundation gate with isolation tests enabled passed 243 automa
 An independent ledger with partial sales and open inventory verified 180,000 invested milliseconds over 300,000 elapsed milliseconds. Three eligible equity marks produced a mean gross exposure of 0.416666666667 and peak of 3/4. Zero equity marks and a zero-duration run returned undefined ratios. Native Results displayed 3m of 6m in market across the pinned replay, a mean exposure of 9.88% and a peak of 31.03% over six marks. An independent calculation used the marked inventory and equity at each close to reproduce both percentages.
 
 The locked native Foundation gate with isolation tests enabled passed 245 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-12 — Market regime classification
+
+A deterministic price sequence classified its first twenty closes as warming up and its twenty-first as uptrend with low volatility. A later drop changed only the subsequent label to downtrend with high volatility. A flat sequence, missing candle and stale late close verified range, warm-up reset and unchanged previously published labels. The pinned native replay displayed two uptrend and low-volatility samples, twenty unclassified closes and the configured thresholds.
+
+The locked native Foundation gate with isolation tests enabled passed 248 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

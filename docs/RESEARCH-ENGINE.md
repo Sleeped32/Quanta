@@ -80,6 +80,10 @@ Registry version 10 adds buy and sell fees, buy and sell slippage, total slippag
 
 Registry version 11 reports invested milliseconds and their fraction of the first replay event through the final equity mark. It uses the union of completed position cycles and the observed age of any open position. Elapsed time spans gaps in candle coverage. Gross long exposure is marked inventory value divided by positive total equity. Mean and peak gross exposure sample fresh available closes and include eligible flat-inventory marks as zero. The mean rounds half-even to twelve fractional places and the peak is saved as an integer ratio.
 
+### P5-12 Market regime classification
+
+The replay pins regime policy version 1 and writes labels with source and availability timestamps for each fresh market close. Twenty returns are required at the pinned timeframe, with matching source and availability intervals. A gap restarts warm-up and an older late close leaves the current regime unchanged. Trend is up at a trailing cumulative simple return of at least 100 basis points and down at at most −100 basis points. Values in between are range. Volatility is high when mean absolute one-bar return reaches 100 basis points and low below that threshold. These are fixed per-timeframe thresholds. The policy and per-dimension counts accompany the saved classification trace.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.
