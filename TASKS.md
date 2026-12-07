@@ -7,8 +7,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | ID | Task | State |
 |---|---|---|
 | P6-01 | Implement production fast research engine | Passed. [Evidence](docs/validation/PHASE-6.md#p6-01--production-fast-research-engine) |
-| P6-02 | Implement engine compatibility detection | Ready |
-| P6-03 | Establish cross-engine equivalence tests | Planned |
+| P6-02 | Implement engine compatibility detection | Passed. [Evidence](docs/validation/PHASE-6.md#p6-02--engine-compatibility-detection) |
+| P6-03 | Establish cross-engine equivalence tests | Ready |
 | P6-04 | Implement experiment queue | Planned |
 | P6-05 | Implement parallel research workers | Planned |
 | P6-06 | Implement resource budgets and concurrency limits | Planned |

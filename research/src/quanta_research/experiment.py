@@ -11,7 +11,7 @@ from quanta_research.benchmark import summarize_benchmark
 from quanta_research.cost_attribution import attribute_costs
 from quanta_research.drawdown_analysis import analyze_drawdowns
 from quanta_research.exposure import ExposureTracker
-from quanta_research.fast_replay import FastMean, fast_events
+from quanta_research.fast_replay import FastMean, fast_events, fast_price_fields
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.python_components import is_sha256
 from quanta_research.market_regimes import MarketRegimes
@@ -86,12 +86,7 @@ def exact(value):
     return value
 
 
-def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
-                   python_worker: ApprovedPython | None = None, strategy_store: StrategyStore | None = None):
-    check_cancelled()
-    fast = config.engine == "fast"
-    if fast and config.strategy == "programmatic":
-        raise ValueError("Fast mode does not run Python strategies.")
+def resolve_experiment_definition(config: Experiment, strategy_store: StrategyStore | None):
     definition = config.definition
     verified_revision = None
     if config.strategy_revision_id:
@@ -102,6 +97,15 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             raise ValueError("The published strategy type does not match the experiment.")
         definition = resolved["definition"]
         verified_revision = resolved["compiled_revision"]
+    return definition, verified_revision
+
+
+def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
+                   python_worker: ApprovedPython | None = None, strategy_store: StrategyStore | None = None):
+    check_cancelled()
+    fast = config.engine == "fast"
+    price_fields = fast_price_fields(config.strategy) if fast else frozenset()
+    definition, verified_revision = resolve_experiment_definition(config, strategy_store)
     program = None
     graph = None
     if config.strategy == "programmatic":
@@ -112,8 +116,8 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         python_worker.probe()
     elif config.strategy == "structured":
         plan = compile_strategy(definition)
-        if fast and any(node.component is not None for node in plan.nodes):
-            raise ValueError("Fast mode does not run Python components.")
+        if fast:
+            price_fields = fast_price_fields(config.strategy, plan)
         graph = StructuredEvaluator(plan, python_worker)
     strategy_revision = graph.plan.revision if graph else program.revision if program else config.strategy
     if verified_revision is not None and strategy_revision != verified_revision:
@@ -123,7 +127,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     account = SpotAccount(manifest["instrument"],initial,ExecutionPolicy(config.fee_bps,config.slippage_bps))
     exits = ExitPolicy(config.stop_bps,config.target_bps)
     strategy = CloseMeanStrategy(config.period)
-    events = fast_events(path, check_cancelled) if fast else replay_path(path)
+    events = fast_events(path, check_cancelled, price_fields) if fast else replay_path(path)
     fast_mean = FastMean(config.period) if fast and config.strategy == "close-mean" else None
     benchmark = SpotAccount(manifest["instrument"],initial,account.policy)
     benchmark_entry = False

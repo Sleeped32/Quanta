@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-02, engine compatibility detection**. Fast contiguous replay is selectable for eligible spot runs. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-01--production-fast-research-engine)
+**7 December 2026.** Resume Experiment Lab at **P6-03, cross-engine equivalence tests**. Results checks fast replay eligibility before launching a worker. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-02--engine-compatibility-detection)
 
 ## Open the project
 
@@ -32,8 +32,8 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-02 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
-2. Keep the event-driven replay and its artifacts as the verification reference. Expose eligibility for the implemented fast path before launching the worker. Record unsupported strategies and settings explicitly.
+1. Read [P6-03 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
+2. Keep the event-driven replay and its artifacts as the verification reference. Expand exact reference parity across supported strategies and ledger conditions. Record unsupported strategies and settings explicitly.
 3. Run `QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native` from the primary checkout and verify desktop-feature strict Clippy before publishing. [Analytics Studio closeout](docs/validation/PHASE-5.md#phase-5-exit-gate)
 
 ## Production foundation

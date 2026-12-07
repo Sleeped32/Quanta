@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-01 added an explicit fast engine for contiguous spot replay. [Evidence](docs/validation/PHASE-6.md#p6-01--production-fast-research-engine)
+**7 December 2026.** P6-02 added fast-engine compatibility checks before launch. [Evidence](docs/validation/PHASE-6.md#p6-02--engine-compatibility-detection)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-02 engine compatibility detection. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked native Foundation gate passed 266 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native fast-worker walkthrough and reference parity fixture passed. [Evidence](docs/validation/PHASE-6.md#p6-01--production-fast-research-engine) |
+| Next task | P6-03 cross-engine equivalence tests. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
+| Latest verification | The locked native Foundation gate passed 268 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and native compatibility and reference selection plus shared guard checks passed. [Evidence](docs/validation/PHASE-6.md#p6-02--engine-compatibility-detection) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

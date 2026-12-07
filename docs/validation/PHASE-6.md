@@ -7,3 +7,9 @@ See the [task tracker](../../TASKS.md#phase-6--experiment-lab) and [fast replay 
 A pinned close-mean fixture with nonzero fees and slippage produced identical decisions, orders, fills, marks, metrics and analytical traces in the fast and reference engines. A gap was rejected by the fast path and replayed by the reference path. A 5,000-candle synthetic SMA-200 fixture replayed three times per engine and matched the full result apart from engine and configuration provenance. Median in-process run time was 0.742 seconds fast and 1.679 seconds reference, including verified Parquet reads and analytics. These timings cover one configuration, excluding worker startup and report serialization.
 
 In native Results, selecting Fast contiguous replay launched the worker and reopened the completed artifact with its fast engine identity. The locked native Foundation gate with isolation tests enabled passed 266 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-02 — Engine compatibility detection
+
+Preflight and execution produced matching decisions for contiguous candles, a market gap and delayed availability. Both rejected custom Python strategies or components before loading a runtime. Native Results rejected fast replay for a gapped pinned dataset before worker launch. Choosing the reference engine and running again completed and reopened the result as an event-driven replay.
+
+The locked native Foundation gate with isolation tests enabled passed 268 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

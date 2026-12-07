@@ -208,6 +208,38 @@ fn stop_external_python(state: State<'_, ExternalEditorState>, id: String) {
 struct ExperimentState(Mutex<quanta_desktop_host::download::Manager>);
 
 #[tauri::command]
+async fn experiment_compatibility(
+    app: tauri::AppHandle,
+    config: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let config = config.to_string();
+    if config.len() > 65536 {
+        return Err("Invalid experiment configuration.".into());
+    }
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    let root = market_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.engine_compatibility"])
+            .arg(root)
+            .arg(config)
+            .output()
+            .map_err(|_| "Could not start engine compatibility check.")?;
+        if !output.status.success() || output.stdout.len() > 4096 {
+            return Err("Could not verify engine compatibility for the saved inputs.".into());
+        }
+        serde_json::from_slice(&output.stdout)
+            .map_err(|_| "Invalid engine compatibility result.".into())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 fn start_experiment(
     app: tauri::AppHandle,
     state: State<'_, ExperimentState>,
@@ -632,6 +664,7 @@ fn main() {
             update_external_python,
             stop_external_python,
             start_experiment,
+            experiment_compatibility,
             experiment_status,
             cancel_experiment,
             experiment_result,

@@ -23,6 +23,7 @@ import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
+type EngineCompatibility = { compatible: boolean; message: string; referenceAllowed: boolean };
 type Result = {id:string;engine?:string|null;observations?:Observations;metricRegistryVersion?:number|null;metricDefinitions?:MetricDefinition[];signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
   realized_pnl?:string; unrealized_pnl?:string;
   risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null} & TradeMetrics & CostMetrics & ExposureMetrics & ConcentrationMetrics & BenchmarkMetrics;
@@ -45,6 +46,8 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [version, setVersion] = useState<Version>();
   const [period,setPeriod]=useState(20);
   const [engine, setEngine] = useState<"reference" | "fast">("reference");
+  const [checkingEngine, setCheckingEngine] = useState(false);
+  const [compatibility, setCompatibility] = useState<{ signature: string; result: EngineCompatibility }>();
   const [cash,setCash]=useState("1000");
   const [fee,setFee]=useState(0);
   const [slip,setSlip]=useState(0);
@@ -113,8 +116,14 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   },[requested]);
   const canExplain = (key: string) => result?.metricDefinitions?.some(definition => definition.key === key);
   const busy=status.state==="running"||status.state==="cancelling";
-  async function start() {
+  const configuration = JSON.stringify([id, strategy, version?.id, engine, period, cash, fee, slip]);
+  const configurationRef = useRef(configuration);
+  configurationRef.current = configuration;
+  const currentCompatibility = compatibility?.signature === configuration ? compatibility.result : undefined;
+  async function prepareBacktest(run: boolean) {
     setMessage("");
+    setCompatibility(undefined);
+    if (engine === "fast") setCheckingEngine(true);
     try {
       if (strategy === "published" && !version) return;
       const draft = strategy === "structured" ? await readDraft<{definition: unknown}>("structured") : undefined;
@@ -122,14 +131,31 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         ? draft?.definition ?? JSON.parse(localStorage.getItem("quanta.strategy.draft") ?? "null")
         : undefined;
       if (strategy === "structured" && !definition) throw new Error("Missing draft.");
-      await invoke("start_experiment",{config:{
+      const config = {
         strategy: strategy === "published" ? version?.kind : strategy,
         strategy_revision_id: strategy === "published" ? version?.id : undefined,
         definition,dataset_id:id,initial_cash:cash,
-        period,fee_bps:fee,slippage_bps:slip,engine}});
+        period,fee_bps:fee,slippage_bps:slip,engine,
+      };
+      if (engine === "fast") {
+        const preflight = await invoke<EngineCompatibility>("experiment_compatibility", { config });
+        if (configurationRef.current !== configuration) return;
+        if (!preflight.compatible || !run) {
+          setCompatibility({ signature: configuration, result: preflight });
+          return;
+        }
+      }
+      await invoke("start_experiment", { config });
+      setMessage("");
       setStatus({state:"running"});
-    } catch { setMessage("Could not start the experiment. Check the strategy draft and configuration."); }
+    } catch {
+      setMessage(run ? "Could not start the experiment. Check the selected inputs and configuration."
+        : "Could not verify fast replay compatibility. Check the selected dataset and strategy.");
+    } finally {
+      setCheckingEngine(false);
+    }
   }
+  const cannotStart = !id || busy || checkingEngine || (strategy === "published" && !version);
   return <section aria-label="Historical backtest">
     <h4>Configure backtest</h4>
     <label>Dataset <select value={id} onChange={e=>setId(e.target.value)}>{datasets.map(d=>
@@ -141,7 +167,10 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       <option value="published">Published strategy revision</option></select></label>
     {strategy === "published" && <VersionPicker selected={version} onSelect={setVersion} />}
     <p>Long-only · next-open execution</p>
-    <label>Engine <select value={engine} onChange={event => setEngine(event.currentTarget.value as typeof engine)}>
+    <label>Engine <select value={engine} disabled={checkingEngine} onChange={event => {
+      setEngine(event.currentTarget.value as typeof engine);
+      setMessage("");
+    }}>
       <option value="reference">Event-driven reference</option>
       <option value="fast">Fast contiguous replay</option>
     </select></label>
@@ -149,9 +178,15 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     <label>Starting quote cash <input value={cash} onChange={e=>setCash(e.target.value)}/></label>
     <label>Fee (bps) <input type="number" min="0" max="9999" value={fee} onChange={e=>setFee(Number(e.target.value))}/></label>
     <label>Slippage (bps) <input type="number" min="0" max="9999" value={slip} onChange={e=>setSlip(Number(e.target.value))}/></label>
-    <Button disabled={!id||busy||(strategy==="published"&&!version)} onClick={()=>void start()}>Run backtest</Button>
+    <Button disabled={cannotStart} onClick={()=>void prepareBacktest(true)}>Run backtest</Button>
+    {engine === "fast" && <Button disabled={cannotStart} onClick={() => void prepareBacktest(false)}>Check fast compatibility</Button>}
+    {currentCompatibility?.compatible === false && currentCompatibility.referenceAllowed && <Button onClick={() => {
+      setEngine("reference");
+      setMessage("");
+    }}>Use event-driven reference</Button>}
     {busy&&<Button onClick={()=>void invoke("cancel_experiment").catch(()=>setMessage("Cancellation failed."))}>Cancel</Button>}
-    <p role="status">{message||("Worker · "+status.state)}</p>
+    <p role="status">{checkingEngine ? "Checking fast replay compatibility…"
+      : message || currentCompatibility?.message || ("Worker · " + status.state)}</p>
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>setRequested(key)}>Open result</Button>
     <CompareExperiments current={result} onOpen={id => { setKey(id); setRequested(id); }} />

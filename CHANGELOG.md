@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-02 Engine compatibility detection — 7 December 2026
+
+- Added fast-engine preflight with specific compatibility reasons and an explicit reference-engine choice.
+
 ## P6-01 Production fast research engine — 7 December 2026
 
 - Added selectable fast contiguous spot replay with a rolling SMA and the production ledger and analytics.

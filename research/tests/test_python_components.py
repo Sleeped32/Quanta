@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
+from quanta_research.engine_compatibility import check_compatibility
 from quanta_research.experiment import Experiment, run_experiment
 from quanta_research.structured_strategy import StructuredEvaluator, batch_columns, compile_strategy
 from quanta_research.studio_bridge import respond
@@ -74,4 +75,8 @@ class PythonComponentTests(unittest.TestCase):
             batch_columns(plan, ())
         config = Experiment("a" * 64, "10", strategy="structured", definition=self.spec)
         with self.assertRaisesRegex(ValueError, "approved.*isolat"):
+            run_experiment(None, config)
+        config = Experiment("a" * 64, "10", strategy="structured", definition=self.spec, engine="fast")
+        self.assertEqual(check_compatibility(Path("/unused-dataset"), config)["reason"], "python_component")
+        with self.assertRaisesRegex(ValueError, "Python components"):
             run_experiment(None, config)
