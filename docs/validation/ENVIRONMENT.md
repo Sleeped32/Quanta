@@ -1,17 +1,17 @@
 # Phase 0 environment
 
-**Status** — Pending target-machine inspection.
+**Captured 7 December 2026** for P0-01 on the target Arch Linux desktop. The local documentation baseline is `2132650`.
 
 | Capture | Value |
 |---|---|
-| Date, local commit and task | Pending |
-| Arch release, kernel, Sway, Wayland and scaling | Pending |
-| Hardware and storage class | Pending |
-| Rust, Cargo, system libraries and WebKitGTK | Pending |
-| Node, pnpm and frontend lockfile | Pending |
-| Python, uv and research lockfile | Pending |
-| Git root and remote check | Pending |
-| OpenCode CLI availability and version | Pending |
-| Launch command and needed configuration | Pending |
+| Arch, kernel and compositor | Arch Linux rolling, x86-64, Linux `7.3.6-arch1-2`, Sway `1.12`, `XDG_SESSION_TYPE=wayland`. The session also provides an X11 display. Two active 1920×1080 outputs at scale `1.0`. |
+| Hardware and storage | Intel Core i3-1125G4, 8 logical CPUs, 15 GiB RAM reported by `free -h`, ext4 on NVMe. |
+| Rust and Cargo | Default Rust/Cargo `1.88.0`. Installed `stable` Rust/Cargo `1.100.0`, selected explicitly for Quanta Lab with `+stable`. GCC `16.2.1`, `base-devel` `1-2`, pkgconf `3.0.11`. |
+| Tauri native libraries | `pkg-config` found WebKitGTK and JavaScriptCoreGTK `2.54.4`, GTK 3 `3.24.52`, libsoup 3 `3.8.1`, OpenSSL `4.1.1` and both AppIndicator implementations. Arch packages for librsvg, curl, wget and file are installed. |
+| Optional desktop prerequisites to revisit | Arch package checks found neither `appmenu-gtk-module` nor `xdotool`, both listed in the general [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). Recheck if a later spike needs the corresponding menu or X11 features. |
+| Node and pnpm | Node `26.13.1`, npm `12.2.3`, pnpm `11.25.0`. The frontend lockfile starts with the React/TypeScript spike in P0-02. |
+| Python and uv | Python `3.14.10`, uv `0.13.7`. The research runtime and lockfile belong to P0-06. |
+| Git | Git `2.56.1`. `git rev-parse --show-toplevel` resolved to the intended Quanta workspace. `git remote -v` was empty, and the documentation ZIP is preserved outside the index by the local Git exclude. |
+| OpenCode | CLI `2.4.5`. `opencode run --help` exposes `--agent`. See [results](RESULTS.md) for the configured Build agent check. |
 
-Record commands and meaningful outputs. Keep keys, private identifiers and unrelated system configuration out of the report.
+Inspection used `rustup toolchain list`, explicit `+stable` version checks, `pkg-config --modversion`, `pacman -Q`, `swaymsg -t get_version`, `swaymsg -t get_outputs`, `lscpu`, `free -h`, `findmnt` and `lsblk`. See [results](RESULTS.md) for the exact build and launch commands.

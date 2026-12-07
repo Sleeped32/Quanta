@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 first launch — 7 December 2026
+
+- Initialised local Git and committed the documentation baseline.
+- Added a locked Tauri/Rust build of the minimal Quanta Lab window and verified two native launches on Arch/Sway.
+- Recorded the target toolchain, build and launch commands, and OpenCode delegation smoke evidence.
+
 ## Documentation baseline — 7 December 2026
 
 - Prepared the Quanta product specification, technical architecture and simulation contracts, interface design, AI and delegation rules, development roadmap, and Phase 0 validation plan.

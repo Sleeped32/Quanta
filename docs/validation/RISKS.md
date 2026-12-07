@@ -9,5 +9,6 @@ These are hypotheses for validation. Actual severity and outcome depend on measu
 | Exchange access or depth is insufficient | P0-10 | Public alternative or scoped fixture coverage with live gap recorded |
 | Look-ahead, cost or ledger drift invalidates research | P0-11–P0-12 | Independent reference, deterministic clock and parity contract |
 | Provider capabilities or limits differ by user/model | P0-13–P0-14 | Capability discovery, mocks, and honest live blockers while independent work continues |
+| Delegated review misses a build requirement | P0-14 | Observed in the first [read-only review](RESULTS.md#p0-14--development-delegation). An undetected requirement can prevent the prototype from building. Codex owns independent builds and feature checks before integrating delegated changes. |
 
 As evidence arrives, add impact, likelihood, mitigation owner, current status and a link to results.

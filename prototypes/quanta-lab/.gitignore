@@ -1,0 +1,5 @@
+# Rust / Cargo build output
+src-tauri/target/
+
+# Tauri-generated schema files for capability autocompletion
+src-tauri/gen/schemas/

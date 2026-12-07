@@ -2,7 +2,7 @@
 
 Quanta is a personal quantitative research workstation for Arch Linux and Sway. It brings historical cryptocurrency data, strategy authoring, reproducible simulation, optimisation, analysis and optional AI assistance into a local-first Linux desktop application.
 
-The project is at the documentation baseline. Phase 0 will test the architecture on the target machine using a single integrated prototype called **Quanta Lab**. See [current status](STATUS.md) and [the task tracker](TASKS.md).
+Phase 0 tests the architecture on the target machine using a single integrated prototype called **Quanta Lab**. The minimal Tauri window has launched on Arch/Sway. See [current status](STATUS.md), [the task tracker](TASKS.md) and [P0-01 launch commands](docs/validation/RESULTS.md#p0-01--development-environment).
 
 ## Start in ChatGPT Desktop
 
