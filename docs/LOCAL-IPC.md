@@ -2,7 +2,22 @@
 
 Quanta will use framed subprocess streams for the desktop-owned Python coordinator. The P0-07 comparison ran the same contract over those streams and a private Unix-domain stream socket. Both passed. Streams fit the current one-host, one-coordinator lifecycle and avoid a socket path, listener and peer admission step. A socket becomes relevant if a later milestone needs independent clients or reconnection. [Benchmarks](validation/BENCHMARKS.md#p0-07--local-ipc-on-arch) · [Decision log](DECISIONS.md)
 
-## Wire contract
+## Production v1 message contract
+
+The [JSON Schema](../packages/contracts/schemas/ipc-v1.schema.json) defines the production payloads. The [shared fixtures](../packages/contracts/fixtures/ipc-v1.json) exercise the same cases in TypeScript, Rust and Python.
+
+| Kind | Payload |
+|---|---|
+| `request` | `command.op` is `hello` with one to eight offered `versions`, or `cancel` with a `job` ID. |
+| `reply` | `result.op` is `hello` with the selected `version` and supported `capabilities`, or `cancel` with the target `job` and its observed `state`. |
+| `error` | A stable `code` and a nonempty human-readable `message`. |
+| `event` | `event.type` is `progress`, with `job`, `sequence` and `state`. |
+
+Every envelope uses version 1 and a positive unsigned 32-bit correlation ID. Job IDs and sequence numbers use the same numeric bounds. Validators reject unknown fields and tags at each level. Whole JSON numbers round-trip as integers. Parse and validate each message at the boundary. The receiver enforces handshake state, correlates IDs, checks progress ordering and controls frame size and deadlines in P1-12. P1-16 owns cancellation and job state transitions.
+
+TypeScript imports `@quanta/contracts/ipc`. Rust uses `quanta_desktop_host::ipc::Message` with Serde. Python uses `quanta_research.ipc.parse_message`.
+
+## Quanta Lab wire contract
 
 | Element | Prototype contract |
 |---|---|

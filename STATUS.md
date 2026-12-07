@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-02 passed. The production pnpm, Cargo and uv lockfiles were verified alongside Quanta Lab. The task tracker now covers all 20 Phase 1 tasks. [P1-02 validation](docs/validation/PHASE-1.md#p1-02--production-dependencies-and-lockfiles)
+**7 December 2026.** P1-03 passed. The production v1 message contract agrees across TypeScript, Rust and Python. [P1-03 validation](docs/validation/PHASE-1.md#p1-03--shared-contracts)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-03 is ready. Establish shared TypeScript, Rust and Python contracts. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | Production locked offline setup passed with empty package caches and rejected stale locks. Quanta Lab builds, 68 tests and synthetic parity passed. All six lockfiles retained their bytes. |
+| Next task | P1-04 is ready. Implement Nord Research design tokens. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | The schema and all three language implementations agreed on 27 message fixtures. Quanta Lab's frontend build and 40 graph and Rust tests passed. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |

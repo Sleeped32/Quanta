@@ -24,6 +24,19 @@ For an intentional dependency change, update the owning manifest and refresh its
 
 Quanta Lab has its own pnpm workspace and lockfile in `prototypes/quanta-lab/`. Use the [handoff](HANDOFF.md#build-and-test) for its build and launch commands.
 
+### Shared contract checks
+
+After production dependency setup, run the cross-language checks from the repository root.
+
+```sh
+pnpm --filter @quanta/contracts run typecheck
+pnpm --filter @quanta/contracts test
+cargo +stable test --locked --offline --manifest-path apps/desktop/src-tauri/Cargo.toml
+PYTHONPATH=research/src research/.venv/bin/python -B -m unittest discover -s research/tests
+```
+
+All three checks consume the same fixture set. [Production v1 message contract](docs/LOCAL-IPC.md#production-v1-message-contract)
+
 ## Start in ChatGPT Desktop
 
 1. Open the existing Quanta checkout as the local workspace for a fresh Codex chat.

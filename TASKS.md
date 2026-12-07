@@ -8,7 +8,7 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 |---|---|---|---|
 | P1-01 | Initialise the production monorepo | Phase 0 exit gate met | Passed. Verified production workspace discovery, Rust and Python entry points and Quanta Lab from a clean export. [Evidence](docs/validation/PHASE-1.md#p1-01--production-monorepo). |
 | P1-02 | Configure dependency management and lockfiles | P1-01 | Passed. Verified all three production locks and the independent Quanta Lab setup. [Evidence](docs/validation/PHASE-1.md#p1-02--production-dependencies-and-lockfiles). |
-| P1-03 | Establish TypeScript, Rust and Python contracts | P1-02 | Ready. Verify the shared versioned payloads and examples across all three languages. |
+| P1-03 | Establish TypeScript, Rust and Python contracts | P1-02 | Passed. All three implementations and the schema agreed on 27 message fixtures. [Evidence](docs/validation/PHASE-1.md#p1-03--shared-contracts). |
 | P1-04 | Implement Nord Research design tokens | P1-02 | Ready. Establish the default tokens for colour, typography, spacing and interaction states. |
 | P1-05 | Develop shared UI components | P1-04 | Planned. Verify the common controls with keyboard, focus and state handling. |
 | P1-06 | Build desktop application shell | P1-02, P1-05 | Planned. Verify the production Tauri window launches on Arch/Sway. |

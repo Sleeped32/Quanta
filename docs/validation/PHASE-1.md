@@ -41,3 +41,11 @@ The production locks currently record workspace and project metadata. Each produ
 Quanta Lab resolved its own pnpm workspace. Its frozen pnpm install, locked uv sync with the storage group, TypeScript/Vite build, Rust format check and locked offline Tauri build passed. The 68 tests passed across Rust (36, including IPC and worker integration), frontend graph (4), reference and strategy (19), market adapter (4), and storage (5). Exact synthetic parity passed at 10,000 and 100,000 candles, and storage replay passed at 10,000 and 1,000,000 candles. Vite emitted the existing chunk-size and module-directive warnings.
 
 All six production and Lab lockfiles remained byte-for-byte unchanged during verification. These were headless checks. The [Phase 0 results](RESULTS.md) preserve the original desktop and live provider evidence.
+
+## P1-03 — Shared contracts
+
+**7 December 2026 · baseline `e974947`.** The production message adapters passed the [shared contract checks](../../README.md#shared-contract-checks). TypeScript strict checking, Rust formatting and strict Clippy, and the locked pnpm, Cargo and uv setup passed.
+
+Each adapter accepted the same eight valid fixtures and rejected the same 19 malformed fixtures. Valid cases round-tripped, including conversion of whole JSON numbers to canonical integers. A separate check with jsonschema 4.26.0 validated the draft 2020-12 schema and independently agreed with all 27 fixture outcomes. Session negotiation, framing, cancellation execution and progress ordering are outside these payload checks.
+
+Quanta Lab's frozen frontend install, TypeScript/Vite build, four graph tests and 36 Rust tests passed. The Rust suite included IPC and worker integration with the pinned Python environment. Vite reported the existing chunk-size and module-directive warnings. Quanta Lab's lockfiles were unchanged.

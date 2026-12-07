@@ -1,5 +1,16 @@
 {
   "name": "@quanta/contracts",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    "./ipc": "./src/ipc.ts",
+    "./ipc-v1.schema.json": "./schemas/ipc-v1.schema.json"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit --strict --erasableSyntaxOnly --target ES2024 --module NodeNext src/ipc.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
 }

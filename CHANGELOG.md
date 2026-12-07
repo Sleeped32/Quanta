@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 shared contracts — 7 December 2026
+
+- Added a production v1 message schema with typed validation for handshake, cancellation, errors and progress in TypeScript, Rust and Python.
+- Verified all three implementations against the same acceptance, rejection and round-trip fixtures.
+
 ## Phase 1 dependency management — 7 December 2026
 
 - Committed the production pnpm, Cargo and uv lockfiles and declared the toolchain requirements.

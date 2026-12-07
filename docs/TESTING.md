@@ -4,6 +4,8 @@ Keep standard automated checks deterministic and runnable without network access
 
 Use the [locked production setup](../README.md#production-dependency-setup) and the [Quanta Lab build and test commands](../HANDOFF.md#build-and-test) to verify each workspace against its own lockfiles. Record Phase 1 results in [Phase 1 validation](validation/PHASE-1.md).
 
+Run the [cross-language contract checks](../README.md#shared-contract-checks) after edits to a shared payload. Update the schema and fixture set together and cover decoding, invalid payloads and round-trip output.
+
 | Layer | Coverage |
 |---|---|
 | Unit and domain | UTC availability, gap handling and resampling, component calculations and warm-up, order states, ledger arithmetic, precision, metric edge cases and schema validation |

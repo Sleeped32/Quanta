@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Production dependency setup passed P1-02. Resume at P1-03 for shared TypeScript, Rust and Python contracts. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Production setup](README.md#production-dependency-setup) · [P1-02 evidence](docs/validation/PHASE-1.md#p1-02--production-dependencies-and-lockfiles) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-03 established the production v1 contracts. Resume at P1-04 for Nord Research design tokens. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Contract checks](README.md#shared-contract-checks) · [P1-03 evidence](docs/validation/PHASE-1.md#p1-03--shared-contracts) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 
