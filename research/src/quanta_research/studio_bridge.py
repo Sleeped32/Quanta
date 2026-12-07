@@ -51,6 +51,16 @@ def _library_request(request: dict, store: StrategyStore) -> object:
         return {"versions": store.list_versions(request["offset"], request.get("kind"))}
     if operation == "load_strategy_version" and fields == {"id"}:
         return store.resolve(request["id"])
+    if operation == "publish_component" and fields == {"manifest", "source"}:
+        try:
+            manifest = json.loads(request["manifest"])
+        except (ValueError, TypeError, RecursionError) as error:
+            raise ValueError("The Python component manifest is not valid JSON.") from error
+        return store.publish_component(manifest, request["source"])
+    if operation == "list_component_versions" and fields == {"offset"}:
+        return {"components": store.list_components(request["offset"])}
+    if operation == "load_component_version" and fields == {"component_id", "version"}:
+        return store.resolve_component(request["component_id"], request["version"])
     raise ValueError("Unknown strategy library operation.")
 
 

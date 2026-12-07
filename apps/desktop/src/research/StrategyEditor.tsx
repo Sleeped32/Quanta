@@ -3,13 +3,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReactFlow, Background, Controls, Handle, Position, type NodeProps, type Node, type OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Button } from "@quanta/desktop/ui";
+import { componentVersions, type ComponentDeclaration, type Parameter } from "./ComponentVersions";
 import { PythonSource } from "./PythonSource";
 import { libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import example from "../../../../tests/reference/spot-strategy-v1.json";
 
 type Rule = {id:string; op:string; version:number; [field:string]:string|number|undefined};
-type Definition = {schema:number;id:string;timeframe:string;allocation:Record<string,number>;nodes:Rule[];entry:string;exit:string};
-type Component = {id:string;version:number;inputs:Record<string,string>;output:string;parameters:Record<string,{min:number;max:number}>};
+type Definition = {schema:number;id:string;timeframe:string;allocation:Record<string,number>;nodes:Rule[];entry:string;exit:string;python_components?:ComponentDeclaration[]};
+type Component = {
+  id: string; version: number; inputs: Record<string, string>; output: string;
+  parameters: Record<string, Parameter>; definition?: ComponentDeclaration;
+};
+const componentKey = (op: string, version: number) => `${op}@${version}`;
 const draftKey="quanta.strategy.draft";
 function definitionFor(value: unknown): Definition | undefined {
   const d = value as Partial<Definition> | null;
@@ -34,11 +39,14 @@ const types={component:GraphNode};
 
 export function StrategyEditor(){
   const [spec,setSpec]=useState<Definition>(start);
-  const [catalog,setCatalog]=useState<Component[]>([]);
+  const [builtIns, setBuiltIns] = useState<Component[]>([]);
+  const [reusable, setReusable] = useState<ComponentDeclaration[]>([]);
+  const [componentOffset, setComponentOffset] = useState(0);
+  const [componentRefresh, setComponentRefresh] = useState("");
   const [selected,setSelected]=useState(spec.nodes[0]?.id??"");
   const [view, setView] = useState<"rules" | "graph" | "python">("rules");
   const [pythonOpened, setPythonOpened] = useState(false);
-  const [operation,setOperation]=useState("sma");
+  const [operation,setOperation]=useState("sma@1");
   const [status,setStatus]=useState("");
   const [published, setPublished] = useState("");
   const [saving, setSaving] = useState(false);
@@ -76,20 +84,56 @@ export function StrategyEditor(){
     return () => { active = false; };
   }, []);
   useEffect(()=>{let active=true;void invoke<Component[]>("strategy_editor",{request:{op:"catalog"}})
-    .then(c=>{if(active)setCatalog(c);},()=>{if(active)setStatus("Research component catalog unavailable.");});
+    .then(c=>{if(active)setBuiltIns(c);},()=>{if(active)setStatus("Research component catalog unavailable.");});
     return ()=>{active=false;};},[]);
-  const schema=(op:string)=>catalog.find(c=>c.id===op);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let active = true;
+    void componentVersions(componentOffset).then(({ components }) => {
+      if (active) setReusable(components.map(item => item.definition));
+    }, () => {
+      if (active) setReusable([]);
+    });
+    return () => { active = false; };
+  }, [componentOffset, componentRefresh]);
+  const catalog = useMemo(() => {
+    const entries = new Map(builtIns.map(item => [componentKey(item.id, item.version), item]));
+    const pinned = Array.isArray(spec.python_components) ? spec.python_components : [];
+    for (const definition of [...reusable, ...pinned]) {
+      if (!definition || typeof definition.id !== "string" || typeof definition.version !== "number" ||
+          !definition.inputs || !definition.parameters) continue;
+      const key = componentKey(definition.id, definition.version);
+      if (!entries.has(key) || entries.get(key)?.definition) entries.set(key, { ...definition, definition });
+    }
+    return entries;
+  }, [builtIns, reusable, spec.python_components]);
+  const schema = ({ op, version }: Rule) => catalog.get(componentKey(op, version));
   const rule=spec.nodes.find(n=>n.id===selected);
-  const component=rule&&schema(rule.op);
+  const component=rule&&schema(rule);
   function change(d:Definition){generation.current++;setSpec(d);setStatus("Draft changed.");}
   function edit(id:string,field:string,value:string|number){change({...spec,nodes:spec.nodes.map(n=>n.id===id?{...n,[field]:value}:n)});}
   function add(){
-    const c=schema(operation);if(!c||spec.nodes.length>=64)return;
-    let i=1;while(spec.nodes.some(n=>n.id===operation+i))i++;
-    const n:Rule={id:operation+i,op:operation,version:c.version};
-    for(const [port,type] of Object.entries(c.inputs))n[port]=spec.nodes.find(x=>schema(x.op)?.output===type)?.id??"";
-    for(const key of Object.keys(c.parameters))n[key]=key==="period"?3:0;
-    change({...spec,nodes:[...spec.nodes,n]});setSelected(n.id);
+    const c = catalog.get(operation);
+    if (!c || spec.nodes.length >= 64) return;
+    let updated = spec;
+    if (c.definition) {
+      const declarations = Array.isArray(spec.python_components) ? spec.python_components : [];
+      if (!declarations.some(item => item.id === c.id && item.version === c.version)) {
+        if (declarations.length >= 16) {
+          setStatus("A strategy can pin up to 16 Python component versions.");
+          return;
+        }
+        updated = { ...spec, python_components: [...declarations, c.definition] };
+      }
+    }
+    const stem = c.id.slice(0, 44);
+    let i = 1;
+    while (spec.nodes.some(n => n.id === stem + i)) i++;
+    const n: Rule = { id: stem + i, op: c.id, version: c.version };
+    for (const [port, type] of Object.entries(c.inputs)) n[port] = spec.nodes.find(x => schema(x)?.output === type)?.id ?? "";
+    for (const [key, bounds] of Object.entries(c.parameters)) n[key] = bounds.default ?? (key === "period" ? 3 : 0);
+    change({ ...updated, nodes: [...spec.nodes, n] });
+    setSelected(n.id);
   }
   async function validate(){
     const token=generation.current;
@@ -134,21 +178,24 @@ export function StrategyEditor(){
   const graphNodes = useMemo<VisualNode[]>(() => spec.nodes.map((node, index) => ({
     id: node.id,
     type: "component",
-    data: {rule: node, inputs: Object.keys(catalog.find(c => c.id === node.op)?.inputs ?? {})},
+    data: {rule: node, inputs: Object.keys(catalog.get(componentKey(node.op, node.version))?.inputs ?? {})},
     position: layout[node.id]?.position ?? {x: index % 3 * 175, y: Math.floor(index / 3) * 95},
     measured: layout[node.id]?.measured,
     selected: node.id === selected,
   })), [spec.nodes, catalog, layout, selected]);
   const graphEdges = useMemo(() => spec.nodes.flatMap(node =>
-    Object.keys(catalog.find(c => c.id === node.op)?.inputs ?? {}).filter(port => node[port]).map(port => ({
+    Object.keys(catalog.get(componentKey(node.op, node.version))?.inputs ?? {}).filter(port => node[port]).map(port => ({
       id: node.id + "-" + port, source: String(node[port]), target: node.id, targetHandle: port, label: port,
     }))), [spec.nodes, catalog]);
-  const predicates=spec.nodes.filter(n=>schema(n.op)?.output==="boolean");
+  const predicates=spec.nodes.filter(n=>schema(n)?.output==="boolean");
   return <section aria-label="Strategy Studio editor">
     <Button onClick={() => setView("rules")} aria-pressed={view === "rules"}>Rules</Button>
     <Button onClick={() => setView("graph")} aria-pressed={view === "graph"}>Graph</Button>
     <Button onClick={() => { setPythonOpened(true); setView("python"); }} aria-pressed={view === "python"}>Python</Button>
-    {pythonOpened && <PythonSource hidden={view !== "python"} />}
+    {pythonOpened && <PythonSource hidden={view !== "python"} onComponentPublished={id => {
+      setComponentOffset(0);
+      setComponentRefresh(id);
+    }} />}
     {view !== "python" && <div>
     <label>Strategy ID <input value={spec.id} onChange={e=>change({...spec,id:e.target.value})}/></label>
     <Button disabled={saving} onClick={() => void save()}>Save draft</Button>
@@ -164,15 +211,26 @@ export function StrategyEditor(){
       <Background/><Controls/></ReactFlow></div>:
       <label>Rule <select value={selected} onChange={e=>setSelected(e.target.value)}>
         {spec.nodes.map(n=><option key={n.id} value={n.id}>{n.id} · {n.op}</option>)}</select></label>}
-    <label>Component <select value={operation} onChange={e=>setOperation(e.target.value)}>{catalog.map(c=>
-      <option key={c.id}>{c.id}</option>)}</select></label><Button onClick={add}>Add component</Button>
+    <label>Component <select value={operation} onChange={e=>setOperation(e.target.value)}>{Array.from(catalog, ([key, c]) =>
+      <option key={key} value={key}>{c.definition ? `${c.id} v${c.version}` : c.id}</option>)}</select></label>
+    <Button onClick={add}>Add component</Button>
+    {componentOffset > 0 && <Button onClick={() => { setOperation("sma@1"); setComponentOffset(offset => offset - 16); }}>Newer custom components</Button>}
+    {reusable.length === 16 && <Button onClick={() => { setOperation("sma@1"); setComponentOffset(offset => offset + 16); }}>Older custom components</Button>}
     {rule&&component&&<fieldset><legend>{rule.id} · {rule.op} v{rule.version}</legend>
       {Object.entries(component.inputs).map(([port,type])=><label key={port}>{port} <select value={rule[port]}
         onChange={e=>edit(rule.id,port,e.target.value)}><option value="">Choose input</option>
-        {spec.nodes.filter(n=>n.id!==rule.id&&schema(n.op)?.output===type).map(n=><option key={n.id}>{n.id}</option>)}</select></label>)}
+        {spec.nodes.filter(n=>n.id!==rule.id&&schema(n)?.output===type).map(n=><option key={n.id}>{n.id}</option>)}</select></label>)}
       {Object.entries(component.parameters).map(([key,p])=><label key={key}>{key} <input type="number" min={p.min} max={p.max} value={rule[key]}
         onChange={e=>edit(rule.id,key,Number(e.target.value))}/></label>)}
-      <Button onClick={()=>{change({...spec,nodes:spec.nodes.filter(n=>n.id!==rule.id)});setSelected(spec.nodes.find(n=>n.id!==rule.id)?.id??"");}}>Remove component</Button>
+      <Button onClick={() => {
+        const nodes = spec.nodes.filter(node => node.id !== rule.id);
+        const next = { ...spec, nodes };
+        if (component.definition && !nodes.some(node => node.op === rule.op && node.version === rule.version)) {
+          next.python_components = spec.python_components?.filter(item => item.id !== rule.op || item.version !== rule.version);
+        }
+        change(next);
+        setSelected(nodes[0]?.id ?? "");
+      }}>Remove component</Button>
     </fieldset>}
     {(["entry","exit"] as const).map(action=><label key={action}>{action} <select value={spec[action]}
       onChange={e=>change({...spec,[action]:e.target.value})}><option value="">Choose condition</option>

@@ -61,6 +61,10 @@ Strategy Studio stores the current editable draft for each editor kind in the pr
 
 Load any published revision into the editor to continue from its contents. Results can select a published strategy revision directly. The worker reopens and verifies that snapshot, and the result records both the snapshot ID and the compiler revision. Python execution still requires separate source approval.
 
+### P4-19 Published component versions
+
+A Python component version lives under one immutable component ID and version. Publication validates its declaration and the source's top-level `evaluate` entry point, then pins the source and dependency identities. Repeating the same publication reuses the existing version. Changed bytes or metadata require a new version. Structured graphs save exact component declarations and may use more than one version of a component. Replay opens the approval for each resolved source identity.
+
 ## Initial strategy templates
 
 Provide moving average crossover, RSI mean reversion, Bollinger Bands reversion, Donchian breakout and MACD momentum. Include parameters, valid data range, expected warm-up, examples and a small known-behaviour fixture. Present these as research templates.

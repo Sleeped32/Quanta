@@ -10,9 +10,9 @@ import stat
 
 from quanta_research.isolated_python import SOURCE_LIMIT
 from quanta_research.programmatic_strategy import compile_programmatic
-from quanta_research.python_components import is_sha256
+from quanta_research.python_components import MAX_VERSION, PythonComponent, is_identifier, is_sha256
 from quanta_research.source_validation import validate_source
-from quanta_research.structured_strategy import compile_strategy
+from quanta_research.structured_strategy import FIELDS, compile_strategy
 
 KINDS = ("structured", "programmatic")
 MAX_PAYLOAD_BYTES = 256 * 1024
@@ -80,6 +80,10 @@ class StrategyStore:
                     id TEXT PRIMARY KEY, kind TEXT NOT NULL, strategy_id TEXT NOT NULL,
                     compiled_revision TEXT NOT NULL, data BLOB NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS component_versions (
+                    component_id TEXT NOT NULL, version INTEGER NOT NULL,
+                    digest TEXT NOT NULL UNIQUE, data BLOB NOT NULL, PRIMARY KEY(component_id, version)
+                );
             """)
 
     def _connect(self) -> sqlite3.Connection:
@@ -110,7 +114,7 @@ class StrategyStore:
             definition = {**definition, "nodes": sorted(definition["nodes"], key=lambda node: node["id"])}
             components = definition.pop("python_components", [])
             if components:
-                definition["python_components"] = sorted(components, key=lambda component: component["id"])
+                definition["python_components"] = sorted(components, key=lambda component: (component["id"], component["version"]))
             content = {"definition": definition}
         else:
             try:
@@ -166,3 +170,60 @@ class StrategyStore:
         if row is None or sha256(row[0]).hexdigest() != key:
             raise ValueError("The published strategy revision is missing or damaged.")
         return {"id": key, **json.loads(row[0])}
+
+    def publish_component(self, declaration: object, source: object) -> dict:
+        """Publish exact source and metadata under one immutable component version."""
+        if not isinstance(declaration, dict):
+            raise ValueError("Expected a Python component manifest object.")
+        identity = validate_source(source, entry_point="evaluate")
+        if "error" in identity:
+            raise ValueError(f"Python source: {identity['error']}")
+        definition = {**declaration, **identity}
+        component = PythonComponent.parse(definition)
+        if component.id in FIELDS:
+            raise ValueError("A Python version cannot replace a built-in component.")
+        data = _canonical({"schema": 1, "definition": definition, "source": source})
+        digest = sha256(data).hexdigest()
+        with closing(self._connect()) as db, db:
+            db.execute(
+                "INSERT OR IGNORE INTO component_versions VALUES (?, ?, ?, ?)",
+                (component.id, component.version, digest, data),
+            )
+            stored = db.execute(
+                "SELECT digest, data FROM component_versions WHERE component_id = ? AND version = ?",
+                (component.id, component.version),
+            ).fetchone()
+            if stored != (digest, data):
+                raise ValueError("This component version is already published. Choose a new version.")
+        return {"id": digest, "definition": definition}
+
+    def list_components(self, offset: int = 0) -> list[dict]:
+        """Read one page of verified component declarations without returning source."""
+        if type(offset) is not int or not 0 <= offset <= 1_000_000:
+            raise ValueError("Invalid component library page.")
+        with closing(self._connect()) as db:
+            rows = db.execute("SELECT digest, data FROM component_versions ORDER BY rowid DESC LIMIT ? OFFSET ?",
+                              (PAGE_SIZE, offset))
+            return [{"id": digest, "definition": self._decode_component(digest, data)["definition"]}
+                    for digest, data in rows]
+
+    def resolve_component(self, component_id: str, version: int) -> dict:
+        """Read a published component and verify the exact source snapshot."""
+        if not is_identifier(component_id) or type(version) is not int or not 1 <= version <= MAX_VERSION:
+            raise ValueError("Invalid published component version.")
+        with closing(self._connect()) as db:
+            row = db.execute("SELECT digest, data FROM component_versions WHERE component_id = ? AND version = ?",
+                             (component_id, version)).fetchone()
+        if row is None:
+            raise ValueError("The published component version was not found.")
+        digest, data = row
+        record = self._decode_component(digest, data)
+        if (record["definition"]["id"], record["definition"]["version"]) != (component_id, version):
+            raise ValueError("The published component version is damaged.")
+        return record
+
+    @staticmethod
+    def _decode_component(digest: str, data: bytes) -> dict:
+        if not isinstance(data, bytes) or sha256(data).hexdigest() != digest:
+            raise ValueError("The published component version is damaged.")
+        return {"id": digest, **json.loads(data)}

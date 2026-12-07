@@ -7,7 +7,7 @@ export type Version = { id: string; kind: StrategyKind; strategy_id: string; com
 type VersionDocument = Version & { definition: Record<string, unknown>; source?: string };
 const pageSize = 16;
 
-async function library<T>(request: Record<string, unknown>): Promise<T> {
+export async function library<T>(request: Record<string, unknown>): Promise<T> {
   const result = await invoke<T | { error: string }>("strategy_editor", { request });
   if (result && typeof result === "object" && "error" in result) throw new Error(String(result.error));
   return result as T;

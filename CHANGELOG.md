@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-19 Component versions — 7 December 2026
+
+- Publish immutable Python component versions and use exact pinned declarations from Rules or Graph.
+
 ## P4-18 Strategy drafts and revisions — 7 December 2026
 
 - Store editable structured and Python drafts in the private library. Publish immutable validated revisions and select them in Results for pinned replay.

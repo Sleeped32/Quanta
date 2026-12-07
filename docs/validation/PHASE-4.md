@@ -95,3 +95,9 @@ Rust checks verified private file creation, atomic UTF-8 replacement, and reject
 In a disposable native profile, Studio published the structured example, saved a working draft under a different strategy ID and ran the published snapshot against eight pinned synthetic candles from Results. The result recorded the selected published revision and all eight decisions. Restart restored the independent editable draft.
 
 The store checks preserved invalid drafts across reopen while rejecting invalid publication. Reordering structured nodes reused the same published revision, and semantic edits created a separate revision. Programmatic publication preserved the exact source and code identity. Its published revision failed execution before separate approval, then settled the expected one-base-unit fill after approval in the real sandbox. The locked native Foundation gate with isolation tests enabled passed 196 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P4-19 — Component versioning
+
+In native Studio, the component picker showed two versions of the same Python component. Adding version 2 applied its parameter default and the compiler accepted the resulting graph. The saved draft contained the exact published version 2 declaration and source identity.
+
+The library tests checked create-only publication, repeat publication, conflict on changed source under the same version, reserved IDs, the required Python entry point and version discovery without source. A graph containing versions 1 and 2 kept the same revision when declarations were reordered. A real sandbox replay used each version's distinct source and settled the expected one-base-unit fill. The locked native Foundation gate with isolation tests enabled passed 199 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

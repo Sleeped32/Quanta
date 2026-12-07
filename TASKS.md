@@ -24,8 +24,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-16 | Integrate Monaco source editor | Passed. [Evidence](docs/validation/PHASE-4.md#p4-16--monaco-source-editor) |
 | P4-17 | Integrate external editor support | Passed. [Evidence](docs/validation/PHASE-4.md#p4-17--external-editor-support) |
 | P4-18 | Implement strategy drafts and versioning | Passed. [Evidence](docs/validation/PHASE-4.md#p4-18--strategy-drafts-and-versioning) |
-| P4-19 | Implement component versioning | Ready |
-| P4-20 | Implement strategy branching and lineage | Planned |
+| P4-19 | Implement component versioning | Passed. [Evidence](docs/validation/PHASE-4.md#p4-19--component-versioning) |
+| P4-20 | Implement strategy branching and lineage | Ready |
 | P4-21 | Implement optional strategy creation wizard | Planned |
 | P4-22 | Implement component metadata and contextual explanations | Planned |
 | P4-23 | Implement universal inspector foundation | Planned |

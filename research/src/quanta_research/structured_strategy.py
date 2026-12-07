@@ -86,8 +86,6 @@ def component_catalog(python_components=None):
 
 def _parse_python_node(raw: dict, component: PythonComponent) -> Node:
     name = raw["id"]
-    if type(raw.get("version")) is not int or raw["version"] != component.version:
-        raise ValueError(f"{name}: unsupported Python component version")
     if raw.keys() != {"id", "op", "version", *dict(component.inputs), *dict(component.parameters)}:
         raise ValueError(f"{name}: invalid Python component fields")
     refs = tuple(raw[port] for port, _ in component.inputs)
@@ -102,17 +100,21 @@ def _parse_python_node(raw: dict, component: PythonComponent) -> Node:
     return Node(name, component.id, refs, component=component, arguments=tuple(arguments))
 
 
-def _parse_node(raw: object, components: dict[str, PythonComponent]) -> Node:
+def _parse_node(raw: object, components: dict[tuple[str, int], PythonComponent]) -> Node:
     if not isinstance(raw, dict) or not is_identifier(raw.get("id")):
         raise ValueError("Invalid component ID")
     name = raw["id"]
     op = raw.get("op")
-    if isinstance(op, str) and op in components:
-        return _parse_python_node(raw, components[op])
-    if not isinstance(op, str) or op not in FIELDS:
+    version = raw.get("version")
+    if not isinstance(op, str):
         raise ValueError(f"{name}: unsupported component")
-    if type(raw.get("version")) is not int or raw["version"] != 1:
+    if type(version) is not int:
         raise ValueError(f"{name}: unsupported component version")
+    component = components.get((op, version))
+    if component:
+        return _parse_python_node(raw, component)
+    if op not in FIELDS or version != 1:
+        raise ValueError(f"{name}: unsupported component or version")
     fields = FIELDS[op]
     if raw.keys() != {"id", "op", "version", *fields}:
         raise ValueError(f"{name}: invalid component fields")
@@ -205,7 +207,7 @@ def compile_strategy(spec: object) -> Plan:
         "extension_sha256": None,
     }
     if components:
-        canonical["python_components"] = sorted(spec["python_components"], key=lambda item: item["id"])
+        canonical["python_components"] = sorted(spec["python_components"], key=lambda item: (item["id"], item["version"]))
     else:
         canonical.pop("python_components", None)
     revision = hashlib.sha256(
@@ -405,11 +407,11 @@ class StructuredEvaluator:
         sources = {}
         for node in plan.nodes:
             component = node.component
-            if component is None or component.id in sources:
+            if component is None or component in sources:
                 continue
             if python_worker is None:
                 raise ValueError("Python components require approved code and an isolated worker.")
-            sources[component.id] = python_worker.bind(component.source_sha256, component.dependencies_sha256)
+            sources[component] = python_worker.bind(component.source_sha256, component.dependencies_sha256)
         if sources:
             python_worker.probe()
         self.sources = sources
@@ -425,7 +427,7 @@ class StructuredEvaluator:
             return "late_observation", None
         if self.previous is None or opened != self.previous + 60000:
             self.operations = {
-                node.name: _python_operation(node, self.python_worker, self.sources[node.op])
+                node.name: _python_operation(node, self.python_worker, self.sources[node.component])
                 if node.component else _operation(node)
                 for node in self.plan.nodes if node.op not in ("close", "constant")
             }

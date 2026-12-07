@@ -119,14 +119,15 @@ class PythonComponent:
         }
 
 
-def resolve_components(raw: object, builtins: set[str]) -> dict[str, PythonComponent]:
-    """Index bounded declarations with a single pinned version per component ID."""
+def resolve_components(raw: object, builtins: set[str]) -> dict[tuple[str, int], PythonComponent]:
+    """Index bounded declarations by their stable component ID and version."""
     if not isinstance(raw, list) or len(raw) > 16:
         raise ValueError("Expected up to 16 Python component declarations.")
     components = {}
     for declaration in raw:
         component = PythonComponent.parse(declaration)
-        if component.id in builtins or component.id in components:
-            raise ValueError(f"{component.id}: duplicate or reserved component ID.")
-        components[component.id] = component
+        key = (component.id, component.version)
+        if component.id in builtins or key in components:
+            raise ValueError(f"{component.id}: duplicate or reserved component ID and version.")
+        components[key] = component
     return components

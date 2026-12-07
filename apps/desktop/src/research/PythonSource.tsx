@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
+import { ComponentVersions } from "./ComponentVersions";
 import { ExternalPython } from "./ExternalPython";
 import { libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import type { SourceDiagnostic } from "./PythonMonaco";
@@ -24,7 +25,7 @@ function readLegacySource(): string {
   catch { return starter; }
 }
 
-export function PythonSource({ hidden }: { hidden: boolean }) {
+export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean; onComponentPublished: (id: string) => void }) {
   const [source, setSource] = useState(readLegacySource);
   const [manifest, setManifest] = useState(starterManifest);
   const [saving, setSaving] = useState(false);
@@ -138,6 +139,7 @@ export function PythonSource({ hidden }: { hidden: boolean }) {
       <VersionPicker kind="programmatic" selected={version} onSelect={setVersion} refresh={published} />
       <Button disabled={!version} onClick={() => void restore()}>Load into editor</Button>
     </details>
+    <ComponentVersions source={source} edit={edit} refresh={onComponentPublished} />
     <p className="python-source__message" role="status">{status}</p>
     <Suspense fallback={<p>Loading Python editor…</p>}>
       <PythonMonaco source={source} onChange={edit} diagnostic={diagnostic} />
