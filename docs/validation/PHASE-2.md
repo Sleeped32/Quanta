@@ -105,6 +105,10 @@ The mixed six-row fixture produced four distinct valid opens, a duplicate at row
 
 Three focused Python unittest cases in test_market_normalize.py passed. Second, millisecond, microsecond and nanosecond encodings of an inclusive close all produced the same exclusive close and delayed availability. Unsorted input, identical duplicates, incomplete rows and gaps retained their quality evidence. Conflicting duplicates, a wrong venue and fractional milliseconds raised errors. The Foundation gate with --native passed 132 offline tests and native Sway checks.
 
+## P2-09 — Timeframe resampling
+
+Three focused cases in test_market_resample.py verified exact OHLCV including a 33-digit volume, shuffled-input determinism, delayed availability, partial edges, an internal gap and an incomplete source minute. In the sparse two-minute fixture only the bucket opening at 360000 ms qualified. Off-grid data, mixed providers and fractional ratios failed. The Foundation gate with --native passed 135 offline tests and native Sway checks.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

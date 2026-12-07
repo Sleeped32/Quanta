@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Market Explorer at P2-09. Normalisation preserves delayed availability and emits sorted completed candles with source quality findings. [Evidence](docs/validation/PHASE-2.md#p2-08--timestamp-and-candle-normalisation)
+**7 December 2026.** Resume Market Explorer at P2-10. UTC resampling returns fully observed OHLCV buckets and propagates the latest source availability. [Evidence](docs/validation/PHASE-2.md#p2-09--timeframe-resampling)
 
 ## Open the project
 
@@ -34,7 +34,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 ## Resume Market Explorer
 
 1. Confirm checkout health and use the [task tracker](TASKS.md#phase-2--market-explorer) to identify the next ready task.
-2. Continue with P2-09 using the [task tracker](TASKS.md).
+2. Continue with P2-10 using the [task tracker](TASKS.md).
 3. Verify the shared fixtures and Foundation regression, then record each result in [Phase 2 validation](docs/validation/PHASE-2.md). The Quanta Lab [public data and offline reopen evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) is a prototype reference for subsequent production tasks.
 
 ## Production foundation

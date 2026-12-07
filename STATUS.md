@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P2-08 passed. Normalisation preserves delayed availability and emits sorted completed candles with source quality findings. [Evidence](docs/validation/PHASE-2.md#p2-08--timestamp-and-candle-normalisation)
+**7 December 2026.** P2-09 passed. UTC resampling returns fully observed OHLCV buckets and propagates the latest source availability. [Evidence](docs/validation/PHASE-2.md#p2-09--timeframe-resampling)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 2 — Market Explorer (v0.2 Market workstation). v0.1 Foundation is complete. |
-| Next task | P2-09 is ready. [Task tracker](TASKS.md) |
-| Latest verification | Normalisation preserves delayed availability and emits sorted completed candles with source quality findings. [Evidence](docs/validation/PHASE-2.md#p2-08--timestamp-and-candle-normalisation) |
+| Next task | P2-10 is ready. [Task tracker](TASKS.md) |
+| Latest verification | UTC resampling returns fully observed OHLCV buckets and propagates the latest source availability. [Evidence](docs/validation/PHASE-2.md#p2-09--timeframe-resampling) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

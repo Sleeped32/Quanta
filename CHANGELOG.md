@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-09 Timeframe resampling — 7 December 2026
+
+- UTC resampling returns fully observed OHLCV buckets and propagates the latest source availability.
+
 ## P2-08 Timestamp and candle normalisation — 7 December 2026
 
 - Normalisation preserves delayed availability and emits sorted completed candles with source quality findings.

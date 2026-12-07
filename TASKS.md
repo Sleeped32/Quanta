@@ -16,7 +16,7 @@ Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validati
 | P2-06 | Implement rate-limit and retry handling | P2-03 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-06--binance-rate-limits-and-retries) |
 | P2-07 | Implement market data validation | P2-01 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-07--sequence-quality-validation) |
 | P2-08 | Implement timestamp and candle normalisation | P2-07 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-08--timestamp-and-candle-normalisation) |
-| P2-09 | Implement timeframe resampling | P2-08 | Ready |
+| P2-09 | Implement timeframe resampling | P2-08 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-09--timeframe-resampling) |
 | P2-10 | Implement Parquet storage | P2-08 | Ready |
 | P2-11 | Implement dataset fingerprints and versioning | P2-10 | Planned |
 | P2-12 | Implement CSV and Parquet importing | P2-11 | Planned |
