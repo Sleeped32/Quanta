@@ -79,10 +79,24 @@ Both the delegated implementation and read-only review used `opencode run --agen
 
 ## P0-14 — Development delegation
 
-**Live configured CLI, 7 December 2026, in progress.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.
+**Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.
 
 The implementation invocation `opencode run --agent build "$TASK_PROMPT"` exited `0`. It created the seven allowed source and lockfile paths, and the CLI reported exit `0` for lockfile generation and formatting. Codex independently inspected the staged paths, confirmed `git diff --cached --check` passed, and inspected the native build inputs. The app build and launch are part of P0-01.
 
 A separate read-only review used the same exact invocation and exited `0`. Comparing `git write-tree`, `git diff`, the untracked file list, HEAD and branch before and after confirmed the checkout stayed read-only. The review reported no actionable findings. The build contradicted its assessment of the draft by failing on the missing icon. `cargo +stable tree --locked --offline -e features -i tauri` also showed that the draft did not enable `custom-protocol` through defaults, contrary to the review. Both issues were addressed in Quanta's local checkout and independently verified for P0-01.
 
-Interruption, failed delegated tests, unavailable configured access, and overlapping task ownership across isolated worktrees remain unrun. The next P0-14 check is a controlled failed test and interruption in a disposable worktree, followed by diff and exit-status verification.
+P0-03 added a live provider quota failure. The controlled interruption, failed delegated test, unavailable configured access and overlapping ownership cases remain unrun. No project OpenCode job was active at handoff, and the P0-03 task was independently finished even though the implementation invocation stopped on quota. P0-14 is blocked under the [current development workflow](../DELEGATION.md).
+
+## Handoff recheck
+
+**7 December 2026.** Ran from the primary checkout at `4f42592287d4db3ba357ed3cddc41a13f8b3706b`, with existing caches. These commands exited `0`.
+
+| Check | Command | Result |
+|---|---|---|
+| Frozen frontend install | `pnpm --dir prototypes/quanta-lab install --frozen-lockfile --offline` | Lockfile current, pnpm 11.25.0 |
+| TypeScript and Vite | `pnpm --dir prototypes/quanta-lab build` | Type check passed and Vite 8.4.1 built the assets. JavaScript chunks of 667.24 and 679.48 kB exceeded the default warning threshold. |
+| Rust formatting | `cargo +stable fmt --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --check` | Passed |
+| Rust unit tests | `cargo +stable test --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --locked --offline` | 6 passed, 0 failed, 0 ignored |
+| Tauri build | `cargo +stable build --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --locked --offline` | Debug build succeeded |
+
+The handoff was documentation-only. Desktop interactions and benchmark results above come from the original task runs. The handoff check also resolved all 124 relative Markdown links and heading references across the 12 edited documents, parsed the saved chart trial JSON and passed the Git whitespace check.

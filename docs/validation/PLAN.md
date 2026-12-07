@@ -6,7 +6,7 @@
 
 ## P0-01 — Development environment
 
-Record the actual Arch/Sway session, Rust/Cargo, Node/pnpm, Python/uv, Git, Tauri system dependencies, OpenCode availability, and build/launch commands. Confirm the project root and remote-free local Git setup. **Pass** when the minimal, repeatable Tauri build launches on the user's machine with prerequisites recorded. Record a headless-only run as partial evidence.
+Record the actual Arch/Sway session, Rust/Cargo, Node/pnpm, Python/uv, Git, Tauri system dependencies, OpenCode availability, and build/launch commands. The initial check confirmed the project root and the then-required remote-free Git setup. See the [repository workflow](../../AGENTS.md) for current Git instructions. **Pass** when the minimal, repeatable Tauri build launches on the user's machine with prerequisites recorded. Record a headless-only run as partial evidence.
 
 ## P0-02 — Tauri and Wayland
 
@@ -58,7 +58,7 @@ Build a minimal conversation view with backend provider adapter. Test user-owned
 
 ## P0-14 — Development delegation
 
-Inspect OpenCode availability and CLI help. In a disposable local worktree, set a bounded `TASK_PROMPT` and invoke exactly `opencode run --agent build "$TASK_PROMPT"`. Validate implementation and read-only review, then check real diffs and run independent tests. Exercise interruption, failed tests, unavailable configured access and isolated parallel task ownership. **Pass** when at least one real scoped task and review demonstrate the workflow, with failures and guardrails recorded. Keep the user's active configuration intact.
+This investigation is blocked under the [current development workflow](../DELEGATION.md). The original criteria covered CLI discovery, implementation and read-only review in disposable worktrees, real diff inspection and independent tests. They also covered interruption, failed delegated tests, unavailable configured access and isolated parallel ownership. **Pass** requires evidence from a real scoped task and review, with failures and guardrails recorded. The [partial results](RESULTS.md#p0-14--development-delegation) preserve the executed cases.
 
 ## Measurement targets
 

@@ -1,0 +1,78 @@
+# Quanta development handoff
+
+**7 December 2026.** Quanta Lab is an Arch Linux and Sway prototype for a local-first quantitative research workstation. Phase 0 has verified the desktop shell, workspace and charts through P0-04. **Resume at P0-05 when development continues.** This handoff changes documentation and workflow only.
+
+## Open the project
+
+- Use `/home/ramzi/Documents/ChatGPT/Quanta` as the primary workspace. Its local branch is named `master`. The previous Codex workspace at `/home/ramzi/.codex/worktrees/quanta-opencode-smoke/Quanta` is a linked worktree on `phase-0/p0-04`, despite the directory name. Both share Git history and remote configuration.
+- The latest application checkpoint is `4f42592287d4db3ba357ed3cddc41a13f8b3706b` (P0-04), already verified on GitHub `main` before this handoff. Earlier checkpoints are `2132650` (documentation), `a0ebfc4` (P0-01), `6ffc175` (P0-02) and `7a29289` (P0-03). Use the handoff commit and any subsequent verified history on `origin/main` as the starting point.
+- The audit found both worktrees clean before the handoff edits, with no staged, unstaged or untracked non-ignored project changes. Keep dependencies, build artifacts, the original distribution ZIP, credentials and private research files outside Git. The local `phase-0/opencode-smoke` branch at `dd56621` retains the original P0-01 draft before its Linux icon and protocol fixes. Leave that historical branch out of integration.
+- No project OpenCode delegation was running or awaiting integration. The P0-03 implementation run ended on quota and Codex completed its task, including the read-only review findings. No delegated job needs to be resumed. P0-14 has unfinished validation cases.
+
+Start with [AGENTS.md](AGENTS.md), [the bootstrap](prompts/CODEX-BOOTSTRAP.md), [status](STATUS.md), [tasks](TASKS.md), [specification](docs/SPECIFICATION.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md) and the [validation plan](docs/validation/PLAN.md). The checkout carries the working specification. The original concept chat was truncated and the reconstructed parts are recorded in D-12.
+
+## Working agreement
+
+Codex implements, reviews and verifies directly. Do not delegate development or review to OpenCode agents. Preserve the user's OpenCode configuration. The separate opt-in in-app OpenCode Go API is future work under P0-13. [Decision D-21 and earlier workflow history](docs/DECISIONS.md)
+
+Inspect the current root, branch, worktrees, status and remote before editing. Scope work to one Phase 0 task, run independent checks, review the staged files, and commit locally. Push verified work as a fast-forward to GitHub `main` on the existing SSH remote `git@github.com:Sleeped32/Quanta.git`. Local branch names can differ. Verify the remote ref after publication.
+
+```sh
+git rev-parse --show-toplevel
+git status --short --branch
+git worktree list
+git remote -v
+git ls-remote --exit-code origin refs/heads/main
+# After confirming HEAD is the verified checkpoint and the push is a fast-forward:
+git push origin HEAD:refs/heads/main
+git ls-remote --exit-code origin refs/heads/main
+git rev-parse HEAD
+```
+
+Keep status, the task tracker, validation evidence and the changelog current. Record technical changes in the decision log. Quanta starts with historical spot cryptocurrency research using public or imported data and simulated orders. Apply the chronological availability, immutability and privacy rules in the [research engine](docs/RESEARCH-ENGINE.md) and [security](docs/SECURITY.md) documents.
+
+## Implementation map
+
+| Area | Current files and behavior |
+|---|---|
+| Desktop shell | [Tauri host](prototypes/quanta-lab/src-tauri/src/main.rs), [Cargo manifest](prototypes/quanta-lab/src-tauri/Cargo.toml), [React entry](prototypes/quanta-lab/src/App.tsx) and [main-window capability](prototypes/quanta-lab/src-tauri/capabilities/window-validation.json). Tauri embeds the Vite assets using its custom protocol. Diagnostics exercises focus, viewport, clipboard, file input, scale and explicit fullscreen requests. |
+| Docking and layout | [Workspace](prototypes/quanta-lab/src/Workspace.tsx) and [layout parser](prototypes/quanta-lab/src/layout.ts). Dockview hosts Explorer, Preview, Diagnostics and Inspector. The versioned local snapshot preserves tab order, groups and sizes, normalizes empty optional group collections and falls back to defaults on corruption or unsupported state. |
+| Native Inspector | [Frontend bridge](prototypes/quanta-lab/src/inspector.ts), [Rust state and unit tests](prototypes/quanta-lab/src-tauri/src/inspector.rs) and [Inspector capability](prototypes/quanta-lab/src-tauri/capabilities/inspector.json). The main and Inspector windows share Rust-owned revisioned selection. The dock slot remains reserved. Return, Sway close and main-window shutdown have explicit behavior. |
+| Charts | [ChartLab](prototypes/quanta-lab/src/ChartLab.tsx), [synthetic fixture and windowing](prototypes/quanta-lab/src/chartFixture.ts) and [chart styles](prototypes/quanta-lab/src/chartLab.css). Lightweight Charts 5.3.0 shows candles, EMA20, markers and volume. ECharts 6.1.0 shows canvas drawdown. Pointer movement links timestamps in both directions and Older/Newer pages the source. |
+
+## Build and test
+
+Run from the repository root. The captured target is Arch/Sway 1.12 with WebKitGTK 2.54.4, Tauri 2.13.0 and Wry 0.58.2. Use the installed `+stable` Rust toolchain explicitly. At capture it was 1.100.0 and the default was 1.88.0. The frontend uses React 19.3.1, TypeScript 5.9.3, Vite 8.4.1 and pnpm 11.25.0. Check the current host against the [environment report](docs/validation/ENVIRONMENT.md).
+
+```sh
+pnpm --dir prototypes/quanta-lab install --frozen-lockfile --offline
+pnpm --dir prototypes/quanta-lab build
+cargo +stable fmt --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --check
+cargo +stable test --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --locked --offline
+cargo +stable build --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --locked --offline
+./prototypes/quanta-lab/src-tauri/target/debug/quanta-lab
+```
+
+The offline commands require cached dependencies. With an empty cache, omit `--offline` for the initial frozen frontend install and locked Cargo build. For desktop confirmation, run the binary in the target Wayland session, check the specific process owns a visible `xdg_shell` surface with `swaymsg -t get_tree -r`, confirm WebKit loads, and close the tested window. Use a disposable profile for corrupt storage cases and a nested compositor for resize and scale experiments.
+
+## Recorded verification
+
+| Check | Actual result |
+|---|---|
+| P0-01 | Formatting and locked builds exited 0. Two native Sway launches loaded WebKitGTK and exited 0 after close. The checker rejected an immediate `/usr/bin/false` failure. The first delegated draft failed Cargo with exit 101 due to the missing Linux icon and lacked the custom protocol feature. Codex fixed both and verified the result. |
+| P0-02 | Locked frontend and Cargo builds and formatting passed. Native and nested Sway checks covered focus, keyboard and pointer, fullscreen, resize to a 356×676 CSS viewport, clipboard, 23-byte file selection and cancel, and 100%, 125% and 200% nested output scaling. The initial clipboard input method, fullscreen getter and resize-only DPR tracking exposed failures. The recorded retests passed using a temporary input device, explicit fullscreen requests and a resolution media-query listener. |
+| P0-03 | Locked builds, formatting and six Rust tests passed. Drag reorder, tab moves, splits, resize, maximise and restore passed with the Wayland virtual pointer. Restart restored the saved layout, malformed state recovered, and valid empty optional groups restored. Both native Inspector windows synchronized selection in both directions. Return and close restored the panel, and main-window close cleaned up both windows. Independent layout and snapshot checks passed. |
+| P0-04 | Both renderers, overlays and linked cursor passed in the target webview. Paging and resize passed, including paging within the million-observation fixture. A WebKit locale of `C` initially raised a chart error. Explicit locale and autoscale reset on paging were verified. All four synthetic inputs passed count, ordering and OHLC checks with 2,000 observations per plotted series. The locked build, six Rust tests and canonical Sway launch and close passed. |
+| P0-14 | The initial implementation and read-only review each exited 0. The review missed the icon and protocol requirements found by independent build and feature checks. P0-02 implementation and review exited 0. P0-03 implementation exited 1 on provider quota after writing and building, and review exited 0. Codex resolved the remaining findings. |
+| Handoff recheck | Frozen offline pnpm install, TypeScript and Vite build, Rust formatting, six Rust tests and locked offline Tauri build all exited 0. Vite warned about 667.24 and 679.48 kB JavaScript chunks. The interactive checks and benchmark figures are from the original Phase 0 runs. |
+
+See [detailed results and commands](docs/validation/RESULTS.md), [benchmark method and figures](docs/validation/BENCHMARKS.md#p0-04--chart-scale-on-sway), [raw chart trials](docs/validation/evidence/p0-04-sway.json) and [known risks](docs/validation/RISKS.md). The chart trials covered 10k, 100k, 500k and 1M source observations. At 1M the median frame interval was 17 ms, per-run p95 was 22–24 ms, fixture generation took 298 ms at median, and the packed source was 56 MB. Peak sampled application process-tree PSS reached about 616 MiB across the three trials.
+
+## Open work and limitations
+
+- **P0-05 is next.** Work in Quanta Lab from the verified checkpoint and read the [editor acceptance criteria](docs/validation/PLAN.md#p0-05--visual-editors-and-canvas) and [UI specification](docs/UI-UX.md). Validate React Flow layout, node wiring, graph serialization and linked selection. Compare simple and hundreds-of-nodes graphs. Exercise interactive research-canvas items, Monaco worker loading and Python editing, and an external editor with change events in the target webview. Record interaction and large-case costs. The plan identifies CodeMirror and a dedicated canvas as candidates if the target tests justify a fallback.
+- **P0-06 is independently ready.** Validate Python launch, missing dependencies, crash, restart and app exit, and document the delivery path. [Runtime criteria](docs/validation/PLAN.md#p0-06--python-runtime-lifecycle)
+- **P0-07 through P0-13 are pending.** The prototype has no research runtime, worker/IPC or persisted dataset stack, live public data ingestion, independently reconciled reference engine, fast-engine parity or runtime Go capability evidence yet. Follow the dependencies in [TASKS.md](TASKS.md).
+- **P0-14 is blocked under the current no-delegation workflow.** Controlled interruption, failed delegated tests, unavailable configured access and overlapping ownership across isolated worktrees remain unrun. Preserve the partial evidence and continue independent work. The [Phase 0 exit gate](docs/validation/PLAN.md#phase-0-exit-gate) stays closed until its requirements are met or the owner explicitly changes scope.
+- **Desktop limits.** One native Inspector returns to a reserved dock slot and starts docked after restart. Cross-window tab dragging and native window position restoration were outside P0-03. Physical mixed-DPI moves were outside P0-02. Nested scaling established webview behavior only.
+- **Chart limits.** P0-04 measures bounded rendering of full synthetic sources. Full-history plotting, storage-backed reads, cold desktop startup, steady-state memory and production throughput remain unmeasured.

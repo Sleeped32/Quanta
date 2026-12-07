@@ -6,7 +6,7 @@ Quanta offers optional, user-initiated assistance. The **Trading Mentor** explai
 
 Use an application backend adapter to call OpenCode Go directly. Discover available models and probe capability behavior on the installed user account. Verify endpoint family, authentication, streaming, cancellation, conversation context, limits, model discovery, and optional reasoning and structured tool capabilities in P0-13. Handle auth, rate limit, quota, unavailable models, malformed responses, offline and interrupted streams with actionable UI messages. Keep transport specifics behind the adapter and use mock tests. Consult the official [OpenCode Go documentation](https://opencode.ai/docs/console/go/) and [model list API](https://opencode.ai/docs/console/api/models).
 
-Model and reasoning controls here govern the **Quanta application** only, and appear where supported. Development delegation continues through the user-configured OpenCode Build agent and follows [the delegation protocol](DELEGATION.md). Keep runtime API credentials outside frontend storage and all Git or research exports. Never scrape a CLI credential store.
+Model and reasoning controls here govern the **Quanta application** only and appear where supported. The [development workflow](DELEGATION.md) is direct Codex execution. Keep runtime API credentials outside frontend storage and all Git or research exports. Never scrape a CLI credential store.
 
 ## Context policy and tools
 

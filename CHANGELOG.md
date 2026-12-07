@@ -1,5 +1,10 @@
 # Changelog
 
+## Development handoff — 7 December 2026
+
+- Recorded the verified P0-01 through P0-04 checkpoint, known limits, build and test evidence, and P0-05 as the next task.
+- Updated the repository workflow for direct Codex execution and publication of verified checkpoints to GitHub `main`. Paused further P0-14 delegation checks.
+
 ## Phase 0 chart validation — 7 December 2026
 
 - Added linked Lightweight Charts and ECharts views with candles, an EMA overlay, markers, volume and drawdown.

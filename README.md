@@ -2,20 +2,20 @@
 
 Quanta is a personal quantitative research workstation for Arch Linux and Sway. It brings historical cryptocurrency data, strategy authoring, reproducible simulation, optimisation, analysis and optional AI assistance into a local-first Linux desktop application.
 
-Phase 0 tests the architecture on the target machine using a single integrated prototype called **Quanta Lab**. Its Dockview workspace saves and restores the dock layout and can detach one native Inspector on Arch/Sway. See [current status](STATUS.md), [build and launch commands](docs/validation/RESULTS.md#p0-02--tauri-and-wayland) and [docking evidence](docs/validation/RESULTS.md#p0-03--dockable-workspace).
+Phase 0 tests the architecture on the target machine using a single integrated prototype called **Quanta Lab**. Its Dockview workspace saves and restores the dock layout, supports one native Inspector window and includes linked financial and analytical charts on Arch/Sway. [Current status](STATUS.md) · [Build and launch commands](HANDOFF.md#build-and-test) · [Validation results](docs/validation/RESULTS.md)
 
 ## Start in ChatGPT Desktop
 
-1. Extract the ZIP. Open the folder containing this README as the local workspace for a Codex chat in the same ChatGPT project. If that directory is already the intended Quanta folder, place the extracted contents directly in it so `AGENTS.md` is at the workspace root.
-2. Paste the launch prompt from [CODEX-BOOTSTRAP.md](prompts/CODEX-BOOTSTRAP.md), or tell Codex to read that file and begin Phase 0. The extracted files supply the project context. The original chat and ZIP upload are optional once Codex can read the files.
-3. Codex inspects the folder and tools, initialises project Git locally where appropriate, and starts `P0-01`. Git uses local commits only. Development delegation uses the user's own OpenCode configuration.
+1. Open the existing Quanta checkout as the local workspace for a fresh Codex chat.
+2. Give Codex the [launch prompt](prompts/CODEX-BOOTSTRAP.md) and have it read the [handoff](HANDOFF.md). The checkout contains the context and evidence for resuming at the current task.
+3. Codex works directly and publishes verified checkpoints to `origin/main` using the [repository workflow](AGENTS.md).
 
 ## Project documents
 
 | Document | What it covers |
 |---|---|
 | [Agent instructions](AGENTS.md) | Repository rules and verification responsibilities |
-| [Status](STATUS.md), [tasks](TASKS.md), [changelog](CHANGELOG.md) | Work state, active handoff and changes |
+| [Handoff](HANDOFF.md), [status](STATUS.md), [tasks](TASKS.md), [changelog](CHANGELOG.md) | Resume context, work state and changes |
 | [Full specification](docs/SPECIFICATION.md) | Product scope, workflows, requirements and acceptance |
 | [Architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md) | Boundaries, contracts, candidate stack and open decisions |
 | [UI and UX](docs/UI-UX.md) | Nord Research, workspaces, interactions and inspection |

@@ -1,24 +1,15 @@
 # Working on Quanta
 
-Codex owns planning, architecture, task boundaries, supervision, review, integration and verification. Start with [the bootstrap](prompts/CODEX-BOOTSTRAP.md), [status](STATUS.md), [tasks](TASKS.md) and the owning specification. Latest user instructions take priority. Reconcile conflicts between project documents in the [decision log](docs/DECISIONS.md). Preserve existing work and check project state before editing.
+Codex owns planning, architecture, implementation, review, integration and verification. Start with [the handoff](HANDOFF.md), [bootstrap](prompts/CODEX-BOOTSTRAP.md), [status](STATUS.md), [tasks](TASKS.md) and the owning specification. Latest user instructions take priority. Reconcile conflicts between project documents in the [decision log](docs/DECISIONS.md). Preserve existing work and check project state before editing.
 
-## Local Git
+## Git
 
-- Check the current working tree and repository root. Initialisation is authorised for the intended Quanta root when it has no repository and is outside any parent repository. Preserve existing work, identity and history. Escalate ambiguous layouts before creating a nested repository.
-- Use local branches, commits and worktrees as needed. Check `git remote -v` as part of setup and handoff. Keep a new Quanta repository remote-free. If a pre-existing checkout has remote configuration, preserve it and report the discrepancy. Use local operations only.
-- Creating or configuring a remote, cloning or fetching a project repository, pushing, and publishing require new user instructions. Inspect staged files for generated artifacts, credentials and unrelated changes before committing.
+- Check the repository root, working tree, branch and `git remote -v` before editing. Preserve existing work, identity and history. This project already has a Git repository and an authorised `origin` at `git@github.com:Sleeped32/Quanta.git`.
+- Use local branches, commits and worktrees as needed. Verify work, review the staged set for secrets, generated artifacts and unrelated changes, then commit locally. Push verified checkpoints to `origin/main` as fast-forwards and confirm the remote ref matches. Preserve existing remote configuration and history.
 
-## OpenCode development delegation
+## Development workflow
 
-Run each delegated task from its assigned directory using exactly this invocation.
-
-```bash
-opencode run --agent build "$TASK_PROMPT"
-```
-
-The user owns the configured provider, model and reasoning settings. Preserve the user's OpenCode configuration and use the exact invocation without additional flags, environment overrides or prompt-level model routing. Development agents use this route exclusively. In-app AI is a separate OpenCode Go API integration.
-
-Define allowed paths, tests, expected output and scope before delegation. Use isolated worktrees for concurrent changes. Review actual diffs and run independent checks before integrating. See [delegation](docs/DELEGATION.md).
+Codex implements, reviews and verifies work directly. Do not delegate development or review to OpenCode agents. Leave the user's OpenCode configuration intact. [P0-14](docs/validation/RESULTS.md#p0-14--development-delegation) is paused under this workflow. The optional [in-app OpenCode Go API integration](docs/AI-INTEGRATION.md) has its own validation task.
 
 ## Engineering rules
 
