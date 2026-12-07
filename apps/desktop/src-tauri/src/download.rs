@@ -187,15 +187,21 @@ impl Manager {
         root: &Path,
         config: &str,
         budget: ResourceBudget,
+        id: u32,
+        retry_of: Option<u32>,
     ) -> Result<(), String> {
         if !python.is_absolute() || config.len() > 65536 {
             return Err("Invalid experiment configuration.".into());
         }
+        let id = id.to_string();
+        let previous = retry_of.map(|value| value.to_string());
+        let mut arguments = vec![config, &id];
+        arguments.extend(previous.as_deref());
         self.launch(
             python,
             root,
             "quanta_research.backtest_worker",
-            &[config],
+            &arguments,
             Some(budget.validate()?),
         )
     }

@@ -29,6 +29,7 @@ fn interpreter(root: &Path) -> std::path::PathBuf {
         &script,
         r#"#!/bin/sh
 case "$7" in
+    *ignore-cancel*) while :; do sleep .02; done ;;
     *memory-fixture*)
         [ "$(ulimit -v)" = "262144" ] || exit 1
         echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -128,6 +129,22 @@ fn starts_two_fifo_workers_and_keeps_independent_terminal_records() {
         queue.recent().unwrap()[0].result_id.as_deref(),
         Some("a".repeat(64).as_str())
     );
+    assert!(queue.retry(complete).is_err());
+    let repeated = queue.retry(cancelled).unwrap();
+    eventually(|| {
+        queue.recent().unwrap().iter().any(|job| {
+            job.id == repeated
+                && job.retry_of == Some(cancelled)
+                && job.state == ExperimentState::Complete
+        })
+    });
+    assert!(
+        queue
+            .recent()
+            .unwrap()
+            .iter()
+            .any(|job| job.id == cancelled && job.state == ExperimentState::Cancelled)
+    );
 }
 
 #[test]
@@ -219,4 +236,30 @@ fn worker_budgets_limit_parallelism_address_space_and_wall_time() {
     drop(queue);
     let reopened = ExperimentQueue::start(catalog, worker, profile.path().into()).unwrap();
     assert_eq!(reopened.worker_limit().unwrap(), 1);
+}
+
+#[test]
+fn stops_a_worker_that_does_not_acknowledge_cancellation() {
+    let profile = tempfile::tempdir().unwrap();
+    let catalog = Arc::new(Catalog::open(&profile.path().join("private")).unwrap());
+    let queue = ExperimentQueue::start(catalog, interpreter(profile.path()), profile.path().into())
+        .unwrap();
+    let id = queue
+        .enqueue(r#"{"strategy":"ignore-cancel"}"#.into())
+        .unwrap();
+    eventually(|| {
+        queue
+            .recent()
+            .unwrap()
+            .iter()
+            .any(|job| job.id == id && job.state == ExperimentState::Running)
+    });
+    queue.cancel(id).unwrap();
+    eventually(|| {
+        queue.recent().unwrap().iter().any(|job| {
+            job.id == id
+                && job.state == ExperimentState::Cancelled
+                && job.failure_reason.as_deref() == Some("cancelled_after_grace")
+        })
+    });
 }

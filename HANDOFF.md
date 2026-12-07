@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-08, cancellation and checkpointing**. The experiment queue shows live per-worker progress and intermediate equity. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-07--progress-and-intermediate-results)
+**7 December 2026.** Resume Experiment Lab at **P6-09, batch backtesting**. Experiment retries preserve independent queue records and can reuse verified publication checkpoints. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-08--cancellation-and-checkpointing)
 
 ## Open the project
 
@@ -32,8 +32,8 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-08 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
-2. Keep the event-driven replay and its artifacts as the verification reference. Keep durable checkpoints separate from live progress and verify compatible replay and cancellation. Record unsupported strategies and settings explicitly.
+1. Read [P6-09 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
+2. Keep the event-driven replay and its artifacts as the verification reference. Build batch backtesting on immutable requests, verified result IDs and the existing queue. Record unsupported strategies and settings explicitly.
 3. Run `QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native` from the primary checkout and verify desktop-feature strict Clippy before publishing. [Analytics Studio closeout](docs/validation/PHASE-5.md#phase-5-exit-gate)
 
 ## Production foundation

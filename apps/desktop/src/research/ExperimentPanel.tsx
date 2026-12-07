@@ -217,7 +217,11 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       && <p role="status">{checkingEngine ? "Checking fast replay compatibility…"
         : message || queueError || currentCompatibility?.message}</p>}
     <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult}
-      onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))} />
+      onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))}
+      onRetry={id => void invoke<number>("retry_experiment", { id }).then(newId => {
+        setPendingJob(newId);
+        setMessage(`Experiment ${newId} queued.`);
+      }, error => setMessage(typeof error === "string" ? error : "Could not retry the experiment."))} />
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>openSavedResult(key)}>Open result</Button>
     <CompareExperiments current={result} onOpen={openSavedResult} />

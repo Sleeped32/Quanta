@@ -301,6 +301,18 @@ fn cancel_experiment(state: State<'_, ExperimentQueueState>, id: u32) -> Result<
 }
 
 #[tauri::command]
+fn retry_experiment(state: State<'_, ExperimentQueueState>, id: u32) -> Result<u32, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .retry(id)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 async fn experiment_result(app: tauri::AppHandle, id: String) -> Result<serde_json::Value, String> {
     read_result_projection(app, id, Vec::new()).await
 }
@@ -700,6 +712,7 @@ fn main() {
             experiment_status,
             experiment_worker_limit,
             cancel_experiment,
+            retry_experiment,
             experiment_result,
             experiment_decisions,
             experiment_trades,

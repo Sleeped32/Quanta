@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-08 Cancellation and checkpointing — 7 December 2026
+
+- Added bounded cancellation, traceable retries and checksum-verified checkpoints for completed replays awaiting publication.
+
 ## P6-07 Progress and intermediate results — 7 December 2026
 
 - Added per-worker phase, replay progress, settled fill count and intermediate marked equity in the experiment queue.

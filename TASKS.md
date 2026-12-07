@@ -13,8 +13,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-05 | Implement parallel research workers | Passed. [Evidence](docs/validation/PHASE-6.md#p6-05--parallel-research-workers) |
 | P6-06 | Implement resource budgets and concurrency limits | Passed. [Evidence](docs/validation/PHASE-6.md#p6-06--resource-budgets-and-concurrency-limits) |
 | P6-07 | Implement progress and intermediate results | Passed. [Evidence](docs/validation/PHASE-6.md#p6-07--progress-and-intermediate-results) |
-| P6-08 | Implement cancellation and checkpointing | Ready |
-| P6-09 | Implement batch backtesting | Planned |
+| P6-08 | Implement cancellation and checkpointing | Passed. [Evidence](docs/validation/PHASE-6.md#p6-08--cancellation-and-checkpointing) |
+| P6-09 | Implement batch backtesting | Ready |
 | P6-10 | Implement parameter constraints and search spaces | Planned |
 | P6-11 | Implement exhaustive grid search | Planned |
 | P6-12 | Implement random search | Planned |

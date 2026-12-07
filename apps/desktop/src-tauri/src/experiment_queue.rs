@@ -4,7 +4,7 @@ use crate::{
     catalog::{Catalog, lock_private_file},
     download::{ExperimentProgress, Manager, ResourceBudget, Status},
 };
-use rusqlite::{OptionalExtension, TransactionBehavior, params, types::Type};
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params, types::Type};
 use serde::Serialize;
 use std::{
     error::Error,
@@ -22,6 +22,7 @@ use std::{
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 const MAX_PENDING: i64 = 16;
 const WORKER_SLOTS: usize = 2;
+const CANCEL_GRACE: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -68,6 +69,8 @@ pub struct ExperimentJob {
     pub wall_seconds: u32,
     pub address_space_mib: u32,
     pub progress: Option<ExperimentProgress>,
+    pub retry_of: Option<u32>,
+    pub checkpoint_available: bool,
 }
 
 pub struct ExperimentQueue {
@@ -82,6 +85,14 @@ struct Active {
     worker: Manager,
     failure_reason: Option<&'static str>,
     deadline: Instant,
+    cancel_deadline: Option<Instant>,
+}
+
+struct Claimed {
+    id: u32,
+    config: String,
+    budget: ResourceBudget,
+    retry_of: Option<u32>,
 }
 
 struct Queue {
@@ -144,14 +155,7 @@ impl ExperimentQueue {
         let queue = self.lock()?;
         let mut connection = queue.catalog.connection()?;
         let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let pending: i64 = db.query_row(
-            "SELECT count(*) FROM experiment_jobs WHERE state IN ('queued','running','cancelling')",
-            [],
-            |row| row.get(0),
-        )?;
-        if pending >= MAX_PENDING {
-            return Err(io::Error::other("The experiment queue is full.").into());
-        }
+        ensure_capacity(&db)?;
         db.execute(
             "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib) VALUES (?1, 'queued', ?2, ?3)",
             params![config, budget.wall_seconds, budget.address_space_mib],
@@ -160,6 +164,26 @@ impl ExperimentQueue {
         db.commit()?;
         self.wake();
         Ok(id)
+    }
+
+    pub fn retry(&self, id: u32) -> Result<u32> {
+        let queue = self.lock()?;
+        let mut connection = queue.catalog.connection()?;
+        let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        ensure_capacity(&db)?;
+        let copied = db.execute(
+            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, retry_of)
+             SELECT config, 'queued', wall_seconds, address_space_mib, id FROM experiment_jobs
+             WHERE id = ?1 AND state IN ('cancelled','interrupted','failed')",
+            [id],
+        )?;
+        if copied == 0 {
+            return Err(io::Error::other("That experiment cannot be retried.").into());
+        }
+        let retry_id = u32::try_from(db.last_insert_rowid())?;
+        db.commit()?;
+        self.wake();
+        Ok(retry_id)
     }
 
     pub fn worker_limit(&self) -> Result<usize> {
@@ -189,7 +213,7 @@ impl ExperimentQueue {
                 CASE WHEN json_extract(config, '$.engine') IN ('reference','fast')
                     THEN json_extract(config, '$.engine') END,
                 CASE WHEN json_extract(config, '$.strategy') IN ('close-mean','buy-hold','structured','programmatic')
-                    THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib
+                    THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib, retry_of
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
@@ -203,6 +227,13 @@ impl ExperimentQueue {
                 failure_reason: row.get(5)?,
                 wall_seconds: row.get(6)?,
                 address_space_mib: row.get(7)?,
+                retry_of: row.get(8)?,
+                checkpoint_available: queue
+                    .root
+                    .join("checkpoints")
+                    .join(id.to_string())
+                    .join("ready")
+                    .is_file(),
                 progress: queue
                     .active
                     .iter()
@@ -217,6 +248,9 @@ impl ExperimentQueue {
         let mut queue = self.lock()?;
         if let Some(active) = queue.active.iter_mut().find(|worker| worker.id == id) {
             active.worker.cancel().map_err(io::Error::other)?;
+            active
+                .cancel_deadline
+                .get_or_insert_with(|| Instant::now() + CANCEL_GRACE);
             queue.catalog.connection()?.execute(
                 "UPDATE experiment_jobs SET state = 'cancelling' WHERE id = ?1 AND state = 'running'", [id],
             )?;
@@ -262,7 +296,9 @@ impl Queue {
     fn tick(&mut self) -> Result<()> {
         let mut index = 0;
         while let Some(active) = self.active.get_mut(index) {
-            let state = if active.failure_reason.is_some() {
+            let state = if active.failure_reason == Some("cancelled_after_grace") {
+                Status::Cancelled
+            } else if active.failure_reason.is_some() {
                 Status::Failed
             } else {
                 active.worker.status().unwrap_or(Status::Failed)
@@ -272,13 +308,22 @@ impl Queue {
                 Status::Cancelled => ("cancelled", None),
                 Status::Failed | Status::Idle => ("failed", None),
                 Status::Running | Status::Cancelling => {
-                    if Instant::now() < active.deadline {
+                    let now = Instant::now();
+                    if active
+                        .cancel_deadline
+                        .is_some_and(|deadline| deadline <= now && deadline <= active.deadline)
+                    {
+                        active.worker = Manager::default();
+                        active.failure_reason = Some("cancelled_after_grace");
+                        ("cancelled", None)
+                    } else if now >= active.deadline {
+                        active.failure_reason = Some("wall_time");
+                        active.worker = Manager::default();
+                        ("failed", None)
+                    } else {
                         index += 1;
                         continue;
                     }
-                    active.failure_reason = Some("wall_time");
-                    active.worker = Manager::default();
-                    ("failed", None)
                 }
             };
             self.catalog.connection()?.execute(
@@ -288,45 +333,65 @@ impl Queue {
             self.active.remove(index);
         }
         while self.active.len() < self.worker_limit {
-            let Some((id, config, budget)) = self.claim_next()? else {
+            let Some(Claimed {
+                id,
+                config,
+                budget,
+                retry_of,
+            }) = self.claim_next()?
+            else {
                 break;
             };
             let mut worker = Manager::default();
             let launch_failed = worker
-                .backtest(&self.python, &self.root, &config, budget)
+                .backtest(&self.python, &self.root, &config, budget, id, retry_of)
                 .is_err();
             self.active.push(Active {
                 id,
                 worker,
                 failure_reason: launch_failed.then_some("worker_start"),
                 deadline: Instant::now() + Duration::from_secs(u64::from(budget.wall_seconds)),
+                cancel_deadline: None,
             });
         }
         Ok(())
     }
 
-    fn claim_next(&self) -> Result<Option<(u32, String, ResourceBudget)>> {
+    fn claim_next(&self) -> Result<Option<Claimed>> {
         Ok(self
             .catalog
             .connection()?
             .query_row(
                 "UPDATE experiment_jobs SET state = 'running', started_at = unixepoch()
              WHERE id = (SELECT id FROM experiment_jobs WHERE state = 'queued' ORDER BY id LIMIT 1)
-             RETURNING id, config, wall_seconds, address_space_mib",
+             RETURNING id, config, wall_seconds, address_space_mib, retry_of",
                 [],
                 |row| {
-                    Ok((
-                        row.get(0)?,
-                        row.get(1)?,
-                        ResourceBudget {
+                    Ok(Claimed {
+                        id: row.get(0)?,
+                        config: row.get(1)?,
+                        budget: ResourceBudget {
                             wall_seconds: row.get(2)?,
                             address_space_mib: row.get(3)?,
                         },
-                    ))
+                        retry_of: row.get(4)?,
+                    })
                 },
             )
             .optional()?)
     }
+}
+
+fn ensure_capacity(connection: &Connection) -> Result<()> {
+    let pending: i64 = connection.query_row(
+        "SELECT count(*) FROM experiment_jobs WHERE state IN ('queued','running','cancelling')",
+        [],
+        |row| row.get(0),
+    )?;
+    if pending >= MAX_PENDING {
+        return Err(io::Error::other("The experiment queue is full.").into());
+    }
+    Ok(())
 }
 
 fn interrupt_active(catalog: &Catalog) -> Result<()> {

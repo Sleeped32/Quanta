@@ -9,9 +9,11 @@ export type ExperimentJob = {
   engine: "reference" | "fast" | null;
   strategy: string | null;
   resultId: string | null;
-  failureReason: "wall_time" | "worker_start" | null;
+  failureReason: "wall_time" | "worker_start" | "cancelled_after_grace" | null;
   wallSeconds: number;
   addressSpaceMib: number;
+  retryOf: number | null;
+  checkpointAvailable: boolean;
   progress: {
     phase: "preparing" | "replaying" | "analyzing" | "saving";
     total: number; processed: number; fills: number;
@@ -30,8 +32,8 @@ const strategyLabels: Record<string, string> = {
 const phaseLabels = { preparing: "Preparing inputs", replaying: "Replaying bars",
   analyzing: "Calculating analytics", saving: "Saving result" };
 
-export function ExperimentQueueDetails({ jobs, onOpen, onCancel }: {
-  jobs: ExperimentJob[]; onOpen: (id: string) => void; onCancel: (id: number) => void;
+export function ExperimentQueueDetails({ jobs, onOpen, onCancel, onRetry }: {
+  jobs: ExperimentJob[]; onOpen: (id: string) => void; onCancel: (id: number) => void; onRetry: (id: number) => void;
 }) {
   const pending = jobs.filter(job => job.state === "queued").length;
   const active = jobs.filter(job => job.state === "running" || job.state === "cancelling").length;
@@ -68,11 +70,12 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel }: {
         <thead><tr><th scope="col">Job</th><th scope="col">Strategy</th><th scope="col">Engine</th>
           <th scope="col">State</th><th scope="col">Budget</th><th scope="col">Action</th></tr></thead>
         <tbody>{jobs.map(job => <tr key={job.id}>
-          <th scope="row">{job.id}</th>
+          <th scope="row">{job.id}{job.retryOf !== null && <div>Retry of {job.retryOf}</div>}</th>
           <td>{job.strategy ? strategyLabels[job.strategy] : "Unavailable"}</td>
           <td>{job.engine === "fast" ? "Fast replay" : "Reference"}</td>
           <td>{job.failureReason === "wall_time" ? "Time limit exceeded"
             : job.failureReason === "worker_start" ? "Could not start worker" : labels[job.state]}
+            {job.checkpointAvailable && job.state !== "complete" && <div>Publication checkpoint available</div>}
             {job.progress && <div>
               <div>{phaseLabels[job.progress.phase]}</div>
               {job.progress.total > 0 && <>
@@ -90,6 +93,8 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel }: {
           </td>
           <td>{job.wallSeconds} s · {job.addressSpaceMib} MiB</td>
           <td>{job.resultId && <Button onClick={() => job.resultId && onOpen(job.resultId)}>Open result</Button>}
+            {(["interrupted", "failed", "cancelled"] as const).some(state => state === job.state) && <Button
+              aria-label={`Retry experiment ${job.id}`} onClick={() => onRetry(job.id)}>Retry</Button>}
             {(job.state === "queued" || job.state === "running") && <Button
               aria-label={`Cancel experiment ${job.id}`} onClick={() => onCancel(job.id)}>Cancel</Button>}</td>
         </tr>)}</tbody>

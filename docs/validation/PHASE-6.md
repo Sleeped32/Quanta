@@ -43,3 +43,9 @@ The locked native Foundation gate with isolation tests enabled passed 276 automa
 A 540-candle production fixture reported the preparing, replaying, analyzing and saving phases. Replay snapshots advanced at 256, 512 and 540 completed marks with the expected intermediate equity, fill count and final UTC mark. Enabling the callback preserved the complete result. A Rust integration fixture checked that two active worker snapshots were returned independently. Native Results showed 15,104 of 18,000 bars, 1,000 USDT of intermediate equity and zero settled fills during a real replay. The job then opened its completed artifact.
 
 The locked native Foundation gate with isolation tests enabled passed 277 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-08 — Cancellation and checkpointing
+
+A worker test cancelled immediately before the final artifact link, retained the checksum-verified candidate, and reused it on a retry without replay. A different configuration recomputed the result. Cancellation before replay produced no checkpoint. Rust integration preserved independent retry records and reaped an experiment that ignored cancellation after the five-second grace. In native Results, job 1 was cancelled during replay. Job 2 recorded job 1 as its source, replayed the immutable inputs and completed. The published result matched the checkpoint SHA-256 and shared its local inode.
+
+The locked native Foundation gate with isolation tests enabled passed 280 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

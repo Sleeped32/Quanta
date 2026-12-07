@@ -87,6 +87,16 @@ def exact(value):
     return value
 
 
+def engine_fingerprint() -> str:
+    """Fingerprint the production replay and analytics code used by a saved result."""
+    code = sha256()
+    for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
+                 "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","market_regimes","regime_performance","profit_concentration","benchmark","fast_replay","spot_execution","spot_exits","market_data"):
+        code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
+    return code.hexdigest()
+
+
 def resolve_experiment_definition(config: Experiment, strategy_store: StrategyStore | None):
     definition = config.definition
     verified_revision = None
@@ -246,12 +256,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         risk_statistics(marks, manifest["timeframeMs"]),
         drawdowns.longest_duration_ms, distribution, trades, excursions, costs, exposure, concentration, baseline,
     ))
-    code = sha256()
-    for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
-                 "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","market_regimes","regime_performance","profit_concentration","benchmark","fast_replay","spot_execution","spot_exits","market_data"):
-        code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
-    return {"engine":"spot-fast-v1" if fast else "spot-reference-v1", "strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
+    return {"engine":"spot-fast-v1" if fast else "spot-reference-v1", "strategyRevision":strategy_revision,"engineSha256":engine_fingerprint(),"candleSha256":manifest["candleSha256"],
             "benchmark":exact(baseline.payload()),
             "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],

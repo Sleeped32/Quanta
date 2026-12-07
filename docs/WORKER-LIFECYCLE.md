@@ -50,3 +50,7 @@ The profile stores one or two worker slots. Reducing slots lets already running 
 ### Progress and intermediate results
 
 A running worker updates its private progress snapshot when it prepares input, replays bars, calculates analytics and saves the result. Replay reports processed and total candle counts every 256 marks and at the end of the run, along with settled fills, the last marked equity and its UTC timestamp. The host reads bounded snapshots separately for each active worker. The progress strip reflects the current phase and uses processed candles for replay completion. The final result continues to publish through the verified artifact store.
+
+### Cancellation and publication checkpoints
+
+A queued request cancels directly. A running experiment receives its cooperative cancellation marker. After five seconds of grace, the supervisor can kill and reap a worker that is still running. A completed replay is checkpointed and synced in its job’s private directory before the final artifact link. Cancellation before that link leaves the provisional result available for retry. A retry is a fresh FIFO request recording the original job ID. It reuses a checksum-verified publication candidate only when the engine fingerprint, configuration and pinned dataset match. A retry of interrupted earlier work begins from the immutable inputs.
