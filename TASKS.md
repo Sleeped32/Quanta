@@ -19,8 +19,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-11 | Implement visual node editor | Passed. [Evidence](docs/validation/PHASE-4.md#p4-11--visual-node-editor) |
 | P4-12 | Synchronise rule and graph representations | Passed. [Evidence](docs/validation/PHASE-4.md#p4-12--shared-rule-and-graph-definition) |
 | P4-13 | Implement custom Python component interface | Passed. [Evidence](docs/validation/PHASE-4.md#p4-13--python-component-interface) |
-| P4-14 | Implement programmatic strategy interface | Ready |
-| P4-15 | Implement approved-code execution isolation | Planned |
+| P4-14 | Implement programmatic strategy interface | Passed. [Evidence](docs/validation/PHASE-4.md#p4-14--programmatic-strategy-interface) |
+| P4-15 | Implement approved-code execution isolation | Ready |
 | P4-16 | Integrate Monaco source editor | Planned |
 | P4-17 | Integrate external editor support | Planned |
 | P4-18 | Implement strategy drafts and versioning | Planned |

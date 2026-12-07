@@ -3,6 +3,7 @@
 import json
 import sys
 
+from quanta_research.programmatic_strategy import compile_programmatic
 from quanta_research.structured_strategy import compile_strategy, component_catalog
 
 
@@ -19,6 +20,8 @@ def respond(request: object) -> object:
             return component_catalog(request["python_components"])
         if request.keys() == {"op", "definition"} and request["op"] == "validate":
             return {"revision": compile_strategy(request["definition"]).revision}
+        if request.keys() == {"op", "definition"} and request["op"] == "validate_programmatic":
+            return compile_programmatic(request["definition"]).metadata()
     except ValueError as error:
         return {"error": str(error)}
     raise ValueError("Unknown editor operation.")

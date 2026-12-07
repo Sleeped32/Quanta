@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-14 Programmatic Python strategies — 7 December 2026
+
+- Added programmatic strategy declarations with parameter discovery, pinned revisions, bounded historical candle grants and typed simulated order intents.
+
 ## P4-13 Custom Python components — 7 December 2026
 
 - Compile structured graphs with typed, versioned Python component declarations and pinned source and dependency identities.

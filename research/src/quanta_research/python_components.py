@@ -43,6 +43,17 @@ class IntegerParameter:
         return cls(raw["min"], raw["max"], raw["default"])
 
 
+def parse_parameters(raw: object) -> tuple[tuple[str, IntegerParameter], ...]:
+    """Read at most eight named integer parameter definitions."""
+    if (
+        not isinstance(raw, dict)
+        or len(raw) > 8
+        or any(not isinstance(name, str) or not PORT.fullmatch(name) for name in raw)
+    ):
+        raise ValueError("Invalid Python parameter declarations.")
+    return tuple((name, IntegerParameter.parse(value)) for name, value in sorted(raw.items()))
+
+
 @dataclass(frozen=True, slots=True)
 class PythonComponent:
     """Versioned scalar component contract resolved without loading Python code."""
@@ -85,7 +96,7 @@ class PythonComponent:
         ):
             raise ValueError(f"{name}: invalid or conflicting Python component ports and parameters.")
         try:
-            parsed_parameters = tuple((key, IntegerParameter.parse(value)) for key, value in sorted(parameters.items()))
+            parsed_parameters = parse_parameters(parameters)
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
         return cls(

@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
+from quanta_research.programmatic_strategy import compile_programmatic
 from quanta_research.replay_history import close_windows, replay_version
 from quanta_research.simulation_clock import OpenEvent
 from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
@@ -32,12 +33,14 @@ class Experiment:
             raise ValueError("Invalid pinned version.")
         if not isinstance(self.initial_cash,str) or not re.fullmatch(r"(0|[1-9][0-9]{0,31})(\.[0-9]{1,8})?",self.initial_cash):
             raise ValueError("Invalid starting quote cash.")
-        if self.strategy not in ("close-mean","buy-hold","structured"):
+        if self.strategy not in ("close-mean","buy-hold","structured","programmatic"):
             raise ValueError("Unsupported strategy.")
         if self.strategy == "structured":
             compile_strategy(self.definition)
+        elif self.strategy == "programmatic":
+            compile_programmatic(self.definition)
         elif self.definition is not None:
-            raise ValueError("Unexpected structured definition.")
+            raise ValueError("Unexpected strategy definition.")
         CloseMeanStrategy(self.period)
         ExecutionPolicy(self.fee_bps,self.slippage_bps)
         ExitPolicy(self.stop_bps,self.target_bps)
@@ -58,6 +61,8 @@ def exact(value):
 
 def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     check_cancelled()
+    if config.strategy == "programmatic":
+        raise ValueError("Programmatic strategies require approved code and an isolated worker.")
     graph = StructuredEvaluator(compile_strategy(config.definition)) if config.definition else None
     manifest,_ = catalog.resolve(config.dataset_id)
     initial = Decimal(config.initial_cash)

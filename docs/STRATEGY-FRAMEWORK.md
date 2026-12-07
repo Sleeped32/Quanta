@@ -29,6 +29,12 @@ A custom node uses the existing flat node shape. For a declaration named `above-
 
 The production compiler validates and hashes the declarations with the graph, including both code identities. The Studio bridge accepts the declarations with its catalog request and returns editor metadata. Compilation treats those identities as metadata. Custom plans require approval and isolated execution in the reference path. Batch mode supports built-ins.
 
+## P4-14 Programmatic Python strategies
+
+Use the `programmatic` experiment strategy with a schema 1 definition containing `id`, `timeframe` (`1m`), `lookback_bars` (1–512), `source_sha256`, `dependencies_sha256` and a `parameters` dictionary. The dictionary uses the same bounded integer declarations as Python components. An optional `values` dictionary overrides named defaults. The compiler hashes the complete declaration with resolved values, so an omitted default and an explicit matching value produce the same revision. The Studio bridge's `validate_programmatic` operation exposes the revision, parameter schemas and resolved values.
+
+The entry point is `on_close(context)`. The context has oldest-first `candles`, current `portfolio` and resolved `parameters`. Candles contain OHLCV as decimal strings and millisecond open, close and availability timestamps. Portfolio `cash` and `quantity` are decimal strings. The grant contains the declared number of contiguous, completed and already-available candles. The callable returns `None` or a dictionary with `side` (`buy` or `sell`) and optional positive `quantity_atoms`. Omitted quantity uses the existing simulator policy. Settlement stays on the standard long-only simulated next-open path.
+
 ## Strategy revisions and trust
 
 Drafts are editable. Publishing creates an immutable version and captures exact component versions, code hashes and dependency metadata. Cloning and branching retain lineage. Experiment inputs link to the revision and resolved parameters. A required component that is missing or revoked causes a clear reproducibility error. Migrations preserve existing revisions and publish a new representation when semantics change.

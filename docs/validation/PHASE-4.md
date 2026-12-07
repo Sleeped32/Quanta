@@ -61,3 +61,9 @@ The Studio bridge returned declared version, typed ports, parameter bounds and w
 The reference evaluator and experiment entry point rejected the custom plan before reading market data. Batch evaluation rejected it before computing columns.
 
 The locked native Foundation gate passed 177 automated tests, the native Sway smoke check and desktop-feature strict Clippy. Vite reported the existing large-chunk warning.
+
+## P4-14 — Programmatic strategy interface
+
+The Studio bridge exposed parameter bounds, defaults and the revision. Explicit defaults produced the same revision as omitted defaults. Parameter, code identity and lookback changes each changed the revision. The runtime contract returned only the latest declared window and detached it from the underlying candle records. Warm-up and gaps withheld the grant, and future history was rejected. The simulated intent decoder accepted abstention and valid long-only spot intents, and rejected unsupported sides, fields and quantities. The production experiment path rejected execution before market data access pending P4-15.
+
+The locked native Foundation gate passed 182 automated tests, the native Sway smoke check and desktop-feature strict Clippy. The Vite chunk warning persisted.
