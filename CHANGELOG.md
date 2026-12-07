@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-03 Binance public spot adapter — 7 December 2026
+
+- Added bounded BTC/USDT one-minute history reads and verified 1,000 candles against the Binance daily archive.
+
 ## P2-02 historical data provider interface — 7 December 2026
 
 - Added bounded historical spot candle reads to the Python research package. Consumers can specify when a candle must have been available and receive validated v1 metadata and candles.

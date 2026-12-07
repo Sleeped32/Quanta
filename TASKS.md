@@ -10,10 +10,10 @@ Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validati
 |---|---|---|---|
 | P2-01 | Define instrument and market data schemas | v0.1 Foundation gate met | Passed. The structural schema and three production validators matched 48 shared fixtures. [Evidence](docs/validation/PHASE-2.md#p2-01--instrument-and-market-data-contract) |
 | P2-02 | Implement data-provider interface | P2-01 | Passed. Verified bounded reads and v1 record validation with a fixture provider. [Evidence](docs/validation/PHASE-2.md#p2-02--historical-data-provider-interface) |
-| P2-03 | Implement initial cryptocurrency provider | P2-02 | Ready |
+| P2-03 | Implement initial cryptocurrency provider | P2-02 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-03--binance-public-spot-adapter) |
 | P2-04 | Implement paginated historical downloads | P2-06, P2-11 | Planned |
 | P2-05 | Implement incremental dataset updates | P2-04 | Planned |
-| P2-06 | Implement rate-limit and retry handling | P2-03 | Planned |
+| P2-06 | Implement rate-limit and retry handling | P2-03 | Ready |
 | P2-07 | Implement market data validation | P2-01 | Ready. Extend single-record validation with sequence quality checks. |
 | P2-08 | Implement timestamp and candle normalisation | P2-07 | Planned |
 | P2-09 | Implement timeframe resampling | P2-08 | Planned |

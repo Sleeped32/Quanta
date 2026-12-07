@@ -61,6 +61,26 @@ The Foundation gate (`./scripts/check-foundation.sh --native`) passed 120 offlin
 
 Run `PYTHONPATH=research/src research/.venv/bin/python -B -m unittest discover -s research/tests -p test_market_provider.py` from the repository root. [Conformance tests](../../research/tests/test_market_provider.py)
 
+## P2-03 — Binance public spot adapter
+
+**7 December 2026 · baseline `a91fbee`.** A live unauthenticated read returned 1,000 consecutive one-minute BTC/USDT candles for 1 January 2024, 00:00 through 16:39 UTC. Binance reported a current tick size of 0.01 USDT and quantity step of 0.00001 BTC. Historical trading rules and actual publication latency remain unverified.
+
+Run with `PYTHONPATH=research/src research/.venv/bin/python -B` from the repository root:
+
+```python
+from quanta_research.binance_spot import BinanceSpotProvider
+from quanta_research.market_provider import HistoryRequest, read_history
+
+result = read_history(BinanceSpotProvider(), HistoryRequest(
+    "binance", "BTCUSDT", 60_000, 1704067200000, 1704127200000, 1704127200000,
+))
+```
+
+The raw REST kline body had SHA-256 `fef27bc948fcd29b63abb8b71bba63fee150b700d74dc22dc9bb0cae93d25fa7`. The separately downloaded [Binance daily ZIP](https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2024-01-01.zip) contained 1,440 CSV rows and had SHA-256 `4ec2915e610ab4e9a4d5e86a5ada1c15bbf6b5db343cdb385681d6ac97166a4e`. All 1,000 returned opens matched the expected minute grid and archive timestamp. All exclusive closes matched archive close plus one millisecond and all five OHLCV fields matched using exact decimal comparison. The first and last closing prices were 42,298.61 and 42,778.10 USDT.
+
+The adapter clips reads to fully enclosed minutes using the request cutoff and Binance server clock. It models availability at exclusive close. Offline adapter cases cover an unaligned start, an active minute, decimal normalization and a malformed close timestamp. The current scope is BTCUSDT, one-minute candles and one page per request. P2-06 owns retries and rate limits.
+The Foundation gate (`./scripts/check-foundation.sh --native`) exited 0. All 123 offline tests passed, including the shared contract fixtures and three new adapter tests. Strict Clippy, the locked build and native Sway checks for workspace restore, Python job results and mentor continuity passed. The existing Vite chunk-size warning persisted.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).
