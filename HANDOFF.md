@@ -1,11 +1,11 @@
 # Quanta development handoff
 
-**7 December 2026.** Quanta Lab is an Arch Linux and Sway prototype for a local-first quantitative research workstation. Phase 0 has verified the desktop shell, workspace, charts, editors, the runtime lifecycle, local IPC and worker scheduling through P0-08. **Resume at P0-09 when development continues.**
+**7 December 2026.** Quanta Lab is an Arch Linux and Sway prototype for a local-first quantitative research workstation. Phase 0 has verified the desktop shell, workspace, charts, editors, runtime, local IPC, worker scheduling and the headless storage stack through P0-09. **Resume at P0-10 when development continues.**
 
 ## Open the project
 
 - Use `/home/ramzi/Documents/ChatGPT/Quanta` as the primary workspace. Its local branch is named `master`. The previous Codex workspace at `/home/ramzi/.codex/worktrees/quanta-opencode-smoke/Quanta` is a linked worktree on `phase-0/p0-04`, despite the directory name. Both share Git history and remote configuration.
-- The latest application checkpoint is the P0-08 worker lifecycle validation on `origin/main`. Earlier checkpoints are `2132650` (documentation), `a0ebfc4` (P0-01), `6ffc175` (P0-02), `7a29289` (P0-03), `4f42592` (P0-04), `f5709d8` (P0-05), `96a5bc4` (P0-06) and `4987c14` (P0-07). Use the handoff commit and any subsequent verified history on `origin/main` as the starting point.
+- The latest verified checkpoint is the P0-09 storage probe on `origin/main`. Earlier checkpoints are `2132650` (documentation), `a0ebfc4` (P0-01), `6ffc175` (P0-02), `7a29289` (P0-03), `4f42592` (P0-04), `f5709d8` (P0-05), `96a5bc4` (P0-06), `4987c14` (P0-07) and `3a7cbc8` (P0-08). Use the handoff commit and any subsequent verified history on `origin/main` as the starting point.
 - The audit found both worktrees clean before the handoff edits, with no staged, unstaged or untracked non-ignored project changes. Keep dependencies, build artifacts, the original distribution ZIP, credentials and private research files outside Git. The local `phase-0/opencode-smoke` branch at `dd56621` retains the original P0-01 draft before its Linux icon and protocol fixes. Leave that historical branch out of integration.
 - No project OpenCode delegation was running or awaiting integration. The P0-03 implementation run ended on quota and Codex completed its task, including the read-only review findings. No delegated job needs to be resumed. P0-14 has unfinished validation cases.
 
@@ -43,6 +43,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 | Python runtime | [Rust supervisor](prototypes/quanta-lab/src-tauri/src/runtime.rs), [lifecycle probe](prototypes/quanta-lab/python/lifecycle_probe.py), [uv lock](prototypes/quanta-lab/python/uv.lock) and [Diagnostics](prototypes/quanta-lab/src/RuntimeDiagnostics.tsx). Supply the provisioned interpreter in `QUANTA_LAB_PYTHON` before launch. [Development and controlled Linux delivery](docs/PYTHON-RUNTIME.md) |
 | Local IPC | [Rust host](prototypes/quanta-lab/src-tauri/src/ipc.rs), [framing](prototypes/quanta-lab/src-tauri/src/ipc/wire.rs), [Python endpoint](prototypes/quanta-lab/python/ipc_probe.py) and [Diagnostics](prototypes/quanta-lab/src/IpcDiagnostics.tsx). The compare action runs both transports. Pipes are the selected transport for the coordinator. [Contract and repeatable check](docs/LOCAL-IPC.md) |
 | Workers | [Rust client](prototypes/quanta-lab/src-tauri/src/workers.rs), [Python coordinator](prototypes/quanta-lab/python/worker_queue.py), [fixture](prototypes/quanta-lab/python/worker_fixture.py) and [Diagnostics](prototypes/quanta-lab/src/WorkerDiagnostics.tsx). The queue persists synthetic jobs and verified artifacts in Quanta Lab’s app data directory. [Worker lifecycle and repeatable checks](docs/WORKER-LIFECYCLE.md) |
+| Storage | [Catalog and artifact probe](prototypes/quanta-lab/python/storage_probe.py) and [headless verification](prototypes/quanta-lab/python/verify_storage.py). The optional `storage` dependency group supplies PyArrow and DuckDB. [Storage commands and evidence](docs/validation/RESULTS.md#p0-09--storage-and-reproducibility) |
 
 ## Build and test
 
@@ -74,6 +75,7 @@ The offline commands require cached dependencies. With an empty cache, omit `--o
 | P0-06 | Native Sway checks passed for pinned CPython startup, missing executable and dependency, wrong version, crash and manual restart, and app close with child reaping. A relocated controlled Python prefix also passed on the primary session. [Runtime evidence](docs/validation/RESULTS.md#p0-06--python-runtime-lifecycle) |
 | P0-07 | Typed requests, negotiation, progress, cancel, streamed pages and an 8 MiB artifact reference passed on pipes and a private Unix socket. Native app close reaped the active comparison child and removed its session directory. [IPC evidence](docs/validation/RESULTS.md#p0-07--local-communication) |
 | P0-08 | Two FIFO slots, independent cancellation, worker crash isolation, bounded resources and coordinator recovery passed. A resumed fixture matched the uninterrupted artifact checksum. [Worker evidence](docs/validation/RESULTS.md#p0-08--workers-and-scheduling) |
+| P0-09 | SQLite migration and separate restore, concurrent reads, three forced-stop publication cases and exact fresh-process replay passed. The headless probe used 10k and 1M synthetic candles on local ext4. [Storage evidence](docs/validation/RESULTS.md#p0-09--storage-and-reproducibility) |
 | P0-14 | The initial implementation and read-only review each exited 0. The review missed the icon and protocol requirements found by independent build and feature checks. P0-02 implementation and review exited 0. P0-03 implementation exited 1 on provider quota after writing and building, and review exited 0. Codex resolved the remaining findings. |
 | Handoff recheck | Frozen offline pnpm install, TypeScript and Vite build, Rust formatting, six Rust tests and locked offline Tauri build all exited 0. Vite warned about 667.24 and 679.48 kB JavaScript chunks. The interactive checks and benchmark figures are from the original Phase 0 runs. |
 
@@ -81,10 +83,10 @@ See [detailed results and commands](docs/validation/RESULTS.md), [benchmark meth
 
 ## Open work and limitations
 
-- **P0-09 is next.** Validate SQLite, Parquet, DuckDB and reproducibility with migrations, integrity checks and interrupted writes. [Storage criteria](docs/validation/PLAN.md#p0-09--storage-and-reproducibility)
-- **P0-10 through P0-13 remain open.** Follow the dependencies in [TASKS.md](TASKS.md) for market ingestion, engine parity and runtime Go.
+- **P0-10 is next.** Acquire and verify real public historical spot data, render it in Quanta Lab and reopen it offline. [Market ingestion criteria](docs/validation/PLAN.md#p0-10--historical-data-acquisition)
+- **P0-11 through P0-13 remain open.** Follow the dependencies in [TASKS.md](TASKS.md) for simulation, engine parity and runtime Go.
 - **P0-14 is blocked under the current no-delegation workflow.** Controlled interruption, failed delegated tests, unavailable configured access and overlapping ownership across isolated worktrees remain unrun. Preserve the partial evidence and continue independent work. The [Phase 0 exit gate](docs/validation/PLAN.md#phase-0-exit-gate) stays closed until its requirements are met or the owner explicitly changes scope.
-- **Runtime and worker limits.** The worker queue uses a synthetic fixture and a bounded JSON ledger. Production packaging, catalog migrations, user-code isolation and storage-backed workloads need later verification.
+- **Runtime, worker and storage limits.** The worker queue uses a synthetic fixture and a bounded JSON ledger. The separate storage probe covers forced Linux process termination. Catalog integration with the worker queue, physical power-loss behavior, production packaging and user-code isolation need later verification.
 - **Editor limits.** The canvas layout and Python scratchpad are session-only. Graph JSON is a prototype view snapshot. Python parsing, language-server services and execution are outside P0-05. The external editor uses one disposable file at a time.
 - **Desktop limits.** One native Inspector returns to a reserved dock slot and starts docked after restart. Cross-window tab dragging and native window position restoration were outside P0-03. Physical mixed-DPI moves were outside P0-02. Nested scaling established webview behavior only.
 - **Chart limits.** P0-04 measures bounded rendering of full synthetic sources. Full-history plotting, storage-backed reads, cold desktop startup, steady-state memory and production throughput remain unmeasured.

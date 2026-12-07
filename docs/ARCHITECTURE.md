@@ -9,7 +9,7 @@
 | Docking and editors | Dockview, React Flow, Monaco; native Tauri windows for detached panels if required |
 | Charts | Lightweight Charts for financial time series, ECharts for analytical views |
 | Research runtime | Managed Python with uv for development, isolated process workers, vectorised numerical routines and Optuna in the later optimisation phase |
-| Storage | SQLite for durable metadata, Parquet for market series and large immutable artifacts, DuckDB for analytical reads |
+| Storage | SQLite for durable metadata, Parquet for market series and large immutable artifacts, DuckDB for analytical reads. [P0-09 evidence](validation/RESULTS.md#p0-09--storage-and-reproducibility) |
 | Communication | Tauri frontend-to-host IPC and framed subprocess streams for host-to-core. [P0-07 contract and comparison](LOCAL-IPC.md) |
 | AI | Direct OpenCode Go API via a private backend adapter |
 | Tooling | Cargo, Node and pnpm, Python and uv, language lockfiles once verified |
@@ -24,8 +24,9 @@ flowchart LR
     CORE --> DB["SQLite catalog and job state"]
     WORKER --> STAGE["Staged Parquet artifacts"]
     CORE --> STAGE
+    STAGE --> STORE["Published Parquet artifacts"]
     CORE --> QUERY["DuckDB analytical reads"]
-    QUERY --> STAGE
+    QUERY --> STORE
     CORE --> PUBLIC["Public market data adapters"]
     HOST --> AI["Private OpenCode Go adapter"]
 ```
@@ -45,6 +46,8 @@ Use a versioned envelope for request, reply, error, event and cancellation messa
 Keep window queries and progress messages small. Price series and large traces flow through bounded ranges, paginated summaries or validated file references. Resolve opaque artifact IDs under app-managed roots. Define shutdown and recovery behavior for interrupted requests. Test queue states `queued`, `running`, `succeeded`, `failed`, `cancelled` and `interrupted`, with idempotent cancellation and a single final state.
 
 Publish completed artifacts by staging in app-controlled storage, validating and hashing them, then atomically renaming within the same filesystem before committing their catalog references in SQLite. Entries become complete only once all referenced artifacts are available. On startup, reconcile interrupted jobs, leftover staging files and orphaned final files. Protect inputs referenced by retained experiments. Migration and backup checks include catalog references, content checksums and import schema versions.
+
+The P0-09 probe validates this publication order with a single SQLite writer, transactional migrations, content-addressed Parquet artifacts and snapshot reads. It reopens the catalog after forced writer termination and recomputes a stored summary from the persisted input and cutoff. See D-26 in the [decision log](DECISIONS.md).
 
 ## Working layout
 

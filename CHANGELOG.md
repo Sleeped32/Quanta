@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 storage and reproducibility — 7 December 2026
+
+- Added a headless Quanta Lab probe for SQLite catalog migrations, immutable Parquet and DuckDB reads.
+- Verified concurrent reads, separate-directory restore and recovery from process kills before and after publication.
+- Reopened and replayed synthetic inputs and results by identity at 10,000 and 1,000,000 candles.
+
 ## Phase 0 worker lifecycle — 7 December 2026
 
 - Added a two-slot FIFO worker queue over framed Python subprocess streams.

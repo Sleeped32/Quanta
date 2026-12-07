@@ -156,7 +156,33 @@ One initial full Rust run reported `RuntimeUnavailable` in the existing P0-06 re
 
 The final locked builds, Ruff, Rust formatting, strict Clippy, four graph tests, nineteen default Rust tests and three separately invoked Python-backed contract tests all passed. The P0-07 pipe and socket comparison was rerun after sharing the framing codec. [Sanitised observations](evidence/p0-08-arch.json)
 
-The fixture uses a small JSON ledger, an owner-only store and a fixed 16-step workload. It verifies process interruption and local recovery. P0-09 owns migrations and production storage and publication checks. Physical power-loss recovery remains untested.
+The fixture uses a small JSON ledger, an owner-only store and a fixed 16-step workload. It verifies process interruption and local recovery. The catalog and Parquet were tested separately in [P0-09](#p0-09--storage-and-reproducibility).
+
+## P0-09 — Storage and reproducibility
+
+**Passed for headless Quanta Lab, 7 December 2026.** On Arch Linux x86-64 and local ext4, the probe used CPython 3.14.10, SQLite 3.54.1, PyArrow 26.0.1 and DuckDB 1.5.6. It published one synthetic BTC/USDT minute series and an analytical result with SQLite as the catalog, Parquet as the immutable file format and DuckDB as the reader. [Raw sanitized results](evidence/p0-09-arch.json) · [Timings](BENCHMARKS.md#p0-09--storage-on-arch)
+
+| Check | Observed result |
+|---|---|
+| SQLite migrations and integrity | A real v1 catalog held a dataset. SIGKILL after the v2 table creation and before commit left v1 intact, with an `ok` integrity check and no v2 table. The next open migrated to v2 and reopened the original dataset by ID. Catalog version 3 was rejected. WAL, FULL synchronous mode and foreign-key enforcement were checked. |
+| Atomic publication and interruption | The stage is flushed, synced, decoded back and hashed. The writer renames it into the artifact directory on the same filesystem and syncs the directories before committing the SQLite references. SIGKILL during a partial stage left one pending file and zero new runs. SIGKILL after rename and before commit left one orphan and zero new runs. SIGKILL after commit left one complete, verified run and no orphan. Reopen cleaned the first two sets of residues. Retries produced one run per tested recipe and preserved the previously completed result. |
+| Concurrent reads | A read-only SQLite transaction held its earlier snapshot while a new run waited to commit. A DuckDB query of the previously published input returned the expected 9,000 eligible rows while the writer waited. A new SQLite snapshot saw both runs and a second writer was rejected. |
+| Rejection and restore | A malformed Parquet stage and an invalid candle schema were rejected with no new run. Startup rejected a same-size altered file, a missing file, a symlink and an altered manifest. A SQLite backup plus the immutable artifacts restored into a separate directory and passed a fresh-process replay. Publishing a longer input version preserved the original run and input. |
+| Analytical correctness and replay | At both 10,000 and 1,000,000 candles, Parquet readback preserved the UTC minute grid and chronological order. DuckDB checked OHLC bounds, unique timestamps and the exact availability cutoff. The result matched independent integer sums for 9,983 and 999,983 eligible rows. Across three fresh stores per size, the dataset and run IDs and both files' SHA-256 checksums matched. Each fresh process reopened the original input and result by ID before replaying the stored cutoff. |
+
+Dataset IDs hash sorted, compact UTF-8 JSON containing the schema, synthetic input description and exact Parquet SHA-256. Run IDs use the same encoding and include the dataset ID, UTC cutoff, engine source SHA-256, runtime versions and output SHA-256. A change to the recorded source, runtime or file encoding can produce a new identity. The probe establishes exact replay within the measured runtime. The fixture uses fixed-point integers and excludes observations until their candle closes.
+
+From the repository root, run the checks with a disposable store on ext4.
+
+```sh
+lab="$PWD/prototypes/quanta-lab"
+uv sync --project "$lab/python" --locked --group storage --python /usr/bin/python3.14 --no-build
+TMPDIR=/var/tmp "$lab/python/.venv/bin/python" "$lab/python/verify_storage.py"
+```
+
+The suite prints a sanitized JSON report after five passing checks and removes its disposable stores. A second run in a fresh uv environment with networking disabled matched every non-timing field in the saved report. SQLite comes from the selected interpreter or system. Use the recorded SQLite version when comparing run IDs. Once the pinned wheels are cached, add `--offline` to the locked sync. The storage dependency group is optional for the previous desktop diagnostics. The TypeScript/Vite build, four graph tests, Rust formatting, locked Tauri build and all 22 Rust tests also passed. The build still reports Vite chunk-size and module-level directive warnings.
+
+Verified scope covers Linux process interruption and a single app-owned writer. Physical power-loss, disk exhaustion, multi-writer operation, production backup policy, worker-ledger integration and rendering a live dataset through the desktop remain open.
 
 ## P0-14 — Development delegation
 

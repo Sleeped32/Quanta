@@ -56,3 +56,14 @@ The final nested Sway trial reported median echo intervals of 40.8 µs for pipes
 | Cancel until the uncooperative worker reached its reaped terminal state | 303.9–304.3 ms | ≤ 2 s |
 
 These timings include scheduler and transport overhead and are quantised by host polling. The WebKit view polls every 150 ms, and the separate Sway trial observed progress, crash isolation and recovery without measuring display latency. This workload measures lifecycle behavior at a two-slot limit. Production throughput and resource use remain unmeasured. [Raw observations](evidence/p0-08-arch.json)
+
+## P0-09 — Storage on Arch
+
+7 December 2026. Arch Linux x86-64, Intel Core i3-1125G4, local ext4, CPython 3.14.10, SQLite 3.54.1, PyArrow 26.0.1 and DuckDB 1.5.6. The headless probe ran three trials per size, each with a fresh catalog and Parquet directory. The DuckDB aggregate used one thread and a fresh in-memory connection after the file had already been read, with the host page cache left in place. No chart was rendered. [Raw measurements and checksums](evidence/p0-09-arch.json)
+
+| Input candles | Parquet bytes | Row groups | Generate median (range), ms | Publish median (range), ms | DuckDB aggregate median (range), ms | Fresh-process replay median (range), ms |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10,000 | 110,791 | 2 | 5.1 (1.7–5.9) | 20.9 (20.4–23.8) | 12.5 (11.8–12.9) | 295.8 (284.7–316.1) |
+| 1,000,000 | 10,747,358 | 123 | 129.7 (104.5–162.5) | 347.7 (345.5–357.1) | 44.9 (43.6–45.6) | 370.4 (367.7–398.6) |
+
+Publish includes compression, stage sync, full Parquet readback, SHA-256, rename, directory sync and SQLite commit. The replay timing includes CPython process startup, catalog integrity checks, reading the persisted artifacts and recomputing the result. The output Parquet contained one row and was 810 bytes at both sizes. The generated series compresses predictably. This probe did not measure cold-disk reads, process memory, CPU use, real-data compression or chart latency.

@@ -1,0 +1,165 @@
+{
+  "concurrency": {
+    "duckdb_eligible_rows_during_commit": 9000,
+    "journal": "wal",
+    "new_snapshot_count": 2,
+    "prior_snapshot_count_during_and_after_commit": 1,
+    "second_writer_rejected": true
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "duckdb": "1.5.6",
+    "pyarrow": "26.0.1",
+    "python": "3.14.10",
+    "sqlite": "3.54.1"
+  },
+  "integrity": {
+    "altered_manifest_rejected": true,
+    "invalid_schema_rejected": true,
+    "malformed_stage_rejected": true,
+    "missing_artifact_rejected": true,
+    "same_size_corruption_rejected": true,
+    "symlink_rejected": true,
+    "wal_full_sync_and_foreign_keys": true
+  },
+  "interruption": [
+    {
+      "exit": -9,
+      "orphans": 0,
+      "phase": "staging",
+      "retry": "9d6e845a704dec45842b380ece6ed778e8642d3d44f8f8de0f570abc4d089a3c",
+      "staged": 1,
+      "visible": 0
+    },
+    {
+      "exit": -9,
+      "orphans": 1,
+      "phase": "before-commit",
+      "retry": "ba73c7ccf0b9a798e7785bfb70a12365bf487e43799da85b6d58d7bad34c85d5",
+      "staged": 0,
+      "visible": 0
+    },
+    {
+      "exit": -9,
+      "orphans": 0,
+      "phase": "after-commit",
+      "retry": "318a0afd4ebea985e0a70976006aa95aa51d883dbf54b5ec26c624a0c52a9ac6",
+      "staged": 0,
+      "visible": 1
+    }
+  ],
+  "migration": {
+    "after_interruption": 1,
+    "future_version_rejected": true,
+    "interrupted_exit": -9,
+    "new_input_version_preserved_original_run": true,
+    "original_preserved": true,
+    "separate_backup_restored": true,
+    "start": 1,
+    "upgraded": 2
+  },
+  "scale_trials": [
+    {
+      "build_ms": 1.73,
+      "dataset_bytes": 110791,
+      "dataset_id": "2fbe6e07b383385f7fe1f5252d17bc8de31fdff6be5039e8b5f40a732668c323",
+      "dataset_sha256": "d1be030d248c4d29247fc87d0b0402c5b0f5b4da43f67bde93b8cd287cdc58c5",
+      "duckdb_ms": 12.93,
+      "eligible_rows": 9983,
+      "fresh_process_verify_ms": 284.66,
+      "output_bytes": 810,
+      "output_sha256": "2ccf06d458873e58a9ad71aee3e4f84e0a380b643af6991b15d5368ca71f4d18",
+      "publish_ms": 23.78,
+      "row_groups": 2,
+      "rows": 10000,
+      "run_id": "f60da45201b94d53d8f3b6dcd28ac044e167638df315472c83f365178b49313e",
+      "sum_close_ticks": 1048135136,
+      "trial": 1
+    },
+    {
+      "build_ms": 162.47,
+      "dataset_bytes": 10747358,
+      "dataset_id": "f5973dd67d4ef0f053fab0fa226c1ad0a885766a471527c6604bdb3ae75d5a68",
+      "dataset_sha256": "08d113b5482c7cec9eb11b76e1bcfa35315e3a1577d7192e2b0d78e18b99eac6",
+      "duckdb_ms": 43.61,
+      "eligible_rows": 999983,
+      "fresh_process_verify_ms": 370.4,
+      "output_bytes": 810,
+      "output_sha256": "92770cf41de7b397f49b37d47d3ad6b77f43697c69930f6ed1968467e72db904",
+      "publish_ms": 357.07,
+      "row_groups": 123,
+      "rows": 1000000,
+      "run_id": "52dc08f57266b88abccb72c1b08361289ee35534d0c61f7ccc42dadbb6804dfc",
+      "sum_close_ticks": 599981800136,
+      "trial": 1
+    },
+    {
+      "build_ms": 5.88,
+      "dataset_bytes": 110791,
+      "dataset_id": "2fbe6e07b383385f7fe1f5252d17bc8de31fdff6be5039e8b5f40a732668c323",
+      "dataset_sha256": "d1be030d248c4d29247fc87d0b0402c5b0f5b4da43f67bde93b8cd287cdc58c5",
+      "duckdb_ms": 11.82,
+      "eligible_rows": 9983,
+      "fresh_process_verify_ms": 316.13,
+      "output_bytes": 810,
+      "output_sha256": "2ccf06d458873e58a9ad71aee3e4f84e0a380b643af6991b15d5368ca71f4d18",
+      "publish_ms": 20.43,
+      "row_groups": 2,
+      "rows": 10000,
+      "run_id": "f60da45201b94d53d8f3b6dcd28ac044e167638df315472c83f365178b49313e",
+      "sum_close_ticks": 1048135136,
+      "trial": 2
+    },
+    {
+      "build_ms": 129.69,
+      "dataset_bytes": 10747358,
+      "dataset_id": "f5973dd67d4ef0f053fab0fa226c1ad0a885766a471527c6604bdb3ae75d5a68",
+      "dataset_sha256": "08d113b5482c7cec9eb11b76e1bcfa35315e3a1577d7192e2b0d78e18b99eac6",
+      "duckdb_ms": 45.6,
+      "eligible_rows": 999983,
+      "fresh_process_verify_ms": 367.72,
+      "output_bytes": 810,
+      "output_sha256": "92770cf41de7b397f49b37d47d3ad6b77f43697c69930f6ed1968467e72db904",
+      "publish_ms": 347.67,
+      "row_groups": 123,
+      "rows": 1000000,
+      "run_id": "52dc08f57266b88abccb72c1b08361289ee35534d0c61f7ccc42dadbb6804dfc",
+      "sum_close_ticks": 599981800136,
+      "trial": 2
+    },
+    {
+      "build_ms": 5.07,
+      "dataset_bytes": 110791,
+      "dataset_id": "2fbe6e07b383385f7fe1f5252d17bc8de31fdff6be5039e8b5f40a732668c323",
+      "dataset_sha256": "d1be030d248c4d29247fc87d0b0402c5b0f5b4da43f67bde93b8cd287cdc58c5",
+      "duckdb_ms": 12.47,
+      "eligible_rows": 9983,
+      "fresh_process_verify_ms": 295.76,
+      "output_bytes": 810,
+      "output_sha256": "2ccf06d458873e58a9ad71aee3e4f84e0a380b643af6991b15d5368ca71f4d18",
+      "publish_ms": 20.85,
+      "row_groups": 2,
+      "rows": 10000,
+      "run_id": "f60da45201b94d53d8f3b6dcd28ac044e167638df315472c83f365178b49313e",
+      "sum_close_ticks": 1048135136,
+      "trial": 3
+    },
+    {
+      "build_ms": 104.5,
+      "dataset_bytes": 10747358,
+      "dataset_id": "f5973dd67d4ef0f053fab0fa226c1ad0a885766a471527c6604bdb3ae75d5a68",
+      "dataset_sha256": "08d113b5482c7cec9eb11b76e1bcfa35315e3a1577d7192e2b0d78e18b99eac6",
+      "duckdb_ms": 44.9,
+      "eligible_rows": 999983,
+      "fresh_process_verify_ms": 398.63,
+      "output_bytes": 810,
+      "output_sha256": "92770cf41de7b397f49b37d47d3ad6b77f43697c69930f6ed1968467e72db904",
+      "publish_ms": 345.47,
+      "row_groups": 123,
+      "rows": 1000000,
+      "run_id": "52dc08f57266b88abccb72c1b08361289ee35534d0c61f7ccc42dadbb6804dfc",
+      "sum_close_ticks": 599981800136,
+      "trial": 3
+    }
+  ]
+}
