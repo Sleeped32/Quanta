@@ -1,7 +1,7 @@
 use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
 use quanta_desktop_host::download::ResourceBudget;
-use quanta_desktop_host::experiment_queue::{ExperimentJob, ExperimentQueue};
+use quanta_desktop_host::experiment_queue::{ExperimentBatch, ExperimentJob, ExperimentQueue};
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
 use quanta_desktop_host::ipc::JobState;
@@ -274,6 +274,23 @@ fn experiment_worker_limit(
             .map_err(|error| error.to_string())?;
     }
     queue.worker_limit().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn start_experiment_batch(
+    state: State<'_, ExperimentQueueState>,
+    config: serde_json::Value,
+    datasets: Vec<String>,
+    budget: ResourceBudget,
+) -> Result<ExperimentBatch, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .enqueue_batch(config, datasets, budget)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -708,6 +725,7 @@ fn main() {
             update_external_python,
             stop_external_python,
             start_experiment,
+            start_experiment_batch,
             experiment_compatibility,
             experiment_status,
             experiment_worker_limit,

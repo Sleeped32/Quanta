@@ -14,6 +14,8 @@ export type ExperimentJob = {
   addressSpaceMib: number;
   retryOf: number | null;
   checkpointAvailable: boolean;
+  datasetId: string | null;
+  batchId: number | null;
   progress: {
     phase: "preparing" | "replaying" | "analyzing" | "saving";
     total: number; processed: number; fills: number;
@@ -70,8 +72,10 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel, onRetry }: {
         <thead><tr><th scope="col">Job</th><th scope="col">Strategy</th><th scope="col">Engine</th>
           <th scope="col">State</th><th scope="col">Budget</th><th scope="col">Action</th></tr></thead>
         <tbody>{jobs.map(job => <tr key={job.id}>
-          <th scope="row">{job.id}{job.retryOf !== null && <div>Retry of {job.retryOf}</div>}</th>
-          <td>{job.strategy ? strategyLabels[job.strategy] : "Unavailable"}</td>
+          <th scope="row">{job.id}{job.batchId !== null && <div>Batch {job.batchId}</div>}
+            {job.retryOf !== null && <div>Retry of {job.retryOf}</div>}</th>
+          <td>{job.strategy ? strategyLabels[job.strategy] : "Unavailable"}
+            {job.datasetId && <div><code title={job.datasetId}>{job.datasetId.slice(0, 10)}</code></div>}</td>
           <td>{job.engine === "fast" ? "Fast replay" : "Reference"}</td>
           <td>{job.failureReason === "wall_time" ? "Time limit exceeded"
             : job.failureReason === "worker_start" ? "Could not start worker" : labels[job.state]}

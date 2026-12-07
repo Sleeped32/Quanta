@@ -4,6 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { BatchBacktests } from "./BatchBacktests";
 import { ExperimentQueueDetails, type ExperimentJob } from "./ExperimentQueueDetails";
 import { ReportExport } from "./ReportExport";
 import { MetricDefinitions, type MetricDefinition } from "./MetricDefinitions";
@@ -138,7 +139,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const configurationRef = useRef(configuration);
   configurationRef.current = configuration;
   const currentCompatibility = compatibility?.signature === configuration ? compatibility.result : undefined;
-  async function prepareBacktest(run: boolean) {
+  async function prepareBacktest(run: boolean, batch?: string[]) {
     setMessage("");
     setCompatibility(undefined);
     setSubmitting(true);
@@ -157,16 +158,28 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         period,fee_bps:fee,slippage_bps:slip,engine,
       };
       if (engine === "fast") {
-        const preflight = await invoke<EngineCompatibility>("experiment_compatibility", { config });
-        if (configurationRef.current !== configuration) return;
-        if (!preflight.compatible || !run) {
-          setCompatibility({ signature: configuration, result: preflight });
-          return;
+        for (const datasetId of batch ?? [id]) {
+          const preflight = await invoke<EngineCompatibility>("experiment_compatibility", {
+            config: { ...config, dataset_id: datasetId },
+          });
+          if (configurationRef.current !== configuration) return;
+          if (!preflight.compatible || !run) {
+            setCompatibility({ signature: configuration, result: batch
+              ? { ...preflight, message: `Dataset ${datasetId.slice(0, 10)} · ${preflight.message}` } : preflight });
+            return;
+          }
         }
       }
-      const jobId = await invoke<number>("start_experiment", { config, budget: {
-        wallSeconds: Number(wallSeconds), addressSpaceMib: Number(addressSpaceMib),
-      } });
+      const budget = { wallSeconds: Number(wallSeconds), addressSpaceMib: Number(addressSpaceMib) };
+      if (batch) {
+        const response = await invoke<{ id: number; jobIds: number[] }>("start_experiment_batch", {
+          config, datasets: batch, budget,
+        });
+        setPendingJob(undefined);
+        setMessage(`Batch ${response.id} queued · ${response.jobIds.length} backtests.`);
+        return;
+      }
+      const jobId = await invoke<number>("start_experiment", { config, budget });
       setPendingJob(jobId);
       setMessage(`Experiment ${jobId} queued.`);
     } catch (error) {
@@ -216,6 +229,8 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     {(checkingEngine || message || queueError || currentCompatibility)
       && <p role="status">{checkingEngine ? "Checking fast replay compatibility…"
         : message || queueError || currentCompatibility?.message}</p>}
+    <BatchBacktests datasets={datasets} disabled={submitting || (strategy === "published" && !version)}
+      onRun={batch => void prepareBacktest(true, batch)} />
     <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult}
       onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))}
       onRetry={id => void invoke<number>("retry_experiment", { id }).then(newId => {

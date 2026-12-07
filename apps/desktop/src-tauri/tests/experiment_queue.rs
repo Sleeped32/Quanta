@@ -160,6 +160,16 @@ fn keeps_waiting_jobs_on_shutdown_and_enforces_the_queue_bound() {
         .map(|_| queue.enqueue(config.clone()).unwrap())
         .collect();
     assert!(queue.enqueue(config).is_err());
+    assert!(
+        queue
+            .enqueue_batch(
+                json!({"strategy": "close-mean"}),
+                vec!["a".repeat(64), "b".repeat(64)],
+                Default::default()
+            )
+            .is_err()
+    );
+    assert_eq!(queue.recent().unwrap().len(), ids.len());
     eventually(|| {
         queue
             .recent()
@@ -261,5 +271,57 @@ fn stops_a_worker_that_does_not_acknowledge_cancellation() {
                 && job.state == ExperimentState::Cancelled
                 && job.failure_reason.as_deref() == Some("cancelled_after_grace")
         })
+    });
+}
+
+#[test]
+fn batch_admission_is_atomic_and_keeps_dataset_order_and_results() {
+    let profile = tempfile::tempdir().unwrap();
+    let catalog = Arc::new(Catalog::open(&profile.path().join("private")).unwrap());
+    let queue = ExperimentQueue::start(
+        Arc::clone(&catalog),
+        interpreter(profile.path()),
+        profile.path().into(),
+    )
+    .unwrap();
+    let config = json!({"strategy":"buy-hold","engine":"reference","initial_cash":"100"});
+    let first = "a".repeat(64);
+    let second = "b".repeat(64);
+    assert!(
+        queue
+            .enqueue_batch(
+                config.clone(),
+                vec![first.clone(), "invalid".into()],
+                Default::default()
+            )
+            .is_err()
+    );
+    assert!(
+        queue
+            .enqueue_batch(
+                config.clone(),
+                vec![first.clone(), first.clone()],
+                Default::default()
+            )
+            .is_err()
+    );
+    assert!(queue.recent().unwrap().is_empty());
+
+    let batch = queue
+        .enqueue_batch(config, vec![first, second], Default::default())
+        .unwrap();
+    assert_eq!(batch.job_ids.len(), 2);
+    let jobs = queue.recent().unwrap();
+    assert_eq!(jobs[0].batch_id, Some(batch.id));
+    assert_eq!(jobs[1].batch_id, Some(batch.id));
+    assert_eq!(jobs[0].dataset_id.as_deref(), Some("b".repeat(64).as_str()));
+    assert_eq!(jobs[1].dataset_id.as_deref(), Some("a".repeat(64).as_str()));
+    fs::write(profile.path().join("release"), []).unwrap();
+    eventually(|| {
+        queue
+            .recent()
+            .unwrap()
+            .iter()
+            .all(|job| job.state == ExperimentState::Complete)
     });
 }

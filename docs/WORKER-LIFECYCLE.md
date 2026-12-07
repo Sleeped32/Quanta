@@ -54,3 +54,7 @@ A running worker updates its private progress snapshot when it prepares input, r
 ### Cancellation and publication checkpoints
 
 A queued request cancels directly. A running experiment receives its cooperative cancellation marker. After five seconds of grace, the supervisor can kill and reap a worker that is still running. A completed replay is checkpointed and synced in its job’s private directory before the final artifact link. Cancellation before that link leaves the provisional result available for retry. A retry is a fresh FIFO request recording the original job ID. It reuses a checksum-verified publication candidate only when the engine fingerprint, configuration and pinned dataset match. A retry of interrupted earlier work begins from the immutable inputs.
+
+### Batch backtesting
+
+Select two to sixteen pinned dataset versions in Results to reuse the current strategy, settlement settings, engine and worker budget. The queue validates distinct dataset IDs and checks available capacity before committing the batch and its individual requests in one transaction. A fast batch checks each dataset before submitting any jobs. Each request is dispatched in the recorded dataset order, and results, cancellation and retries remain individually traceable under the batch ID.

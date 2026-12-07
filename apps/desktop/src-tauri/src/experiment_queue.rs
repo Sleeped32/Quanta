@@ -7,6 +7,7 @@ use crate::{
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params, types::Type};
 use serde::Serialize;
 use std::{
+    collections::HashSet,
     error::Error,
     fs::File,
     io,
@@ -71,6 +72,15 @@ pub struct ExperimentJob {
     pub progress: Option<ExperimentProgress>,
     pub retry_of: Option<u32>,
     pub checkpoint_available: bool,
+    pub dataset_id: Option<String>,
+    pub batch_id: Option<u32>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExperimentBatch {
+    pub id: u32,
+    pub job_ids: Vec<u32>,
 }
 
 pub struct ExperimentQueue {
@@ -155,7 +165,7 @@ impl ExperimentQueue {
         let queue = self.lock()?;
         let mut connection = queue.catalog.connection()?;
         let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        ensure_capacity(&db)?;
+        ensure_capacity(&db, 1)?;
         db.execute(
             "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib) VALUES (?1, 'queued', ?2, ?3)",
             params![config, budget.wall_seconds, budget.address_space_mib],
@@ -166,14 +176,69 @@ impl ExperimentQueue {
         Ok(id)
     }
 
+    pub fn enqueue_batch(
+        &self,
+        config: serde_json::Value,
+        datasets: Vec<String>,
+        budget: ResourceBudget,
+    ) -> Result<ExperimentBatch> {
+        let budget = budget.validate().map_err(io::Error::other)?;
+        let count = i64::try_from(datasets.len())?;
+        if !(2..=MAX_PENDING).contains(&count) {
+            return Err(
+                io::Error::other("Choose between two and sixteen dataset versions.").into(),
+            );
+        }
+        let datasets: Vec<_> = datasets
+            .into_iter()
+            .map(|id| id.to_ascii_lowercase())
+            .collect();
+        let mut unique = HashSet::new();
+        if datasets
+            .iter()
+            .any(|id| !valid_id(id) || !unique.insert(id.as_str()))
+        {
+            return Err(
+                io::Error::other("Batch dataset versions must be valid and distinct.").into(),
+            );
+        }
+        let mut config = config
+            .as_object()
+            .cloned()
+            .ok_or_else(|| io::Error::other("Invalid batch configuration."))?;
+        let queue = self.lock()?;
+        let mut connection = queue.catalog.connection()?;
+        let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        ensure_capacity(&db, count)?;
+        db.execute("INSERT INTO experiment_batches DEFAULT VALUES", [])?;
+        let id = u32::try_from(db.last_insert_rowid())?;
+        let mut job_ids = Vec::new();
+        for dataset in datasets {
+            config.insert("dataset_id".into(), dataset.into());
+            let serialized = serde_json::to_string(&config)?;
+            if serialized.len() > 65536 {
+                return Err(io::Error::other("Invalid batch experiment configuration.").into());
+            }
+            db.execute(
+                "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, batch_id)
+                 VALUES (?1, 'queued', ?2, ?3, ?4)",
+                params![serialized, budget.wall_seconds, budget.address_space_mib, id],
+            )?;
+            job_ids.push(u32::try_from(db.last_insert_rowid())?);
+        }
+        db.commit()?;
+        self.wake();
+        Ok(ExperimentBatch { id, job_ids })
+    }
+
     pub fn retry(&self, id: u32) -> Result<u32> {
         let queue = self.lock()?;
         let mut connection = queue.catalog.connection()?;
         let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        ensure_capacity(&db)?;
+        ensure_capacity(&db, 1)?;
         let copied = db.execute(
-            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, retry_of)
-             SELECT config, 'queued', wall_seconds, address_space_mib, id FROM experiment_jobs
+            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, retry_of, batch_id)
+             SELECT config, 'queued', wall_seconds, address_space_mib, id, batch_id FROM experiment_jobs
              WHERE id = ?1 AND state IN ('cancelled','interrupted','failed')",
             [id],
         )?;
@@ -213,7 +278,8 @@ impl ExperimentQueue {
                 CASE WHEN json_extract(config, '$.engine') IN ('reference','fast')
                     THEN json_extract(config, '$.engine') END,
                 CASE WHEN json_extract(config, '$.strategy') IN ('close-mean','buy-hold','structured','programmatic')
-                    THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib, retry_of
+                    THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib,
+                retry_of, batch_id, CAST(json_extract(config, '$.dataset_id') AS TEXT)
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
@@ -228,6 +294,8 @@ impl ExperimentQueue {
                 wall_seconds: row.get(6)?,
                 address_space_mib: row.get(7)?,
                 retry_of: row.get(8)?,
+                batch_id: row.get(9)?,
+                dataset_id: row.get::<_, Option<String>>(10)?.filter(|id| valid_id(id)),
                 checkpoint_available: queue
                     .root
                     .join("checkpoints")
@@ -382,14 +450,22 @@ impl Queue {
     }
 }
 
-fn ensure_capacity(connection: &Connection) -> Result<()> {
+fn valid_id(id: &str) -> bool {
+    id.len() == 64 && id.bytes().all(|character| character.is_ascii_hexdigit())
+}
+
+fn ensure_capacity(connection: &Connection, count: i64) -> Result<()> {
     let pending: i64 = connection.query_row(
         "SELECT count(*) FROM experiment_jobs WHERE state IN ('queued','running','cancelling')",
         [],
         |row| row.get(0),
     )?;
-    if pending >= MAX_PENDING {
-        return Err(io::Error::other("The experiment queue is full.").into());
+    if pending + count > MAX_PENDING {
+        return Err(io::Error::other(format!(
+            "The experiment queue has room for {} requests.",
+            (MAX_PENDING - pending).max(0),
+        ))
+        .into());
     }
     Ok(())
 }

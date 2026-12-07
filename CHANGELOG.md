@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-09 Batch backtesting — 7 December 2026
+
+- Added atomic batch admission for a shared simulation configuration across two to sixteen pinned datasets.
+
 ## P6-08 Cancellation and checkpointing — 7 December 2026
 
 - Added bounded cancellation, traceable retries and checksum-verified checkpoints for completed replays awaiting publication.

@@ -49,3 +49,9 @@ The locked native Foundation gate with isolation tests enabled passed 277 automa
 A worker test cancelled immediately before the final artifact link, retained the checksum-verified candidate, and reused it on a retry without replay. A different configuration recomputed the result. Cancellation before replay produced no checkpoint. Rust integration preserved independent retry records and reaped an experiment that ignored cancellation after the five-second grace. In native Results, job 1 was cancelled during replay. Job 2 recorded job 1 as its source, replayed the immutable inputs and completed. The published result matched the checkpoint SHA-256 and shared its local inode.
 
 The locked native Foundation gate with isolation tests enabled passed 280 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-09 — Batch backtesting
+
+Queue integration tests rejected invalid and duplicate dataset IDs and an over-capacity batch without partially admitting its jobs. Successful admission preserved the dataset selection order and a shared batch ID. In native Results, selecting two pinned BTCUSDT versions queued two workers. Their catalog records held identical settings apart from dataset identity, and both completed on their respective inputs with independently verified result checksums.
+
+The locked native Foundation gate with isolation tests enabled passed 281 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
