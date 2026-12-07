@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-02 Profitability analysis — 7 December 2026
+
+- Added exact net, realized and unrealized P&L and the quote asset to newly replayed Results.
+
 ## P5-01 Metric calculation registry — 7 December 2026
 
 - Added versioned calculation definitions for final equity, fills, fees, net return and maximum drawdown.

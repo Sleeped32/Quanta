@@ -106,6 +106,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     first_strategy_signal = True
     windows = close_windows(events, program.lookback_bars if program else config.period)
     decisions, marks = [], []
+    mark = None
     peak = Fraction(initial)
     max_drawdown = Fraction(0)
     for event in events:
@@ -161,13 +162,15 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         decisions.append(dict(at_ms=event.time_ms,source_open_ms=event.candle["openTimeMs"],
                               action=intent.side if intent else "hold",reason=reason,order_id=order_id))
     account.finish(events[-1].time_ms if events else 0)
-    equity = Fraction(marks[-1]["equity"]) if marks else Fraction(initial)
+    equity = mark.equity if mark is not None else Fraction(initial)
     benchmark.finish(events[-1].time_ms if events else 0)
     baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
     metrics = calculate_metrics(MetricInputs(
         Fraction(initial), equity, len(account.fills),
         sum((fill.fee for fill in account.fills), Fraction(0)),
         max_drawdown if initial else None,
+        mark.realized if mark is not None else Fraction(0),
+        mark.unrealized if mark is not None else Fraction(0),
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
@@ -179,4 +182,5 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],
             "fills":[exact(asdict(f)) for f in account.fills], "marks":marks,
-            "metricRegistryVersion": METRIC_REGISTRY_VERSION, "metrics": exact(metrics)}
+            "metricRegistryVersion": METRIC_REGISTRY_VERSION, "quoteAsset": manifest["instrument"]["quoteAsset"],
+            "metrics": exact(metrics)}

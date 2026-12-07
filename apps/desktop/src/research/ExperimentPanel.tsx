@@ -8,8 +8,8 @@ import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
-type Result = {id:string;benchmark?:{equity:string}|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
-  final_equity:string; fees:string; net_return:[number,number]|null; max_drawdown:[number,number]|null};
+type Result = {id:string;quoteAsset?:string|null;benchmark?:{equity:string}|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
+  final_equity:string; fees:string; net_pnl?:string; realized_pnl?:string; unrealized_pnl?:string; net_return:[number,number]|null; max_drawdown:[number,number]|null};
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string}[]};
 const lastKey = "quanta.experiment.last";
 const percent = (ratio:[number,number]|null) => ratio ? (100*ratio[0]/ratio[1]).toFixed(2)+"%" : "Undefined";
@@ -117,6 +117,11 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy_revision_id ? "Revision " + result.config.strategy_revision_id.slice(0, 12)
         : result.config.strategy === "buy-hold" ? "Buy and hold"
         : result.config.strategy === "structured" ? "Structured draft" : "SMA " + result.config.period} · Starting cash {result.config.initial_cash}</p>
+      {result.metrics.net_pnl !== undefined && <p>
+        Net P&amp;L {result.metrics.net_pnl}{result.quoteAsset ? " " + result.quoteAsset : ""}
+        {result.metrics.realized_pnl !== undefined && <> · Realized {result.metrics.realized_pnl}</>}
+        {result.metrics.unrealized_pnl !== undefined && <> · Unrealized {result.metrics.unrealized_pnl}</>}
+      </p>}
       {result.benchmark && <p>Buy-and-hold final equity {result.benchmark.equity}</p>}
       <DecisionInspector key={result.id} id={result.id}
         onSelect={row => setSelectedDecision(row ? { id: result.id, row } : undefined)} />

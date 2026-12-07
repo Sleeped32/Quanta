@@ -22,7 +22,8 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual([o["status"] for o in r["orders"]],["filled","filled","cancelled"])
             self.assertEqual([f["order_id"] for f in r["fills"]],[1,2])
             self.assertEqual([m["equity"] for m in r["marks"]],["100","100","80","90"])
-            self.assertEqual(r["metrics"],dict(final_equity="90",fills=2,fees="0",net_return=(-1,10),max_drawdown=(1,5)))
+            self.assertEqual(r["metrics"],dict(final_equity="90",fills=2,fees="0",net_return=(-1,10),max_drawdown=(1,5),
+                                                net_pnl="-10", realized_pnl="-10", unrealized_pnl="0"))
 
     def test_reject_invalid_config(self):
         for fields in [dict(period=0),dict(slippage_bps=10000),dict(stop_bps=-1)]:

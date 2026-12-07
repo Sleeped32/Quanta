@@ -15,10 +15,11 @@ from test_market_quality import INSTRUMENT, candle
 
 class MetricRegistryTests(unittest.TestCase):
     def test_catalog_defines_every_exact_metric_and_detaches_metadata(self):
-        inputs = MetricInputs(Fraction(10), Fraction(23, 2), 4, Fraction(2, 25), Fraction(1, 5))
+        inputs = MetricInputs(Fraction(10), Fraction(23, 2), 4, Fraction(2, 25), Fraction(1, 5), Fraction(1), Fraction(1, 2))
         metrics = exact(calculate_metrics(inputs))
         self.assertEqual(metrics, {"final_equity": "11.5", "fills": 4, "fees": "0.08",
-                                   "net_return": (3, 20), "max_drawdown": (1, 5)})
+                                   "net_return": (3, 20), "max_drawdown": (1, 5), "net_pnl": "1.5",
+                                   "realized_pnl": "1", "unrealized_pnl": "0.5"})
         catalog = metric_catalog()
         self.assertEqual({metric["key"] for metric in catalog}, set(metrics))
         for metric in catalog:
@@ -28,7 +29,7 @@ class MetricRegistryTests(unittest.TestCase):
         self.assertEqual(metric_catalog()[0]["formula"], original)
 
     def test_zero_initial_equity_keeps_relative_metrics_undefined(self):
-        inputs = MetricInputs(Fraction(0), Fraction(0), 0, Fraction(0), None)
+        inputs = MetricInputs(Fraction(0), Fraction(0), 0, Fraction(0), None, Fraction(0), Fraction(0))
         metrics = calculate_metrics(inputs)
         self.assertIsNone(metrics["net_return"])
         self.assertIsNone(metrics["max_drawdown"])
@@ -43,6 +44,6 @@ class MetricRegistryTests(unittest.TestCase):
             result_id = run(root, root, Experiment(dataset, "10", strategy="buy-hold"))
             result = reopen_result(root / "experiments", result_id)
             projection = summary(root, result_id)
-        self.assertEqual(result["metricRegistryVersion"], 1)
-        self.assertEqual(projection["metricRegistryVersion"], 1)
+        self.assertEqual(result["metricRegistryVersion"], 2)
+        self.assertEqual(projection["metricRegistryVersion"], 2)
         self.assertEqual({metric["key"] for metric in projection["metricDefinitions"]}, set(result["metrics"]))

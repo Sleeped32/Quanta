@@ -7,3 +7,9 @@ The phase begins at P5-01. See the [research results contract](../RESEARCH-ENGIN
 The reference worker calculated all five existing result metrics through registry version 1 and persisted the version with the result. Reopening the verified result returned matching definitions. For an independent ledger with starting equity 10, final equity 11.5, four fills and fees of 0.08, the calculations preserved exact return 3/20 and drawdown 1/5. Zero starting equity kept the relative metrics unavailable.
 
 The locked native Foundation gate with isolation tests enabled passed 225 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-02 — Return and profitability analysis
+
+The six-candle reference fixture settled five fills with 1% fees and ended with an open position. An independent quote ledger expected 1.92 realized P&L, 0.97 unrealized P&L, 2.89 net P&L and 0.11 fees. The saved result matched exactly, including final equity 12.89 and return 289/1000. Native Results displayed the same P&L values in USDT. A version 1 result retained its original recorded metrics and definitions.
+
+The locked native Foundation gate with isolation tests enabled passed 227 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

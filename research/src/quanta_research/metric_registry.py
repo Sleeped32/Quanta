@@ -4,7 +4,8 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 
-METRIC_REGISTRY_VERSION = 1
+METRIC_REGISTRY_VERSION = 2
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, METRIC_REGISTRY_VERSION)
 MetricValue = Fraction | int | tuple[int, int] | None
 
 
@@ -17,6 +18,8 @@ class MetricInputs:
     fills: int
     fees: Fraction
     max_drawdown: Fraction | None
+    realized_pnl: Fraction
+    unrealized_pnl: Fraction
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +74,21 @@ METRICS = (
         "ratio", "Available close equity marks in replay order, following starting equity.",
         "Running peak equity of the selected run.", lambda data: data.max_drawdown.as_integer_ratio()
         if data.max_drawdown is not None else None, undefined_when="Starting equity is zero.",
+    ),
+    Metric(
+        "net_pnl", "Net P&L", "Final equity minus starting equity.",
+        "quote_currency", "Starting and final marked equity.", "Starting equity of the selected run.",
+        lambda data: data.final_equity - data.starting_equity,
+    ),
+    Metric(
+        "realized_pnl", "Realized P&L", "Cumulative net sale proceeds minus the allocated cost basis of sold inventory.",
+        "quote_currency", "All settled sales through the final available mark.",
+        "Cost basis includes fees on purchases. Sale proceeds are net of fees.", lambda data: data.realized_pnl,
+    ),
+    Metric(
+        "unrealized_pnl", "Unrealized P&L", "Final marked inventory value minus its remaining cost basis.",
+        "quote_currency", "Inventory valued at the final available close.",
+        "Remaining basis includes paid acquisition fees.", lambda data: data.unrealized_pnl,
     ),
 )
 
