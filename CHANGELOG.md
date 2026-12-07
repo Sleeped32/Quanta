@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 Sway interactions — 7 December 2026
+
+- Added the React and TypeScript validation screen, a pnpm lockfile and the embedded Vite build for Quanta Lab.
+- Verified focus, keyboard and pointer input, resize, fullscreen, clipboard, file selection and output scaling on Sway.
+- Added explicit native fullscreen controls and updated the WebKitGTK device pixel ratio when the display scale changes without a viewport resize.
+
 ## Phase 0 first launch — 7 December 2026
 
 - Initialised local Git and committed the documentation baseline.

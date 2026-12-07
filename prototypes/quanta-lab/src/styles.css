@@ -1,0 +1,164 @@
+:root {
+  /* Nord palette — Polar Night, Snow Storm, Frost, Aurora */
+  --polar-night-1: #2e3440;
+  --polar-night-2: #3b4252;
+  --polar-night-3: #434c5e;
+  --polar-night-4: #4c566a;
+  --snow-1: #d8dee9;
+  --snow-3: #eceff4;
+  --frost-1: #8fbcbb;
+  --frost-2: #88c0d0;
+  --aurora-red: #bf616a;
+
+  --surface: var(--polar-night-1);
+  --surface-raised: var(--polar-night-2);
+  --border: var(--polar-night-4);
+  --text: var(--snow-3);
+  --text-muted: var(--snow-1);
+  --accent: var(--frost-2);
+  --focus: var(--frost-1);
+  --danger: var(--aurora-red);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--surface);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.screen {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1rem;
+  min-height: 100%;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  color: var(--text);
+}
+
+.subtitle {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
+.panel {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.window-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.control {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  background: var(--accent);
+  color: var(--polar-night-1);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field-label {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+input {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  background: var(--polar-night-1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+input[type="file"] {
+  color: var(--text-muted);
+}
+
+input[type="file"]::file-selector-button {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  background: var(--polar-night-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 0.5rem;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.error {
+  color: var(--text);
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  margin: 0 0 0.75rem;
+  background: rgba(191, 97, 106, 0.12);
+}
+
+.state {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.state-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.state-row dt {
+  color: var(--text-muted);
+}
+
+.state-row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.file-result {
+  margin: 0;
+  word-break: break-word;
+}
