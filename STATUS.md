@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P3-01 passed. Simulation clock and events. [Evidence](docs/validation/PHASE-3.md#p3-01--simulation-clock-and-events)
+**7 December 2026.** P3-02 passed. Strategy runtime interface. [Evidence](docs/validation/PHASE-3.md#p3-02--strategy-runtime-interface)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 3 — Research Engine (v0.3 Research workstation). |
-| Next task | P3-02. [Research Engine tracker](TASKS.md#phase-3--research-engine) |
-| Latest verification | All 42 network-isolated Python tests passed. Delayed closes arrived at their availability time, same-time closes preceded opens, equal-time closes retained source order and gaps emitted no events. Duplicate, unordered and incomplete inputs failed. [Evidence](docs/validation/PHASE-3.md#p3-01--simulation-clock-and-events) |
+| Next task | P3-03. [Research Engine tracker](TASKS.md#phase-3--research-engine) |
+| Latest verification | All 44 offline research tests passed. A trusted fixture returned an exact-sized buy, an unsized sell and abstention. Future history failed before invoking the strategy. Invalid return types, zero, negative, floating-point and nonfinite quantities were rejected. [Evidence](docs/validation/PHASE-3.md#p3-02--strategy-runtime-interface) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

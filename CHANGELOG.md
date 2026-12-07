@@ -1,5 +1,9 @@
 # Changelog
 
+## P3-02 Strategy runtime interface — 7 December 2026
+
+- Provide trusted strategies with a close event, historical closes and immutable spot balances. Accept one market intent or abstention per evaluation.
+
 ## P3-01 Simulation clock and events — 7 December 2026
 
 - Model the open price at the candle open and expose the full immutable record only at its availability time. Prioritize close events before same-time open events.
