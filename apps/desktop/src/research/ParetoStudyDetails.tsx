@@ -1,6 +1,7 @@
 import { Button } from "@quanta/desktop/ui";
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
+import { OutcomePlot, formatPlotPercent, type PlotPoint } from "./OptimizationPlots";
 import type { ExperimentJob } from "./ExperimentQueueDetails";
 import "./decisionInspector.css";
 
@@ -36,6 +37,13 @@ export function ParetoStudyDetails({ jobs, onOpen }: { jobs: ExperimentJob[]; on
   const valid = Number.isInteger(batchId) && batchId > 0 && batchId <= 4294967295;
   const study = analysis?.id === batchId ? analysis : undefined;
 
+  const points = study?.trials.flatMap((trial): PlotPoint[] =>
+    trial.onFrontier === null || trial.resultId === null || trial.maxDrawdown === null || trial.netReturn === null ? [] : [{
+      x: trial.maxDrawdown, y: trial.netReturn, resultId: trial.resultId, frontier: trial.onFrontier,
+      label: `Trial ${trial.id} · return ${percent(trial.netReturn)} · drawdown ${percent(trial.maxDrawdown)} · ${trial.onFrontier ? "on frontier" : "dominated"}`,
+    }],
+  ) ?? [];
+
   async function analyze() {
     setInput(String(batchId));
     setBusy(true);
@@ -63,6 +71,8 @@ export function ParetoStudyDetails({ jobs, onOpen }: { jobs: ExperimentJob[]; on
     {study && <>
       <p role="status">Study {study.id} · {study.trials.filter(trial => trial.onFrontier === true).length} on frontier
         {" · "}{study.trials.filter(trial => trial.onFrontier !== null).length} comparable of {study.trialBudget} trials</p>
+      <OutcomePlot title="Return and drawdown frontier" xLabel="Maximum drawdown" yLabel="Net return"
+        points={points} xFormat={formatPlotPercent} xFloor={0} onOpen={onOpen} />
       <div className="decision-inspector__table">
         <table aria-label="Pareto analysis trials">
           <thead><tr>

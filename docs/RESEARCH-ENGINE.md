@@ -269,6 +269,10 @@ In Results, open **Experiment templates**, enter the source job ID and save a un
 
 Running a template creates a new experiment under the saved budget. It uses the original dataset unless **Use the current dataset** is selected. This changes the dataset identity in the new job and preserves the recorded strategy and other settings. Experiment lineage shows the template name and its original source job.
 
+### P6-27 Optimisation visualisations
+
+The Pareto view plots net return against maximum drawdown and marks frontier points. The table retains each trial when several share a plotted coordinate. Parameter sensitivity shows return in original trial order, including gaps where a trial has no comparable outcome. Its heatmap lets users choose two axes and a fixed setting for any remaining parameters. Empty cells represent combinations without saved outcomes. Plot points and populated cells open the corresponding replay.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

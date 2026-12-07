@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { Button } from "@quanta/desktop/ui";
 import { useState } from "react";
+import { OptimizationHeatmap, OutcomePlot, formatPlotPercent } from "./OptimizationPlots";
+import type { Observation } from "./optimizationPlots";
 import type { ExperimentJob } from "./ExperimentQueueDetails";
 import "./decisionInspector.css";
 
@@ -14,7 +16,10 @@ type Effect = {
   pairs: { controls: Record<string, number>; fromResult: string; toResult: string; delta: string }[];
 };
 
-type Report = { id: string; batchId: number; trialCount: number; comparedTrials: number; effects: Effect[] };
+type Report = {
+  id: string; batchId: number; trialCount: number; comparedTrials: number;
+  observations: Observation[]; effects: Effect[];
+};
 
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4, signDisplay: "exceptZero" });
 const points = (value: string) => `${number.format(Number(value) * 100)} pp`;
@@ -58,6 +63,13 @@ export function ParameterSensitivityDetails({ jobs, onOpen }: { jobs: Experiment
     {error && <p role="status">{error}</p>}
     {report && <>
       <p role="status">Search {report.batchId} · {report.comparedTrials} of {report.trialCount} original trials have comparable returns</p>
+      <OutcomePlot title="Trial return history" xLabel="Original trial order" yLabel="Net return"
+        points={report.observations.map(point => ({
+          x: point.trial, y: Number(point.netReturn), resultId: point.resultId,
+          label: `Trial ${point.trial} · ${formatPlotPercent(Number(point.netReturn))} net return`,
+        }))}
+        xBounds={[1, Math.max(2, report.trialCount)]} xFormat={String} onOpen={onOpen} />
+      <OptimizationHeatmap key={report.id} points={report.observations} onOpen={onOpen} />
       {report.effects.length === 0 ? <p>No saved pairs differ in just one parameter.</p> : <>
         <p>Net-return change between neighboring observed values with all other parameters held fixed.</p>
         <div className="decision-inspector__table">

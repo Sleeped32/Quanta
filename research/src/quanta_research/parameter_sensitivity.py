@@ -63,7 +63,8 @@ def run(root: Path, source: dict) -> dict:
 
     controls = None
     observed = []
-    for trial in candidates:
+    observations = []
+    for position, trial in enumerate(candidates, 1):
         params = trial["parameters"]
         identity = trial["resultId"]
         replay = reopen_result(root / "experiments", identity)
@@ -83,12 +84,15 @@ def run(root: Path, source: dict) -> dict:
             raise ValueError("The saved trials differ in pinned inputs or fixed configuration.")
         gain = replay["metrics"]["net_return"]
         if gain is not None:
-            observed.append((params, Fraction(*gain), identity))
+            exact_gain = Fraction(*gain)
+            observed.append((params, exact_gain, identity))
+            observations.append({"trial": trial.get("trial", position), "parameters": params,
+                                 "netReturn": _decimal(exact_gain), "resultId": identity})
 
-    report = {"version": 1, "batchId": source["id"], "batchKind": source["kind"],
+    report = {"version": 2, "batchId": source["id"], "batchKind": source["kind"],
               "datasetId": controls["config"].get("dataset_id") if controls is not None else None,
               "trialCount": trial_count, "completedTrials": len(candidates), "comparedTrials": len(observed),
-              "effects": compare_trials(observed)}
+              "observations": observations, "effects": compare_trials(observed)}
     identity = persist_result(root / "sensitivity", report)
     return {**report, "id": identity}
 

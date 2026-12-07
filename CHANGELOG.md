@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-27 Optimisation visualisations — 7 December 2026
+
+- Added an interactive Pareto plot, return history in original trial order and parameter heatmaps with fixed controls and replay links.
+
 ## P6-26 Research Command Centre — 7 December 2026
 
 - Added a Review document with live experiment counts, queue controls, templates, lineage and links that open the selected replay in Results.

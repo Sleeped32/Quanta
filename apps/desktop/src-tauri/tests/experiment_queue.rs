@@ -640,7 +640,7 @@ fn sensitivity_source_exposes_only_completed_original_search_trials() {
         source,
         json!({
             "id": 1, "kind": "grid", "trialCount": 2,
-            "trials": [{"parameters": {"period": 3}, "resultId": format!("{:064x}", 1)}],
+            "trials": [{"trial": 1, "parameters": {"period": 3}, "resultId": format!("{:064x}", 1)}],
         })
     );
 }

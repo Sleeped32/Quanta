@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-27, optimisation visualisations**. The Review workspace now has a Research Command Centre with live job status, templates, lineage and direct result navigation. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-26--research-command-centre)
+**7 December 2026.** Resume Experiment Lab at **P6-28, interrupted-job recovery**. Results visualizes return and drawdown, original trial order and parameter heatmaps alongside saved replay links. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-27--optimisation-visualisations)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-27 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
-2. Visualize saved optimisation outcomes, using explicit objective directions, trial order and pinned result links. Keep numerical tables available for precise comparison.
+1. Read [P6-28 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
+2. Verify recovery across a profile reopen. Preserve interrupted job lineage, resume from compatible replay checkpoints when available, and record fresh replay when a checkpoint cannot be used.
 
 ## Verification baseline
 
-P6-26 passed 319 automated tests and native Sway smoke. The native command centre showed five completed jobs, opened a saved execution-cost report and restored Review on restart. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P6-27 passed 321 automated tests, native Sway smoke and desktop-feature strict Clippy. Native Results plotted the saved Optuna study and checked its original trial order and replay links. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

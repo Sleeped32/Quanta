@@ -148,6 +148,7 @@ pub struct SensitivitySource {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SensitivityTrial {
+    trial: u32,
     parameters: BTreeMap<String, i64>,
     result_id: String,
 }
@@ -733,21 +734,28 @@ impl ExperimentQueue {
             );
         }
         let mut statement = db.prepare(
-            "SELECT trial_parameters, result_id FROM experiment_jobs
-             WHERE batch_id = ?1 AND retry_of IS NULL AND state = 'complete' ORDER BY id",
+            "SELECT trial_parameters, result_id, trial FROM (
+                SELECT trial_parameters, result_id, state, row_number() OVER (ORDER BY id) AS trial
+                FROM experiment_jobs WHERE batch_id = ?1 AND retry_of IS NULL
+             ) WHERE state = 'complete' ORDER BY trial",
         )?;
         let trials = statement
             .query_map([id], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, u32>(2)?,
+                ))
             })?
             .map(|pair| -> Result<SensitivityTrial> {
-                let (parameters, result_id) = pair?;
+                let (parameters, result_id, trial) = pair?;
                 if !valid_id(&result_id) {
                     return Err(
                         io::Error::other("A completed trial has an invalid result ID.").into(),
                     );
                 }
                 Ok(SensitivityTrial {
+                    trial,
                     parameters: serde_json::from_str(&parameters)?,
                     result_id,
                 })

@@ -187,3 +187,11 @@ Navigation tests verified command-palette discovery, opening the centre alongsid
 Native Sway opened Research Command Centre through the palette and displayed five completed jobs. Selecting a cost study opened the specific saved report in Results. Both Review tabs persisted and the selected Results tab was restored on a native restart.
 
 The locked native Foundation gate with isolation tests enabled passed 319 automated tests and the Sway smoke check. The Markdown link audit passed.
+
+## P6-27 — Optimisation visualisations
+
+Projection tests verified a finite axis when all objective values are equal, fixed the non-axis parameters before populating heatmap cells and preserved holes for unsampled combinations. Saved reports expose original trial ordinals and return outcomes from verified replays. The numerical tables remain available alongside the navigation controls.
+
+Native Results displayed three return-and-drawdown points with one frontier marker, plotted the three trials in original order, and loaded the period-by-fee heatmap. The saved observations matched the result IDs and parameter combinations, and the report checksum verified.
+
+The locked native Foundation gate with isolation tests enabled passed 321 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
