@@ -15,3 +15,7 @@ All 45 network-isolated Python tests passed. A published four-bar version replay
 ## P3-04 — Indicator warm-up
 
 All 46 network-isolated research tests passed. A delayed first input held back a three-close indicator, the contiguous third bar produced its first result at 180000 ms, and a later gap restarted warm-up.
+
+## P3-05 — Strategy evaluation
+
+All 47 network-isolated research tests passed. On closes [1,3,2,2] with a two-bar window the evaluator produced warm-up, buy, sell and hold for the specified balances. A flat account emitted no sell.

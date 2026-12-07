@@ -51,3 +51,29 @@ def decide(strategy: Strategy, view: StrategyView) -> MarketIntent | None:
     if intent is not None and not isinstance(intent, MarketIntent):
         raise ValueError("Unexpected strategy return type.")
     return intent
+
+
+@dataclass(frozen=True, slots=True)
+class CloseMeanStrategy:
+    """Long-only close versus SMA strategy. Equality holds the current allocation."""
+    period: int
+
+    def __post_init__(self):
+        if type(self.period) is not int or not 1 <= self.period <= 500:
+            raise ValueError("Invalid strategy period.")
+
+    def on_close(self, view: StrategyView) -> MarketIntent | None:
+        from quanta_research.replay_history import indicator_at_close
+
+        if not view.history or view.trigger != view.history[-1]:
+            return None
+        indicator = indicator_at_close(view.trigger, view.history, self.period)
+        if indicator is None:
+            return None
+        close = Decimal(view.trigger.candle["close"])
+        mean = Decimal(indicator["sma"])
+        if close > mean and view.portfolio.quantity == 0 and view.portfolio.cash > 0:
+            return MarketIntent("buy")
+        if close < mean and view.portfolio.quantity > 0:
+            return MarketIntent("sell")
+        return None

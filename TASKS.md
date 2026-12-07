@@ -10,8 +10,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P3-02 | Define strategy runtime interface | Passed. [Evidence](docs/validation/PHASE-3.md#p3-02--strategy-runtime-interface) |
 | P3-03 | Implement chronological market data access | Passed. [Evidence](docs/validation/PHASE-3.md#p3-03--chronological-market-access) |
 | P3-04 | Implement indicator warm-up behaviour | Passed. [Evidence](docs/validation/PHASE-3.md#p3-04--indicator-warm-up) |
-| P3-05 | Implement strategy evaluation | Ready |
-| P3-06 | Implement simulated order lifecycle | Planned |
+| P3-05 | Implement strategy evaluation | Passed. [Evidence](docs/validation/PHASE-3.md#p3-05--strategy-evaluation) |
+| P3-06 | Implement simulated order lifecycle | Ready |
 | P3-07 | Implement market order execution | Planned |
 | P3-08 | Implement explicit execution timing | Planned |
 | P3-09 | Implement fees and slippage | Planned |

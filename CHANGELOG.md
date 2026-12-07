@@ -1,5 +1,9 @@
 # Changelog
 
+## P3-05 Strategy evaluation — 7 December 2026
+
+- Provide a deterministic trusted long-only close-versus-SMA strategy. Evaluate only the latest known market bar; abstain during warm-up, equality, stale triggers and incompatible portfolio states.
+
 ## P3-04 Indicator warm-up — 7 December 2026
 
 - Evaluate indicator windows ending at the triggering candle using only known contiguous closes; return no value until the declared period is available.
