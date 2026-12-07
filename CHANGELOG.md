@@ -1,5 +1,9 @@
 # Changelog
 
+## P3-06 Simulated order lifecycle — 7 December 2026
+
+- Keep one pending simulated market order and immutable terminal records. Require reasons for cancellations and rejections.
+
 ## P3-05 Strategy evaluation — 7 December 2026
 
 - Provide a deterministic trusted long-only close-versus-SMA strategy. Evaluate only the latest known market bar; abstain during warm-up, equality, stale triggers and incompatible portfolio states.

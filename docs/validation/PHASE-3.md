@@ -19,3 +19,7 @@ All 46 network-isolated research tests passed. A delayed first input held back a
 ## P3-05 — Strategy evaluation
 
 All 47 network-isolated research tests passed. On closes [1,3,2,2] with a two-bar window the evaluator produced warm-up, buy, sell and hold for the specified balances. A flat account emitted no sell.
+
+## P3-06 — Simulated order lifecycle
+
+All 48 offline Python tests passed. Pending orders ended once as filled, cancelled or rejected with stable IDs. Overlapping submissions, backwards transitions and repeated resolution failed without replacing the original intent.

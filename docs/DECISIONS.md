@@ -81,5 +81,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-75 | P3-03, 7 December 2026 | Read verified version events in availability order. Bound lookback at 512 closes and order the visible observations by market open time. |
 | D-76 | P3-04, 7 December 2026 | Evaluate indicator windows ending at the triggering candle using only known contiguous closes; return no value until the declared period is available. |
 | D-77 | P3-05, 7 December 2026 | Provide a deterministic trusted long-only close-versus-SMA strategy. Evaluate only the latest known market bar; abstain during warm-up, equality, stale triggers and incompatible portfolio states. |
+| D-78 | P3-06, 7 December 2026 | Keep one pending simulated market order and immutable terminal records. Require reasons for cancellations and rejections. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.
