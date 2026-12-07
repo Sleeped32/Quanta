@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 Nord Research tokens — 7 December 2026
+
+- Added the desktop theme stylesheet for surfaces, text, chart colours, focus, spacing, density and motion.
+- Verified the token fixture in WebKitGTK and Chromium, including reduced motion in Chromium.
+
 ## Phase 1 shared contracts — 7 December 2026
 
 - Added a production v1 message schema with typed validation for handshake, cancellation, errors and progress in TypeScript, Rust and Python.

@@ -9,7 +9,7 @@ The root [task tracker](../TASKS.md) records active work and Phase 0 acceptance.
 | P1-01 | Initialise production monorepo ([scope and checks](#p1-01-kickoff)) |
 | P1-02 | Configure dependency management and lockfiles ([setup and checks](../README.md#production-dependency-setup)) |
 | P1-03 | Establish TypeScript, Rust and Python contracts ([production v1 message contract](LOCAL-IPC.md#production-v1-message-contract)) |
-| P1-04 | Implement Nord Research design tokens |
+| P1-04 | Implement Nord Research design tokens ([token usage](UI-UX.md#nord-research-tokens)) |
 | P1-05 | Develop shared UI components |
 | P1-06 | Build desktop application shell |
 | P1-07 | Implement workspace and document navigation |

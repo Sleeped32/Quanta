@@ -1,5 +1,8 @@
 {
   "name": "@quanta/desktop",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./src/styles/tokens.css"
+  }
 }

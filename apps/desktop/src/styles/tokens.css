@@ -1,0 +1,82 @@
+/* Nord Research is the desktop default and can also be scoped to a subtree. */
+:root,
+[data-theme="nord-research"] {
+  color-scheme: dark;
+
+  --quanta-surface-canvas: #2e3440;
+  --quanta-surface-panel: #333b49;
+  --quanta-surface-raised: #3b4252;
+  --quanta-surface-hover: #3e485a;
+  --quanta-surface-selected: #424e61;
+  --quanta-border-subtle: #505d71;
+  --quanta-border-control: #9baabf;
+
+  --quanta-text: #eceff4;
+  --quanta-text-muted: #ced7e4;
+  --quanta-text-disabled: #bec9d9;
+  --quanta-accent: #88c0d0;
+  --quanta-accent-hover: #a1cfdb;
+  --quanta-accent-active: #85b5d4;
+  --quanta-accent-text: #202735;
+  --quanta-focus-ring: #9ad5e6;
+  --quanta-focus-width: 2px;
+  --quanta-focus-offset: 2px;
+
+  --quanta-success: #b7ce9e;
+  --quanta-warning: #ebcb8b;
+  --quanta-danger: #f0aeb4;
+  --quanta-info: #afcdeb;
+
+  --quanta-chart-up: #a3be8c;
+  --quanta-chart-down: #e4a2ac;
+  --quanta-chart-series-1: #88c0d0;
+  --quanta-chart-series-2: #ebcb8b;
+  --quanta-chart-series-3: #c5aace;
+  --quanta-chart-series-4: #81a1c1;
+  --quanta-chart-axis: #aebbd0;
+  --quanta-chart-grid: #505d71;
+
+  --quanta-font-ui: system-ui, sans-serif;
+  --quanta-font-mono: ui-monospace, "DejaVu Sans Mono", monospace;
+  --quanta-font-caption: 0.75rem;
+  --quanta-font-body: 0.875rem;
+  --quanta-font-heading: 1.125rem;
+  --quanta-line-height-body: 1.45;
+  --quanta-line-height-heading: 1.25;
+  --quanta-weight-normal: 400;
+  --quanta-weight-strong: 600;
+  --quanta-numeric-variant: tabular-nums lining-nums;
+
+  --quanta-space-1: 0.25rem;
+  --quanta-space-2: 0.5rem;
+  --quanta-space-3: 0.75rem;
+  --quanta-space-4: 1rem;
+  --quanta-space-6: 1.5rem;
+  --quanta-radius-control: 0.25rem;
+  --quanta-radius-panel: 0.375rem;
+
+  --quanta-duration-fast: 120ms;
+  --quanta-duration-normal: 180ms;
+  --quanta-ease-standard: ease-out;
+}
+
+:root,
+[data-density="comfortable"] {
+  --quanta-control-height: 2rem;
+  --quanta-row-height: 2rem;
+  --quanta-panel-padding: var(--quanta-space-4);
+}
+
+[data-density="compact"] {
+  --quanta-control-height: 1.75rem;
+  --quanta-row-height: 1.75rem;
+  --quanta-panel-padding: var(--quanta-space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme="nord-research"] {
+    --quanta-duration-fast: 0ms;
+    --quanta-duration-normal: 0ms;
+  }
+}

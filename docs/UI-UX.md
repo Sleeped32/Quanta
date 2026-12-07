@@ -2,6 +2,20 @@
 
 Design a keyboard-friendly, information-dense desktop workstation that remains usable in a narrow Sway tile. Use the default **Nord Research** theme with dark polar-night surfaces, cool cyan/blue accents and a neutral high-contrast text scale. Start from a small token set for surface elevation, typography, borders, focus, chart colours and state. Pair status colours with text or symbols. Use tabular numbers for time, prices and financial metrics. Offer readable contrast and user-controlled density.
 
+## Nord Research tokens
+
+Import `@quanta/desktop/tokens.css` from the desktop entry point. The [stylesheet](../apps/desktop/src/styles/tokens.css) defines the default palette at the root and supports explicit `data-theme="nord-research"` scopes. Components use semantic `--quanta-*` properties.
+
+| Role | Use |
+|---|---|
+| Surfaces and text | Use canvas, panel and raised tokens for elevation, plus hover and selected surfaces for interaction. Use the control border where a boundary conveys meaning. The subtle border and chart grid serve as decoration. |
+| Focus and state | Use the focus ring, width and offset on keyboard focus. Pair success, warning, danger and information colours with a label or icon. Use the accent text token on accent buttons. |
+| Typography | Use the system UI and monospace stacks and the shared type scale. Apply the numeric variant to aligned prices, times and metrics. |
+| Spacing and density | Reuse the spacing and radius scale. Comfortable density uses 32 px controls and rows at the default root size. Compact density uses 28 px. Set `data-density="compact"` or `data-density="comfortable"` on the target scope. |
+| Charts and motion | Use separate price direction, series, grid and axis colours. Pair price direction and series with symbols, line styles or labels. The duration tokens resolve to zero when the user prefers reduced motion. |
+
+Open the [browser fixture](../apps/desktop/tests/tokens.html) in a local browser. It checks computed styles and reports the minimum contrast across the tested pairs. The [P1-04 results](validation/PHASE-1.md#p1-04--nord-research-tokens) record the browser and compositor checks.
+
 ## Workspace shell
 
 ```text

@@ -37,6 +37,8 @@ PYTHONPATH=research/src research/.venv/bin/python -B -m unittest discover -s res
 
 All three checks consume the same fixture set. [Production v1 message contract](docs/LOCAL-IPC.md#production-v1-message-contract)
 
+The desktop package also exports the [Nord Research tokens](docs/UI-UX.md#nord-research-tokens) for the production UI.
+
 ## Start in ChatGPT Desktop
 
 1. Open the existing Quanta checkout as the local workspace for a fresh Codex chat.

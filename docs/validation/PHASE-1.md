@@ -49,3 +49,11 @@ All six production and Lab lockfiles remained byte-for-byte unchanged during ver
 Each adapter accepted the same eight valid fixtures and rejected the same 19 malformed fixtures. Valid cases round-tripped, including conversion of whole JSON numbers to canonical integers. A separate check with jsonschema 4.26.0 validated the draft 2020-12 schema and independently agreed with all 27 fixture outcomes. Session negotiation, framing, cancellation execution and progress ordering are outside these payload checks.
 
 Quanta Lab's frozen frontend install, TypeScript/Vite build, four graph tests and 36 Rust tests passed. The Rust suite included IPC and worker integration with the pinned Python environment. Vite reported the existing chunk-size and module-directive warnings. Quanta Lab's lockfiles were unchanged.
+
+## P1-04 — Nord Research tokens
+
+**7 December 2026 · baseline `6bfbd9c`.** The [desktop browser fixture](../../apps/desktop/tests/tokens.html) failed with missing tokens before the stylesheet landed, then passed in Chromium 157 with normal and forced reduced motion and in WebKitGTK 2.54.4 under a disposable headless Sway compositor. The minimum measured contrast was 4.58:1 for the tested text pairs and 3.57:1 for the tested focus, control border and chart pairs.
+
+The fixture also verified the default dark colour scheme, explicit theme scoping, 32 px comfortable and 28 px compact controls and rows, density-specific panel padding, UI typography, tabular numerals, and a 2 px focus width and offset. Chromium confirmed both motion durations are positive in normal mode and zero in reduced mode. The desktop package resolved `@quanta/desktop/tokens.css` to its production stylesheet after the frozen offline install. No lockfiles changed.
+
+These checks measure the tokens on sample elements. P1-05 covers keyboard and state behavior on shared components, and P1-06 covers the production desktop shell.
