@@ -29,8 +29,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-21 | Implement optional strategy creation wizard | Passed. [Evidence](docs/validation/PHASE-4.md#p4-21--strategy-creation-wizard) |
 | P4-22 | Implement component metadata and contextual explanations | Passed. [Evidence](docs/validation/PHASE-4.md#p4-22--component-metadata-and-contextual-explanations) |
 | P4-23 | Implement universal inspector foundation | Passed. [Evidence](docs/validation/PHASE-4.md#p4-23--universal-inspector-foundation) |
-| P4-24 | Implement interactive signal previews | Ready |
-| P4-25 | Implement accepted and rejected signal inspection | Planned |
+| P4-24 | Implement interactive signal previews | Passed. [Evidence](docs/validation/PHASE-4.md#p4-24--interactive-signal-previews) |
+| P4-25 | Implement accepted and rejected signal inspection | Ready |
 | P4-26 | Implement strategy verification tools | Planned |
 | P4-27 | Implement strategy templates and cloning | Planned |
 

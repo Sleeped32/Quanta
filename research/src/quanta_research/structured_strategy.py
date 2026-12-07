@@ -10,6 +10,7 @@ from decimal import Decimal
 from quanta_research.component_metadata import BUILTIN_METADATA
 from quanta_research.isolated_python import ApprovedPython, ApprovedSource
 from quanta_research.python_components import PythonComponent, is_identifier, resolve_components
+from quanta_research.simulation_clock import CloseEvent
 from quanta_research.strategy_runtime import MarketIntent
 
 ATOMS = 100_000_000
@@ -421,11 +422,15 @@ class StructuredEvaluator:
         self.operations = {}
         self.previous = None
 
-    def evaluate(self, view):
-        bar = view.trigger.candle
+    def observe(self, event: CloseEvent) -> dict[str, Scalar] | None:
+        """Evaluate the nodes at one available close and advance their state."""
+        bar = event.candle
         opened = bar["openTimeMs"]
         if self.previous is not None and opened <= self.previous:
-            return "late_observation", None
+            return None
+        atoms = Fraction(bar["close"]) * ATOMS
+        if atoms.denominator != 1 or bar["timeframeMs"] != 60000:
+            raise ValueError("Structured v1 requires one-minute closes at eight-decimal precision.")
         if self.previous is None or opened != self.previous + 60000:
             self.operations = {
                 node.name: _python_operation(node, self.python_worker, self.sources[node.component])
@@ -433,10 +438,6 @@ class StructuredEvaluator:
                 for node in self.plan.nodes if node.op not in ("close", "constant")
             }
         self.previous = opened
-        close = Fraction(bar["close"])
-        atoms = close * ATOMS
-        if atoms.denominator != 1 or bar["timeframeMs"] != 60000:
-            raise ValueError("Structured v1 requires one-minute closes at eight-decimal precision.")
         values = {}
         for node in self.plan.nodes:
             if node.op == "close":
@@ -445,6 +446,12 @@ class StructuredEvaluator:
                 values[node.name] = node.param
             else:
                 values[node.name] = self.operations[node.name](*(values[ref] for ref in node.refs))
+        return values
+
+    def evaluate(self, view):
+        values = self.observe(view.trigger)
+        if values is None:
+            return "late_observation", None
         holding = view.portfolio.quantity > 0
         signal = values[self.plan.exit if holding else self.plan.entry]
         if signal is None:
@@ -455,6 +462,7 @@ class StructuredEvaluator:
             return "strategy_signal", MarketIntent("sell")
         size = self.plan.quantity_atoms
         if size is None:
+            close = Fraction(view.trigger.candle["close"])
             size = int(Fraction(view.portfolio.cash)*self.plan.cash_bps*ATOMS/(10000*close))
         if self.plan.cap_atoms is not None:
             size = min(size,self.plan.cap_atoms)

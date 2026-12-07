@@ -120,3 +120,5 @@ Use **New strategy** to open the optional wizard. Choose Rules and Graph or Pyth
 Select a component in Rules or Graph and expand **Component behavior** to see its output type, calculation, example and limits. Python components also show their declared data grant.
 
 The docked Inspector follows the active document. It shows a verified open dataset, the component selected in Rules or Graph, or a verified backtest result. When a document has no selected research object, the Inspector shows that document's identity.
+
+Open **Signal preview** for the selected component, choose a historical dataset and run the preview. Use the timeline or the observation slider to read exact inputs and outputs at a completed candle, and use the page controls to move through the available preview.

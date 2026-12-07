@@ -28,6 +28,16 @@ def respond(request: object, root: Path | None = None) -> object:
             return {"revision": compile_strategy(request["definition"]).revision}
         if request.keys() == {"op", "definition"} and request["op"] == "validate_programmatic":
             return compile_programmatic(request["definition"]).metadata()
+        if root is not None and request.get("op") == "preview_signal":
+            if request.keys() != {"op", "dataset_id", "definition", "node_id", "offset", "count"}:
+                raise ValueError("Invalid signal preview request.")
+            from quanta_research.market_catalog import DatasetCatalog
+            from quanta_research.signal_preview import preview_signal
+
+            return preview_signal(
+                DatasetCatalog(root), request["dataset_id"], request["definition"],
+                request["node_id"], request["offset"], request["count"],
+            )
         if root is not None:
             return _library_request(request, StrategyStore(root))
     except ValueError as error:

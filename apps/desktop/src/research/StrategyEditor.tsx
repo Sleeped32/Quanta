@@ -8,6 +8,7 @@ import type { Inspection } from "../workspace/inspectorSelection";
 import { ComponentExplanation, type ComponentMetadata } from "./ComponentExplanation";
 import { componentVersions, type ComponentDeclaration, type Parameter } from "./ComponentVersions";
 import { PythonSource } from "./PythonSource";
+import { SignalPreview } from "./SignalPreview";
 import { StrategyWizard } from "./StrategyWizard";
 import type { PythonDraft, WizardDraft } from "./strategyWizard";
 import { BranchControls, libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
@@ -286,6 +287,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
         setSelected(nodes[0]?.id ?? "");
       }}>Remove component</Button>
     </fieldset>}
+    {rule && component && <SignalPreview definition={spec} nodeId={rule.id} />}
     {(["entry","exit"] as const).map(action=><label key={action}>{action} <select value={spec[action]}
       onChange={e=>change({...spec,[action]:e.target.value})}><option value="">Choose condition</option>
       {predicates.map(n=><option key={n.id}>{n.id}</option>)}</select></label>)}

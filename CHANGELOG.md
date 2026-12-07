@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-24 Interactive signal previews — 7 December 2026
+
+- Preview a selected built-in component's output and inputs on a historical dataset with an interactive timeline and exact values.
+
 ## P4-23 Universal Inspector — 7 December 2026
 
 - Use the docked Inspector to see the active document's selected dataset, strategy component or verified result.

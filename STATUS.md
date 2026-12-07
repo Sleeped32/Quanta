@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P4-23 connected the Inspector to selected components, verified datasets and backtest results. [Evidence](docs/validation/PHASE-4.md#p4-23--universal-inspector-foundation)
+**7 December 2026.** P4-24 added an interactive signal preview for structured strategies using the shared chronological evaluator. [Evidence](docs/validation/PHASE-4.md#p4-24--interactive-signal-previews)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 4 — Strategy Studio. |
-| Next task | P4-24 interactive signal previews. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
-| Latest verification | The locked native Foundation gate passed 209 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native component, dataset and result Inspector walkthrough passed. [Evidence](docs/validation/PHASE-4.md#p4-23--universal-inspector-foundation) |
+| Next task | P4-25 accepted and rejected signal inspection. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
+| Latest verification | The locked native Foundation gate passed 212 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native signal timeline and exact-value walkthrough passed. [Evidence](docs/validation/PHASE-4.md#p4-24--interactive-signal-previews) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

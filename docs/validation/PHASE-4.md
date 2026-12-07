@@ -125,3 +125,9 @@ The locked native Foundation gate with isolation tests enabled passed 207 automa
 In a disposable native workspace, the same docked Inspector showed the selected Close component, an opened eight-candle dataset and a checksum-verified backtest with one fill. Before opening the dataset it showed the document identity. Returning to Strategy Studio restored the component projection, and switching to Results hid the inactive research selections.
 
 The desktop tests verified active-document scoping and independent selection clearing. The locked native Foundation gate with isolation tests enabled passed 209 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P4-24 — Interactive signal previews
+
+A native Strategy Studio walkthrough previewed the sample entry condition on eight pinned synthetic candles. The first observation displayed unavailable inputs and output. Clicking the last point moved the cursor and slider to the later available close and displayed the exact false output, false left input and true right input.
+
+The Python checks exercised true, false and unavailable values, late-close handling, gap resets and state carried into subsequent pages. The preview shares the structured node evaluator with replay and limits the preview to the first 2,048 one-minute source candles of built-in graphs. The locked native Foundation gate with isolation tests enabled passed 212 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

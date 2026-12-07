@@ -71,6 +71,10 @@ A Python component version lives under one immutable component ID and version. P
 
 Load a published revision to continue that strategy or branch from it with a new strategy ID. The working copy keeps its parent through draft saves. Publication verifies the parent's checksum and strategy type, then includes that parent ID in the new immutable revision. Republishing the parent's identical contents reuses its existing revision. Existing root revisions retain their original IDs. Studio shows the selected revision and its ancestors newest first, with pagination for longer histories.
 
+### P4-24 Signal preview scope
+
+The interactive preview uses the same forward evaluator as structured replay. It reads a verified one-minute dataset and samples a prefix of up to 2,048 source candles. Each requested page retains state from preceding observations. The preview shows late observations and unavailable inputs separately from false conditions. It supports built-in graphs. Approved Python strategies run in the backtest worker.
+
 ## Initial strategy templates
 
 Provide moving average crossover, RSI mean reversion, Bollinger Bands reversion, Donchian breakout and MACD momentum. Include parameters, valid data range, expected warm-up, examples and a small known-behaviour fixture. Present these as research templates.

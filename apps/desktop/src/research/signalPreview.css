@@ -1,0 +1,18 @@
+.signal-preview {
+  margin-block: var(--quanta-space-3);
+}
+
+.signal-preview__timeline {
+  display: block;
+  width: 100%;
+  height: 5.625rem;
+  margin-block: var(--quanta-space-2);
+  border: 1px solid var(--quanta-border-subtle);
+  background: var(--quanta-surface-canvas);
+  cursor: crosshair;
+}
+
+.signal-preview dd {
+  margin-inline-start: 0;
+  overflow-wrap: anywhere;
+}
