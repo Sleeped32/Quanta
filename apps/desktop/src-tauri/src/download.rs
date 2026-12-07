@@ -213,10 +213,10 @@ impl Manager {
         }
         let request: serde_json::Value =
             serde_json::from_str(config).map_err(|_| "Invalid experiment configuration.")?;
-        let module = if request["workflow"] == "walk_forward" {
-            "quanta_research.walk_forward"
-        } else {
-            "quanta_research.backtest_worker"
+        let module = match request["workflow"].as_str() {
+            Some("walk_forward") => "quanta_research.walk_forward",
+            Some("component_ablation") => "quanta_research.component_ablation",
+            _ => "quanta_research.backtest_worker",
         };
         let id = id.to_string();
         let previous = retry_of.map(|value| value.to_string());

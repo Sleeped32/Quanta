@@ -67,6 +67,7 @@ pub struct ExperimentJob {
     pub engine: Option<String>,
     pub strategy: Option<String>,
     pub walk_forward: bool,
+    pub component_ablation: bool,
     pub result_id: Option<String>,
     pub failure_reason: Option<String>,
     pub wall_seconds: u32,
@@ -553,10 +554,11 @@ impl ExperimentQueue {
                 (SELECT json_extract(search_method, '$.trials') FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
                 search_value, search_drawdown,
                 (SELECT search_method -> '$.mode' FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
-                search_worst_window_return, walk_forward
+                search_worst_window_return, walk_forward, component_ablation
              FROM (
                 SELECT *,
                     COALESCE(json_extract(config, '$.workflow') = 'walk_forward', 0) AS walk_forward,
+                    COALESCE(json_extract(config, '$.workflow') = 'component_ablation', 0) AS component_ablation,
                     COALESCE(json_extract(config, '$.engine'), json_extract(config, '$.base.engine')) AS engine,
                     COALESCE(json_extract(config, '$.strategy'), json_extract(config, '$.base.strategy')) AS strategy,
                     CAST(COALESCE(json_extract(config, '$.dataset_id'), json_extract(config, '$.base.dataset_id')) AS TEXT) AS dataset_id
@@ -577,6 +579,7 @@ impl ExperimentQueue {
                 engine: row.get(2)?,
                 strategy: row.get(3)?,
                 walk_forward: row.get(19)?,
+                component_ablation: row.get(20)?,
                 result_id: row.get(4)?,
                 failure_reason: row.get(5)?,
                 wall_seconds: row.get(6)?,

@@ -475,25 +475,41 @@ async fn walk_forward_result(
     app: tauri::AppHandle,
     id: String,
 ) -> Result<serde_json::Value, String> {
+    read_study_result(app, id, "walk-forward").await
+}
+
+#[tauri::command]
+async fn component_ablation_result(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<serde_json::Value, String> {
+    read_study_result(app, id, "component-ablation").await
+}
+
+async fn read_study_result(
+    app: tauri::AppHandle,
+    id: String,
+    folder: &'static str,
+) -> Result<serde_json::Value, String> {
     use sha2::{Digest, Sha256};
     use std::{fs::File, io::Read};
 
     if id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Err("Invalid walk-forward result ID.".into());
+        return Err("Invalid study result ID.".into());
     }
-    let directory = market_root(&app)?.join("walk-forward");
+    let directory = market_root(&app)?.join(folder);
     tauri::async_runtime::spawn_blocking(move || {
         const MAX_BYTES: u64 = 262144;
         let mut data = Vec::new();
         File::open(directory.join(format!("{id}.json")))
-            .map_err(|_| "Walk-forward result unavailable.")?
+            .map_err(|_| "Study result unavailable.")?
             .take(MAX_BYTES + 1)
             .read_to_end(&mut data)
-            .map_err(|_| "Could not read walk-forward result.")?;
+            .map_err(|_| "Could not read study result.")?;
         if data.len() as u64 > MAX_BYTES || hex::encode(Sha256::digest(&data)) != id {
-            return Err("Walk-forward result failed checksum verification.".into());
+            return Err("Study result failed checksum verification.".into());
         }
-        serde_json::from_slice(&data).map_err(|_| "Invalid walk-forward result.".into())
+        serde_json::from_slice(&data).map_err(|_| "Invalid study result.".into())
     })
     .await
     .map_err(|error| error.to_string())?
@@ -1046,6 +1062,7 @@ fn main() {
             retry_experiment,
             experiment_result,
             walk_forward_result,
+            component_ablation_result,
             resample_experiment,
             analyze_resampling,
             parameter_sensitivity,

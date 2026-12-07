@@ -6,6 +6,7 @@ import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
 import { ParameterSensitivityDetails } from "./ParameterSensitivityDetails";
 import { ParetoStudyDetails } from "./ParetoStudyDetails";
+import { AblationControls, AblationReport, type AblationRequest } from "./ComponentAblation";
 import { WalkForwardReport } from "./WalkForwardReport";
 import { SearchSpaceDetails, type SampledSearchRequest, type WalkForwardRequest } from "./SearchSpaceDetails";
 import { BatchBacktests } from "./BatchBacktests";
@@ -64,6 +65,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [submitting, setSubmitting] = useState(false);
   const [pendingJob, setPendingJob] = useState<number>();
   const [walkForwardId, setWalkForwardId] = useState<string>();
+  const [ablationId, setAblationId] = useState<string>();
   const [queueError, setQueueError] = useState("");
   const [message,setMessage]=useState("");
   const [result,setResult]=useState<Result>();
@@ -121,6 +123,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   useEffect(() => {
     if (awaited?.resultId) {
       if (awaited.walkForward) setWalkForwardId(awaited.resultId);
+      else if (awaited.componentAblation) setAblationId(awaited.resultId);
       else {
         setKey(awaited.resultId);
         setRequested(awaited.resultId);
@@ -130,7 +133,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       setMessage(`Experiment ${awaited.id} ${awaited.state}.`);
       setPendingJob(undefined);
     }
-  }, [awaited?.id, awaited?.resultId, awaited?.state, awaited?.walkForward]);
+  }, [awaited?.id, awaited?.resultId, awaited?.state, awaited?.walkForward, awaited?.componentAblation]);
   function openSavedResult(id: string) {
     setPendingJob(undefined);
     setKey(id);
@@ -152,7 +155,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const partitionRole = activeDataset?.partitionRole;
   const heldOut = partitionRole === "validation" || partitionRole === "test";
   const currentCompatibility = compatibility?.signature === configuration ? compatibility.result : undefined;
-  async function prepareBacktest(run: boolean, options?: { kind: "batch"; datasets: string[] } | { kind: "search"; space: string; sample?: SampledSearchRequest } | { kind: "walkForward"; space: string; request: WalkForwardRequest }) {
+  async function prepareBacktest(run: boolean, options?: { kind: "batch"; datasets: string[] } | { kind: "search"; space: string; sample?: SampledSearchRequest } | { kind: "walkForward"; space: string; request: WalkForwardRequest } | { kind: "ablation"; request: AblationRequest }) {
     const batch = options?.kind === "batch" ? options.datasets : undefined;
     setMessage("");
     setCompatibility(undefined);
@@ -171,7 +174,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         definition,dataset_id:id,initial_cash:cash,
         period,fee_bps:fee,slippage_bps:slip,engine,
       };
-      if (engine === "fast" && options?.kind !== "walkForward") {
+      if (engine === "fast" && options?.kind !== "walkForward" && options?.kind !== "ablation") {
         for (const datasetId of batch ?? [id]) {
           const preflight = await invoke<EngineCompatibility>("experiment_compatibility", {
             config: { ...config, dataset_id: datasetId },
@@ -185,6 +188,15 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         }
       }
       const budget = { wallSeconds: Number(wallSeconds), addressSpaceMib: Number(addressSpaceMib) };
+      if (options?.kind === "ablation") {
+        const jobId = await invoke<number>("start_experiment", {
+          config: { workflow: "component_ablation", base: config, ...options.request },
+          budget,
+        });
+        setPendingJob(jobId);
+        setMessage(`Ablation study ${jobId} queued.`);
+        return;
+      }
       if (options?.kind === "walkForward") {
         const jobId = await invoke<number>("start_experiment", {
           config: { workflow: "walk_forward", base: config, space: JSON.parse(options.space), ...options.request },
@@ -268,15 +280,19 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       : <SearchSpaceDetails disabled={cannotStart} sourceRows={activeDataset?.rows ?? 0}
         onSearch={(space, sample) => void prepareBacktest(true, { kind: "search", space, sample })}
         onWalkForward={(space, request) => void prepareBacktest(true, { kind: "walkForward", space, request })} />}
+    {(strategy === "structured" || (strategy === "published" && version?.kind === "structured"))
+      && <AblationControls key={version?.id ?? strategy} disabled={cannotStart}
+        onRun={request => void prepareBacktest(true, { kind: "ablation", request })} />}
     <ParetoStudyDetails jobs={jobs} onOpen={openSavedResult} />
     <ParameterSensitivityDetails jobs={jobs} onOpen={openSavedResult} />
-    <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult} onOpenWalkForward={setWalkForwardId}
+    <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult} onOpenWalkForward={setWalkForwardId} onOpenAblation={setAblationId}
       onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))}
       onRetry={id => void invoke<number>("retry_experiment", { id }).then(newId => {
         setPendingJob(newId);
         setMessage(`Experiment ${newId} queued.`);
       }, error => setMessage(typeof error === "string" ? error : "Could not retry the experiment."))} />
     {walkForwardId && <WalkForwardReport key={walkForwardId} id={walkForwardId} onOpen={openSavedResult} />}
+    {ablationId && <AblationReport key={ablationId} id={ablationId} onOpen={openSavedResult} />}
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>openSavedResult(key)}>Open result</Button>
     <CompareExperiments current={result} onOpen={openSavedResult} />

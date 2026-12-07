@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-22 Component ablation studies — 7 December 2026
+
+- Added paired replays for a structured strategy with one boolean component fixed to true or false, with linked outcomes and metric changes.
+
 ## P6-21 Parameter sensitivity analysis — 7 December 2026
 
 - Added matched comparisons of neighboring observed parameter values, with return changes and links to each contributing replay.

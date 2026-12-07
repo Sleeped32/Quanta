@@ -74,3 +74,5 @@ For worst-third studies, the worker derives the score from the published replayâ
 The native search command verifies the selected dataset manifest and checks any chronological partition role before passing the configuration to a search planner. Fixed backtests remain available on validation and test versions.
 
 A walk-forward submission occupies one experiment job and uses the saved wall and memory budgets for all its replays. It emits replay counts as progress and publishes a content-addressed report after all folds complete. Each replay result is saved independently. Retrying uses the same request and recomputes the walk; ordinary replay checkpoints apply to standalone backtests.
+
+A component-ablation study runs both replays within one experiment jobâ€™s wall and memory budgets. It publishes each replay using the standard contract, then saves a checksum-addressed report with both result IDs and the fixed component output.

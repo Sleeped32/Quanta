@@ -147,3 +147,11 @@ A matched fixture reproduced a +10 percentage-point change for period across two
 Native Results analyzed the saved three-trial Optuna study. It found one matched comparison at a 10-basis-point fee. Changing period from 10 to 20 raised net return by about 24.5753 percentage points. The original exact return ratios and the saved report checksum verified the displayed comparison.
 
 The locked native Foundation gate with isolation tests enabled passed 312 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-22 — Component ablation studies
+
+The graph fixture verified that the target’s boolean replacement changed its compiled revision while preserving other nodes and graph settings. Numeric targets and unreachable conditions were rejected. A paired replay on the same pinned data changed the baseline from one fill to zero when the entry output was fixed false. The draft and published baseline forms produced the same variant revision and metrics, and the source revision stayed intact. Rerunning an identical request reproduced the report and linked result checksums.
+
+Native Results queued a paired study for a saved structured draft. Setting the entry condition false changed the baseline from one fill to zero and lowered net return by 24.5 percentage points on the synthetic fixture. The two replay checksums matched, the pinned data and execution settings agreed, and the draft was preserved.
+
+The locked native Foundation gate with isolation tests enabled passed 314 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.

@@ -245,6 +245,12 @@ Open **Parameter sensitivity** in Results and select a saved grid, random or Opt
 
 The report groups repeated comparisons by parameter and step, showing the median, observed range, matching controls and source result links. The input checks require the same pinned data and replay assumptions. Sparse searches can yield few or no comparable pairs. Each report preserves the search ID and its match counts and can be reproduced from the same saved results.
 
+### P6-22 Component ablation studies
+
+In Results, choose a structured draft or published structured strategy and open **Component ablation**. Enter the ID of a boolean component reachable from entry or exit and choose a fixed true or false output. The variant replaces that component’s output with the selected value. All other components and their wiring, allocation, data, starting cash and execution settings stay fixed. The original definition remains available, along with the variant’s distinct compiled revision.
+
+If the graph needs a numeric constant for the substitute condition, the variant uses one available node slot. The study records both result IDs, fill counts, net returns and maximum drawdowns. Changes are measured as variant minus baseline. The selected fixed output defines the intervention, including when the same component feeds several downstream conditions.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.
