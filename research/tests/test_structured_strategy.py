@@ -36,3 +36,19 @@ class StructuredTests(unittest.TestCase):
         columns=batch_columns(compile_strategy(self.spec),tuple(i*100000000 for i in range(1,12)))
         self.assertIsNone(columns["either"][0])
         self.assertTrue(columns["either"][-1])
+
+    def test_reusable_prior_channel_breakout(self):
+        from quanta_research.structured_strategy import instantiate_composite
+        nodes=[dict(id="channel",op="rolling_high",version=1,input="price",period=2),
+               dict(id="prior",op="lag",version=1,input="channel",period=1),
+               dict(id="breakout",op="ge",version=1,left="price",right="prior")]
+        spec,output=instantiate_composite(self.spec,instance="fast",nodes=nodes,
+                    bindings={"price":"close"},output="breakout")
+        spec2,out2=instantiate_composite(spec,instance="other",nodes=nodes,
+                    bindings={"price":"close"},output="breakout")
+        columns=batch_columns(compile_strategy(spec2),(1,4,3,5))
+        self.assertEqual(columns[output],(None,None,False,True))
+        self.assertEqual(columns[out2],columns[output])
+        self.assertEqual(len(self.spec["nodes"]),9)
+        with self.assertRaises(ValueError):
+            instantiate_composite(spec,instance="fast",nodes=nodes,bindings={"price":"close"},output="breakout")

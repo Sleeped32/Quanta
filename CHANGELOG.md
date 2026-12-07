@@ -1,5 +1,17 @@
 # Changelog
 
+## P4-08 Signal and filter components — 7 December 2026
+
+- Compose inclusive threshold predicates with lagged extrema and the logical component library to express breakout and filter rules.
+
+## P4-07 Additional rolling indicators — 7 December 2026
+
+- Register rolling extrema and lag with bounded periods and reset their state on unknown inputs.
+
+## P4-06 Reusable composite components — 7 December 2026
+
+- Expand explicitly bound reusable subgraphs into validated namespaced nodes before computing the strategy revision.
+
 ## P4-05 Logical condition groups — 7 December 2026
 
 - Support nested AND, OR and NOT predicate nodes with explicit unknown propagation during warm-up.

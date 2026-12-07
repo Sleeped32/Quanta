@@ -108,5 +108,8 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-102 | P4-03, 7 December 2026 | Resolve each reference against a declared numeric or boolean output type before constructing a deterministic acyclic execution plan. |
 | D-103 | P4-04, 7 December 2026 | Require explicit parameter types and version-specific fields; accept bounded signed integers and positive bounded periods. |
 | D-104 | P4-05, 7 December 2026 | Support nested AND, OR and NOT predicate nodes with explicit unknown propagation during warm-up. |
+| D-105 | P4-06, 7 December 2026 | Expand explicitly bound reusable subgraphs into validated namespaced nodes before computing the strategy revision. |
+| D-106 | P4-07, 7 December 2026 | Register rolling extrema and lag with bounded periods and reset their state on unknown inputs. |
+| D-107 | P4-08, 7 December 2026 | Compose inclusive threshold predicates with lagged extrema and the logical component library to express breakout and filter rules. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

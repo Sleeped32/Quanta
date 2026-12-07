@@ -19,3 +19,15 @@ The discovery schema exposed an inclusive period range of 1–512. Boolean and z
 ## P4-05 — Logical condition groups
 
 All 60 offline research tests passed. Nested OR and NOT retained an unknown crossover during warm-up and evaluated true once both branches became known.
+
+## P4-06 — Reusable composite components
+
+Two named instances of a three-node prior-channel breakout expanded against the same input and returned identical results without mutating the source. Reusing a colliding namespace failed compilation.
+
+## P4-07 — Additional rolling indicators
+
+A two-close rolling high and one-observation lag on [1,4,3,5] retained warm-up and exposed only the preceding channel to the breakout predicate.
+
+## P4-08 — Signal and filter components
+
+All 61 offline Python tests passed. Both breakout instances returned [unknown, unknown, false, true] against the hand fixture.

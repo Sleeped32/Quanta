@@ -11,10 +11,10 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-03 | Implement typed component inputs and outputs | Passed. [Evidence](docs/validation/PHASE-4.md#p4-03--typed-component-ports) |
 | P4-04 | Implement parameter schema validation | Passed. [Evidence](docs/validation/PHASE-4.md#p4-04--component-parameter-validation) |
 | P4-05 | Implement logical condition groups | Passed. [Evidence](docs/validation/PHASE-4.md#p4-05--logical-condition-groups) |
-| P4-06 | Implement reusable composite components | Ready |
-| P4-07 | Expand indicator library | Planned |
-| P4-08 | Expand signal and filter library | Planned |
-| P4-09 | Expand sizing and risk components | Planned |
+| P4-06 | Implement reusable composite components | Passed. [Evidence](docs/validation/PHASE-4.md#p4-06--reusable-composite-components) |
+| P4-07 | Expand indicator library | Passed. [Evidence](docs/validation/PHASE-4.md#p4-07--additional-rolling-indicators) |
+| P4-08 | Expand signal and filter library | Passed. [Evidence](docs/validation/PHASE-4.md#p4-08--signal-and-filter-components) |
+| P4-09 | Expand sizing and risk components | Ready |
 | P4-10 | Implement structured rule editor | Planned |
 | P4-11 | Implement visual node editor | Planned |
 | P4-12 | Synchronise rule and graph representations | Planned |

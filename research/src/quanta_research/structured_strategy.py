@@ -16,6 +16,11 @@ FIELDS = {
     "constant": ("value",),
     "sma": ("input", "period"),
     "ema": ("input", "period"),
+    "rolling_high": ("input", "period"),
+    "rolling_low": ("input", "period"),
+    "lag": ("input", "period"),
+    "ge": ("left", "right"),
+    "le": ("left", "right"),
     "rsi": ("input", "period"),
     "or": ("left", "right"),
     "not": ("input",),
@@ -25,7 +30,7 @@ FIELDS = {
     "cross_below": ("left", "right"),
     "and": ("left", "right"),
 }
-PREDICATES = {"lt", "gt", "cross_above", "cross_below", "and", "or", "not"}
+PREDICATES = {"lt", "gt", "ge", "le", "cross_above", "cross_below", "and", "or", "not"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -244,6 +249,22 @@ def _crossover(above: bool) -> Callable[[Scalar, Scalar], Scalar]:
 
 
 def _operation(node: Node) -> Callable[..., Scalar]:
+    if node.op in {"rolling_high", "rolling_low", "lag"}:
+        window = deque(maxlen=node.param)
+        def update(value):
+            if value is None:
+                window.clear()
+                return None
+            previous = window[0] if len(window) == node.param else None
+            window.append(value)
+            if node.op == "lag":
+                return previous
+            if len(window) != node.param:
+                return None
+            return max(window) if node.op == "rolling_high" else min(window)
+        return update
+    if node.op in {"ge", "le"}:
+        return lambda a,b: None if a is None or b is None else (a >= b if node.op == "ge" else a <= b)
     if node.op in {"sma", "ema"}:
         return _average(node.op, node.param)
     if node.op == "rsi":
@@ -281,3 +302,26 @@ def batch_columns(plan: Plan, closes: tuple[int, ...]) -> dict[str, tuple[Scalar
             values = tuple(map(_operation(node), *(columns[ref] for ref in node.refs)))
         columns[node.name] = values
     return columns
+
+
+def instantiate_composite(spec, *, instance, nodes, bindings, output):
+    """Expand a reusable subgraph into validated v1 nodes with a namespaced output."""
+    if not _identifier(instance) or not isinstance(nodes,list) or not nodes:
+        raise ValueError("Invalid composite instance.")
+    parsed = [_parse_node(raw) for raw in nodes]
+    names = {node.name: f"{instance}-{node.name}" for node in parsed}
+    if len(names) != len(nodes) or output not in names or set(names).intersection(bindings):
+        raise ValueError("Invalid composite ports or node IDs.")
+    sources = {**bindings, **names}
+    expanded = []
+    for raw,node in zip(nodes,parsed):
+        mapped = dict(raw,id=names[node.name])
+        for port in ("input","left","right"):
+            if port in raw:
+                if raw[port] not in sources:
+                    raise ValueError("Unbound composite input.")
+                mapped[port] = sources[raw[port]]
+        expanded.append(mapped)
+    result = {**spec, "nodes": [*spec["nodes"], *expanded]}
+    compile_strategy(result)
+    return result, names[output]
