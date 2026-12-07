@@ -14,6 +14,7 @@ from quanta_research.experiment import Experiment, engine_fingerprint, run_exper
 from quanta_research.experiment_progress import publish_progress, snapshot
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.market_catalog import DatasetCatalog
+from quanta_research.robustness import worst_window_return
 from quanta_research.strategy_store import StrategyStore
 
 
@@ -122,12 +123,16 @@ def run(root, control, config, checkpoint_id=None, retry_of=None):
                                        marks[-1] if marks else None, result["quoteAsset"]))
     if checkpoint is not None:
         result_id = publish_artifact(checkpoint / (key + ".json"), root / "experiments", key, check)
-        observations = {}
+        ratios = {"worst_window_return": worst_window_return(result)}
         for metric in ("net_return", "max_drawdown"):
             ratio = result["metrics"].get(metric)
             if ratio is not None:
+                ratios[metric] = Fraction(*ratio)
+        observations = {}
+        for metric, ratio in ratios.items():
+            if ratio is not None:
                 try:
-                    observations[metric] = float(Fraction(*ratio))
+                    observations[metric] = float(ratio)
                 except OverflowError:
                     continue
         try:

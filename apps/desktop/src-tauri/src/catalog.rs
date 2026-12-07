@@ -17,7 +17,7 @@ use std::{
     time::Duration,
 };
 
-pub const VERSION: u32 = 12;
+pub const VERSION: u32 = 13;
 const NAME: &str = "catalog.sqlite3";
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -252,6 +252,12 @@ fn migrate(connection: &mut Connection) -> Result<()> {
     if version < 12 {
         transaction.execute(
             "CREATE INDEX experiment_jobs_by_batch ON experiment_jobs (batch_id, id)",
+            [],
+        )?;
+    }
+    if version < 13 {
+        transaction.execute(
+            "ALTER TABLE experiment_jobs ADD COLUMN search_worst_window_return REAL",
             [],
         )?;
     }

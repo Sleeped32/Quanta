@@ -99,3 +99,11 @@ A queue fixture verified that trade-offs, negative-return candidates with zero d
 Native Results reopened the three-trial P6-14 study in a disposable profile. Trial 1 had both the highest return and lowest drawdown and appeared alone on the frontier. Trials 2 and 3 were dominated. The table showed the saved parameters, observations and result controls for all three.
 
 The locked native Foundation gate with isolation tests enabled passed 295 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-16 — Robustness-first objectives
+
+An exact-arithmetic fixture ended 26% ahead overall and recorded a −20% worst-window return. Tests verified unequal window sizes, a replay without fills, too few equity marks and a window with zero starting equity.
+
+The production queue reconstructed the ordered candidates of a four-trial robustness study and independently checked the scores against the replay marks. Native Results selected the new objective and completed three trials on a 48-candle fixture. Independent calculations matched all three stored scores and SHA-256 result IDs.
+
+The locked native Foundation gate with isolation tests enabled passed 298 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.

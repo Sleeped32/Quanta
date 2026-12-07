@@ -207,6 +207,12 @@ For trading research on one pinned dataset, Results can use a joint Optuna study
 
 Open **Pareto frontier** in Results and analyze a study by its ID. A candidate is dominated when another completed trial earns at least as much net return with at most as much drawdown and improves at least one objective. Tied candidates stay on the same frontier. The table shows every original trial, including waiting and incomplete trials, and links to available replays. Frontier membership uses the values supplied to Optuna on the pinned dataset. The saved result carries the exact metrics.
 
+### P6-16 Robustness-first objectives
+
+The **Maximize worst-third return** mode divides one replay’s equity marks into three consecutive windows. With (n) marks, the windows end at observation numbers `floor(n/3)`, `floor(2n/3)` and `n`, counted from one. The first window starts with initial cash. Each later window starts from the preceding window’s closing equity. The score is the lowest of the three fractional returns. Unevenly spaced marks can produce windows of different durations.
+
+Optuna uses the score when the replay has at least three marks, at least one settled fill and positive starting equity for every window. Results displays the observed score with the original net return and saved replay. The objective measures performance across parts of the same pinned historical replay. Held-out validation requires separate data.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

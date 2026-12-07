@@ -28,7 +28,11 @@ def next_trial(
 
     if optuna.__version__ != "5.1.0":
         raise ValueError("Intelligent search requires the locked Optuna 5.1.0 runtime.")
-    directions = {"net_return": ["maximize"], "return_drawdown": ["maximize", "minimize"]}
+    directions = {
+        "net_return": ["maximize"],
+        "return_drawdown": ["maximize", "minimize"],
+        "worst_window_return": ["maximize"],
+    }
     if mode not in directions:
         raise ValueError("Unsupported intelligent search objectives.")
     space = _validated_space(config, raw)

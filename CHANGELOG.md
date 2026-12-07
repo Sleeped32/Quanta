@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-16 Robustness-first objectives — 7 December 2026
+
+- Added worst-third return as an Optuna objective, so a strong full-run return can be evaluated alongside its weakest chronological window.
+
 ## P6-15 Pareto analysis — 7 December 2026
 
 - Added a study view that identifies nondominated return-and-drawdown candidates, preserves ties and opens the saved replay for each trial.

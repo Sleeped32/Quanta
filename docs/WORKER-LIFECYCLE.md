@@ -68,3 +68,5 @@ An Optuna submission reserves all trial slots in the same transaction. The queue
 A multi-objective Optuna job retains net return and maximum drawdown from the same published replay. Undefined metrics remain empty. The planner retains the candidate as evaluated and uses only complete vectors as feedback.
 
 Pareto analysis reads the selected study from the catalog, even when its original trial rows have left the latest-fifty queue view. Comparisons use completed original trials with both stored observations. The catalog indexes jobs by batch and trial ID.
+
+For worst-third studies, the worker derives the score from the published replay’s chronological equity marks. The catalog records the window policy and the observed score when defined. Candidate selection uses that saved score.

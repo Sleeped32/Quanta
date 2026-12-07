@@ -500,6 +500,7 @@ print(DatasetCatalog(Path(sys.argv[1])).publish(normalize_history(instrument, 60
             let objective = match request.mode {
                 SearchMode::NetReturn => {
                     assert_eq!(job.search_drawdown, None);
+                    assert_eq!(job.search_worst_window_return, None);
                     json!(observed)
                 }
                 SearchMode::ReturnDrawdown => {
@@ -508,6 +509,36 @@ print(DatasetCatalog(Path(sys.argv[1])).publish(normalize_history(instrument, 60
                     let drawdown = job.search_drawdown.unwrap();
                     assert!((expected - drawdown).abs() <= f64::EPSILON);
                     json!([observed, drawdown])
+                }
+                SearchMode::WorstWindowReturn => {
+                    let marks = result["marks"].as_array().unwrap();
+                    let fills = result["fills"].as_array().unwrap();
+                    let value = if marks.len() >= 3 && !fills.is_empty() {
+                        let equity = |index: usize| {
+                            marks[index]["equity"]
+                                .as_str()
+                                .unwrap()
+                                .parse::<f64>()
+                                .unwrap()
+                        };
+                        let first = equity(marks.len() / 3 - 1);
+                        let second = equity(marks.len() * 2 / 3 - 1);
+                        let last = equity(marks.len() - 1);
+                        Some(
+                            (first / 100.0 - 1.0)
+                                .min(second / first - 1.0)
+                                .min(last / second - 1.0),
+                        )
+                    } else {
+                        None
+                    };
+                    match (job.search_worst_window_return, value) {
+                        (Some(stored), Some(expected)) => {
+                            assert!((stored - expected).abs() <= f64::EPSILON)
+                        }
+                        (observed, expected) => assert_eq!(observed, expected),
+                    }
+                    json!(job.search_worst_window_return)
                 }
             };
             history.push((parameters, objective));
@@ -522,6 +553,11 @@ print(DatasetCatalog(Path(sys.argv[1])).publish(normalize_history(instrument, 60
         ..request
     };
     assert_eq!(run(multi).len(), 4);
+    let robust = IntelligentSearchRequest {
+        mode: SearchMode::WorstWindowReturn,
+        ..request
+    };
+    assert_eq!(run(robust).len(), 4);
 }
 
 #[test]

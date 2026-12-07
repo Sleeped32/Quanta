@@ -22,6 +22,7 @@ export type ExperimentJob = {
   searchTrials: number | null;
   searchValue: number | null;
   searchDrawdown: number | null;
+  searchWorstWindowReturn: number | null;
   searchMode: SearchMode | null;
   trialParameters: Record<string, number> | null;
   progress: {
@@ -43,6 +44,7 @@ const batchLabels = { dataset: "Batch", grid: "Grid", random: "Random", optuna: 
 const objectiveLabels: Record<SearchMode, string> = {
   net_return: "Maximize net return",
   return_drawdown: "Maximize return · Minimize drawdown",
+  worst_window_return: "Maximize worst-third return",
 };
 const percent = (value: number) => value.toLocaleString(undefined, { style: "percent", maximumFractionDigits: 4 });
 const phaseLabels = { preparing: "Preparing inputs", replaying: "Replaying bars",
@@ -95,7 +97,10 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel, onRetry }: {
             {job.trialParameters && <div>{Object.entries(job.trialParameters)
               .map(([key, value]) => `${key.replace(/_/g, " ")} ${value}`).join(" · ")}</div>}
             {job.searchValue !== null && <div>Net return {percent(job.searchValue)}</div>}
-            {job.searchDrawdown !== null && <div>Maximum drawdown {percent(job.searchDrawdown)}</div>}</td>
+            {job.searchDrawdown !== null && <div>Maximum drawdown {percent(job.searchDrawdown)}</div>}
+            {job.searchMode === "worst_window_return" && job.state === "complete" && <div>Worst-third return {
+              job.searchWorstWindowReturn === null ? "Unavailable" : percent(job.searchWorstWindowReturn)
+            }</div>}</td>
           <td>{job.engine === "fast" ? "Fast replay" : "Reference"}</td>
           <td>{job.failureReason === "wall_time" ? "Time limit exceeded"
             : job.failureReason === "worker_start" ? "Could not start worker"

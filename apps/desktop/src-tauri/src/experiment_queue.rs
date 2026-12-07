@@ -80,6 +80,7 @@ pub struct ExperimentJob {
     pub search_trials: Option<u32>,
     pub search_value: Option<f64>,
     pub search_drawdown: Option<f64>,
+    pub search_worst_window_return: Option<f64>,
     pub search_mode: Option<SearchMode>,
     pub trial_parameters: Option<BTreeMap<String, i64>>,
 }
@@ -132,6 +133,7 @@ pub enum SearchMode {
     #[default]
     NetReturn,
     ReturnDrawdown,
+    WorstWindowReturn,
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
@@ -440,12 +442,19 @@ impl ExperimentQueue {
                     SearchMode::ReturnDrawdown => serde_json::json!({
                         "net_return": "maximize", "max_drawdown": "minimize",
                     }),
+                    SearchMode::WorstWindowReturn => {
+                        serde_json::json!({"worst_window_return": "maximize"})
+                    }
                 };
-                serde_json::json!({
+                let mut declaration = serde_json::json!({
                     "version": 1, "sampler": "optuna-tpe", "libraryVersion": "5.1.0",
                     "mode": request.mode, "objectives": objectives, "trials": request.trials,
-                })
-                .to_string()
+                });
+                if request.mode == SearchMode::WorstWindowReturn {
+                    declaration["windowPolicy"] =
+                        serde_json::json!("three_equal_mark_count_windows_v1");
+                }
+                declaration.to_string()
             });
         db.execute(
             "INSERT INTO experiment_batches (kind, space_id, search_source, search_seed, search_method)
@@ -528,7 +537,8 @@ impl ExperimentQueue {
                 (SELECT search_seed FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
                 (SELECT json_extract(search_method, '$.trials') FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
                 search_value, search_drawdown,
-                (SELECT search_method -> '$.mode' FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id)
+                (SELECT search_method -> '$.mode' FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
+                search_worst_window_return
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
@@ -556,6 +566,7 @@ impl ExperimentQueue {
                 search_value: row.get(15)?,
                 search_drawdown: row.get(16)?,
                 search_mode,
+                search_worst_window_return: row.get(18)?,
                 trial_parameters: row
                     .get::<_, Option<String>>(12)?
                     .and_then(|value| serde_json::from_str(&value).ok()),
@@ -784,8 +795,10 @@ impl Queue {
                  search_value = CASE WHEN (SELECT kind FROM experiment_batches WHERE id = batch_id) = 'optuna' THEN ?5 END,
                  search_drawdown = CASE WHEN (SELECT json_extract(search_method, '$.mode') FROM experiment_batches WHERE id = batch_id)
                    = 'return_drawdown' THEN ?6 END,
+                 search_worst_window_return = CASE WHEN (SELECT json_extract(search_method, '$.mode') FROM experiment_batches WHERE id = batch_id)
+                   = 'worst_window_return' THEN ?7 END,
                  finished_at = unixepoch() WHERE id = ?1",
-                params![active.id, state, result, active.failure_reason, objectives.net_return, objectives.max_drawdown],
+                params![active.id, state, result, active.failure_reason, objectives.net_return, objectives.max_drawdown, objectives.worst_window_return],
             )?;
             self.active.remove(index);
         }
@@ -870,7 +883,7 @@ fn prepare_trial(catalog: &Catalog, python: &Path, id: u32, config: &str) -> Res
         return Err(io::Error::other("Unsupported Optuna study version.").into());
     }
     let mut statement = db.prepare(
-        "SELECT trial_parameters, search_value, search_drawdown FROM experiment_jobs
+        "SELECT trial_parameters, search_value, search_drawdown, search_worst_window_return FROM experiment_jobs
              WHERE batch_id = ?1 AND id < ?2 AND retry_of IS NULL AND trial_parameters IS NOT NULL
              ORDER BY id",
     )?;
@@ -880,13 +893,15 @@ fn prepare_trial(catalog: &Catalog, python: &Path, id: u32, config: &str) -> Res
                 row.get::<_, String>(0)?,
                 row.get::<_, Option<f64>>(1)?,
                 row.get::<_, Option<f64>>(2)?,
+                row.get::<_, Option<f64>>(3)?,
             ))
         })?
         .map(|row| -> Result<_> {
-            let (parameters, gain, drawdown) = row?;
+            let (parameters, gain, drawdown, worst_window_return) = row?;
             let observation = match request.mode {
                 SearchMode::NetReturn => serde_json::json!(gain),
                 SearchMode::ReturnDrawdown => serde_json::json!([gain, drawdown]),
+                SearchMode::WorstWindowReturn => serde_json::json!(worst_window_return),
             };
             Ok((
                 serde_json::from_str::<BTreeMap<String, i64>>(&parameters)?,

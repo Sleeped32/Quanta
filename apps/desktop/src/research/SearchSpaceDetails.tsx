@@ -13,7 +13,7 @@ type Validation = {
   first: Record<string, number> | null;
 } | { valid: false; error: string };
 
-export type SearchMode = "net_return" | "return_drawdown";
+export type SearchMode = "net_return" | "return_drawdown" | "worst_window_return";
 export type SampledSearchRequest = { trials: number; seed: number } &
   ({ method: "random" } | { method: "optuna"; mode: SearchMode });
 
@@ -69,12 +69,13 @@ export function SearchSpaceDetails({ disabled, onSearch }: {
             onChange={event => setMode(event.currentTarget.value as SearchMode)}>
             <option value="net_return">Maximize net return</option>
             <option value="return_drawdown">Maximize return and minimize drawdown</option>
+            <option value="worst_window_return">Maximize worst-third return</option>
           </select></label>
           <Button disabled={disabled || !sampleValid}
             onClick={() => onSearch(input, { method: "optuna", mode, trials, seed })}>
             Queue Optuna search
           </Button>
-          <p>Optuna uses completed trials as feedback on the selected dataset.</p>
+          {mode === "worst_window_return" && <p>Optuna scores the lowest return across three chronological windows of the same replay.</p>}
         </fieldset>}
       </> : <p>{validation.error}</p>}
     </div>}

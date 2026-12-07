@@ -101,6 +101,7 @@ impl ResourceBudget {
 pub struct ExperimentObjectives {
     pub net_return: Option<f64>,
     pub max_drawdown: Option<f64>,
+    pub worst_window_return: Option<f64>,
 }
 
 pub struct Manager {
