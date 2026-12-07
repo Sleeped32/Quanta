@@ -100,6 +100,12 @@ The locked native Foundation gate with isolation tests enabled passed 254 automa
 
 ## P5-17 — Interactive trade inspector
 
-The saved replay verified positional trade pages, a second-page fill request by original order ID and an out-of-range trade rejection. The native Results walkthrough selected the first closed trade, showed its one-minute duration and 0.97 USDT net P&L, displayed the original buy and sell fills with fees and updated the Docked Inspector with the two observed excursions.
+The saved replay verified positional trade pages, a fill request with a nonzero offset by original order ID and an out-of-range trade rejection. The native Results walkthrough selected the first closed trade, showed its one-minute duration and 0.97 USDT net P&L, displayed the original buy and sell fills with fees and updated the Docked Inspector with the two observed excursions.
 
 The locked native Foundation gate with isolation tests enabled passed 254 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-18 — Analytical charts
+
+A 1,000-mark artifact retained both endpoints, a transient equity peak and the exact 1/2 drawdown trough within the 194-mark display bound. A same-timestamp fixture retained the last valuation and left drawdown undefined with zero starting cash. Native Results rendered both linked panes and the keyboard selector moved the crosshair to the 00:04 UTC mark, showing 10.95 USDT of equity and 0.18% drawdown.
+
+The locked native Foundation gate with isolation tests enabled passed 256 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

@@ -8,6 +8,7 @@ import sys
 
 from quanta_research.backtest_worker import reopen_result
 from quanta_research.metric_registry import COMPATIBLE_METRIC_REGISTRIES, metric_catalog
+from quanta_research.result_chart import chart_projection
 
 
 def summary(root,key):
@@ -170,7 +171,9 @@ def trade_detail(root: Path, key: str, index: int, offset: int) -> dict:
 
 if __name__ == "__main__":
     root, key = Path(sys.argv[1]), sys.argv[2]
-    if len(sys.argv) == 5 and sys.argv[3] == "trades":
+    if len(sys.argv) == 4 and sys.argv[3] == "chart":
+        view = chart_projection(root, key)
+    elif len(sys.argv) == 5 and sys.argv[3] == "trades":
         view = trade_page(root, key, int(sys.argv[4]))
     elif len(sys.argv) == 6 and sys.argv[3] == "trades":
         view = trade_detail(root, key, int(sys.argv[5]), int(sys.argv[4]))

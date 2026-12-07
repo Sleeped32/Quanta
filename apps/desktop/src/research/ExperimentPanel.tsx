@@ -4,6 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { ResultCharts } from "./ResultCharts";
 import { BenchmarkComparison, type Benchmark, type BenchmarkMetrics } from "./BenchmarkComparison";
 import { ProfitConcentrationDetails, type ProfitConcentration, type ConcentrationMetrics } from "./ProfitConcentrationDetails";
 import { MarketRegimeDetails, RegimePerformanceDetails, type MarketRegimes, type RegimePerformance } from "./MarketRegimeDetails";
@@ -153,6 +154,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
           <dt>Eligible bar returns</dt><dd>{result.metrics.risk_return_count.toLocaleString()}</dd>
         </dl>
       </details>}
+      <ResultCharts key={result.id + "-charts"} id={result.id} quoteAsset={result.quoteAsset} />
       {result.drawdowns && <DrawdownDetails summary={result.drawdowns} />}
       {result.returnDistribution && <ReturnDistributionDetails key={result.id} distribution={result.returnDistribution} />}
       {result.tradeStatistics && <TradeStatisticsDetails summary={result.tradeStatistics} streaks={result.tradeStreaks} metrics={result.metrics} quoteAsset={result.quoteAsset} />}

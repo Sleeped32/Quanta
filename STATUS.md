@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P5-17 added a closed-trade inspector with paged linked fills. [Evidence](docs/validation/PHASE-5.md#p5-17--interactive-trade-inspector)
+**7 December 2026.** P5-18 added interactive equity and drawdown charts. [Evidence](docs/validation/PHASE-5.md#p5-18--analytical-charts)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 5 — Analytics Studio. |
-| Next task | P5-18 analytical chart components. [Analytics Studio tracker](TASKS.md#phase-5--analytics-studio) |
-| Latest verification | The locked native Foundation gate passed 254 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native trade-inspection walkthrough and immutable order-link checks passed. [Evidence](docs/validation/PHASE-5.md#p5-17--interactive-trade-inspector) |
+| Next task | P5-19 virtualised trade tables. [Analytics Studio tracker](TASKS.md#phase-5--analytics-studio) |
+| Latest verification | The locked native Foundation gate passed 256 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native analytical chart walkthrough and bounded sampling checks passed. [Evidence](docs/validation/PHASE-5.md#p5-18--analytical-charts) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

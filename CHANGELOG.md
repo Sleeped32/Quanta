@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-18 Analytical charts — 7 December 2026
+
+- Added linked equity and drawdown panes with zoom, crosshair inspection and a keyboard-operable mark selector.
+
 ## P5-17 Interactive trade inspector — 7 December 2026
 
 - Added an interactive closed-trade list, linked fill details and trade selection in the Docked Inspector.
