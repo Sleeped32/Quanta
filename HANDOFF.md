@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-20 passed. Passed the repeatable clean-export and native Sway regression gate for v0.1 Foundation. Phase 2 is ready at P2-01, instrument and market-data schemas. [Evidence](docs/validation/PHASE-1.md#p1-20--integration-and-regression-checks) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** v0.1 Foundation is complete and Phase 2 is open. Start at P2-01, the production spot instrument and market-data contract. The entry regression passed at `fb8a2fc`, which matched GitHub `main` before the kickoff. [Fresh baseline](docs/validation/PHASE-2.md#foundation-baseline) · [Foundation exit gate](docs/validation/PHASE-1.md#phase-1-exit-gate)
 
 ## Open the project
 
@@ -31,13 +31,19 @@ git rev-parse HEAD
 
 Keep status, the task tracker, validation evidence and the changelog current. Record technical changes in the decision log. Quanta starts with historical spot cryptocurrency research using public or imported data and simulated orders. Apply the chronological availability, immutability and privacy rules in the [research engine](docs/RESEARCH-ENGINE.md) and [security](docs/SECURITY.md) documents.
 
+## Resume Market Explorer
+
+1. Confirm checkout health and use the [task tracker](TASKS.md#phase-2--market-explorer) to identify the next ready task.
+2. For P2-01, read the [market data contract](docs/RESEARCH-ENGINE.md#data-contract) and the [implementation plan](docs/superpowers/plans/2026-12-07-market-data-contract.md). Start with shared fixtures that pin instrument identity, UTC timing, exact OHLCV, completeness and provenance.
+3. Verify the shared fixtures and Foundation regression, then record each result in [Phase 2 validation](docs/validation/PHASE-2.md). The Quanta Lab [public data and offline reopen evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) is a prototype reference for subsequent production tasks.
+
 ## Production foundation
 
 - Build and launch the current Quanta desktop from the [README](README.md#build-and-launch-quanta).
 - The workspace includes docked panels, persisted appearance, command search and keyboard navigation. [Workspace controls](docs/UI-UX.md#workspace-shell)
 - Diagnostics shows the managed Python bridge, private catalog and local journal. The Jobs panel exercises the bounded synthetic Python queue. [Runtime](docs/PYTHON-RUNTIME.md#production-desktop) · [Jobs](docs/WORKER-LIFECYCLE.md#production-sample-queue)
 - Trading Mentor uses OpenCode Go with GLM-5.3 and restores private conversation history. The native authenticated check completed two live turns across a restart. [Model and key setup](docs/AI-INTEGRATION.md#production-trading-mentor) · [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check)
-- Run the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) before advancing to the [Phase 2 backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-2--market-explorer).
+- Keep the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) passing alongside the [Phase 2 checks](docs/validation/PHASE-2.md).
 
 ## Quanta Lab implementation map
 

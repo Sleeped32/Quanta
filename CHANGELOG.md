@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 2 Market Explorer kickoff — 7 December 2026
+
+- Opened v0.2 with task dependencies, the P2-01 spot market-data contract plan and the production exit criteria.
+- Rechecked the Foundation baseline with 63 offline tests and the native Sway regression.
+
 ## v0.1 Foundation — 7 December 2026
 
 - Added a frozen offline foundation regression command and an optional headless Sway integration run for workspace, Python jobs and GLM-5.3 mentor restore.

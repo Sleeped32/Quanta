@@ -6,7 +6,7 @@ Phase 0 and Phase 1 are complete. Version numbers describe usable milestones. Th
 |---|---|---|
 | 0 — Architecture validation | Quanta Lab | [Exit gate met](validation/PLAN.md#phase-0-exit-gate). Verified the desktop, editors, Python lifecycle, local IPC, workers, storage, public data, reference engine, fast parity and Go API. The owner deferred the paused P0-14 delegation investigation. |
 | 1 — Application foundation | v0.1 Foundation | [Exit gate met](validation/PHASE-1.md#phase-1-exit-gate). Launch and restore a persistent workspace, use settings and keyboard controls, exercise the Python bridge and job stack, and use the basic conversational AI mentor. |
-| 2 — Market Explorer | v0.2 Market workstation | Acquire or import, validate and version real public cryptocurrency data. Reopen offline and explore with interactive financial charts and independently verified indicators. |
+| 2 — Market Explorer | v0.2 Market workstation | [In progress](validation/PHASE-2.md#phase-2-exit-gate). Acquire or import, validate and version real public cryptocurrency data. Reopen offline and explore with interactive financial charts and independently verified indicators. |
 | 3 — Research Engine | v0.3 Research workstation | Select historical data and strategy, configure execution, run in a worker, inspect and save results, reopen the experiment and reproduce it. Pass chronological and independent ledger checks. |
 | 4 — Strategy Studio | v0.4 Strategy workstation | Build and verify a new strategy through rules and graphs, extend it with approved Python, inspect its signals and reproduce runs on saved revisions. Preserve structured logic in editor round-trips. |
 | 5 — Analytics Studio | Expands v0.4 research inspection | Explain backtest outcomes down to market, decision and fill evidence. Verify metrics independently and export traceable results. |
@@ -21,7 +21,7 @@ The source roadmap is visible through early Phase 9. The later gates and Phase 9
 
 ## Phase prerequisites and checkpoints
 
-- Phase 2 starts at [P2-01 in the implementation backlog](IMPLEMENTATION-BACKLOG.md#phase-2--market-explorer). Confirm each phase gate using observed results before promotion.
+- Phase 2 starts at [P2-01, instrument and market-data schemas](IMPLEMENTATION-BACKLOG.md#p2-01-kickoff). Confirm each phase gate using observed results before promotion.
 - Begin product delivery with the workspace, mentor and persistence. Add the smallest complete market-data workflow before production simulation.
 - Build a trusted reference-engine path and meaningful analytics before performance and strategy discovery. Route unsupported strategies to a user-visible choice.
 - Keep replay, optimisation and portfolio outcomes tied to the same versioned research contracts. Keep runtime AI optional throughout.

@@ -1,6 +1,34 @@
 # Quanta tasks
 
-Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) for Phase 1. Keep IDs stable so evidence and handoffs can reference them.
+Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) for production milestones and the [validation plan](docs/validation/PLAN.md) for Phase 0. Keep IDs stable so evidence and handoffs can reference them.
+
+## Phase 2 — Market Explorer
+
+Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validation/PHASE-2.md)
+
+| ID | Task | Depends on | State |
+|---|---|---|---|
+| P2-01 | Define instrument and market data schemas | v0.1 Foundation gate met | Ready. [Implementation plan](docs/superpowers/plans/2026-12-07-market-data-contract.md) |
+| P2-02 | Implement data-provider interface | P2-01 | Planned |
+| P2-03 | Implement initial cryptocurrency provider | P2-02 | Planned |
+| P2-04 | Implement paginated historical downloads | P2-06, P2-11 | Planned |
+| P2-05 | Implement incremental dataset updates | P2-04 | Planned |
+| P2-06 | Implement rate-limit and retry handling | P2-03 | Planned |
+| P2-07 | Implement market data validation | P2-01 | Planned |
+| P2-08 | Implement timestamp and candle normalisation | P2-07 | Planned |
+| P2-09 | Implement timeframe resampling | P2-08 | Planned |
+| P2-10 | Implement Parquet storage | P2-08 | Planned |
+| P2-11 | Implement dataset fingerprints and versioning | P2-10 | Planned |
+| P2-12 | Implement CSV and Parquet importing | P2-11 | Planned |
+| P2-13 | Build dataset library | P2-04, P2-12 | Planned |
+| P2-14 | Build download manager | P2-05, P2-13 | Planned |
+| P2-15 | Integrate financial chart rendering | P2-13 | Planned |
+| P2-16 | Implement chart navigation and crosshairs | P2-15 | Planned |
+| P2-17 | Implement volume and indicator overlays | P2-16, P2-18 | Planned |
+| P2-18 | Implement basic indicator calculations | P2-08 | Planned |
+| P2-19 | Implement basic indicator playground | P2-17 | Planned |
+| P2-20 | Build dataset quality inspector | P2-13 | Planned |
+| P2-21 | Implement chart templates and saved configurations | P2-17 | Planned |
 
 ## Phase 1 — Application foundation
 

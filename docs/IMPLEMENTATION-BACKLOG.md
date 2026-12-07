@@ -1,6 +1,6 @@
 # Quanta implementation backlog
 
-The root [task tracker](../TASKS.md) records active work and Phase 0 acceptance. Use the matching [roadmap gate](ROADMAP.md) to define implementation checkpoints and [test evidence](TESTING.md). Break down tasks against the actual repository before implementation.
+The root [task tracker](../TASKS.md) records active work, dependencies and acceptance evidence. Use the matching [roadmap gate](ROADMAP.md) to define implementation checkpoints and [test evidence](TESTING.md). Break down tasks against the actual repository before implementation.
 
 ## Phase 1 — Application foundation
 
@@ -47,7 +47,7 @@ P1-02 established the production dependency policy and lockfiles. P1-03 establis
 
 | ID | Planned work |
 |---|---|
-| P2-01 | Define instrument and market data schemas |
+| P2-01 | Define instrument and market data schemas ([kickoff and acceptance](#p2-01-kickoff)) |
 | P2-02 | Implement data-provider interface |
 | P2-03 | Implement initial cryptocurrency provider |
 | P2-04 | Implement paginated historical downloads |
@@ -68,6 +68,14 @@ P1-02 established the production dependency policy and lockfiles. P1-03 establis
 | P2-19 | Implement basic indicator playground |
 | P2-20 | Build dataset quality inspector |
 | P2-21 | Implement chart templates and saved configurations |
+
+### P2-01 kickoff
+
+Establish a provider-neutral contract for historical spot instruments and OHLCV. Define stable instrument identity and base/quote precision, UTC open and close times, availability, completeness, exact values, and source snapshot provenance. Use the production schema and shared fixture pattern from P1-03. [Implementation plan](superpowers/plans/2026-12-07-market-data-contract.md)
+
+P2-01 passes when the schema and the three production validators agree on structure and the runtime validators agree on semantic rejections and canonical round trips. Fixtures cover precision, chronology, incomplete bars, invalid OHLCV, and missing or mismatched provenance. Provider selection, download and import, sequence quality checks, resampling and snapshot fingerprinting have their own tasks. [Phase 2 validation](validation/PHASE-2.md#p2-01--instrument-and-market-data-contract)
+
+Build the provider and normalisation paths on the contract, then make the first public download publish a verified immutable snapshot. Build the library, charting and quality inspection on those snapshots. The [task tracker](../TASKS.md#phase-2--market-explorer) records the dependencies, including the storage and retry prerequisites for P2-04. [Market data baseline](validation/RESULTS.md#p0-10--historical-data-acquisition)
 
 ## Phase 3 — Research Engine
 
