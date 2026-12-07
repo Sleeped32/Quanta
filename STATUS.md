@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P2-16 passed. Older and Newer page the verified history and the crosshair displays exact source values. [Evidence](docs/validation/PHASE-2.md#p2-16--chart-navigation-and-crosshairs)
+**7 December 2026.** P2-18 passed. Rolling close-price means and extrema retain the latest availability of each contributing window. [Evidence](docs/validation/PHASE-2.md#p2-18--basic-indicator-calculations)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 2 — Market Explorer (v0.2 Market workstation). v0.1 Foundation is complete. |
-| Next task | P2-18 is ready. [Task tracker](TASKS.md) |
-| Latest verification | Older and Newer page the verified history and the crosshair displays exact source values. [Evidence](docs/validation/PHASE-2.md#p2-16--chart-navigation-and-crosshairs) |
+| Next task | P2-17 is ready. [Task tracker](TASKS.md) |
+| Latest verification | Rolling close-price means and extrema retain the latest availability of each contributing window. [Evidence](docs/validation/PHASE-2.md#p2-18--basic-indicator-calculations) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

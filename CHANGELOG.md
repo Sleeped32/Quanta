@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-18 Basic indicator calculations — 7 December 2026
+
+- Rolling close-price means and extrema retain the latest availability of each contributing window.
+
 ## P2-16 Chart navigation and crosshairs — 7 December 2026
 
 - Older and Newer page the verified history and the crosshair displays exact source values.
