@@ -32,3 +32,31 @@ Executing user code requires the approved-code policy in [security](SECURITY.md)
 ## Initial strategy templates
 
 Provide moving average crossover, RSI mean reversion, Bollinger Bands reversion, Donchian breakout and MACD momentum. Include parameters, valid data range, expected warm-up, examples and a small known-behaviour fixture. Present these as research templates.
+
+## P0-12 strategy contract and batch boundary
+
+The Phase 0 JSON contract uses schema version 1, a stable strategy ID, one-minute UTC candles, an integer fixed buy quantity in base atoms, and named entry and exit conditions. Node IDs are unique. Each node declares a supported component version and exact fields, and names its inputs through typed references. The compiler rejects missing dependencies, cycles, incompatible port types and unsupported fields or timeframes before running. It canonicalizes node order for the strategy revision SHA-256, so rearranging node declarations leaves the revision unchanged. The headless contract is usable independently of the prototype graph editor. [Example definition](../tests/reference/spot-strategy-v1.json)
+
+| Component | Phase 0 semantics |
+|---|---|
+| Close and constant | Numeric inputs use integer values at the declared eight-decimal scale. The close enters the strategy only when the source candle is complete. |
+| SMA and EMA | SMA is the floor of the rolling mean over the declared period. EMA seeds with that mean and updates by flooring `(2 × current + (period − 1) × prior EMA) / (period + 1)`. |
+| RSI | Seed the Wilder gain/loss averages from the first period of price changes, then update with Wilder smoothing. Floor the averages and output in integer units. The scale is 0–100 at eight decimals. A flat series produces 50 and a series with gains and no losses produces 100. |
+| Conditions | Comparisons and conjunction propagate an unavailable input as unavailable. Crossovers require valid prior and current values. Prior equality permits a cross when the current comparison becomes strict. An unavailable condition does not submit an order. |
+| Fixed allocation | A true entry condition buys the specified base quantity when flat. A true exit condition sells all inventory when long. Order acceptance, execution, fees and insufficient-cash outcomes use the P0-11 policy. |
+| Python extension fixture | The built-in `python_offset` v1 takes one numeric input and an integer offset, propagates unavailable values, and returns a numeric output. Its source hash contributes to the strategy revision. The runner accepts this fixed trusted implementation on the reference path. Loading arbitrary Python and approving user code remain future work. |
+
+The reference path computes components as completed candles are revealed. Batch mode builds price-only columns with forward recurrences, then walks the validated timeline in order. Each step settles the pending order before making the next decision. Both paths use the same component arithmetic and P0-11 settlement and portfolio operations. Independent indicator expectations and complete trace comparisons verify the result at zero tolerance in integer units. [Reference trade policy](RESEARCH-ENGINE.md#p0-11-reference-spot-policy)
+
+Batch mode accepts at most 100,000 contiguous, unique BTC/USDT minute candles and the built-in numeric and Boolean components. It rejects Python nodes before loading market data in the CLI, and rejects gaps and duplicate candles during preparation. Use the reference path for the trusted extension fixture or for gaps and exact repeats. Other timeframes, advanced orders, custom state, dynamic sizing, and arbitrary Python remain outside this validated contract.
+
+Use the existing JSON runner with a scenario containing `config` and exactly one of `candles` or `dataset_id`. With `--strategy`, orders come from the strategy JSON. Select `--engine reference` or `--engine fast`. Both modes report the strategy revision, source hashes, condition states, and reference-shaped orders, fills and marks. The original scheduled-order CLI remains available.
+
+```sh
+lab="$PWD/prototypes/quanta-lab"
+export PYTHONPATH="$lab/python" PYTHONDONTWRITEBYTECODE=1
+"$lab/python/.venv/bin/python" -m unittest discover -s tests/reference
+"$lab/python/.venv/bin/python" tests/reference/verify_strategy_parity.py
+```
+
+Add `--store` and `--dataset-id` to include the pinned P0-10 dataset in the parity run. [Raw comparisons and performance figures](validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility)

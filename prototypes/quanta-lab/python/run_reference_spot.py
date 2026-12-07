@@ -87,20 +87,52 @@ def _catalog_candles(root: Path, dataset_id: str) -> Iterator[Candle]:
                     yield Candle(*columns)
 
 
-def _read_request(path: Path) -> dict:
+def _read_json(path: Path) -> object:
     with path.open("rb") as stream:
         source = stream.read(MAX_SPEC_BYTES + 1)
     if len(source) > MAX_SPEC_BYTES:
         raise ValueError("Scenario file is too large")
-    request = json.loads(source, object_pairs_hook=_unique_fields)
+    return json.loads(source, object_pairs_hook=_unique_fields)
+
+
+def _read_request(path: Path, structured: bool) -> dict:
+    request = _read_json(path)
+    required = {"config"} if structured else {"config", "orders"}
     if not isinstance(request, dict) or request.keys() not in (
-        {"config", "orders", "candles"},
-        {"config", "orders", "dataset_id"},
+        required | {"candles"},
+        required | {"dataset_id"},
     ):
         raise ValueError(
-            "Require config, orders and exactly one of candles or dataset_id"
+            "Require config and exactly one of candles or dataset_id; scheduled runs also require orders"
         )
     return request
+
+
+def _strategy_run(candles: Iterator[Candle], config: Config, path: Path, engine: str):
+    import spot_strategy
+
+    plan = spot_strategy.compile_strategy(_read_json(path))
+    modules = [spot_strategy]
+    if engine == "fast":
+        import fast_spot
+
+        fast_spot.require_supported(plan)
+        run = fast_spot.run_fast(fast_spot.prepare(candles), config, plan)
+        modules.append(fast_spot)
+    else:
+        run = spot_strategy.run_strategy(candles, config, plan)
+    return run.result, {
+        "strategy_engine": engine,
+        "strategy_revision": run.revision,
+        "conditions": run.conditions,
+        "extension_sha256": plan.extension_sha256,
+        "strategy_sources_sha256": {
+            module.__name__: hashlib.sha256(
+                Path(module.__file__).read_bytes()
+            ).hexdigest()
+            for module in modules
+        },
+    }
 
 
 def main() -> None:
@@ -109,10 +141,15 @@ def main() -> None:
     parser.add_argument(
         "--store", type=Path, help="local market store for a pinned dataset_id"
     )
+    parser.add_argument(
+        "--strategy", type=Path, help="versioned structured strategy JSON"
+    )
+    parser.add_argument("--engine", choices=("reference", "fast"), default="reference")
     args = parser.parse_args()
     try:
-        request = _read_request(args.scenario)
-        scheduled = _schedule(request["orders"])
+        if args.engine == "fast" and args.strategy is None:
+            raise ValueError("Fast mode requires a structured strategy")
+        request = _read_request(args.scenario, structured=args.strategy is not None)
         config = Config(**request["config"])
         dataset_id = request.get("dataset_id")
         if "dataset_id" in request:
@@ -134,14 +171,22 @@ def main() -> None:
         )
         with Path(reference_spot.__file__).open("rb") as source:
             engine_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
-        result = simulate(
-            candles, config, lambda view: scheduled.get(view.history[-1].open_ms)
-        )
-        unmatched = scheduled.keys() - {mark.open_ms for mark in result.marks}
-        if unmatched:
-            raise ValueError(f"Scheduled candle is absent: {min(unmatched)}")
+        strategy_fields = {}
+        if args.strategy is not None:
+            result, strategy_fields = _strategy_run(
+                candles, config, args.strategy, args.engine
+            )
+        else:
+            scheduled = _schedule(request["orders"])
+            result = simulate(
+                candles, config, lambda view: scheduled.get(view.history[-1].open_ms)
+            )
+            unmatched = scheduled.keys() - {mark.open_ms for mark in result.marks}
+            if unmatched:
+                raise ValueError(f"Scheduled candle is absent: {min(unmatched)}")
         envelope = {
             **asdict(result),
+            **strategy_fields,
             "dataset_id": dataset_id,
             "instrument": "BTC/USDT",
             "price_scale": reference_spot.ATOMS,

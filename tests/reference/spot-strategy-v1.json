@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "ema-sma-rsi",
+  "timeframe": "1m",
+  "allocation": { "quantity_atoms": 1000000 },
+  "nodes": [
+    { "id": "close", "op": "close", "version": 1 },
+    { "id": "short", "op": "ema", "version": 1, "input": "close", "period": 3 },
+    { "id": "long", "op": "sma", "version": 1, "input": "close", "period": 6 },
+    { "id": "rsi", "op": "rsi", "version": 1, "input": "close", "period": 5 },
+    { "id": "ceiling", "op": "constant", "version": 1, "value": 5600000000 },
+    { "id": "under", "op": "lt", "version": 1, "left": "rsi", "right": "ceiling" },
+    { "id": "up", "op": "cross_above", "version": 1, "left": "short", "right": "long" },
+    { "id": "down", "op": "cross_below", "version": 1, "left": "short", "right": "long" },
+    { "id": "enter", "op": "and", "version": 1, "left": "up", "right": "under" }
+  ],
+  "entry": "enter",
+  "exit": "down"
+}

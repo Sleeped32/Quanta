@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 0 strategy contracts and fast feasibility — 7 December 2026
+
+- Added a versioned strategy graph contract, fixed entry size, SMA, EMA, RSI, threshold and crossover evaluation, and a trusted reference-only Python fixture component.
+- Added a bounded batch evaluator for contiguous spot candles and verified exact parity against the reference simulator on the pinned market history and scaled synthetic fixtures.
+
 ## Phase 0 reference spot simulator — 7 December 2026
 
 - Added a headless BTC/USDT reference simulation with next-open fills, explicit fees and slippage, long-only accounting, and deterministic order and equity traces.

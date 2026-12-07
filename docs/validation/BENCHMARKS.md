@@ -78,3 +78,15 @@ Publish includes compression, stage sync, full Parquet readback, SHA-256, rename
 | 880 | 24.3 (15.1–29.9) |
 
 These are backend wall times in a warm Python process. They exclude native subprocess startup, IPC, painting, and cold storage. CPU and memory were not instrumented in this check.
+
+## P0-12 — Batch strategy on Arch
+
+7 December 2026. Arch Linux x86-64, Intel Core i3-1125G4, CPython 3.14.10, one warm process with a network namespace. Validated exact full-trace parity before each three-trial series. The same SMA/EMA crossover and RSI threshold graph ran with 10-basis-point quote fees and 15-basis-point adverse slippage. Full batch time includes validating and fingerprinting the input. Prepared batch time reuses that work. External data reads, synthetic data generation, comparisons, hashing the result, and serialization were outside the timed intervals. [Raw timings](evidence/p0-12-arch.json)
+
+| Dataset | Reference median (range), ms | Full batch median (range), ms | Prepared batch median (range), ms |
+|---|---:|---:|---:|
+| 2,880 Binance spot candles | 57.7 (54.7–65.9) | 24.0 (23.4–24.6) | 11.3 (10.9–18.8) |
+| 10,000 synthetic candles | 212.7 (210.9–230.1) | 91.3 (83.1–104.6) | 46.3 (43.2–75.0) |
+| 100,000 synthetic candles | 2,298.7 (2,174.2–2,343.8) | 1,102.0 (980.1–1,117.0) | 580.9 (550.5–614.6) |
+
+The process high-water RSS was approximately 331 MiB for the entire verification program with both paths' traces retained for comparisons. It establishes neither a per-engine peak nor a production memory ceiling. Cold startup, multi-strategy throughput and other TA workloads remain unmeasured.

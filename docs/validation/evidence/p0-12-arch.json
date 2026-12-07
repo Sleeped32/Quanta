@@ -1,0 +1,113 @@
+{
+  "architecture": "x86_64",
+  "config": {
+    "fee_bps": 10,
+    "history_bars": 32,
+    "initial_cash": 100000000000,
+    "slippage_bps": 15,
+    "warmup_bars": 1
+  },
+  "date": "2026-12-07",
+  "environment": {
+    "cpu": "Intel Core i3-1125G4",
+    "network": "Linux namespace without external network",
+    "os": "Arch Linux"
+  },
+  "fixtures": {
+    "numeric_tolerance_atoms": 0,
+    "p0_11_scheduled_cli_result_sha256": "1fd13e3f995f6e36238328984945c36291d451fb5b5ce654a1895285792a6e86",
+    "reference_engine_tests": 10,
+    "strategy_contract_tests": 9,
+    "structured_cli_differing_fields": [
+      "strategy_engine",
+      "strategy_sources_sha256"
+    ],
+    "structured_cli_payload_sha256": "af7d6e3d3905156d99890a269b6bdb24b759a4ef97494ab2d5e2ac1ef16607ef"
+  },
+  "process_high_water_rss_kib": 338908,
+  "public_spot": {
+    "dataset_id": "5edb73521010ea7615fb446b615a8a8f31bf5e6ae59b319ba4571d61faf3438c",
+    "fills": 30,
+    "final_equity_atoms": 93172839664,
+    "input_sha256": "758014f62315dc7b3c16e53ef9051ee0f3400e0fc44b092a25bf52444ccb97aa",
+    "orders": 123,
+    "parity_result_sha256": "ddc9c463651d44e06f598ae05f2daf406ad4bb27dcd7eab9f207ff56b2aa5ac4",
+    "rows": 2880,
+    "trials": [
+      {
+        "fast_full_ms": 24.64,
+        "fast_prepared_ms": 10.9,
+        "reference_ms": 65.91
+      },
+      {
+        "fast_full_ms": 23.95,
+        "fast_prepared_ms": 11.29,
+        "reference_ms": 57.65
+      },
+      {
+        "fast_full_ms": 23.38,
+        "fast_prepared_ms": 18.75,
+        "reference_ms": 54.71
+      }
+    ]
+  },
+  "python": "3.14.10",
+  "revision": "ea12d7fc79e470dca58c340609c524f8cb0456d46d1a77ee8a3b96ef20e2b074",
+  "source_sha256": {
+    "fast_spot": "5f039063775a4f332d9611da6f6be1a3491b75aa111723231c40b628b46e6b53",
+    "reference_spot": "73df5f4ea8095e0538de93f00078ec78a05414594ea54ced155ffde27245225f",
+    "spot_strategy": "26ec693d8cc346c206a9ecc4972802f6d43e229d9d5deeeaafe746c676d1113a"
+  },
+  "synthetic": [
+    {
+      "fills": 712,
+      "final_equity_atoms": 101945543204,
+      "input_sha256": "7f4d27b4dba1c007daa083cf080e7a02b608ad851a29e2d17d52a4b4222d495f",
+      "orders": 713,
+      "parity_result_sha256": "34a577b7c89add68a8958b96130d0dfa7f038be63ab510e8dae95be7ee4722d1",
+      "rows": 10000,
+      "trials": [
+        {
+          "fast_full_ms": 104.56,
+          "fast_prepared_ms": 75.04,
+          "reference_ms": 230.13
+        },
+        {
+          "fast_full_ms": 91.34,
+          "fast_prepared_ms": 46.34,
+          "reference_ms": 212.73
+        },
+        {
+          "fast_full_ms": 83.1,
+          "fast_prepared_ms": 43.18,
+          "reference_ms": 210.92
+        }
+      ]
+    },
+    {
+      "fills": 7141,
+      "final_equity_atoms": 119516821974,
+      "input_sha256": "998b67e3e76f5fbe9b38c16c7ee485de494bca768784b7b492b153899c0727ba",
+      "orders": 7141,
+      "parity_result_sha256": "92feadba06dfbfdf70219ff50d62256088c575f37fdd9fbfdfc05a564982f05c",
+      "rows": 100000,
+      "trials": [
+        {
+          "fast_full_ms": 1117.04,
+          "fast_prepared_ms": 614.59,
+          "reference_ms": 2174.2
+        },
+        {
+          "fast_full_ms": 980.12,
+          "fast_prepared_ms": 580.88,
+          "reference_ms": 2343.76
+        },
+        {
+          "fast_full_ms": 1102.04,
+          "fast_prepared_ms": 550.48,
+          "reference_ms": 2298.74
+        }
+      ]
+    }
+  ]
+}

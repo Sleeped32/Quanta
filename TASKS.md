@@ -15,8 +15,8 @@ Use [the validation plan](docs/validation/PLAN.md) for pass criteria. Keep the b
 | P0-09 | Validate SQLite, Parquet, DuckDB and reproducibility | P0-06 | Passed for the headless synthetic probe, up to 1M candles. [Storage evidence](docs/validation/RESULTS.md#p0-09--storage-and-reproducibility). |
 | P0-10 | Acquire, verify and render public historical data | P0-04, P0-09 | Passed for two days of Binance BTC/USDT spot candles and native offline reopen. [Market data evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition). |
 | P0-11 | Validate reference simulation and accounting | P0-06, P0-09 | Passed for the headless BTC/USDT simulator, independent fixtures and offline catalog replay. [Reference evidence](docs/validation/RESULTS.md#p0-11--reference-engine). |
-| P0-12 | Validate strategy contracts and fast-engine feasibility | P0-11 | Ready next. [Parity criteria](docs/validation/PLAN.md#p0-12--strategy-contract-and-fast-engine-feasibility). |
-| P0-13 | Validate OpenCode Go runtime integration | P0-02, P0-07, user-configured provider access for live cases | Ready for local cases. Live cases need configured provider access. |
+| P0-12 | Validate strategy contracts and fast-engine feasibility | P0-11 | Passed for the versioned strategy contract and bounded spot batch mode. [Parity and timings](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility). |
+| P0-13 | Validate OpenCode Go runtime integration | P0-02, P0-07, user-configured provider access for live cases | Ready next for local cases. Live cases need configured provider access. |
 | P0-14 | Validate Codex-to-OpenCode delegation | P0-01, user reauthorisation and configured OpenCode for new agent runs | Blocked under the current workflow. Continue other Phase 0 work and retain the partial evidence. [Evidence and remaining cases](docs/validation/RESULTS.md#p0-14--development-delegation). |
 
 ## First working session record

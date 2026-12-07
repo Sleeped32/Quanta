@@ -1,11 +1,11 @@
 # Quanta development handoff
 
-**7 December 2026.** Quanta Lab is an Arch Linux and Sway prototype for a local-first quantitative research workstation. Phase 0 has verified the desktop shell, workspace, charts, editors, runtime, local IPC, worker scheduling, historical storage-backed charts and the headless reference spot simulator through P0-11. **Resume at P0-12 when development continues.**
+**7 December 2026.** Quanta Lab is an Arch Linux and Sway prototype for a local-first quantitative research workstation. Phase 0 has verified the desktop shell, workspace, charts, editors, runtime, local IPC, worker scheduling, historical storage-backed charts and the headless reference spot simulator through P0-12, including a bounded batch strategy path. **Resume at P0-13 when development continues.**
 
 ## Open the project
 
 - Use `/home/ramzi/Documents/ChatGPT/Quanta` as the primary workspace. Its local branch is named `master`. The previous Codex workspace at `/home/ramzi/.codex/worktrees/quanta-opencode-smoke/Quanta` is a linked worktree on `phase-0/p0-04`, despite the directory name. Both share Git history and remote configuration.
-- The latest verified checkpoint is P0-11 reference spot simulation on `origin/main`. P0-10 was verified at `0415713` and P0-09 at `a6e14e5`. Earlier checkpoints are `2132650` (documentation), `a0ebfc4` (P0-01), `6ffc175` (P0-02), `7a29289` (P0-03), `4f42592` (P0-04), `f5709d8` (P0-05), `96a5bc4` (P0-06), `4987c14` (P0-07) and `3a7cbc8` (P0-08). Use the handoff commit and any subsequent verified history on `origin/main` as the starting point.
+- The latest verified checkpoint is P0-12 strategy contracts and fast-engine feasibility on `origin/main`. P0-11 was verified at `2691ac9`. P0-10 was verified at `0415713` and P0-09 at `a6e14e5`. Earlier checkpoints are `2132650` (documentation), `a0ebfc4` (P0-01), `6ffc175` (P0-02), `7a29289` (P0-03), `4f42592` (P0-04), `f5709d8` (P0-05), `96a5bc4` (P0-06), `4987c14` (P0-07) and `3a7cbc8` (P0-08). Use the handoff commit and any subsequent verified history on `origin/main` as the starting point.
 - The audit found both worktrees clean before the handoff edits, with no staged, unstaged or untracked non-ignored project changes. Keep dependencies, build artifacts, the original distribution ZIP, credentials and private research files outside Git. The local `phase-0/opencode-smoke` branch at `dd56621` retains the original P0-01 draft before its Linux icon and protocol fixes. Leave that historical branch out of integration.
 - No project OpenCode delegation was running or awaiting integration. The P0-03 implementation run ended on quota and Codex completed its task, including the read-only review findings. No delegated job needs to be resumed. P0-14 has unfinished validation cases.
 
@@ -46,6 +46,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 | Storage | [Catalog and artifact probe](prototypes/quanta-lab/python/storage_probe.py) and [headless verification](prototypes/quanta-lab/python/verify_storage.py). The optional `storage` dependency group supplies PyArrow and DuckDB. [Storage commands and evidence](docs/validation/RESULTS.md#p0-09--storage-and-reproducibility) |
 | Historical data | [Binance adapter](prototypes/quanta-lab/python/market_data.py), [Tauri chart reader](prototypes/quanta-lab/src-tauri/src/market.rs) and [import and offline commands](docs/validation/RESULTS.md#p0-10--historical-data-acquisition). |
 | Reference spot simulation | [Engine](prototypes/quanta-lab/python/reference_spot.py), [JSON runner](prototypes/quanta-lab/python/run_reference_spot.py) and [accounting fixtures](tests/reference/spot-accounting.json). [Reference policies and commands](docs/RESEARCH-ENGINE.md#p0-11-reference-spot-policy) |
+| Structured and batch strategies | [Strategy contract and interpreter](prototypes/quanta-lab/python/spot_strategy.py), [batch evaluator](prototypes/quanta-lab/python/fast_spot.py) and [parity commands](docs/STRATEGY-FRAMEWORK.md#p0-12-strategy-contract-and-batch-boundary) |
 
 ## Build and test
 
@@ -80,6 +81,7 @@ The offline commands require cached dependencies. With an empty cache, omit `--o
 | P0-09 | SQLite migration and separate restore, concurrent reads, three forced-stop publication cases and exact fresh-process replay passed. The headless probe used 10k and 1M synthetic candles on local ext4. [Storage evidence](docs/validation/RESULTS.md#p0-09--storage-and-reproducibility) |
 | P0-10 | Imported, checked and rendered two days of public Binance BTC/USDT spot candles. A network-isolated native restart reopened and paged the same version. [Historical data evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) |
 | P0-11 | Independent accounting and chronological fixtures passed. Two offline runs on the same verified P0-10 Parquet snapshot produced identical bytes and independently reconciled fills. [Reference evidence](docs/validation/RESULTS.md#p0-11--reference-engine) |
+| P0-12 | Typed strategy contracts and independent indicator values passed. Batch and reference traces matched on the pinned market dataset, 10k and 100k synthetic candles. [Parity evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility) |
 | P0-14 | The initial implementation and read-only review each exited 0. The review missed the icon and protocol requirements found by independent build and feature checks. P0-02 implementation and review exited 0. P0-03 implementation exited 1 on provider quota after writing and building, and review exited 0. Codex resolved the remaining findings. |
 | Handoff recheck | Frozen offline pnpm install, TypeScript and Vite build, Rust formatting, six Rust tests and locked offline Tauri build all exited 0. Vite warned about 667.24 and 679.48 kB JavaScript chunks. The interactive checks and benchmark figures are from the original Phase 0 runs. |
 
@@ -87,8 +89,7 @@ See [detailed results and commands](docs/validation/RESULTS.md), [benchmark meth
 
 ## Open work and limitations
 
-- **P0-12 is next.** Compare supported strategy contracts and fast execution with the reference simulator. [Parity criteria](docs/validation/PLAN.md#p0-12--strategy-contract-and-fast-engine-feasibility)
-- **P0-13 remains open.** Follow the dependencies in [TASKS.md](TASKS.md) for runtime Go.
+- **P0-13 is next.** Validate the optional OpenCode Go integration. Local cases are ready, and live cases require configured provider access. [Runtime criteria](docs/validation/PLAN.md#p0-13--opencode-go-runtime-integration)
 - **P0-14 is blocked under the current no-delegation workflow.** Controlled interruption, failed delegated tests, unavailable configured access and overlapping ownership across isolated worktrees remain unrun. Preserve the partial evidence and continue independent work. The [Phase 0 exit gate](docs/validation/PLAN.md#phase-0-exit-gate) stays closed until its requirements are met or the owner explicitly changes scope.
 - **Runtime, worker and storage limits.** The worker queue uses a synthetic fixture and a bounded JSON ledger. The separate storage probe covers forced Linux process termination. Catalog integration with the worker queue, physical power-loss behavior, production packaging and user-code isolation need later verification.
 - **Editor limits.** The canvas layout and Python scratchpad are session-only. Graph JSON is a prototype view snapshot. Python parsing, language-server services and execution are outside P0-05. The external editor uses one disposable file at a time.

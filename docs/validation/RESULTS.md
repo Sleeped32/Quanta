@@ -232,6 +232,19 @@ A separate offline run used the full 2,880-candle P0-10 catalog snapshot. It bou
 
 The reference checkpoint covers the Python simulator and JSON runner. Desktop run controls, forced liquidation, higher-timeframe signals, advanced orders, risk ratios and fast-engine parity are outside this checkpoint. The five storage checks, four market-adapter tests, four frontend tests, TypeScript/Vite build and all 22 Rust tests passed on the same checkout.
 
+## P0-12 — Strategy contract and fast-engine feasibility
+
+**Passed for the bounded spot prototype, 7 December 2026.** The compiler validated schema and component versions, typed input ports, acyclic dependencies, fixed allocation and a canonical revision. Independent fixtures checked SMA, EMA, Wilder RSI, threshold and crossover values, including warm-up and unavailable conditions. The built-in Python component changed a reference strategy decision as expected and batch mode rejected the strategy before execution. [Contract and commands](../STRATEGY-FRAMEWORK.md#p0-12-strategy-contract-and-batch-boundary) · [Strategy definition](../../tests/reference/spot-strategy-v1.json) · [Raw evidence](evidence/p0-12-arch.json)
+
+| Check | Observed result |
+|---|---|
+| Exact parity | The pinned 2,880-candle Binance spot dataset and 10,000- and 100,000-candle synthetic fixtures matched across all conditions, decisions, order states and reasons, fills, marks and equity. On the pinned dataset, both engines produced 123 order records with 30 fills, 93 insufficient-cash rejections and final equity of 931.72839664 USDT. Integer and Boolean comparisons were exact. |
+| Time and compatibility | A changed future suffix left earlier condition states, decisions, fills and marks intact. Empty input, end-of-data cancellation, configuration warm-up, unaffordable entries, unsupported schemas and ports, cycles, missing inputs and duplicate IDs were covered. Batch mode rejected gaps, duplicate candles, and Python components. The reference kept its P0-11 gap and repeat behavior. |
+| Feasibility | At 100,000 candles, median batch wall time was 1,102 ms including preparation and 581 ms with prepared input reused. Reference median was 2,299 ms. The batch scope stays capped at 100,000 single-instrument contiguous candles. Production memory, native acceleration and broader strategy parity remain unmeasured. |
+| Regression and replay | The nine strategy tests and ten reference tests passed with networking disabled. The full pinned CLI payload matched after excluding evaluator-selection and source-fingerprint fields. The legacy scheduled rising-price CLI retained its previous result SHA-256. The storage and market-adapter checks, frontend build, four frontend tests, and 22 Rust tests also passed. |
+
+The performance measurements include full in-memory trace generation. The timing excludes Parquet I/O, CLI serialization and desktop rendering. The result establishes a reusable batch path for the measured contract. [Benchmark details](BENCHMARKS.md#p0-12--batch-strategy-on-arch)
+
 ## P0-14 — Development delegation
 
 **Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.
