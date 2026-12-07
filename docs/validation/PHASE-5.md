@@ -49,3 +49,9 @@ The locked native Foundation gate with isolation tests enabled passed 240 automa
 An independent scaled-position ledger reproduced +6 and −4 quote units, including the extrema timestamps, sample count and a separate open excursion. A ledger with one winning trade verified that an unobserved adverse move remains zero. The pinned replay verified fill and close sampling, with deliberately wide candle highs and lows leaving the recorded extrema unchanged. Native Results displayed +0.97 and −0.02 USDT for completed trades and +0.97 and −0.03 USDT for the open position.
 
 The locked native Foundation gate with isolation tests enabled passed 242 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-09 — Winning and losing streaks
+
+An independent fill ledger verified that flat trades break sequences, the earliest tied streak retains its exit order IDs, and the latest closed trade determines the latest streak. The pinned native replay displayed a longest winning streak of two, a longest losing streak of zero and a latest streak of two wins despite open inventory.
+
+The locked native Foundation gate with isolation tests enabled passed 243 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

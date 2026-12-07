@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-09 Winning and losing streaks — 7 December 2026
+
+- Added longest winning and losing streaks and the latest completed streak, using net trade outcomes.
+
 ## P5-08 Trade excursions — 7 December 2026
 
 - Added maximum favourable and adverse excursions from settled fills and available close marks, with a separate open-position observation.

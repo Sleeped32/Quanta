@@ -203,4 +203,4 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             "metricRegistryVersion": METRIC_REGISTRY_VERSION, "quoteAsset": manifest["instrument"]["quoteAsset"],
             "metrics": exact(metrics), "drawdownAnalysis": exact(drawdowns.payload()),
             "returnDistribution": exact(distribution.payload()), "tradeStatistics": exact(trades.payload()),
-            "tradeExcursions": exact(excursions.payload())}
+            "tradeExcursions": exact(excursions.payload()), "tradeStreaks": trades.streak_payload()}

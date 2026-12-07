@@ -14,8 +14,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P5-06 | Implement trade expectancy and statistics | Passed. [Evidence](docs/validation/PHASE-5.md#p5-06--trade-expectancy-and-statistics) |
 | P5-07 | Implement holding-period analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-07--holding-period-analysis) |
 | P5-08 | Implement maximum favourable and adverse excursion | Passed. [Evidence](docs/validation/PHASE-5.md#p5-08--trade-excursions) |
-| P5-09 | Implement losing and winning streak analysis | Ready |
-| P5-10 | Implement cost attribution | Planned |
+| P5-09 | Implement losing and winning streak analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-09--winning-and-losing-streaks) |
+| P5-10 | Implement cost attribution | Ready |
 | P5-11 | Implement exposure analysis | Planned |
 | P5-12 | Implement market regime classification | Planned |
 | P5-13 | Implement regime performance analysis | Planned |

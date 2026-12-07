@@ -66,6 +66,17 @@ class TradeStatisticsTests(unittest.TestCase):
         self.assertIsNone(winner.average_loss)
         self.assertIsNone(winner.profit_factor)
 
+    def test_streaks_break_on_flat_outcomes_and_keep_the_earliest_tie(self):
+        pnl = (2, 3, 0, 4, 5, -1, -2, -3, 0, -2)
+        ledger = fills([fill for amount in pnl for fill in (("buy", 1, 0), ("sell", 1, amount))])
+        stats = analyze_trades(ledger)
+        self.assertEqual(stats.longest_win.count, 2)
+        self.assertEqual((stats.longest_win.first_exit_order_id, stats.longest_win.last_exit_order_id), (2, 4))
+        self.assertEqual(stats.longest_loss.count, 3)
+        self.assertEqual((stats.latest_streak.outcome, stats.latest_streak.count), ("loss", 1))
+        self.assertIsNone(analyze_trades(ledger[:6]).latest_streak)
+        self.assertIsNone(analyze_trades([]).longest_win)
+
     def test_replay_projects_closed_trade_counts_without_counting_open_inventory(self):
         prices = ("1", "1", "2", "2", "3", "4")
         rows = [dict(candle(i * 60000), open=p, high="20", low="0.50", close=p) for i, p in enumerate(prices)]
@@ -96,3 +107,6 @@ class TradeStatisticsTests(unittest.TestCase):
         self.assertEqual((first_excursion["favorable_ms"], first_excursion["adverse_ms"]), (120000, 60000))
         self.assertEqual(first_excursion["samples"], 3)
         self.assertEqual(view["tradeExcursions"]["open"]["adverse"], "-0.04")
+        self.assertEqual(view["metrics"]["longest_winning_streak"], 2)
+        self.assertEqual(view["metrics"]["longest_losing_streak"], 0)
+        self.assertEqual(view["tradeStreaks"]["latest"]["count"], 2)

@@ -10,8 +10,8 @@ from quanta_research.risk_metrics import RiskStatistics
 from quanta_research.trade_excursions import TradeExcursions
 from quanta_research.trade_statistics import TradeStatistics
 
-METRIC_REGISTRY_VERSION = 8
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 9
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -219,6 +219,16 @@ METRICS = (
         "Lowest equity change from entry cash, capped at zero.",
         "quote_currency", EXCURSION_SAMPLING, EXCURSION_BASELINE,
         lambda data: data.excursions.maximum_adverse, undefined_when="No closed trades.",
+    ),
+    Metric(
+        "longest_winning_streak", "Longest winning streak", "Maximum consecutive trades with positive net P&L.",
+        "count", CLOSED_SAMPLING, "Settled trade order. Flat trades break streaks.",
+        lambda data: data.trades.longest_win.count if data.trades.longest_win else 0,
+    ),
+    Metric(
+        "longest_losing_streak", "Longest losing streak", "Maximum consecutive trades with negative net P&L.",
+        "count", CLOSED_SAMPLING, "Settled trade order. Flat trades break streaks.",
+        lambda data: data.trades.longest_loss.count if data.trades.longest_loss else 0,
     ),
 )
 

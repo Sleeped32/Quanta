@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 from fractions import Fraction
+from itertools import groupby
 from statistics import median
 
 from quanta_research.spot_execution import Fill
@@ -47,6 +48,16 @@ class HoldingPeriods:
 
 
 @dataclass(frozen=True, slots=True)
+class TradeStreak:
+    """A sequence of consecutive closed trades with the same signed outcome."""
+
+    outcome: str
+    count: int
+    first_exit_order_id: int
+    last_exit_order_id: int
+
+
+@dataclass(frozen=True, slots=True)
 class TradeStatistics:
     """Completed position outcomes, plus whether a later position remains open."""
 
@@ -58,6 +69,9 @@ class TradeStatistics:
     total_losses: Fraction = Fraction(0)
     open_position: bool = False
     holding_periods: HoldingPeriods = HoldingPeriods()
+    longest_win: TradeStreak | None = None
+    longest_loss: TradeStreak | None = None
+    latest_streak: TradeStreak | None = None
 
     @property
     def win_rate(self) -> Fraction | None:
@@ -88,6 +102,38 @@ class TradeStatistics:
             "flat": self.flat,
             "open_position": self.open_position,
         }
+
+    def streak_payload(self) -> dict:
+        return {
+            key: asdict(streak) if streak is not None else None
+            for key, streak in (("longestWin", self.longest_win), ("longestLoss", self.longest_loss),
+                                ("latest", self.latest_streak))
+        }
+
+
+def _outcome(trade: ClosedTrade) -> str:
+    if trade.net_pnl == 0:
+        return "flat"
+    return "win" if trade.net_pnl > 0 else "loss"
+
+
+def _streaks(closed: list[ClosedTrade]) -> tuple[TradeStreak | None, TradeStreak | None, TradeStreak | None]:
+    longest: dict[str, TradeStreak] = {}
+    latest = None
+    for outcome, group in groupby(closed, _outcome):
+        if outcome == "flat":
+            latest = None
+            continue
+        first_id = last_id = next(group).order_ids[-1]
+        count = 1
+        for trade in group:
+            last_id = trade.order_ids[-1]
+            count += 1
+        latest = TradeStreak(outcome, count, first_id, last_id)
+        previous = longest.get(outcome)
+        if previous is None or count > previous.count:
+            longest[outcome] = latest
+    return longest.get("win"), longest.get("loss"), latest
 
 
 def analyze_trades(fills: Iterable[Fill], final_mark_ms: int | None = None) -> TradeStatistics:
@@ -130,5 +176,5 @@ def analyze_trades(fills: Iterable[Fill], final_mark_ms: int | None = None) -> T
     )
     return TradeStatistics(
         tuple(closed), len(wins), len(losses), len(closed) - len(wins) - len(losses),
-        sum(wins, Fraction(0)), sum(losses, Fraction(0)), inventory > 0, holding_periods,
+        sum(wins, Fraction(0)), sum(losses, Fraction(0)), inventory > 0, holding_periods, *_streaks(closed),
     )

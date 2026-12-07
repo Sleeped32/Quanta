@@ -68,6 +68,10 @@ Registry version 7 stores elapsed milliseconds for every completed position cycl
 
 Registry version 8 measures marked equity against cash immediately before entry. This includes settled fees, slippage, and partial realizations within the same position cycle. It samples post-fill equity at the observed open and uses fresh closes after entry in availability order. The zero starting excursion bounds the favourable value from below and the signed adverse value from above. Recorded extrema carry observation timestamps and settled order IDs. Candle highs and lows supply no inferred intrabar execution or marks. The run-level extrema use completed trades, and Results lists open-position values separately.
 
+### P5-09 Winning and losing streaks
+
+Registry version 9 counts consecutive positive and negative net P&L outcomes in settlement order. A flat outcome ends the current sequence. The longest streak of each kind uses the earliest tied sequence and stores the first and last exit order IDs. Results also shows the winning or losing streak ending at the latest closed trade, when present. Open positions contribute only after closure.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

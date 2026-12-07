@@ -2,6 +2,7 @@ type Ratio = [number, number];
 
 export type TradeStatisticsSummary = { wins: number; losses: number; flat: number; open_position: boolean };
 export type ExcursionSummary = { open: { favorable: string; adverse: string } | null };
+export type StreakSummary = { latest: { outcome: "win" | "loss"; count: number } | null };
 export type TradeMetrics = {
   closed_trade_count?: number;
   trade_win_rate?: Ratio | null;
@@ -16,6 +17,8 @@ export type TradeMetrics = {
   open_position_age_ms?: number | null;
   maximum_favorable_excursion?: string | null;
   maximum_adverse_excursion?: string | null;
+  longest_winning_streak?: number;
+  longest_losing_streak?: number;
 };
 
 function ratio(value: Ratio | null | undefined, percent = false): string {
@@ -43,8 +46,8 @@ function duration(value: Ratio | number | null | undefined): string {
     remainder && `${remainder.toLocaleString()}s`].filter(Boolean).join(" ");
 }
 
-export function TradeStatisticsDetails({ summary, metrics, quoteAsset }: {
-  summary: TradeStatisticsSummary; metrics: TradeMetrics; quoteAsset?: string | null;
+export function TradeStatisticsDetails({ summary, streaks, metrics, quoteAsset }: {
+  summary: TradeStatisticsSummary; streaks?: StreakSummary | null; metrics: TradeMetrics; quoteAsset?: string | null;
 }) {
   return <details>
     <summary>Trade statistics</summary>
@@ -66,6 +69,15 @@ export function TradeStatisticsDetails({ summary, metrics, quoteAsset }: {
         <dt>Shortest</dt><dd>{duration(metrics.shortest_holding_period_ms)}</dd>
         <dt>Longest</dt><dd>{duration(metrics.longest_holding_period_ms)}</dd>
         {summary.open_position && <><dt>Open position age</dt><dd>{duration(metrics.open_position_age_ms)}</dd></>}
+      </dl>
+    </details>}
+    {streaks && <details>
+      <summary>Trade streaks</summary>
+      <dl className="workspace-inspector">
+        <dt>Longest winning streak</dt><dd>{metrics.longest_winning_streak?.toLocaleString()}</dd>
+        <dt>Longest losing streak</dt><dd>{metrics.longest_losing_streak?.toLocaleString()}</dd>
+        <dt>Latest completed streak</dt>
+        <dd>{streaks.latest ? `${streaks.latest.count.toLocaleString()} in a row · ${streaks.latest.outcome === "win" ? "winning" : "losing"}` : "None"}</dd>
       </dl>
     </details>}
   </details>;
