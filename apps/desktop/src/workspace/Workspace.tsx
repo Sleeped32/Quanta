@@ -1,3 +1,4 @@
+import { DatasetLibrary } from "../market/DatasetLibrary";
 import { useLayoutEffect, useRef, type Dispatch, type KeyboardEvent } from "react";
 import { Button, Panel } from "@quanta/desktop/ui";
 import {
@@ -83,7 +84,7 @@ export function DocumentPanel({ state, dispatch }: WorkspaceProps) {
             <article key={id} id={`document-${id}`} data-document-id={id}
               role="tabpanel" aria-labelledby={tabId(id)} hidden={id !== active} tabIndex={0}>
               <h3>{documents[id].title}</h3>
-              <p>{documents[id].empty}</p>
+              {id === "market-explorer" ? <DatasetLibrary /> : <p>{documents[id].empty}</p>}
             </article>
           ))}
         </div>

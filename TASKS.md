@@ -20,14 +20,14 @@ Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validati
 | P2-10 | Implement Parquet storage | P2-08 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-10--parquet-candle-storage) |
 | P2-11 | Implement dataset fingerprints and versioning | P2-10 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-11--dataset-fingerprints-and-versioning) |
 | P2-12 | Implement CSV and Parquet importing | P2-11 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-12--local-market-imports) |
-| P2-13 | Build dataset library | P2-04, P2-12 | Ready |
-| P2-14 | Build download manager | P2-05, P2-13 | Planned |
-| P2-15 | Integrate financial chart rendering | P2-13 | Planned |
+| P2-13 | Build dataset library | P2-04, P2-12 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-13--desktop-dataset-library) |
+| P2-14 | Build download manager | P2-05, P2-13 | Ready |
+| P2-15 | Integrate financial chart rendering | P2-13 | Ready |
 | P2-16 | Implement chart navigation and crosshairs | P2-15 | Planned |
 | P2-17 | Implement volume and indicator overlays | P2-16, P2-18 | Planned |
 | P2-18 | Implement basic indicator calculations | P2-08 | Ready |
 | P2-19 | Implement basic indicator playground | P2-17 | Planned |
-| P2-20 | Build dataset quality inspector | P2-13 | Planned |
+| P2-20 | Build dataset quality inspector | P2-13 | Ready |
 | P2-21 | Implement chart templates and saved configurations | P2-17 | Planned |
 
 ## Phase 1 — Application foundation

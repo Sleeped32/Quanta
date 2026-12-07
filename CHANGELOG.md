@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-13 Desktop dataset library — 7 December 2026
+
+- Market Explorer lists local dataset versions and verifies the selected manifest and artifact before opening.
+
 ## P2-12 Local market imports — 7 December 2026
 
 - CSV and Parquet OHLCV imports publish verified versions with source-byte provenance and row quality.

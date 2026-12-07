@@ -129,6 +129,10 @@ Live Binance verification extended a 1,000-minute parent (d57d7effa350bb45da0886
 
 Two representative local files imported shuffled, duplicated second-unit candles with exact volume 0.00001. After deleting both input files the published versions reopened with sorted opens, duplicate and ordering findings, and source hashes. Duplicate CSV columns, invalid OHLC and floating-point Parquet columns failed before publication. The Foundation gate with --native passed 145 offline tests and native Sway checks.
 
+## P2-13 — Desktop dataset library
+
+In a disposable headless Sway desktop, opening Market Explorer showed the seeded two-candle BTCUSDT version. Selecting it with a Wayland virtual pointer displayed the instrument, venue, source, count, verified status and full ID b12565df84801b1fea33c683431cb27c190f93c67eba45474a7fd53cd38263fa. The Foundation gate with --native passed. A focused Rust test also verified missing catalog, page offset, valid open, corrupt bytes and invalid ID rejection. An initial Rust build exposed SQLite integer and digest formatting type errors; the corrected build passed.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

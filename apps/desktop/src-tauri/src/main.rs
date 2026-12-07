@@ -32,6 +32,32 @@ enum UiFailure {
     UiOperationFailed,
 }
 
+fn market_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    app.path()
+        .app_local_data_dir()
+        .map(|p| p.join("private/market"))
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn list_datasets(
+    app: tauri::AppHandle,
+    offset: u32,
+) -> Result<Vec<quanta_desktop_host::library::Dataset>, String> {
+    let root = market_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || quanta_desktop_host::library::list(&root, offset))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn open_dataset(app: tauri::AppHandle, id: String) -> Result<(), String> {
+    let root = market_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || quanta_desktop_host::library::verify(&root, &id))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 fn report_ui_failure(state: State<'_, JournalState>, code: UiFailure) -> Result<u64, &'static str> {
     let code = match code {
@@ -268,6 +294,8 @@ fn main() {
             python_status,
             python_restart,
             catalog_version,
+            list_datasets,
+            open_dataset,
             diagnostic_entries,
             report_ui_failure,
             list_jobs,
