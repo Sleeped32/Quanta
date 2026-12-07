@@ -28,13 +28,13 @@ export function ResearchCommandCentre({ jobs, error, onConfigure, onOpen, onOpen
     }
   }
 
-  async function retry(id: number) {
+  async function retry(id: number, recover = false) {
     setMessage("");
     try {
-      const queued = await invoke<number>("retry_experiment", { id });
-      setMessage(`Experiment ${queued} queued as a retry.`);
+      const queued = await invoke<number>(recover ? "recover_experiment" : "retry_experiment", { id });
+      setMessage(`Experiment ${queued} queued as a ${recover ? "recovery" : "retry"}.`);
     } catch (reason) {
-      setMessage(typeof reason === "string" ? reason : "Could not queue a retry.");
+      setMessage(typeof reason === "string" ? reason : "Could not queue an experiment restart.");
     }
   }
 
@@ -45,7 +45,7 @@ export function ResearchCommandCentre({ jobs, error, onConfigure, onOpen, onOpen
     </p>
     {(error || message) && <p role="status">{error || message}</p>}
     <ExperimentQueueDetails jobs={jobs} onOpen={onOpen} onOpenStudy={onOpenStudy}
-      onCancel={id => void cancel(id)} onRetry={id => void retry(id)} initiallyOpen />
+      onCancel={id => void cancel(id)} onRetry={id => void retry(id)} onRecover={id => void retry(id, true)} initiallyOpen />
     <ExperimentTemplates jobs={jobs} datasetId="" />
     <ExperimentLineageDetails jobs={jobs} onOpen={onOpen} onOpenStudy={onOpenStudy} />
   </section>;

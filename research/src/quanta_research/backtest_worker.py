@@ -104,6 +104,7 @@ def run(root, control, config, checkpoint_id=None, retry_of=None):
     checkpoint = root / "checkpoints" / str(checkpoint_id) if checkpoint_id is not None else None
     catalog = DatasetCatalog(root)
     ready = _ready_checkpoint(checkpoint, catalog, config) if checkpoint is not None else None
+    resumed_checkpoint = False
     if ready is None and checkpoint is not None and retry_of is not None:
         try:
             ready = _ready_checkpoint(root / "checkpoints" / str(retry_of), catalog, config)
@@ -111,6 +112,7 @@ def run(root, control, config, checkpoint_id=None, retry_of=None):
             ready = None
         if ready is not None:
             _store_checkpoint(checkpoint, ready[1])
+            resumed_checkpoint = True
     if ready is None:
         strategy_store = StrategyStore(root) if config.strategy_revision_id else None
         result = run_experiment(catalog, config, check, python_worker=ApprovedPython(root),
@@ -137,6 +139,8 @@ def run(root, control, config, checkpoint_id=None, retry_of=None):
                     continue
         try:
             (control / "objectives.json").write_text(json.dumps(observations))
+            if resumed_checkpoint:
+                (control / "resumed-checkpoint").touch()
         except OSError:
             # Published replays remain usable even if their planner observations are unavailable.
             pass

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ExperimentJob, StudyKind } from "./ExperimentQueueDetails";
 import "./decisionInspector.css";
 
-type Link = { id: number; state: string; resultId: string | null; retryOf: number | null };
+type Link = { id: number; state: string; resultId: string | null; retryOf: number | null; recovery: "pending" | "checkpoint" | "replay" | null };
 type Data = {
   id: string; status: "verified" | "unavailable"; instrument?: string; venue?: string;
   rows?: number; timeframeMs?: number; candleSha256?: string; artifactSha256?: string;
@@ -74,6 +74,8 @@ export function ExperimentLineageDetails({ jobs, onOpen, onOpenStudy }: {
     {error && <p role="status">{error}</p>}
     {lineage && <>
       <p role="status">Job {lineage.job.id} · {lineage.job.state} · {lineage.job.wallSeconds} seconds · {lineage.job.addressSpaceMib} MiB</p>
+      {lineage.job.recovery && <p>{lineage.job.recovery === "checkpoint" ? "Recovered from a compatible checkpoint"
+        : lineage.job.recovery === "replay" ? "Recovered by replaying the pinned inputs" : "Recovery attempt"}.</p>}
       <p>Queued {date(lineage.job.createdAt)} · Started {date(lineage.job.startedAt)} · Finished {date(lineage.job.finishedAt)} UTC</p>
       {lineage.ancestors.length > 0 && <details open><summary>Previous attempts</summary>{linkList(lineage.ancestors)}
         {lineage.partialAncestors && <p>Inspect the oldest listed attempt for earlier links.</p>}</details>}

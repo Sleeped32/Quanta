@@ -76,6 +76,7 @@ pub struct ExperimentJob {
     pub progress: Option<ExperimentProgress>,
     pub retry_of: Option<u32>,
     pub checkpoint_available: bool,
+    pub recovery: Option<String>,
     pub dataset_id: Option<String>,
     pub batch_id: Option<u32>,
     pub batch_kind: Option<String>,
@@ -601,20 +602,38 @@ impl ExperimentQueue {
     }
 
     pub fn retry(&self, id: u32) -> Result<u32> {
+        self.restart(id, false)
+    }
+
+    pub fn recover(&self, id: u32) -> Result<u32> {
+        self.restart(id, true)
+    }
+
+    fn restart(&self, id: u32, recovery: bool) -> Result<u32> {
         let queue = self.lock()?;
         let mut connection = queue.catalog.connection()?;
         let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         ensure_capacity(&db, 1)?;
         let copied = db.execute(
-            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, retry_of, batch_id, trial_parameters)
-             SELECT config, 'queued', wall_seconds, address_space_mib, id, batch_id, trial_parameters FROM experiment_jobs
+            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, retry_of, batch_id, trial_parameters, template_id, recovery_mode)
+             SELECT config, 'queued', wall_seconds, address_space_mib, id, batch_id, trial_parameters,
+                 template_id, CASE WHEN ?2 THEN 'pending' END FROM experiment_jobs
              WHERE id = ?1 AND state IN ('cancelled','interrupted','failed')
+               AND (NOT ?2 OR (state = 'interrupted' AND NOT EXISTS (
+                   SELECT 1 FROM experiment_jobs recovery WHERE recovery.retry_of = ?1
+                       AND recovery.recovery_mode IS NOT NULL AND recovery.state IN ('queued','running','cancelling')
+               )))
              AND (trial_parameters IS NOT NULL OR batch_id IS NULL
                   OR (SELECT kind FROM experiment_batches WHERE id = batch_id) != 'optuna')",
-            [id],
+            params![id, recovery],
         )?;
         if copied == 0 {
-            return Err(io::Error::other("That experiment cannot be retried.").into());
+            let message = if recovery {
+                "Choose an interrupted experiment to recover."
+            } else {
+                "That experiment cannot be retried."
+            };
+            return Err(io::Error::other(message).into());
         }
         let retry_id = u32::try_from(db.last_insert_rowid())?;
         db.commit()?;
@@ -654,7 +673,7 @@ impl ExperimentQueue {
                 (SELECT json_extract(search_method, '$.trials') FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
                 search_value, search_drawdown,
                 (SELECT search_method -> '$.mode' FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
-                search_worst_window_return, workflow
+                search_worst_window_return, workflow, recovery_mode
              FROM (
                 SELECT *,
                     CASE WHEN json_extract(config, '$.workflow') IN ('walk_forward','component_ablation','execution_cost')
@@ -695,6 +714,7 @@ impl ExperimentQueue {
                 search_drawdown: row.get(16)?,
                 search_mode,
                 search_worst_window_return: row.get(18)?,
+                recovery: row.get(20)?,
                 trial_parameters: row
                     .get::<_, Option<String>>(12)?
                     .and_then(|value| serde_json::from_str(&value).ok()),
@@ -972,6 +992,13 @@ impl Queue {
                 }
             };
             let objectives = active.worker.experiment_objectives();
+            let recovery_mode = (state == "complete").then(|| {
+                if active.worker.resumed_checkpoint() {
+                    "checkpoint"
+                } else {
+                    "replay"
+                }
+            });
             self.catalog.connection()?.execute(
                 "UPDATE experiment_jobs SET state = ?2, result_id = ?3, failure_reason = ?4,
                  search_value = CASE WHEN (SELECT kind FROM experiment_batches WHERE id = batch_id) = 'optuna' THEN ?5 END,
@@ -979,8 +1006,9 @@ impl Queue {
                    = 'return_drawdown' THEN ?6 END,
                  search_worst_window_return = CASE WHEN (SELECT json_extract(search_method, '$.mode') FROM experiment_batches WHERE id = batch_id)
                    = 'worst_window_return' THEN ?7 END,
+                 recovery_mode = CASE WHEN recovery_mode = 'pending' AND ?8 IS NOT NULL THEN ?8 ELSE recovery_mode END,
                  finished_at = unixepoch() WHERE id = ?1",
-                params![active.id, state, result, active.failure_reason, objectives.net_return, objectives.max_drawdown, objectives.worst_window_return],
+                params![active.id, state, result, active.failure_reason, objectives.net_return, objectives.max_drawdown, objectives.worst_window_return, recovery_mode],
             )?;
             self.active.remove(index);
         }
@@ -1139,10 +1167,19 @@ fn ensure_capacity(connection: &Connection, count: i64) -> Result<()> {
 }
 
 fn interrupt_active(catalog: &Catalog) -> Result<()> {
-    catalog.connection()?.execute(
+    let mut db = catalog.connection()?;
+    let transaction = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    transaction.execute(
+        "UPDATE experiment_jobs SET state = 'queued', started_at = NULL
+         WHERE state = 'running' AND trial_parameters IS NULL AND retry_of IS NULL
+            AND (SELECT kind FROM experiment_batches WHERE id = batch_id) = 'optuna'",
+        [],
+    )?;
+    transaction.execute(
         "UPDATE experiment_jobs SET state = 'interrupted', finished_at = unixepoch()
          WHERE state IN ('running','cancelling')",
         [],
     )?;
+    transaction.commit()?;
     Ok(())
 }

@@ -82,3 +82,5 @@ An execution-cost study runs its baseline and stress scenarios under one experim
 Lineage reads saved job IDs independently of the latest-fifty queue view. It records retry ancestors and direct retries from a single catalog snapshot, with bounded result lists. Artifact checks run separately from queue scheduling.
 
 Catalog version 14 stores named configuration snapshots with resource budgets and source job IDs. Rerunning a template admits a new job through the normal capacity check and records its template ID. An optional dataset override applies only to the new job.
+
+Catalog version 15 records recovery outcomes. Startup requeues original Optuna slots interrupted during planning before candidate parameters were saved. Other running jobs become Interrupted. Recovery admits a new linked job, preserves any template reference and blocks a duplicate in-flight recovery of the same source. A successful run records publication from a compatible checkpoint or a fresh replay.

@@ -108,6 +108,7 @@ pub struct Manager {
     active: Option<(Child, TempDir)>,
     state: Status,
     experiment_objectives: ExperimentObjectives,
+    resumed_checkpoint: bool,
 }
 
 impl Default for Manager {
@@ -116,6 +117,7 @@ impl Default for Manager {
             active: None,
             state: Status::Idle,
             experiment_objectives: ExperimentObjectives::default(),
+            resumed_checkpoint: false,
         }
     }
 }
@@ -140,6 +142,10 @@ impl Manager {
         self.experiment_objectives
     }
 
+    pub fn resumed_checkpoint(&self) -> bool {
+        self.resumed_checkpoint
+    }
+
     pub fn status(&mut self) -> Result<Status, String> {
         if let Some((child, control)) = &mut self.active
             && let Some(exit) = child.try_wait().map_err(|e| e.to_string())?
@@ -156,6 +162,8 @@ impl Manager {
                         .map_err(|e| e.to_string())?;
                     let id = output.trim();
                     if id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()) {
+                        self.resumed_checkpoint =
+                            control.path().join("resumed-checkpoint").is_file();
                         self.experiment_objectives =
                             File::open(control.path().join("objectives.json"))
                                 .ok()
@@ -275,6 +283,7 @@ impl Manager {
             .spawn()
             .map_err(|_| "Could not launch the configured research interpreter.")?;
         self.experiment_objectives = ExperimentObjectives::default();
+        self.resumed_checkpoint = false;
         self.active = Some((child, control));
         self.state = Status::Running;
         Ok(())

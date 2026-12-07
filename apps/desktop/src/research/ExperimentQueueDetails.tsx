@@ -23,6 +23,7 @@ export type ExperimentJob = {
   addressSpaceMib: number;
   retryOf: number | null;
   checkpointAvailable: boolean;
+  recovery: "pending" | "checkpoint" | "replay" | null;
   datasetId: string | null;
   batchId: number | null;
   batchKind: "dataset" | "grid" | "random" | "optuna" | null;
@@ -58,9 +59,9 @@ const percent = (value: number) => value.toLocaleString(undefined, { style: "per
 const phaseLabels = { preparing: "Preparing inputs", replaying: "Replaying bars",
   analyzing: "Calculating analytics", saving: "Saving result" };
 
-export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, onRetry, initiallyOpen }: {
+export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, onRetry, onRecover, initiallyOpen }: {
   initiallyOpen?: boolean;
-  jobs: ExperimentJob[]; onOpen: (id: string) => void; onOpenStudy: (kind: StudyKind, id: string) => void; onCancel: (id: number) => void; onRetry: (id: number) => void;
+  jobs: ExperimentJob[]; onOpen: (id: string) => void; onOpenStudy: (kind: StudyKind, id: string) => void; onCancel: (id: number) => void; onRetry: (id: number) => void; onRecover: (id: number) => void;
 }) {
   const pending = jobs.filter(job => job.state === "queued").length;
   const active = jobs.filter(job => job.state === "running" || job.state === "cancelling").length;
@@ -100,7 +101,7 @@ export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, on
           <th scope="row">{job.id}{job.batchId !== null && <div>{job.batchKind ? batchLabels[job.batchKind] : "Batch"} {job.batchId}</div>}
             {job.searchSeed !== null && <div>Seed {job.searchSeed}</div>}
             {job.searchTrials !== null && <div>{job.searchTrials} trials{job.searchMode && <div>{objectiveLabels[job.searchMode]}</div>}</div>}
-            {job.retryOf !== null && <div>Retry of {job.retryOf}</div>}</th>
+            {job.retryOf !== null && <div>{job.recovery ? "Recovery of" : "Retry of"} {job.retryOf}</div>}</th>
           <td>{job.workflow && <div>{studies[job.workflow].label}</div>}
             {job.strategy ? strategyLabels[job.strategy] : "Unavailable"}
             {job.datasetId && <div><code title={job.datasetId}>{job.datasetId.slice(0, 10)}</code></div>}
@@ -116,6 +117,8 @@ export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, on
             : job.failureReason === "worker_start" ? "Could not start worker"
             : job.failureReason === "search_planner" ? "Could not select candidate" : labels[job.state]}
             {job.checkpointAvailable && job.state !== "complete" && <div>Publication checkpoint available</div>}
+            {job.recovery === "checkpoint" && <div>Recovered from checkpoint</div>}
+            {job.recovery === "replay" && <div>Recovered by replaying</div>}
             {job.progress && <div>
               <div>{job.workflow && job.progress.phase === "replaying" ? "Running study replays" : phaseLabels[job.progress.phase]}</div>
               {job.progress.total > 0 && <>
@@ -137,8 +140,10 @@ export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, on
             {job.workflow ? studies[job.workflow].open : "Open result"}
           </Button>}
             {(job.batchKind !== "optuna" || job.trialParameters)
-              && (["interrupted", "failed", "cancelled"] as const).some(state => state === job.state) && <Button
+              && (["failed", "cancelled"] as const).some(state => state === job.state) && <Button
               aria-label={`Retry experiment ${job.id}`} onClick={() => onRetry(job.id)}>Retry</Button>}
+            {(job.batchKind !== "optuna" || job.trialParameters) && job.state === "interrupted" && <Button
+              aria-label={`Recover experiment ${job.id}`} onClick={() => onRecover(job.id)}>Recover</Button>}
             {(job.state === "queued" || job.state === "running") && <Button
               aria-label={`Cancel experiment ${job.id}`} onClick={() => onCancel(job.id)}>Cancel</Button>}</td>
         </tr>)}</tbody>

@@ -273,6 +273,12 @@ Running a template creates a new experiment under the saved budget. It uses the 
 
 The Pareto view plots net return against maximum drawdown and marks frontier points. The table retains each trial when several share a plotted coordinate. Parameter sensitivity shows return in original trial order, including gaps where a trial has no comparable outcome. Its heatmap lets users choose two axes and a fixed setting for any remaining parameters. Empty cells represent combinations without saved outcomes. Plot points and populated cells open the corresponding replay.
 
+### P6-28 Interrupted-job recovery
+
+Use **Recover** beside an interrupted job in Results or Research Command Centre. Quanta creates a linked job with the saved dataset, strategy, settings and budget. A compatible standalone replay checkpoint is verified against the exact configuration, engine fingerprint and dataset before reuse. If the checkpoint cannot be reused, the job replays the pinned inputs. Successful recovery records which path ran, and the original interrupted row remains in lineage.
+
+An Optuna slot interrupted before candidate selection returns to the queue because its replay has yet to start. Once a candidate has been saved and dispatched, its interrupted attempt remains in the history. Explicit recovery preserves the selected candidate and its result linkage.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-28 Interrupted-job recovery — 7 December 2026
+
+- Added explicit recovery of interrupted runs with checkpoint or replay provenance, and safe requeueing of study slots interrupted before candidate selection.
+
 ## P6-27 Optimisation visualisations — 7 December 2026
 
 - Added an interactive Pareto plot, return history in original trial order and parameter heatmaps with fixed controls and replay links.

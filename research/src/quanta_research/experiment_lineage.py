@@ -23,6 +23,7 @@ def job_link(row: sqlite3.Row) -> dict:
     return {
         "id": row["id"], "state": row["state"], "resultId": row["result_id"],
         "retryOf": row["retry_of"],
+        "recovery": row["recovery_mode"] if "recovery_mode" in row.keys() else None,
     }
 
 

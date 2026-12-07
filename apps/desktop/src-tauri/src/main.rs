@@ -518,6 +518,18 @@ fn retry_experiment(state: State<'_, ExperimentQueueState>, id: u32) -> Result<u
 }
 
 #[tauri::command]
+fn recover_experiment(state: State<'_, ExperimentQueueState>, id: u32) -> Result<u32, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .recover(id)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 async fn walk_forward_result(
     app: tauri::AppHandle,
     id: String,
@@ -1129,6 +1141,7 @@ fn main() {
             run_experiment_template,
             cancel_experiment,
             retry_experiment,
+            recover_experiment,
             experiment_result,
             walk_forward_result,
             component_ablation_result,

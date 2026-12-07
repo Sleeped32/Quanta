@@ -37,6 +37,7 @@ class ExperimentCheckpointTests(unittest.TestCase):
 
             with patch.object(backtest_worker, "run_experiment", side_effect=AssertionError("Replayed checkpoint")):
                 self.assertEqual(backtest_worker.run(root, control, config, checkpoint_id=6, retry_of=5), candidate)
+            self.assertTrue((control / "resumed-checkpoint").is_file())
             result = backtest_worker.reopen_result(root / "experiments", candidate)
             self.assertEqual(result["config"]["initial_cash"], "10")
             different = backtest_worker.run(root, control, replace(config, initial_cash="20"), checkpoint_id=5)

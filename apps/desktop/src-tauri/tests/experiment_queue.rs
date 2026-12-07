@@ -708,3 +708,48 @@ fn saved_templates_reopen_and_keep_exact_config_budget_and_source() {
             .is_err()
     );
 }
+
+#[test]
+fn reopens_interrupted_jobs_and_recovers_replays_with_durable_lineage() {
+    let profile = tempfile::tempdir().unwrap();
+    let private = profile.path().join("private");
+    let catalog = Arc::new(Catalog::open(&private).unwrap());
+    let db = rusqlite::Connection::open(private.join("catalog.sqlite3")).unwrap();
+    db.execute_batch(
+        r#"INSERT INTO catalog_metadata VALUES ('experiment_worker_limit','1');
+           INSERT INTO experiment_batches (id,kind) VALUES (1,'optuna');
+           INSERT INTO experiment_jobs (id,config,state,wall_seconds,address_space_mib,batch_id)
+           VALUES (1,'{"strategy":"buy-hold"}','running',60,256,NULL),
+                  (2,'{"strategy":"buy-hold"}','queued',60,4096,NULL),
+                  (3,'{"strategy":"close-mean"}','running',60,4096,1);"#,
+    )
+    .unwrap();
+    let queue = ExperimentQueue::start(catalog, interpreter(profile.path()), profile.path().into())
+        .unwrap();
+    let rows = queue.recent().unwrap();
+    assert!(
+        rows.iter()
+            .any(|job| job.id == 1 && job.state == ExperimentState::Interrupted)
+    );
+    assert!(
+        rows.iter()
+            .any(|job| job.id == 3 && job.state == ExperimentState::Queued)
+    );
+    assert!(queue.recover(2).is_err());
+    let recovered = queue.recover(1).unwrap();
+    let started = queue.recent().unwrap();
+    let copy = started.iter().find(|job| job.id == recovered).unwrap();
+    assert_eq!(copy.retry_of, Some(1));
+    assert_eq!((copy.wall_seconds, copy.address_space_mib), (60, 256));
+    assert_eq!(copy.recovery.as_deref(), Some("pending"));
+    assert!(queue.recover(1).is_err());
+    queue.cancel(3).unwrap();
+    fs::write(profile.path().join("release"), []).unwrap();
+    eventually(|| {
+        queue.recent().unwrap().iter().any(|job| {
+            job.id == recovered
+                && job.state == ExperimentState::Complete
+                && job.recovery.as_deref() == Some("replay")
+        })
+    });
+}

@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-27 added a Pareto plot, trial history and fixed-control parameter heatmaps. [Evidence](docs/validation/PHASE-6.md#p6-27--optimisation-visualisations)
+**7 December 2026.** P6-28 added restart recovery with saved checkpoint and replay provenance. [Evidence](docs/validation/PHASE-6.md#p6-28--interrupted-job-recovery)
 
 | Field | Current value |
 |---|---|
-| Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-28 Interrupted-job recovery. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked native Foundation gate passed 321 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. Native Results rendered the saved study’s Pareto plot, return history and heatmap. [Evidence](docs/validation/PHASE-6.md#p6-27--optimisation-visualisations) |
+| Active phase | Phase 7 — Interactive laboratories. |
+| Next task | P7-01 Interactive historical replay runtime. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
+| Latest verification | The locked native Foundation gate passed 322 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. Native recovery reused a verified checkpoint and preserved the interrupted source job. [Evidence](docs/validation/PHASE-6.md#p6-28--interrupted-job-recovery) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

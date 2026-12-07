@@ -2,6 +2,35 @@
 
 Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) for production milestones and the [validation plan](docs/validation/PLAN.md) for Phase 0. Keep IDs stable so evidence and handoffs can reference them.
 
+## Phase 7 — Interactive laboratories
+
+| ID | Task | State |
+|---|---|---|
+| P7-01 | Implement interactive historical replay runtime | Ready |
+| P7-02 | Implement playback controls and simulation clock | Planned |
+| P7-03 | Implement future-data visibility restrictions | Planned |
+| P7-04 | Implement manual simulated trading | Planned |
+| P7-05 | Implement strategy execution during replay | Planned |
+| P7-06 | Implement event and signal stepping | Planned |
+| P7-07 | Implement breakpoints and conditional pauses | Planned |
+| P7-08 | Implement replay position and order inspectors | Planned |
+| P7-09 | Implement saved replay sessions | Planned |
+| P7-10 | Implement replay branching | Planned |
+| P7-11 | Implement manual versus automated comparisons | Planned |
+| P7-12 | Implement configurable synthetic market generation | Planned |
+| P7-13 | Implement scenario templates | Planned |
+| P7-14 | Implement compound market scenarios | Planned |
+| P7-15 | Implement deterministic scenario seeds | Planned |
+| P7-16 | Expand indicator playground | Planned |
+| P7-17 | Implement simultaneous indicator comparisons | Planned |
+| P7-18 | Implement component behavioural visualisations | Planned |
+| P7-19 | Implement advanced strategy debugging | Planned |
+| P7-20 | Implement temporary scratchpad workspaces | Planned |
+| P7-21 | Implement scratchpad recovery | Planned |
+| P7-22 | Implement promotion into permanent research objects | Planned |
+| P7-23 | Link replay, strategy inspection and analytics | Planned |
+| P7-24 | Implement market bookmarks and annotations | Planned |
+
 ## Phase 6 — Experiment Lab
 
 | ID | Task | State |
@@ -33,7 +62,7 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-25 | Implement reusable experiment templates | Passed. [Evidence](docs/validation/PHASE-6.md#p6-25--reusable-experiment-templates) |
 | P6-26 | Build research command centre | Passed. [Evidence](docs/validation/PHASE-6.md#p6-26--research-command-centre) |
 | P6-27 | Build optimisation visualisations | Passed. [Evidence](docs/validation/PHASE-6.md#p6-27--optimisation-visualisations) |
-| P6-28 | Implement interrupted-job recovery | Ready |
+| P6-28 | Implement interrupted-job recovery | Passed. [Evidence](docs/validation/PHASE-6.md#p6-28--interrupted-job-recovery) |
 
 ## Phase 5 — Analytics Studio
 

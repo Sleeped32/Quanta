@@ -306,7 +306,11 @@ export function ExperimentPanel({ inspect, jobs, queueError, selectionRequest }:
       onRetry={id => void invoke<number>("retry_experiment", { id }).then(newId => {
         setPendingJob(newId);
         setMessage(`Experiment ${newId} queued.`);
-      }, error => setMessage(typeof error === "string" ? error : "Could not retry the experiment."))} />
+      }, error => setMessage(typeof error === "string" ? error : "Could not retry the experiment."))}
+      onRecover={id => void invoke<number>("recover_experiment", { id }).then(newId => {
+        setPendingJob(newId);
+        setMessage(`Recovery ${newId} queued for experiment ${id}.`);
+      }, error => setMessage(typeof error === "string" ? error : "Could not recover the experiment."))} />
     <ExperimentLineageDetails jobs={jobs} onOpen={openSavedResult} onOpenStudy={openStudy} />
     <ExperimentTemplates jobs={jobs} datasetId={id} onQueued={setPendingJob} />
     {walkForwardId && <WalkForwardReport key={walkForwardId} id={walkForwardId} onOpen={openSavedResult} />}

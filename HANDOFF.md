@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-28, interrupted-job recovery**. Results visualizes return and drawdown, original trial order and parameter heatmaps alongside saved replay links. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-27--optimisation-visualisations)
+**7 December 2026.** Resume Interactive Laboratories at **P7-01, interactive historical replay runtime**. Phase 6 closes with verified experiment recovery, including compatible replay checkpoints and source-job lineage. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-28--interrupted-job-recovery)
 
 ## Open the project
 
@@ -30,14 +30,14 @@ git rev-parse HEAD
 
 Keep status, the task tracker, validation evidence and the changelog current. Record technical changes in the decision log. Quanta starts with historical spot cryptocurrency research using public or imported data and simulated orders. Apply the chronological availability, immutability and privacy rules in the [research engine](docs/RESEARCH-ENGINE.md) and [security](docs/SECURITY.md) documents.
 
-## Resume Experiment Lab
+## Resume Interactive Laboratories
 
-1. Read [P6-28 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
-2. Verify recovery across a profile reopen. Preserve interrupted job lineage, resume from compatible replay checkpoints when available, and record fresh replay when a checkpoint cannot be used.
+1. Read [P7-01 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md) and the [research engine contract](docs/RESEARCH-ENGINE.md).
+2. Build an interactive timeline over an immutable historical dataset. Use the shared order of market opens and candle availability. Start with a bounded step-by-step runtime. P7-02 owns timed playback, and P7-03 owns the wider future-data visibility checks.
 
 ## Verification baseline
 
-P6-27 passed 321 automated tests, native Sway smoke and desktop-feature strict Clippy. Native Results plotted the saved Optuna study and checked its original trial order and replay links. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P6-28 passed 322 automated tests, native Sway smoke and desktop-feature strict Clippy. Native recovery verified the interrupted source record, the resumed checkpoint checksum and the new recovery lineage. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 
