@@ -1,5 +1,9 @@
 # Changelog
 
+## P3-01 Simulation clock and events — 7 December 2026
+
+- Model the open price at the candle open and expose the full immutable record only at its availability time. Prioritize close events before same-time open events.
+
 ## v0.2 Market workstation — 7 December 2026
 
 - Closed the Market Explorer gate with live archive reconciliation, offline version reopen, native charts, quality inspection and saved chart settings.

@@ -76,5 +76,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-70 | P2-19, 7 December 2026 | Use one adjustable close-price calculation at a time. Display its exact value and availability at the crosshair. |
 | D-71 | P2-20, 7 December 2026 | Verify the stored manifest digest and page up to 25 issue and gap records per request. Preserve the original source-row indexes. |
 | D-72 | P2-21, 7 December 2026 | Save explicitly to version-scoped preferences or reusable local template slots. Validate settings on load and fall back to the standard candle view. |
+| D-73 | P3-01, 7 December 2026 | Model the open price at the candle open and expose the full immutable record only at its availability time. Prioritize close events before same-time open events. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.
