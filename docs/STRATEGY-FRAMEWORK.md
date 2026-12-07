@@ -21,6 +21,8 @@ Programmatic Python strategies can expose parameters, data needs, and a document
 
 Every component declares ID/version, parameter schema, input/output types, warm-up, data dependencies, compatibility and validation. Maintain a plain-language explanation, formula or behaviour, example and applicable limitations. Shared metadata powers the inspector, help, graph, structured editor, playground and previews. Share implementation or verify equivalent output across runtime paths.
 
+The production catalog returns a title, summary, calculation, example and limitations for each built-in component. A Python declaration may add a `metadata` object containing `title`, `summary`, `behavior`, `example` and `limitations`. These bounded plain-text fields are pinned with the version. Studio uses the declared data window and output type alongside the explanation.
+
 ## P4-13 Python component declarations
 
 A schema 1 structured definition may add a `python_components` array. Each declaration pins one ID and positive version, up to eight named `number` or `boolean` inputs, one scalar output, up to eight integer parameters with inclusive `min`, `max` and `default`, a `warmup_bars` count from 1 to 512, and the lowercase SHA-256 digests `source_sha256` and `dependencies_sha256`. Parameter values and bounds use the JSON safe-integer range. Component IDs cannot shadow built-ins. Input and parameter names must be distinct and cannot use `id`, `op` or `version`.

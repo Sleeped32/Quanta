@@ -3,6 +3,8 @@
 import re
 from dataclasses import asdict, dataclass
 
+from quanta_research.component_metadata import ComponentMetadata
+
 IDENTIFIER = re.compile(r"[a-z][a-z0-9_-]{0,47}")
 PORT = re.compile(r"[a-z][a-z0-9_]{0,31}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -66,6 +68,7 @@ class PythonComponent:
     warmup_bars: int
     source_sha256: str
     dependencies_sha256: str
+    metadata: ComponentMetadata | None = None
 
     @classmethod
     def parse(cls, raw: object) -> "PythonComponent":
@@ -74,7 +77,7 @@ class PythonComponent:
             "id", "version", "inputs", "output", "parameters", "warmup_bars",
             "source_sha256", "dependencies_sha256",
         }
-        if not isinstance(raw, dict) or raw.keys() != fields or not is_identifier(raw["id"]):
+        if not isinstance(raw, dict) or raw.keys() - {"metadata"} != fields or not is_identifier(raw["id"]):
             raise ValueError("Invalid Python component declaration.")
         name = raw["id"]
         if type(raw["version"]) is not int or not 1 <= raw["version"] <= MAX_VERSION:
@@ -99,9 +102,10 @@ class PythonComponent:
             parsed_parameters = parse_parameters(parameters)
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
+        metadata = ComponentMetadata.parse(raw["metadata"]) if "metadata" in raw else None
         return cls(
             name, raw["version"], tuple(sorted(inputs.items())), raw["output"], parsed_parameters,
-            raw["warmup_bars"], raw["source_sha256"], raw["dependencies_sha256"],
+            raw["warmup_bars"], raw["source_sha256"], raw["dependencies_sha256"], metadata,
         )
 
     def catalog_entry(self) -> dict:
@@ -116,6 +120,7 @@ class PythonComponent:
             "warmup_bars": self.warmup_bars,
             "source_sha256": self.source_sha256,
             "dependencies_sha256": self.dependencies_sha256,
+            **({"metadata": asdict(self.metadata)} if self.metadata else {}),
         }
 
 

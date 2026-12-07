@@ -4,9 +4,10 @@ import hashlib
 import json
 from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from fractions import Fraction
 from decimal import Decimal
+from quanta_research.component_metadata import BUILTIN_METADATA
 from quanta_research.isolated_python import ApprovedPython, ApprovedSource
 from quanta_research.python_components import PythonComponent, is_identifier, resolve_components
 from quanta_research.strategy_runtime import MarketIntent
@@ -72,7 +73,7 @@ class Plan:
 
 def component_catalog(python_components=None):
     """Discover built-ins and optionally declared Python components."""
-    builtin_entries = tuple({"id": name, "version": 1, "output": "boolean" if name in PREDICATES else "number",
+    builtin_entries = tuple({"id": name, "version": 1, "metadata": asdict(BUILTIN_METADATA[name]), "output": "boolean" if name in PREDICATES else "number",
                   "inputs": {k: "boolean" if name in ("and","or","not") else "number"
                              for k in fields if k in ("input","left","right")},
                   "parameters": {k: {"type": "integer", "min": 1 if k == "period" else -(2**63),

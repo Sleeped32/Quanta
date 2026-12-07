@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-22 Component explanations — 7 December 2026
+
+- Show selected components' calculations, limitations and examples in Strategy Studio and allow versioned explanations in Python component manifests.
+
 ## P4-21 Strategy creation wizard — 7 December 2026
 
 - Added an optional wizard to configure and review new structured and Python drafts before opening them in Studio.

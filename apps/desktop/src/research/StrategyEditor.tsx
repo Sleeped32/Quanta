@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReactFlow, Background, Controls, Handle, Position, type NodeProps, type Node, type OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Button } from "@quanta/desktop/ui";
+import { ComponentExplanation, type ComponentMetadata } from "./ComponentExplanation";
 import { componentVersions, type ComponentDeclaration, type Parameter } from "./ComponentVersions";
 import { PythonSource } from "./PythonSource";
 import { StrategyWizard } from "./StrategyWizard";
@@ -15,7 +16,7 @@ type Definition = {schema:number;id:string;timeframe:string;allocation:Record<st
 type StructuredDraft = { definition: unknown; parent_id?: string };
 type Component = {
   id: string; version: number; inputs: Record<string, string>; output: string;
-  parameters: Record<string, Parameter>; definition?: ComponentDeclaration;
+  parameters: Record<string, Parameter>; definition?: ComponentDeclaration; metadata?: ComponentMetadata;
 };
 const componentKey = (op: string, version: number) => `${op}@${version}`;
 const draftKey="quanta.strategy.draft";
@@ -250,6 +251,8 @@ export function StrategyEditor(){
     {componentOffset > 0 && <Button onClick={() => { setOperation("sma@1"); setComponentOffset(offset => offset - 16); }}>Newer custom components</Button>}
     {reusable.length === 16 && <Button onClick={() => { setOperation("sma@1"); setComponentOffset(offset => offset + 16); }}>Older custom components</Button>}
     {rule&&component&&<fieldset><legend>{rule.id} · {rule.op} v{rule.version}</legend>
+      <ComponentExplanation key={rule.id} metadata={component.metadata} output={component.output}
+        warmup={component.definition?.warmup_bars} />
       {Object.entries(component.inputs).map(([port,type])=><label key={port}>{port} <select value={rule[port]}
         onChange={e=>edit(rule.id,port,e.target.value)}><option value="">Choose input</option>
         {spec.nodes.filter(n=>n.id!==rule.id&&schema(n)?.output===type).map(n=><option key={n.id}>{n.id}</option>)}</select></label>)}

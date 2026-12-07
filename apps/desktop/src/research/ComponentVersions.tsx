@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
+import type { ComponentMetadata } from "./ComponentExplanation";
 import { library, libraryError } from "./StrategyVersions";
 
 type PortType = "number" | "boolean";
@@ -7,7 +8,7 @@ export type Parameter = { min: number; max: number; default?: number };
 export type ComponentDeclaration = {
   id: string; version: number; inputs: Record<string, PortType>; output: PortType;
   parameters: Record<string, Parameter>; warmup_bars: number;
-  source_sha256: string; dependencies_sha256: string;
+  source_sha256: string; dependencies_sha256: string; metadata?: ComponentMetadata;
 };
 export type ComponentVersion = { id: string; definition: ComponentDeclaration };
 const pageSize = 16;
@@ -58,8 +59,10 @@ export function ComponentVersions({ source, edit, refresh }: {
       const record = await library<ComponentVersion & { source: string }>({
         op: "load_component_version", component_id: version.definition.id, version: version.definition.version,
       });
-      const { id, version: number, inputs, output, parameters, warmup_bars } = record.definition;
-      setManifest(JSON.stringify({ id, version: number, inputs, output, parameters, warmup_bars }, null, 2));
+      const manifest = { ...record.definition };
+      delete (manifest as Partial<ComponentDeclaration>).source_sha256;
+      delete (manifest as Partial<ComponentDeclaration>).dependencies_sha256;
+      setManifest(JSON.stringify(manifest, null, 2));
       edit(record.source);
       setStatus("Component source loaded into the editor.");
     } catch (error) { setStatus(libraryError(error, "Could not load the component.")); }

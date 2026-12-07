@@ -113,3 +113,9 @@ The Python tests covered structured and programmatic branches, source preservati
 A native walkthrough opened the optional wizard, rejected a missing ID, reviewed both starter configurations and created structured and Python working drafts. The structured draft compiled, the Python draft passed syntax checking, and save persisted both. The private library contained no published revisions after creation and save.
 
 The desktop tests covered detached structured starter settings, the programmatic candle grant and invalid IDs, periods, quantities and lookback. The locked native Foundation gate with isolation tests enabled passed 205 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P4-22 — Component metadata and contextual explanations
+
+In a native Strategy Studio session, selecting Close showed its calculation, example and availability limit. Selecting a published Python component showed the author-provided explanation and the declared one-bar input grant. The Python tests covered all built-ins, detached catalog metadata, bounded custom fields and revision changes when a pinned explanation changes.
+
+The locked native Foundation gate with isolation tests enabled passed 207 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed independently. The Vite large-chunk warning persisted.

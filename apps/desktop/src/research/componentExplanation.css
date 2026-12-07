@@ -1,0 +1,18 @@
+.component-explanation {
+  margin-block: var(--quanta-space-2);
+  overflow-wrap: anywhere;
+}
+
+.component-explanation p,
+.component-explanation dl {
+  margin-block: var(--quanta-space-2);
+}
+
+.component-explanation dt {
+  font-weight: var(--quanta-font-weight-semibold, 600);
+}
+
+.component-explanation dd {
+  margin-inline-start: 0;
+  margin-block-end: var(--quanta-space-2);
+}

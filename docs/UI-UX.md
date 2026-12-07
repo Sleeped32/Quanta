@@ -116,3 +116,5 @@ In the Python tab, open **Python component revisions** to publish the current so
 Select a published revision and open **Branch and lineage** to inspect its ancestors. **Branch from revision** opens a working copy with the new strategy ID and pins the selected version as its parent. **Load into editor** continues the selected strategy under its existing ID.
 
 Use **New strategy** to open the optional wizard. Choose Rules and Graph or Python, supply an ID and starter settings, then review the draft. **Create draft** opens it in Studio. The normal save and publish controls remain available.
+
+Select a component in Rules or Graph and expand **Component behavior** to see its output type, calculation, example and limits. Python components also show their declared data grant.
