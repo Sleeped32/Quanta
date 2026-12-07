@@ -37,6 +37,7 @@ async fn chart_page(
     app: tauri::AppHandle,
     id: String,
     offset: u32,
+    period: u16,
 ) -> Result<serde_json::Value, String> {
     if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("Invalid version.".into());
@@ -53,9 +54,10 @@ async fn chart_page(
             .arg(root)
             .arg(id)
             .arg(offset.to_string())
+            .arg(period.to_string())
             .output()
             .map_err(|_| "Could not start chart reader.")?;
-        if !output.status.success() || output.stdout.len() > 256 * 1024 {
+        if !output.status.success() || output.stdout.len() > 512 * 1024 {
             return Err("Could not read the selected dataset page.".into());
         }
         serde_json::from_slice(&output.stdout).map_err(|_| "Invalid chart response.".into())

@@ -72,5 +72,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-66 | P2-15, 7 December 2026 | Read at most 240 OHLCV rows per chart page. Convert exact decimal strings to display coordinates only in the renderer. |
 | D-67 | P2-16, 7 December 2026 | Page by at most 240 records and resolve crosshair values by the exact UTC open on the visible page. |
 | D-68 | P2-18, 7 December 2026 | Use contiguous completed windows of 1–500 closes. Round the final SMA to 34 significant decimal digits, reset at gaps and propagate the maximum source availability. |
+| D-69 | P2-17, 7 December 2026 | Read period minus one preceding records for chart warm-up. Send exact indicator strings and convert to floating point only for plotting. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

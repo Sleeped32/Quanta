@@ -149,6 +149,10 @@ A native Sway pointer selected Older from the latest 240 candles of 1 January 20
 
 All 40 Python tests passed. Independent three-close windows [2,4,9] and [4,9,8] returned means 5 and 7, minima 2 and 4 and maxima 9. The first result retained delayed availability at 6000 ms. A gap restarted warm-up. Duplicate opens and invalid periods failed.
 
+## P2-17 — Volume and indicator overlays
+
+All 240 SMA20 and volume values in the final page matched an independent computation from the Binance daily CSV. The first mean was 43469.2755. A native Sway walkthrough also rendered the overlay and volume after paging to rows 961–1200. The Foundation gate with --native passed.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-17 Volume and indicator overlays — 7 December 2026
+
+- Historical charts show an optional volume pane and a rolling mean with warm-up from preceding pages.
+
 ## P2-18 Basic indicator calculations — 7 December 2026
 
 - Rolling close-price means and extrema retain the latest availability of each contributing window.
