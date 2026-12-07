@@ -1,11 +1,11 @@
 # Quanta status
 
-**7 December 2026.** P3-27 passed. Independent financial reference tests. [Evidence](docs/validation/PHASE-3.md#p3-27--independent-financial-reference-tests)
+**7 December 2026.** The Research Engine gate passed. [Evidence](docs/validation/PHASE-3.md#phase-3-exit-gate)
 
 | Field | Current value |
 |---|---|
-| Active phase | Phase 3 — Research Engine (v0.3 Research workstation). |
-| Next task | Phase 3 exit verification. [Research Engine tracker](TASKS.md#phase-3--research-engine) |
+| Active phase | Phase 4 — Strategy Studio. |
+| Next task | P4-01 canonical structured strategies. [Tracker](TASKS.md) |
 | Latest verification | An independent decimal ledger used the public daily CSV open at each of 127 fill times. Adverse rounded prices, gross amounts and rounded fees matched every fill; cash and inventory remained nonnegative. Final equity matched 856.79635742 and fees matched 116.36115288. The independent hand fixture and all 57 offline research tests passed; the locked native Foundation gate passed. [Evidence](docs/validation/PHASE-3.md#p3-27--independent-financial-reference-tests) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |

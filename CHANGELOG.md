@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3 Research workstation — 7 December 2026
+
+- Verified the native configure, run, reopen and reproduce workflow for historical spot simulation.
+
 ## P3-27 Independent financial reference tests — 7 December 2026
 
 - Check simulated outcomes against both hand-calculated fixture ledgers and independently reconciled public-data fills.

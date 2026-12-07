@@ -107,3 +107,9 @@ Two fresh network-isolated workers reproduced result 4dc075f7fb3da77a62d6ec7b286
 ## P3-27 — Independent financial reference tests
 
 An independent decimal ledger used the public daily CSV open at each of 127 fill times. Adverse rounded prices, gross amounts and rounded fees matched every fill; cash and inventory remained nonnegative. Final equity matched 856.79635742 and fees matched 116.36115288. The independent hand fixture and all 57 offline research tests passed; the locked native Foundation gate passed.
+
+## Phase 3 exit gate
+
+**7 December 2026 · verified at `57fc6fe`.** The native Sway Results workspace, running with loopback-only networking, selected pinned real data and a trusted strategy, launched the worker, persisted the result and reopened it after restart. The final zero-cost build produced result `795d712ba015f74d7dd0d6782daae5f3149518f976c6ba469388a7fca755ffcd`. The separate costed replay reproduced byte-for-byte in two isolated workers. Independent decimal calculations using the public archive matched every fill and the terminal account. [Ledger](#p3-27--independent-financial-reference-tests)
+
+Coverage is single-instrument long-only historical spot. Close-confirmed exits use an explicit conservative ambiguity policy. No intrabar trade ordering, queue position or depth model was verified.

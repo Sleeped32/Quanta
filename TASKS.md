@@ -2,6 +2,38 @@
 
 Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) for production milestones and the [validation plan](docs/validation/PLAN.md) for Phase 0. Keep IDs stable so evidence and handoffs can reference them.
 
+## Phase 4 — Strategy Studio
+
+| ID | Task | State |
+|---|---|---|
+| P4-01 | Establish canonical structured strategy representation | Ready |
+| P4-02 | Implement component registration and discovery | Planned |
+| P4-03 | Implement typed component inputs and outputs | Planned |
+| P4-04 | Implement parameter schema validation | Planned |
+| P4-05 | Implement logical condition groups | Planned |
+| P4-06 | Implement reusable composite components | Planned |
+| P4-07 | Expand indicator library | Planned |
+| P4-08 | Expand signal and filter library | Planned |
+| P4-09 | Expand sizing and risk components | Planned |
+| P4-10 | Implement structured rule editor | Planned |
+| P4-11 | Implement visual node editor | Planned |
+| P4-12 | Synchronise rule and graph representations | Planned |
+| P4-13 | Implement custom Python component interface | Planned |
+| P4-14 | Implement programmatic strategy interface | Planned |
+| P4-15 | Implement approved-code execution isolation | Planned |
+| P4-16 | Integrate Monaco source editor | Planned |
+| P4-17 | Integrate external editor support | Planned |
+| P4-18 | Implement strategy drafts and versioning | Planned |
+| P4-19 | Implement component versioning | Planned |
+| P4-20 | Implement strategy branching and lineage | Planned |
+| P4-21 | Implement optional strategy creation wizard | Planned |
+| P4-22 | Implement component metadata and contextual explanations | Planned |
+| P4-23 | Implement universal inspector foundation | Planned |
+| P4-24 | Implement interactive signal previews | Planned |
+| P4-25 | Implement accepted and rejected signal inspection | Planned |
+| P4-26 | Implement strategy verification tools | Planned |
+| P4-27 | Implement strategy templates and cloning | Planned |
+
 ## Phase 3 — Research Engine
 
 | ID | Task | State |

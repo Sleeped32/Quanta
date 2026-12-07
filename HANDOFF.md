@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Review the Phase 3 exit evidence. Market Explorer passed the [Phase 2 exit gate](docs/validation/PHASE-2.md#phase-2-exit-gate).
+**7 December 2026.** Resume Strategy Studio at P4-01. [Research Engine exit evidence](docs/validation/PHASE-3.md#phase-3-exit-gate)
 
 ## Open the project
 
@@ -31,9 +31,9 @@ git rev-parse HEAD
 
 Keep status, the task tracker, validation evidence and the changelog current. Record technical changes in the decision log. Quanta starts with historical spot cryptocurrency research using public or imported data and simulated orders. Apply the chronological availability, immutability and privacy rules in the [research engine](docs/RESEARCH-ENGINE.md) and [security](docs/SECURITY.md) documents.
 
-## Resume Research Engine
+## Resume Strategy Studio
 
-Check the completed Research Engine tasks in [the tracker](TASKS.md). Use the [research contract](docs/RESEARCH-ENGINE.md) and Phase 0 reference-engine evidence. Keep public historical research and simulated execution scoped to the current milestone.
+Start with [the tracker](TASKS.md), [strategy framework](docs/STRATEGY-FRAMEWORK.md) and the Quanta Lab P0-12 reference fixture.
 
 ## Production foundation
 
