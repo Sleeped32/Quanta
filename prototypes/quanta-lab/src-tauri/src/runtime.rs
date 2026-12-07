@@ -1,7 +1,10 @@
 use serde::Serialize;
 use std::{
     io::{self, Read},
-    os::{fd::AsRawFd, unix::process::ExitStatusExt},
+    os::{
+        fd::{AsRawFd, RawFd},
+        unix::process::ExitStatusExt,
+    },
     path::{Path, PathBuf},
     process::{Child, Command, ExitStatus, Stdio},
     sync::{
@@ -181,10 +184,7 @@ struct Process {
 impl Process {
     fn spawn(python: &Path) -> Result<Self, Phase> {
         let started = Instant::now();
-        let child = Command::new(python)
-            .args(["-I", "-B", "-u", "-c", PROBE])
-            .env_clear()
-            .current_dir("/")
+        let child = python_command(python, PROBE)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -203,12 +203,7 @@ impl Process {
             .stdout
             .as_ref()
             .ok_or(Phase::RuntimeUnavailable)?;
-        let fd = stdout.as_raw_fd();
-        // The ChildStdout owns this live descriptor for both fcntl calls.
-        let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
-        if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0 {
-            return Err(Phase::RuntimeUnavailable);
-        }
+        nonblocking(stdout.as_raw_fd()).map_err(|_| Phase::RuntimeUnavailable)?;
         Ok(process)
     }
 
@@ -260,17 +255,39 @@ impl Process {
 impl Drop for Process {
     fn drop(&mut self) {
         drop(self.child.stdin.take());
-        let deadline = Instant::now() + SHUTDOWN_GRACE;
-        loop {
-            match self.child.try_wait() {
-                Ok(Some(_)) => return,
-                Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(10)),
-                _ => break,
-            }
-        }
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        let _ = close_child(&mut self.child);
     }
+}
+
+pub(crate) fn python_command(python: &Path, source: &str) -> Command {
+    let mut command = Command::new(python);
+    command
+        .args(["-I", "-B", "-u", "-c", source])
+        .env_clear()
+        .current_dir("/");
+    command
+}
+
+pub(crate) fn nonblocking(fd: RawFd) -> io::Result<()> {
+    // Callers retain ownership of the live descriptor for both fcntl calls.
+    let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+    if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+pub(crate) fn close_child(child: &mut Child) -> io::Result<ExitStatus> {
+    let deadline = Instant::now() + SHUTDOWN_GRACE;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return Ok(status),
+            Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(10)),
+            _ => break,
+        }
+    }
+    let _ = child.kill();
+    child.wait()
 }
 
 fn exit_snapshot(generation: u32, exit: ExitStatus, ready: bool) -> Snapshot {

@@ -435,3 +435,12 @@ input[type="file"]::file-selector-button {
     transition: none !important;
   }
 }
+
+.validation-section th {
+  text-align: start;
+}
+
+.validation-section td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

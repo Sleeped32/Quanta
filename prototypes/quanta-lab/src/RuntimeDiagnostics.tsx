@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import IpcDiagnostics from "./IpcDiagnostics";
 
 const descriptions = {
   starting: "Starting Python…",
@@ -70,36 +71,39 @@ export default function RuntimeDiagnostics() {
   }
 
   return (
-    <section className="validation-section" aria-label="Python runtime lifecycle">
-      <h3>Python runtime</h3>
-      <p className="status-message" role="status">
-        {requested !== null
-          ? "Restart requested…"
-          : snapshot ? descriptions[snapshot.phase] : "Reading runtime status…"}
-      </p>
-      {snapshot && (
-        <p className="file-result">
-          Attempt {snapshot.generation}
-          {snapshot.pid !== null && ` · PID ${snapshot.pid}`}
-          {snapshot.startupMs !== null && ` · Ready in ${snapshot.startupMs} ms`}
-          {snapshot.exitCode !== null && ` · Exit ${snapshot.exitCode}`}
-          {snapshot.signal !== null && ` · Signal ${snapshot.signal}`}
+    <>
+      <section className="validation-section" aria-label="Python runtime lifecycle">
+        <h3>Python runtime</h3>
+        <p className="status-message" role="status">
+          {requested !== null
+            ? "Restart requested…"
+            : snapshot ? descriptions[snapshot.phase] : "Reading runtime status…"}
         </p>
-      )}
-      {(readError || restartError) && <p className="error" role="alert">{readError || restartError}</p>}
-      <div className="button-row">
-        <button
-          className="control secondary"
-          type="button"
-          disabled={
-            !snapshot || requested !== null || snapshot.phase === "starting" ||
-            snapshot.phase === "unconfigured" || snapshot.phase === "invalidPath"
-          }
-          onClick={() => void restart()}
-        >
-          Restart Python
-        </button>
-      </div>
-    </section>
+        {snapshot && (
+          <p className="file-result">
+            Attempt {snapshot.generation}
+            {snapshot.pid !== null && ` · PID ${snapshot.pid}`}
+            {snapshot.startupMs !== null && ` · Ready in ${snapshot.startupMs} ms`}
+            {snapshot.exitCode !== null && ` · Exit ${snapshot.exitCode}`}
+            {snapshot.signal !== null && ` · Signal ${snapshot.signal}`}
+          </p>
+        )}
+        {(readError || restartError) && <p className="error" role="alert">{readError || restartError}</p>}
+        <div className="button-row">
+          <button
+            className="control secondary"
+            type="button"
+            disabled={
+              !snapshot || requested !== null || snapshot.phase === "starting" ||
+              snapshot.phase === "unconfigured" || snapshot.phase === "invalidPath"
+            }
+            onClick={() => void restart()}
+          >
+            Restart Python
+          </button>
+        </div>
+      </section>
+      <IpcDiagnostics ready={snapshot?.phase === "ready" && requested === null} />
+    </>
   );
 }

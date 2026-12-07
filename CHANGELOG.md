@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 local IPC — 7 December 2026
+
+- Added a versioned Rust/Python IPC probe over subprocess streams and a private Unix socket.
+- Verified typed messages, negotiation, progress, cancellation, streaming, failure handling and a hashed artifact reference.
+- Added an IPC comparison to Diagnostics and selected subprocess streams for the desktop-owned coordinator.
+
 ## Phase 0 Python runtime lifecycle — 7 December 2026
 
 - Added startup, bounded shutdown and restart for one pinned Python coordinator probe.

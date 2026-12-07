@@ -10,7 +10,7 @@
 | Charts | Lightweight Charts for financial time series, ECharts for analytical views |
 | Research runtime | Managed Python with uv for development, isolated process workers, vectorised numerical routines and Optuna in the later optimisation phase |
 | Storage | SQLite for durable metadata, Parquet for market series and large immutable artifacts, DuckDB for analytical reads |
-| Communication | Tauri frontend-to-host IPC, framed protocol over a private Unix-domain socket or subprocess streams for host-to-core |
+| Communication | Tauri frontend-to-host IPC and framed subprocess streams for host-to-core. [P0-07 contract and comparison](LOCAL-IPC.md) |
 | AI | Direct OpenCode Go API via a private backend adapter |
 | Tooling | Cargo, Node and pnpm, Python and uv, language lockfiles once verified |
 

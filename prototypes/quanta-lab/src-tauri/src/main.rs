@@ -1,8 +1,12 @@
 mod external_editor;
 mod inspector;
+mod ipc;
 mod runtime;
 
-use std::{path::PathBuf, sync::Mutex};
+use std::{
+    path::PathBuf,
+    sync::{Arc, Mutex},
+};
 use tauri::webview::PageLoadEvent;
 use tauri::Manager;
 
@@ -10,6 +14,7 @@ fn main() {
     tauri::Builder::default()
         .manage(Mutex::new(inspector::SelectionState::default()))
         .manage(external_editor::ExternalEditor::default())
+        .manage(Arc::new(ipc::Comparison::default()))
         .setup(|app| {
             let python = std::env::var_os("QUANTA_LAB_PYTHON").map(PathBuf::from);
             let supervisor = runtime::RuntimeSupervisor::spawn(python)?;
@@ -24,6 +29,7 @@ fn main() {
             external_editor::start_external_editor,
             runtime::read_python_runtime,
             runtime::restart_python_runtime,
+            ipc::compare_python_ipc,
         ])
         .on_window_event(inspector::handle_window_event)
         .on_page_load(|_webview, payload| {
@@ -35,6 +41,7 @@ fn main() {
         .expect("error while building Quanta Lab")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
+                app.state::<Arc<ipc::Comparison>>().close();
                 if let Ok(mut python) = app.state::<runtime::RuntimeState>().lock() {
                     python.take();
                 }

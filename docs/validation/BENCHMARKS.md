@@ -33,3 +33,14 @@ The layout proxy starts when the generated nodes are submitted and ends at the f
 The fitted 400-node graph stayed usable and its pan cadence fell to about 33–34 frames per second. Its fresh layout took 158–202 ms, above the general 100 ms interaction target. Opening and manipulating that fixture confirms basic feasibility. The measured cost warrants profiling before setting production limits, particularly for dense graphs and canvases with many interactive cards. Cold start, graphs above 400 nodes and canvases beyond the four fixture cards remain unmeasured.
 
 Vite’s lazy editor chunks were 258.37 kB for React Flow and the Editors view and 3,136.19 kB for the Monaco view with its bundled worker, minified before gzip. The kB figures describe bundled JavaScript, with CSS and the icon font measured separately by Vite.
+
+## P0-07 — Local IPC on Arch
+
+7 December 2026. Arch Linux x86-64, Intel Core i3-1125G4, CPython 3.14.10 and Rust 1.100.0. The headless comparison used one Rust debug process with three paired trials. A fresh Python process served each transport, with request traffic after a v1 handshake. The order was pipes first, socket first, then pipes first. Each side ran 1,000 sequential echo round trips. The artifact measurement starts at the reference request and includes writing, renaming and verifying the synthetic 8 MiB file. [Raw records](evidence/p0-07-arch.json)
+
+| Transport | Spawn + handshake range (ms) | Echo median range (µs) | Per-trial echo p95 range (µs) | Artifact publish + verify range (ms) |
+|---|---:|---:|---:|---:|
+| Inherited pipes | 130.6–271.1 | 28.2–56.3 | 55.6–79.9 | 146.3–207.3 |
+| Private Unix socket | 132.0–155.8 | 32.8–36.7 | 61.8–82.7 | 133.2–261.4 |
+
+The final nested Sway trial reported median echo intervals of 40.8 µs for pipes and 46.3 µs for the socket, with p95 values of 84.3 and 104.6 µs. The primary Sway spot check reported p95 intervals of 61.5 µs and 64.3 µs, respectively. Both transferred the same verified artifact by reference. The headless probes include framing, serialisation and OS scheduling, and the artifact timing also includes local file I/O. The measured costs support either transport for these small messages. Quanta chose pipes for the desktop-owned process lifecycle. These short runs leave production concurrency, cold package startup and resource scaling unmeasured.

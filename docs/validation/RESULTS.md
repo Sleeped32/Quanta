@@ -124,6 +124,24 @@ Quanta uses a two-second readiness deadline and gives the child 350 ms to exit a
 
 The frozen offline frontend install and build, four graph tests, Rust formatting, thirteen Rust tests, strict Clippy and the locked offline Tauri build exited 0. Vite reported its existing bundle-size and module-directive warnings. To repeat the host checks, use the [build commands](../../HANDOFF.md#build-and-test) and open **Diagnostics → Python runtime** after launching with the [development command](../PYTHON-RUNTIME.md#development). Repeat with an absent absolute interpreter path and the managed base interpreter. To check crash recovery, first confirm the Diagnostics PID is the app’s direct Python child before sending SIGKILL to that PID, then use the restart button and verify the replacement exits on app close.
 
+## P0-07 — Local communication
+
+**Passed, 7 December 2026.** Quanta Lab ran one versioned Rust/Python contract through inherited subprocess streams and a private Unix socket. Both passed the same contract checks. Framed subprocess streams are the selected coordinator transport. [Contract and reproduction steps](../LOCAL-IPC.md) · [Benchmark](BENCHMARKS.md#p0-07--local-ipc-on-arch)
+
+| Check | Observed result |
+|---|---|
+| Negotiation and typed messages | Both peers selected v1 and advertised the same capabilities. The check rejected a request before negotiation, a version list without v1, a wrong envelope version and invalid or unknown commands. The session remained usable after correlated errors. |
+| Progress, cancellation and streaming | Both peers emitted monotonic job progress and four ordered page events with a terminal reply. Repeating cancellation gave the same terminal state. Cancelling after completion preserved completion. |
+| Artifact reference | Each peer published the 8 MiB fixture under its session root. Rust verified the opaque ID, declared length and SHA-256. Host tests rejected invalid IDs, size and digest mismatches, symlinks and hard links. |
+| Malformed frames and peer loss | Both Python transports closed on zero or oversized length, invalid UTF-8, malformed JSON or envelope, and truncation. Clean EOF exited 0 and killing a negotiated peer produced EOF on the host. Host tests also reassembled a fragmented frame and verified that trickled reads and blocked writes obey whole-frame deadlines. |
+| Sway and process cleanup | The primary Sway Diagnostics panel showed successful checks on both transports and the app exited 0. In the nested session, a targeted close during a second comparison reaped both Python children and removed the session directory. |
+| Socket privacy | An initial native check found mode `0755` because the temporary directory inherited its default permissions. Explicit `0700` creation passed the native and cross-language checks. The socket additionally verified the Python child’s PID and UID with the kernel. |
+
+Each measurement ran one request at a time in a small diagnostic session with a synthetic job and file. The comparison does not establish production concurrency, worker recovery, or durable artifact publication. Those boundaries belong to P0-08 and P0-09. [Raw records](evidence/p0-07-arch.json)
+
+Verification used a frozen offline frontend install and build, graph tests, Ruff, Rust formatting, the locked offline Rust suite, strict Clippy, the Tauri build and the separate cross-language test documented in the [IPC contract](../LOCAL-IPC.md).
+One initial full Rust run reported `RuntimeUnavailable` in the existing P0-06 restart test. Five sequential and eight parallel instrumented reruns passed. The cause remained unconfirmed, and the final uninstrumented suite passed.
+
 ## P0-14 — Development delegation
 
 **Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.

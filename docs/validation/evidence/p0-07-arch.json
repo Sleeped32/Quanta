@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-07",
+  "baseline": "96a5bc455dfdbaee8966e1442b0109d100ba5a03",
+  "environment": {
+    "platform": "Arch Linux x86-64 GNU",
+    "cpu": "Intel Core i3-1125G4",
+    "cpython": "3.14.10",
+    "rust": "1.100.0",
+    "hostProfile": "debug",
+    "sway": "1.12",
+    "webkitgtk": "2.54.4"
+  },
+  "method": {
+    "headlessPairedTrials": 3,
+    "echoRequestsPerTransportPerTrial": 1000,
+    "inFlight": 1,
+    "artifactBytes": 8388608,
+    "artifactSha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "echoScope": "Round trip including Rust and Python framing and JSON",
+    "artifactScope": "Python file publication and Rust verification"
+  },
+  "headlessTrials": [
+    {
+      "trial": 1,
+      "first": "streams",
+      "streams": {
+        "handshakeMs": 271.085,
+        "echoP50Us": 34.052,
+        "echoP95Us": 69.045,
+        "echoMaxUs": 773.504,
+        "artifactMs": 146.296
+      },
+      "socket": {
+        "handshakeMs": 155.763,
+        "echoP50Us": 36.744,
+        "echoP95Us": 82.723,
+        "echoMaxUs": 429.872,
+        "artifactMs": 133.19
+      }
+    },
+    {
+      "trial": 2,
+      "first": "socket",
+      "streams": {
+        "handshakeMs": 213.364,
+        "echoP50Us": 56.321,
+        "echoP95Us": 79.859,
+        "echoMaxUs": 3152.464,
+        "artifactMs": 207.318
+      },
+      "socket": {
+        "handshakeMs": 146.64,
+        "echoP50Us": 34.805,
+        "echoP95Us": 61.799,
+        "echoMaxUs": 155.522,
+        "artifactMs": 136.095
+      }
+    },
+    {
+      "trial": 3,
+      "first": "streams",
+      "streams": {
+        "handshakeMs": 130.568,
+        "echoP50Us": 28.225,
+        "echoP95Us": 55.612,
+        "echoMaxUs": 186.257,
+        "artifactMs": 150.714
+      },
+      "socket": {
+        "handshakeMs": 132.035,
+        "echoP50Us": 32.758,
+        "echoP95Us": 75.304,
+        "echoMaxUs": 1341.921,
+        "artifactMs": 261.402
+      }
+    }
+  ],
+  "nestedSway": {
+    "output": {
+      "width": 1252,
+      "height": 872,
+      "scale": 1
+    },
+    "streams": {
+      "handshakeMs": 165.0,
+      "echoP50Us": 40.8,
+      "echoP95Us": 84.3,
+      "artifactMs": 152.4
+    },
+    "socket": {
+      "handshakeMs": 175.7,
+      "echoP50Us": 46.3,
+      "echoP95Us": 104.6,
+      "artifactMs": 183.5
+    },
+    "readyAndBothPassedInWebview": true,
+    "comparisonInterruptedOnSecondRun": true,
+    "activePythonChildrenBeforeClose": 2,
+    "childrenReaped": true,
+    "sessionDirectoryMode": "0700",
+    "sessionDirectoriesRemoved": true,
+    "appExit": 0
+  },
+  "primarySway": {
+    "windowShell": "xdg_shell",
+    "streams": {
+      "handshakeMs": 132.6,
+      "echoP50Us": 39.7,
+      "echoP95Us": 61.5,
+      "artifactMs": 137.2
+    },
+    "socket": {
+      "handshakeMs": 137.4,
+      "echoP50Us": 32.4,
+      "echoP95Us": 64.3,
+      "artifactMs": 141.2
+    },
+    "bothPassedInWebview": true,
+    "sessionDirectoriesRemoved": true,
+    "appExit": 0
+  }
+}
