@@ -9,6 +9,7 @@ fn main() {
             "read_python_runtime",
             "restart_python_runtime",
             "compare_python_ipc",
+            "worker_queue",
         ]));
     tauri_build::try_build(attributes).expect("failed to run tauri-build");
 }

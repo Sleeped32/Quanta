@@ -21,3 +21,5 @@ P0-02 also used a nested Sway `1.12` running as a native Wayland client of the t
 P0-05 reused Arch, Sway, WebKitGTK, Tauri, Rust and pnpm at the versions above. The nested interaction session used a 1252×872 logical output at scale 1 with the Wayland backend, Pixman and XWayland disabled. Foot `1.28.0` hosted Neovim `0.12.6` for the external-editor check. See the [P0-05 benchmark](BENCHMARKS.md#p0-05--strategy-graph-scale-on-sway) for the graph workload.
 
 P0-06 used the same Arch, Sway, WebKitGTK and host build tools. Native failure and recovery checks used nested Sway at 1252×872 logical pixels, scale 1. The relocated Python prefix ran in the primary session. [Runtime evidence](RESULTS.md#p0-06--python-runtime-lifecycle)
+
+P0-08 reused the Arch, Sway, WebKitGTK and pinned CPython toolchain. The native lifecycle trials used a disposable profile at 1252×872 logical pixels and scale 1 in nested Sway. The primary session reopened the same disposable worker store. [Worker evidence](RESULTS.md#p0-08--workers-and-scheduling)

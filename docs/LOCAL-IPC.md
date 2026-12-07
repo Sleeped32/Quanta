@@ -22,7 +22,7 @@ The fixture stages an 8 MiB synthetic file in its private directory and renames 
 
 ## Reproduce
 
-Start Quanta Lab with the [pinned Python environment](PYTHON-RUNTIME.md#development), open **Diagnostics → Local Python IPC**, then choose **Compare transports**. The comparison uses short-lived Python sessions alongside the existing lifecycle probe. P0-08 will connect the chosen transport to worker supervision.
+Start Quanta Lab with the [pinned Python environment](PYTHON-RUNTIME.md#development), open **Diagnostics → Local Python IPC**, then choose **Compare transports**. The comparison uses short-lived Python sessions alongside the existing lifecycle probe. P0-08 uses the same frame codec over owned pipes for the [worker coordinator](WORKER-LIFECYCLE.md).
 
 From the repository root, run the same cross-language contract and failure checks directly after provisioning the environment.
 

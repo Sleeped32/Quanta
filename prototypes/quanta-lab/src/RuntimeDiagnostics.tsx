@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import IpcDiagnostics from "./IpcDiagnostics";
+import WorkerDiagnostics from "./WorkerDiagnostics";
 
 const descriptions = {
   starting: "Starting Python…",
@@ -103,6 +104,7 @@ export default function RuntimeDiagnostics() {
           </button>
         </div>
       </section>
+      <WorkerDiagnostics ready={snapshot?.phase === "ready" && requested === null} />
       <IpcDiagnostics ready={snapshot?.phase === "ready" && requested === null} />
     </>
   );

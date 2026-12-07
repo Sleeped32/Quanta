@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 worker lifecycle — 7 December 2026
+
+- Added a two-slot FIFO worker queue over framed Python subprocess streams.
+- Added Diagnostics controls for synthetic jobs, progress, cancellation and checkpoint resume.
+- Verified resource ceilings, sibling survival, coordinator interruption and persistent artifact recovery.
+
 ## Phase 0 local IPC — 7 December 2026
 
 - Added a versioned Rust/Python IPC probe over subprocess streams and a private Unix socket.

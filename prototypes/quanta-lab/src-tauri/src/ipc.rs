@@ -1,5 +1,5 @@
 mod scenario;
-mod wire;
+pub(crate) mod wire;
 
 #[cfg(test)]
 mod tests;
@@ -34,7 +34,22 @@ use tempfile::TempDir;
 use wire::{invalid_data, wait_fd, Wire};
 
 const PROBE: &str = include_str!("../../python/ipc_probe.py");
-const VERSION: u16 = 1;
+const WIRE_SOURCE: &str = include_str!("../../python/ipc_wire.py");
+const PYTHON_ENTRY: &str = r#"
+import sys
+import types
+wire = types.ModuleType("ipc_wire")
+exec(sys.argv.pop(1), wire.__dict__)
+sys.modules[wire.__name__] = wire
+exec(sys.argv.pop(1), {"__name__": "__main__"})
+"#;
+
+pub(crate) fn python_ipc_command(python: &Path, source: &str) -> std::process::Command {
+    let mut command = python_command(python, PYTHON_ENTRY);
+    command.args([WIRE_SOURCE, source]);
+    command
+}
+pub(crate) const VERSION: u16 = 1;
 const TIMEOUT: Duration = Duration::from_secs(2);
 const SESSION_TIMEOUT: Duration = Duration::from_secs(6);
 const ARTIFACT_SIZE: u64 = 8 * 1024 * 1024;
@@ -58,11 +73,11 @@ enum Command {
 }
 
 #[derive(Serialize)]
-struct Request<T> {
-    kind: &'static str,
-    version: u16,
-    id: u32,
-    command: T,
+pub(crate) struct Request<T> {
+    pub kind: &'static str,
+    pub version: u16,
+    pub id: u32,
+    pub command: T,
 }
 
 #[derive(Debug, Deserialize, PartialEq)]
@@ -186,7 +201,7 @@ impl Peer {
             .prefix("quanta-ipc-")
             .permissions(Permissions::from_mode(0o700))
             .tempdir()?;
-        let mut command = python_command(python, PROBE);
+        let mut command = python_ipc_command(python, PROBE);
         command.arg(root.path()).stderr(Stdio::null());
         let listener = match transport {
             Transport::Streams => {
@@ -213,17 +228,7 @@ impl Peer {
             let stream = connect_from_child(listener, peer.child.id(), Instant::now() + TIMEOUT)?;
             Wire::socket(stream)?
         } else {
-            let reader = peer
-                .child
-                .stdout
-                .take()
-                .ok_or_else(|| invalid_data("Python stdout unavailable."))?;
-            let writer = peer
-                .child
-                .stdin
-                .take()
-                .ok_or_else(|| invalid_data("Python stdin unavailable."))?;
-            Wire::new(reader.into(), writer.into())?
+            Wire::from_child(&mut peer.child)?
         });
         Ok(peer)
     }

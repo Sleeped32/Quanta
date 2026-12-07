@@ -11,8 +11,8 @@ Use [the validation plan](docs/validation/PLAN.md) for pass criteria. Keep the b
 | P0-05 | Validate graph, code and canvas editors | P0-02 | Passed on Sway for the prototype editors and linked cards. [Editor evidence](docs/validation/RESULTS.md#p0-05--visual-editors-and-canvas). |
 | P0-06 | Validate Python lifecycle | P0-01 | Passed for the development and relocated runtime probe. [Lifecycle evidence](docs/validation/RESULTS.md#p0-06--python-runtime-lifecycle). |
 | P0-07 | Validate typed local IPC and artifact transfer | P0-02, P0-06 | Passed on both transports. Framed subprocess streams selected. [IPC evidence](docs/validation/RESULTS.md#p0-07--local-communication). |
-| P0-08 | Validate workers, scheduling, cancellation and recovery | P0-06, P0-07 | Ready next. [Worker pass criteria](docs/validation/PLAN.md#p0-08--workers-and-scheduling). |
-| P0-09 | Validate SQLite, Parquet, DuckDB and reproducibility | P0-06 | Ready. |
+| P0-08 | Validate workers, scheduling, cancellation and recovery | P0-06, P0-07 | Passed for bounded synthetic jobs and persisted recovery. [Worker evidence](docs/validation/RESULTS.md#p0-08--workers-and-scheduling). |
+| P0-09 | Validate SQLite, Parquet, DuckDB and reproducibility | P0-06 | Ready next. [Storage pass criteria](docs/validation/PLAN.md#p0-09--storage-and-reproducibility). |
 | P0-10 | Acquire, verify and render public historical data | P0-04, P0-09 | Pending |
 | P0-11 | Validate reference simulation and accounting | P0-06, P0-09 | Pending |
 | P0-12 | Validate strategy contracts and fast-engine feasibility | P0-11 | Pending |

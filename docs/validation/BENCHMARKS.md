@@ -44,3 +44,15 @@ Vite’s lazy editor chunks were 258.37 kB for React Flow and the Editors view a
 | Private Unix socket | 132.0–155.8 | 32.8–36.7 | 61.8–82.7 | 133.2–261.4 |
 
 The final nested Sway trial reported median echo intervals of 40.8 µs for pipes and 46.3 µs for the socket, with p95 values of 84.3 and 104.6 µs. The primary Sway spot check reported p95 intervals of 61.5 µs and 64.3 µs, respectively. Both transferred the same verified artifact by reference. The headless probes include framing, serialisation and OS scheduling, and the artifact timing also includes local file I/O. The measured costs support either transport for these small messages. Quanta chose pipes for the desktop-owned process lifecycle. These short runs leave production concurrency, cold package startup and resource scaling unmeasured.
+
+## P0-08 — Worker lifecycle on Arch
+
+7 December 2026. Arch Linux x86-64, Intel Core i3-1125G4, CPython 3.14.10 and a Rust debug host. Three independent, headless contract runs used a fresh coordinator and store on each run. Each run used two FIFO slots and the same synthetic fixture with 16 steps and a 160 ms worker tick. The host requested a snapshot about every 30 ms.
+
+| Measurement | Observed range | Phase 0 target |
+|---|---:|---:|
+| Submit until the first progress from both workers was observed | 304.9–306.0 ms | ≤ 500 ms |
+| Cancel until the cooperative worker reached its reaped terminal state | 30.5–30.7 ms | ≤ 2 s |
+| Cancel until the uncooperative worker reached its reaped terminal state | 303.9–304.3 ms | ≤ 2 s |
+
+These timings include scheduler and transport overhead and are quantised by host polling. The WebKit view polls every 150 ms, and the separate Sway trial observed progress, crash isolation and recovery without measuring display latency. This workload measures lifecycle behavior at a two-slot limit. Production throughput and resource use remain unmeasured. [Raw observations](evidence/p0-08-arch.json)

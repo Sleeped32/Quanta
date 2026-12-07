@@ -7,6 +7,7 @@ use std::{
         fd::{AsRawFd, OwnedFd, RawFd},
         unix::net::UnixStream,
     },
+    process::Child,
     time::Instant,
 };
 
@@ -25,6 +26,18 @@ impl Wire {
             reader: reader.into(),
             writer: writer.into(),
         })
+    }
+
+    pub fn from_child(child: &mut Child) -> io::Result<Self> {
+        let reader = child
+            .stdout
+            .take()
+            .ok_or_else(|| invalid_data("Python stdout unavailable."))?;
+        let writer = child
+            .stdin
+            .take()
+            .ok_or_else(|| invalid_data("Python stdin unavailable."))?;
+        Self::new(reader.into(), writer.into())
     }
 
     pub fn socket(stream: UnixStream) -> io::Result<Self> {

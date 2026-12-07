@@ -142,6 +142,22 @@ Each measurement ran one request at a time in a small diagnostic session with a 
 Verification used a frozen offline frontend install and build, graph tests, Ruff, Rust formatting, the locked offline Rust suite, strict Clippy, the Tauri build and the separate cross-language test documented in the [IPC contract](../LOCAL-IPC.md).
 One initial full Rust run reported `RuntimeUnavailable` in the existing P0-06 restart test. Five sequential and eight parallel instrumented reruns passed. The cause remained unconfirmed, and the final uninstrumented suite passed.
 
+## P0-08 — Workers and scheduling
+
+**Passed for the synthetic worker fixture, 7 December 2026.** Quanta Lab’s worker queue uses the selected framed Python subprocess transport. The tests exercised the pinned CPython 3.14.10 environment on Arch Linux and a visible WebKitGTK 2.54.4 window on Sway 1.12. [Lifecycle and reproduction](../WORKER-LIFECYCLE.md) · [Timing](BENCHMARKS.md#p0-08--worker-lifecycle-on-arch)
+
+| Check | Observed result |
+|---|---|
+| Concurrency and progress | Two jobs ran together and a third waited. Cancelling a running worker freed a slot for the oldest queued job. On Sway both progress and the queued job were visible. The tests rejected a second coordinator attempting to open the same ledger. |
+| Cancellation | Cancelling a queued job prevented it from launching. The running fixture reaped after cooperative EOF. An uncooperative fixture was killed after the grace period. Repeated cancellation kept the same terminal state, and a late cancellation left a completed result intact. |
+| Worker failure and budgets | An intentional crash left its sibling running and the sibling later succeeded. The Sway workspace stayed responsive during the failure. The memory fixture hit the 192 MiB address-space ceiling, and the time fixture hit its wall deadline. Failed and cancelled jobs exposed no result. |
+| Checkpoint recovery | Killing the coordinator stopped its workers. The next request reopened the store, marked in-flight jobs interrupted and removed uncommitted output. On Sway job 6 kept its 2/16 checkpoint, and job 7 resumed under a new ID with the same 65 bytes and SHA-256 as an uninterrupted fixture. |
+| Persistence and clean close | A targeted Sway close exited 0 during job 8, saved its interrupted state and left no staging files. The primary Sway session reopened the same store and showed the interrupted and resumed jobs. Independent byte comparison matched jobs 1 and 7. Tests reaped the child on an orderly disconnect and detected a deliberately corrupted completed artifact while retaining the valid result. |
+
+The final locked builds, Ruff, Rust formatting, strict Clippy, four graph tests, nineteen default Rust tests and three separately invoked Python-backed contract tests all passed. The P0-07 pipe and socket comparison was rerun after sharing the framing codec. [Sanitised observations](evidence/p0-08-arch.json)
+
+The fixture uses a small JSON ledger, an owner-only store and a fixed 16-step workload. It verifies process interruption and local recovery. P0-09 owns migrations and production storage and publication checks. Physical power-loss recovery remains untested.
+
 ## P0-14 — Development delegation
 
 **Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.

@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-07",
+  "baseline": "4987c1499ba67b943b65e68d7f925a7a1b9e6d5a",
+  "environment": {
+    "platform": "Arch Linux x86-64 GNU",
+    "cpu": "Intel Core i3-1125G4",
+    "cpython": "3.14.10",
+    "sway": "1.12",
+    "webkitgtk": "2.54.4",
+    "tauri": "2.13.0 with production frontend"
+  },
+  "fixture": {
+    "workload": "quanta-worker-v1",
+    "slots": 2,
+    "steps": 16,
+    "addressSpaceCeilingBytes": 201326592,
+    "fileWriteCeilingBytes": 1048576,
+    "cancellationGraceMs": 250,
+    "normalWallBudgetMs": 5000,
+    "timeLimitFixtureBudgetMs": 1000
+  },
+  "isolatedHeadlessTrials": [
+    {
+      "trial": 1,
+      "firstProgressMs": 306.0,
+      "cooperativeCancelMs": 30.5,
+      "forcedCancelMs": 303.9
+    },
+    {
+      "trial": 2,
+      "firstProgressMs": 304.9,
+      "cooperativeCancelMs": 30.7,
+      "forcedCancelMs": 304.3
+    },
+    {
+      "trial": 3,
+      "firstProgressMs": 305.1,
+      "cooperativeCancelMs": 30.5,
+      "forcedCancelMs": 304.3
+    }
+  ],
+  "nestedSway": {
+    "output": {
+      "width": 1252,
+      "height": 872,
+      "scale": 1
+    },
+    "twoRunningAndOneQueuedObserved": true,
+    "inspectorResponsiveDuringWorkerFailure": true,
+    "survivingSiblingSucceeded": true,
+    "coordinatorKilledAndReopenedByNextRequest": true,
+    "workerStoppedAfterCoordinatorKill": true,
+    "stagingFilesAbsentAfterClose": true,
+    "applicationExit": 0,
+    "reopenedResults": [
+      {
+        "id": 1,
+        "scenario": "normal",
+        "state": "succeeded",
+        "total": 16,
+        "completed": 16,
+        "resumedFrom": null,
+        "artifact": {
+          "size": 65,
+          "sha256": "fd34999e0d1879d6508b740f73f730b8471398cdac4da667122bb2c08a48a720"
+        },
+        "reason": null
+      },
+      {
+        "id": 2,
+        "scenario": "normal",
+        "state": "succeeded",
+        "total": 16,
+        "completed": 16,
+        "resumedFrom": null,
+        "artifact": {
+          "size": 65,
+          "sha256": "fd34999e0d1879d6508b740f73f730b8471398cdac4da667122bb2c08a48a720"
+        },
+        "reason": null
+      },
+      {
+        "id": 3,
+        "scenario": "normal",
+        "state": "cancelled",
+        "total": 16,
+        "completed": 0,
+        "resumedFrom": null,
+        "artifact": null,
+        "reason": "user_cancelled"
+      },
+      {
+        "id": 4,
+        "scenario": "normal",
+        "state": "succeeded",
+        "total": 16,
+        "completed": 16,
+        "resumedFrom": null,
+        "artifact": {
+          "size": 65,
+          "sha256": "fd34999e0d1879d6508b740f73f730b8471398cdac4da667122bb2c08a48a720"
+        },
+        "reason": null
+      },
+      {
+        "id": 5,
+        "scenario": "crash",
+        "state": "failed",
+        "total": 16,
+        "completed": 1,
+        "resumedFrom": null,
+        "artifact": null,
+        "reason": "worker_crashed"
+      },
+      {
+        "id": 6,
+        "scenario": "normal",
+        "state": "interrupted",
+        "total": 16,
+        "completed": 2,
+        "resumedFrom": null,
+        "artifact": null,
+        "reason": "coordinator_interrupted"
+      },
+      {
+        "id": 7,
+        "scenario": "normal",
+        "state": "succeeded",
+        "total": 16,
+        "completed": 16,
+        "resumedFrom": 6,
+        "artifact": {
+          "size": 65,
+          "sha256": "fd34999e0d1879d6508b740f73f730b8471398cdac4da667122bb2c08a48a720"
+        },
+        "reason": null
+      },
+      {
+        "id": 8,
+        "scenario": "normal",
+        "state": "interrupted",
+        "total": 16,
+        "completed": 1,
+        "resumedFrom": null,
+        "artifact": null,
+        "reason": "coordinator_interrupted"
+      }
+    ]
+  },
+  "independentContractChecks": {
+    "duplicateCoordinatorRefused": true,
+    "memoryCapAndWallTimeoutReached": true,
+    "uncooperativeCancelEscalated": true,
+    "incompleteArtifactRemovedDuringRecovery": true,
+    "corruptedCompletedArtifactRejected": true,
+    "interruptedAndResumedScopesHaveDifferentJobIds": true
+  },
+  "primarySway": {
+    "windowShell": "xdg_shell",
+    "reopenedInterruptedJob": 8,
+    "reopenedInterruptedProgress": 1,
+    "reopenedResumedJob": 7,
+    "artifactsComparedByteForByte": [
+      1,
+      7
+    ],
+    "artifactMatch": true,
+    "workerStoreMode": "0700",
+    "applicationExit": 0
+  }
+}

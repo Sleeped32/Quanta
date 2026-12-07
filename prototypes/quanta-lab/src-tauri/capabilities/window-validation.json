@@ -13,6 +13,7 @@
     "allow-start-external-editor",
     "allow-read-python-runtime",
     "allow-restart-python-runtime",
-    "allow-compare-python-ipc"
+    "allow-compare-python-ipc",
+    "allow-worker-queue"
   ]
 }

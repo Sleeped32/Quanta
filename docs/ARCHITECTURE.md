@@ -35,7 +35,7 @@ flowchart LR
 - **React** renders panels, submits typed commands and follows events. Its charts and editors reuse source projections and component metadata. Selected-object state is shared across panels by stable IDs. UI state is versioned and recoverable.
 - **Rust host** owns desktop APIs, window lifecycle, file grants, managed child process startup and shutdown and the application network/credential boundary for AI. The Phase 0 spike decides where the provider adapter is implemented inside that boundary.
 - **Python coordinator** owns research commands, schema validation, dataset versions, simulation configuration, job state and publication. It is the initial SQLite writer. Workers use immutable input handles and a per-run staging directory. A coordinator crash and a worker crash are distinct recovery cases.
-- **Workers** run simulations, feature generation and optimisation out of the UI thread. Each job receives a versioned manifest, resource budget and cancellation token. Worker messages carry bounded progress and artifact references. Any isolated custom-code path additionally follows [security](SECURITY.md).
+- **Workers** run simulations, feature generation and optimisation out of the UI thread. P0-08 established bounded scheduling and recovery with a [synthetic lifecycle probe](WORKER-LIFECYCLE.md). Each job receives a versioned manifest, resource budget and cancellation token. Worker messages carry bounded progress and artifact references. Any isolated custom-code path additionally follows [security](SECURITY.md).
 - **Adapters** translate provider payloads at the boundary. Domain logic receives normalised data and explicit capabilities.
 
 ## Contracts to settle in Phase 0

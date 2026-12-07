@@ -1,0 +1,36 @@
+# Worker lifecycle
+
+P0-08 uses a local Python coordinator with two FIFO process slots. Quanta Lab starts the coordinator on the first worker-queue request, using the selected framed subprocess transport and the pinned Python environment. The **Diagnostics → Worker queue** view submits the bundled synthetic fixture, shows progress, and offers cancellation or resume for eligible jobs. [Validation evidence](validation/RESULTS.md#p0-08--workers-and-scheduling)
+
+## Scheduling and ownership
+
+The coordinator is the single writer of an owner-only worker store at `worker-lab` under Quanta Lab’s app data directory. An exclusive lock prevents a second coordinator from opening the same store. Each job has an increasing ID, a fixed workload version, a bounded step count and its own directory. Python runs each fixture as a separate child with a cleared environment. The webview can choose only the built-in scenarios.
+
+| State | Meaning and next transition |
+|---|---|
+| Queued | The manifest is committed and the job starts in FIFO order when a slot opens. A cancellation makes it cancelled. |
+| Running | A worker owns one slot. Progress follows checkpoints. The coordinator sets a final state after reaping it. |
+| Succeeded | A verified result exists and the ledger records its byte count and SHA-256. Recovery rechecks the result before exposing it. |
+| Failed | The worker exited unexpectedly, exceeded its budget or failed artifact validation. The coordinator removes incomplete output. |
+| Cancelled | A queued job was removed or a running child was reaped after cancellation. Repeating cancellation preserves the terminal state. |
+| Interrupted | A coordinator or desktop shutdown broke execution. The verified checkpoint can seed a new job ID, which records its source without altering the old job. |
+
+Normal jobs have five seconds of wall time. The time-limit fixture has one second and intentionally ignores the cancellation channel. Cancellation closes the worker’s stdin and escalates after 250 ms if the process remains alive. Workers are started with a 192 MiB address-space ceiling and a 1 MiB per-file write ceiling. The memory fixture checks that a deliberate allocation above the limit fails. Linux’s parent-death signal stops a running fixture if the coordinator is killed. [Python resource limits](https://docs.python.org/3.14/library/resource.html) · [Linux parent-death signal](https://man7.org/linux/man-pages/man2/PR_SET_PDEATHSIG.2const.html)
+
+## Checkpoints and artifacts
+
+Workers stage and rename each checkpoint in their own directory. The coordinator validates the workload’s deterministic checkpoint digest and commits snapshots through a flushed temporary manifest and atomic rename. It verifies staged result bytes and their digest, renames the result, then commits a successful state. On reopen, it marks queued or running jobs interrupted, keeps valid checkpoints and removes incomplete output. Missing or damaged completed results are reported as failed. A resumed normal job produces the same verified artifact bytes as an uninterrupted run.
+
+The store holds up to 64 synthetic jobs. This checkpoint covers process interruption and local recovery of the fixture. P0-09 owns the storage stack, migration testing and production artifact formats. Physical power-loss recovery remains untested. The resource ceilings and parent-death signal provide process controls for trusted fixtures. Running user-authored code still requires the [security design’s isolation controls](SECURITY.md).
+
+## Reproduce
+
+Provision the [Python environment](PYTHON-RUNTIME.md#development) and start Quanta Lab. Under **Diagnostics → Worker queue**, submit two normal jobs and a third to observe the FIFO limit. The crash, memory and time fixtures exercise failure with other work present. Cancel either a running or queued job. When closing with active work, reopen using the same profile to inspect interrupted jobs and resume a normal one with saved progress.
+
+The cross-language tests use a disposable store and include an abrupt coordinator kill, cleanup and resume. Run them from the repository root.
+
+```sh
+QUANTA_LAB_TEST_PYTHON="$PWD/prototypes/quanta-lab/python/.venv/bin/python" \
+  cargo +stable test --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml \
+  --locked --offline workers::tests -- --ignored --nocapture
+```
