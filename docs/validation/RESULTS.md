@@ -247,7 +247,7 @@ The performance measurements include full in-memory trace generation. The timing
 
 ## P0-13 — OpenCode Go runtime integration
 
-**Local and public discovery passed, 7 December 2026. Authenticated live inference is blocked.** Quanta Lab Diagnostics now has a Rust-owned Go Chat Completions adapter and a native conversation view. Tests ran on Arch Linux, Sway 1.12 and WebKitGTK 2.54.4. [Configuration and commands](../AI-INTEGRATION.md#quanta-lab-p0-13) · [Sanitized evidence](evidence/p0-13-arch.json)
+**Passed for native authenticated text and streaming, 7 December 2026.** Quanta Lab Diagnostics now has a Rust-owned Go Chat Completions adapter and a native conversation view. Tests ran on Arch Linux, Sway 1.12 and WebKitGTK 2.54.4. [Configuration and commands](../AI-INTEGRATION.md#quanta-lab-p0-13) · [Sanitized evidence](evidence/p0-13-arch.json)
 
 | Check | Observed result |
 |---|---|
@@ -255,9 +255,20 @@ The performance measurements include full in-memory trace generation. The timing
 | Native mock conversation | The native panel streamed a reply and completed it. A second turn sent just the completed pair and new prompt. Stop closed the loopback connection and retained the partial reply. Retrying sent an identical payload and replaced the same local turn. Restart restored the two completed turns. |
 | Context, reasoning and structured mock | Selecting the synthetic catalog preview added only that fixed summary. The mock returned a validated JSON summary. The native turn indicated reasoning data had arrived, and only that flag was retained. Rust tests confirmed the advertised reasoning option on the wire, malformed and duplicate structured fields, and failure on unexpected tool calls. |
 | Error and persistence paths | Native discovery with only a down loopback interface and no routes showed a network error and created no conversation. Loopback tests covered rate limit and retry, early EOF, redacted diagnostics, auth/entitlement/quota and stale-model errors, file permission refusal, reopen as interrupted, and protection from a second app process overwriting the transcript. Mock and live profiles used separate private files. |
-| Authenticated live inference | Quanta had no key-file override or default Quanta key file. No authenticated discovery or inference request was sent. Account entitlement, multi-turn live completions and model-specific reasoning and structured output still need live verification. The development CLI credential store was not accessed. |
+| Initial credential gate | The first checkpoint had no Quanta key-file override or default key. Public discovery worked while Send stayed disabled. The follow-up below used an explicitly supplied Quanta key in a temporary owner-only file. |
 
-Twelve Go tests passed in a loopback-only network namespace alongside all 22 existing Rust tests. Rust formatting, strict Clippy, the locked Tauri build, the TypeScript/Vite build, four frontend tests, 19 strategy/reference tests, five storage tests and four market-adapter tests also passed. The native mock, mock reopen, online public catalog and network-isolated launches each exited 0 after a targeted window close. P0-13 remains incomplete until an authenticated conversation is verified. [Phase 0 criteria](PLAN.md#p0-13--opencode-go-runtime-integration)
+Twelve Go tests passed in a loopback-only network namespace alongside all 22 existing Rust tests. Rust formatting, strict Clippy, the locked Tauri build, the TypeScript/Vite build, four frontend tests, 19 strategy/reference tests, five storage tests and four market-adapter tests also passed. The native mock, mock reopen, online public catalog and network-isolated launches each exited 0 after a targeted window close. [Phase 0 criteria](PLAN.md#p0-13--opencode-go-runtime-integration)
+
+### Authenticated follow-up
+
+| Check | Observed result |
+|---|---|
+| Account and model | Authenticated Go catalog and usage requests returned HTTP 200. The five-hour rolling allowance was rate-limited before and after the check. The authenticated catalog advertised zero text input/output prices for Iceman Contributor Free and SubQ Savant 1.4 Free. Iceman advertised Chat Completions and SubQ advertised Responses. Only these zero-price models were probed. |
+| Provider routing and stream compatibility | The first native Iceman attempt failed before text. Wire diagnostics for both free models returned HTTP 400 `MissingSessionID`. Quanta now sends the documented stable `x-opencode-session` header. The routed Iceman stream returned HTTP 200 with a null `tool_calls` field. The decoder now accepts null and empty tool markers while rejecting actual calls. |
+| Native authenticated text and context | A longer response streamed partial text and ended before completion. Quanta preserved it. Two short Iceman turns then completed in the Sway app. The first returned the requested synthetic two-word phrase, and the follow-up returned its second word. During the follow-up, saved streaming text was observed before the completed answer. The conversation retained one routing ID across both turns. The final app exited 0 after closing its native window. |
+| Cost and capability | A separate short Iceman wire probe completed with two text deltas and the provider reported zero cost. The chosen model advertised reasoning with no selectable effort values and no structured output. Live text and context passed. Reasoning effort and structured output retain their previous mock evidence. |
+
+The two new Go regressions checked legacy transcript migration, routing identity across restart/retry, and empty tool fields. All 36 Rust tests passed in the loopback-only namespace, along with strict Clippy and the locked Tauri build. The temporary key file was removed after verification. [Live observations](evidence/p0-13-live-arch.json) · [Provider routing requirements](https://opencode.ai/docs/console/harnesses/#sessions)
 
 ## P0-14 — Development delegation
 

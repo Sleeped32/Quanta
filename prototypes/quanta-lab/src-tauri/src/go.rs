@@ -18,6 +18,7 @@ use std::{
 };
 use tauri::{ipc::Channel, State};
 use tokio::sync::oneshot;
+use uuid::Uuid;
 
 const MAX_PROMPT: usize = 2048;
 const MAX_ANSWER: usize = 8192;
@@ -84,8 +85,22 @@ struct Session {
     storage_error: Option<String>,
 }
 
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum SavedTranscript {
+    Routed { routing_id: Uuid, turns: Vec<Turn> },
+    Legacy(Vec<Turn>),
+}
+
+#[derive(Serialize)]
+struct TranscriptView<'a> {
+    routing_id: Uuid,
+    turns: &'a [Turn],
+}
+
 pub struct GoRuntime {
     provider: Provider,
+    routing_id: Uuid,
     path: PathBuf,
     session: Mutex<Session>,
     _transcript_lock: Option<File>,
@@ -136,10 +151,12 @@ fn lock_transcript(path: &Path) -> Result<File, String> {
     Ok(file)
 }
 
-fn read_transcript(path: &Path) -> Result<Vec<Turn>, String> {
+fn read_transcript(path: &Path) -> Result<(Uuid, Vec<Turn>), String> {
     let root = path.parent().ok_or("Invalid Go transcript location.")?;
     match root.symlink_metadata() {
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Ok((Uuid::new_v4(), vec![]))
+        }
         _ => private_directory(root, false)?,
     }
     let file = match OpenOptions::new()
@@ -148,7 +165,9 @@ fn read_transcript(path: &Path) -> Result<Vec<Turn>, String> {
         .open(path)
     {
         Ok(file) => file,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Ok((Uuid::new_v4(), vec![]))
+        }
         Err(_) => return Err("Cannot open the Go transcript.".into()),
     };
     let info = file
@@ -168,9 +187,13 @@ fn read_transcript(path: &Path) -> Result<Vec<Turn>, String> {
     file.take(MAX_TRANSCRIPT + 1)
         .read_to_end(&mut content)
         .map_err(|_| "Cannot read the Go transcript.")?;
-    let mut turns: Vec<Turn> =
-        serde_json::from_slice(&content).map_err(|_| "Go transcript is invalid.")?;
-    if content.len() as u64 > MAX_TRANSCRIPT
+    let saved = serde_json::from_slice(&content).map_err(|_| "Go transcript is invalid.")?;
+    let (routing_id, mut turns) = match saved {
+        SavedTranscript::Routed { routing_id, turns } => (routing_id, turns),
+        SavedTranscript::Legacy(turns) => (Uuid::new_v4(), turns),
+    };
+    if routing_id.get_version_num() != 4
+        || content.len() as u64 > MAX_TRANSCRIPT
         || turns.len() > MAX_TURNS
         || turns.iter().enumerate().any(|(i, turn)| {
             turn.id != i as u32 + 1
@@ -188,15 +211,18 @@ fn read_transcript(path: &Path) -> Result<Vec<Turn>, String> {
             turn.error = Some("The app closed before Go finished. Retry the same turn.".into());
         }
     }
-    Ok(turns)
+    Ok((routing_id, turns))
 }
 
-fn persist(path: &Path, turns: &[Turn]) -> Result<(), String> {
+fn persist(path: &Path, routing_id: Uuid, turns: &[Turn]) -> Result<(), String> {
     let root = path.parent().ok_or("Invalid Go transcript location.")?;
     private_directory(root, true)?;
     let save = || {
         let mut temporary = tempfile::NamedTempFile::new_in(root)?;
-        serde_json::to_writer(temporary.as_file_mut(), turns)?;
+        serde_json::to_writer(
+            temporary.as_file_mut(),
+            &TranscriptView { routing_id, turns },
+        )?;
         temporary.as_file_mut().flush()?;
         temporary.as_file().sync_all()?;
         temporary.persist(path)?;
@@ -226,15 +252,16 @@ impl GoRuntime {
         } else {
             "conversation.json"
         });
-        let (transcript_lock, turns, storage_error) = match lock_transcript(&path) {
+        let (transcript_lock, routing_id, turns, storage_error) = match lock_transcript(&path) {
             Ok(lock) => match read_transcript(&path) {
-                Ok(turns) => (Some(lock), turns, None),
-                Err(error) => (Some(lock), vec![], Some(error)),
+                Ok((routing_id, turns)) => (Some(lock), routing_id, turns, None),
+                Err(error) => (Some(lock), Uuid::new_v4(), vec![], Some(error)),
             },
-            Err(error) => (None, vec![], Some(error)),
+            Err(error) => (None, Uuid::new_v4(), vec![], Some(error)),
         };
         Self {
             provider,
+            routing_id,
             path,
             _transcript_lock: transcript_lock,
             session: Mutex::new(Session {
@@ -323,7 +350,7 @@ impl GoRuntime {
         let mut turns = session.turns.clone();
         turns.truncate(index);
         turns.push(turn.clone());
-        persist(&self.path, &turns)?;
+        persist(&self.path, self.routing_id, &turns)?;
         let (cancel, receiver) = oneshot::channel();
         session.turns = turns;
         session.active = Some(Active {
@@ -343,7 +370,7 @@ impl GoRuntime {
             session.active = None;
         }
         if save {
-            if let Err(error) = persist(&self.path, &session.turns) {
+            if let Err(error) = persist(&self.path, self.routing_id, &session.turns) {
                 session.storage_error = Some(error.clone());
                 return Err(error);
             }
@@ -424,7 +451,7 @@ impl GoRuntime {
             tokio::select! {
                 biased;
                 _ = &mut cancel => None,
-                result = self.provider.stream(&options, messages, |event| {
+                result = self.provider.stream(self.routing_id, &options, messages, |event| {
                     match event {
                         StreamEvent::Text(text) => {
                             if turn.answer.len() + text.len() > MAX_ANSWER {

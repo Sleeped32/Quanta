@@ -16,3 +16,4 @@ sha2 = "0.11"
 tauri = { version = "2", features = ["custom-protocol"] }
 reqwest = { version = "=0.13.5", default-features = false, features = ["json", "native-tls"] }
 tokio = { version = "=1.54.1", features = ["macros", "sync"] }
+uuid = { version = "=1.29.3", features = ["v4", "serde"] }

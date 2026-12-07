@@ -4,7 +4,7 @@
 
 - Added a private, optional OpenCode Go adapter and conversation panel to Quanta Lab Diagnostics.
 - Verified native public model discovery and mocked streaming, cancellation, scoped retry, structured output and transcript restore.
-- Authenticated live inference awaits a Quanta-specific provider key.
+- Verified authenticated two-turn streaming on Iceman Contributor Free while the rolling allowance was rate-limited. Go requests now carry a stable routing ID and accept empty tool fields on text streams.
 
 ## Phase 0 strategy contracts and fast feasibility — 7 December 2026
 

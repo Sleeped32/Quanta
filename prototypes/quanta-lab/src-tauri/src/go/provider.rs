@@ -122,6 +122,7 @@ impl Provider {
 
     pub async fn stream(
         &self,
+        routing_id: uuid::Uuid,
         options: &Options,
         messages: Vec<Value>,
         mut emit: impl FnMut(StreamEvent) -> Result<(), String>,
@@ -134,6 +135,7 @@ impl Provider {
             self.client()?
                 .post(format!("{}/openai/v1/chat/completions", self.base))
                 .bearer_auth(key)
+                .header("x-opencode-session", format!("ses_{}", routing_id.simple()))
                 .header("Accept", "text/event-stream")
                 .json(&body)
                 .send()
@@ -342,7 +344,14 @@ impl Decoder {
         let delta = choice["delta"]
             .as_object()
             .ok_or("Invalid Go stream delta.")?;
-        if delta.contains_key("tool_calls") || delta.contains_key("function_call") {
+        // Some providers include empty tool fields even for text-only streams.
+        let has_tool_calls = delta
+            .get("tool_calls")
+            .is_some_and(|value| !value.is_null() && !value.as_array().is_some_and(Vec::is_empty));
+        let has_function_call = delta
+            .get("function_call")
+            .is_some_and(|value| !value.is_null());
+        if has_tool_calls || has_function_call {
             return Err("Go requested an unsupported tool call.".into());
         }
         if delta

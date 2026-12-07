@@ -1,14 +1,14 @@
 # Quanta status
 
-**7 December 2026.** P0-01 through P0-12 are verified. P0-13 passed the local native mock cases and public model discovery. Authenticated live inference is blocked because Quanta has no configured Go API key. [Runtime evidence](docs/validation/RESULTS.md#p0-13--opencode-go-runtime-integration)
+**7 December 2026.** P0-01 through P0-13 are verified. Quanta completed an authenticated two-turn OpenCode Go conversation and streaming on Iceman Contributor Free while the rolling allowance was rate-limited. [Runtime evidence](docs/validation/RESULTS.md#p0-13--opencode-go-runtime-integration)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 0 — Architecture validation |
-| Next task | Resume P0-13 authenticated conversation checks once Quanta has configured Go access. P0-14 remains paused. |
+| Next task | P0-14 remains paused under the direct Codex workflow. The Phase 0 exit gate remains closed. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
-| Runtime AI | Diagnostics provides the optional Go conversation adapter. Native mock tests and public catalog discovery passed. Authenticated chat has not been verified. |
+| Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |
 | Development workflow | Codex executes directly. No OpenCode agent delegation. P0-14 is blocked under the current workflow, with existing smoke evidence preserved. |
 | Phase 1 | Gate remains closed. See the [remaining investigations and exit criteria](docs/validation/PLAN.md#phase-0-exit-gate). |
 | Known evidence gap | The accessible concept chat cuts off several long drafts. Reconstructed details are recorded in the decision log. |

@@ -1,11 +1,11 @@
 # Quanta development handoff
 
-**7 December 2026.** Quanta Lab is an Arch Linux and Sway prototype for a local-first quantitative research workstation. Phase 0 has verified the desktop shell, workspace, charts, editors, runtime, local IPC, worker scheduling, historical storage-backed charts and the headless reference spot simulator through P0-12, including a bounded batch strategy path. **P0-13 local cases and public discovery passed. Resume authenticated Go checks after Quanta access is configured.**
+**7 December 2026.** Quanta Lab is an Arch Linux and Sway prototype for a local-first quantitative research workstation. Phase 0 has verified the desktop shell, workspace, charts, editors, runtime, local IPC, worker scheduling, historical storage-backed charts and the headless reference spot simulator through P0-12, including a bounded batch strategy path. **P0-13 passed for native authenticated Go chat and streaming. P0-14 remains paused.**
 
 ## Open the project
 
 - Use `/home/ramzi/Documents/ChatGPT/Quanta` as the primary workspace. Its local branch is named `master`. The previous Codex workspace at `/home/ramzi/.codex/worktrees/quanta-opencode-smoke/Quanta` is a linked worktree on `phase-0/p0-04`, despite the directory name. Both share Git history and remote configuration.
-- The latest checkpoint records P0-13 local verification on `origin/main`. P0-12 strategy contracts and parity were verified at `540b46e`. P0-11 was verified at `2691ac9`. P0-10 was verified at `0415713` and P0-09 at `a6e14e5`. Earlier checkpoints are `2132650` (documentation), `a0ebfc4` (P0-01), `6ffc175` (P0-02), `7a29289` (P0-03), `4f42592` (P0-04), `f5709d8` (P0-05), `96a5bc4` (P0-06), `4987c14` (P0-07) and `3a7cbc8` (P0-08). Use the handoff commit and any subsequent verified history on `origin/main` as the starting point.
+- The latest checkpoint records P0-13 native authenticated streaming on `origin/main`. The earlier local and public discovery checkpoint was `b2d5ff2`. P0-12 strategy contracts and parity were verified at `540b46e`. P0-11 was verified at `2691ac9`. P0-10 was verified at `0415713` and P0-09 at `a6e14e5`. Earlier checkpoints are `2132650` (documentation), `a0ebfc4` (P0-01), `6ffc175` (P0-02), `7a29289` (P0-03), `4f42592` (P0-04), `f5709d8` (P0-05), `96a5bc4` (P0-06), `4987c14` (P0-07) and `3a7cbc8` (P0-08). Use the handoff commit and any subsequent verified history on `origin/main` as the starting point.
 - The audit found both worktrees clean before the handoff edits, with no staged, unstaged or untracked non-ignored project changes. Keep dependencies, build artifacts, the original distribution ZIP, credentials and private research files outside Git. The local `phase-0/opencode-smoke` branch at `dd56621` retains the original P0-01 draft before its Linux icon and protocol fixes. Leave that historical branch out of integration.
 - No project OpenCode delegation was running or awaiting integration. The P0-03 implementation run ended on quota and Codex completed its task, including the read-only review findings. No delegated job needs to be resumed. P0-14 has unfinished validation cases.
 
@@ -13,7 +13,7 @@ Start with [AGENTS.md](AGENTS.md), [the bootstrap](prompts/CODEX-BOOTSTRAP.md), 
 
 ## Working agreement
 
-Codex implements, reviews and verifies directly. Do not delegate development or review to OpenCode agents. Preserve the user's OpenCode configuration. The separate opt-in in-app OpenCode Go API has native mock and public discovery evidence under P0-13. [Decision D-21 and earlier workflow history](docs/DECISIONS.md)
+Codex implements, reviews and verifies directly. Do not delegate development or review to OpenCode agents. Preserve the user's OpenCode configuration. The separate opt-in in-app OpenCode Go API has native live, mock, and public discovery evidence under P0-13. [Decision D-21 and earlier workflow history](docs/DECISIONS.md)
 
 Inspect the current root, branch, worktrees, status and remote before editing. Scope work to one Phase 0 task, run independent checks, review the staged files, and commit locally. Push verified work as a fast-forward to GitHub `main` on the existing SSH remote `git@github.com:Sleeped32/Quanta.git`. Local branch names can differ. Verify the remote ref after publication.
 
@@ -83,7 +83,7 @@ The offline commands require cached dependencies. With an empty cache, omit `--o
 | P0-10 | Imported, checked and rendered two days of public Binance BTC/USDT spot candles. A network-isolated native restart reopened and paged the same version. [Historical data evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) |
 | P0-11 | Independent accounting and chronological fixtures passed. Two offline runs on the same verified P0-10 Parquet snapshot produced identical bytes and independently reconciled fills. [Reference evidence](docs/validation/RESULTS.md#p0-11--reference-engine) |
 | P0-12 | Typed strategy contracts and independent indicator values passed. Batch and reference traces matched on the pinned market dataset, 10k and 100k synthetic candles. [Parity evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility) |
-| P0-13 | Native public model discovery and mocked conversation, streaming, cancellation, retry and reopen passed. Authenticated inference is blocked by absent Quanta credentials. [Runtime evidence](docs/validation/RESULTS.md#p0-13--opencode-go-runtime-integration) |
+| P0-13 | Native Go completed an authenticated two-turn streamed chat on Iceman Contributor Free. Public discovery, mocked cancellation and retry, and transcript reopen also passed. [Runtime evidence](docs/validation/RESULTS.md#p0-13--opencode-go-runtime-integration) |
 | P0-14 | The initial implementation and read-only review each exited 0. The review missed the icon and protocol requirements found by independent build and feature checks. P0-02 implementation and review exited 0. P0-03 implementation exited 1 on provider quota after writing and building, and review exited 0. Codex resolved the remaining findings. |
 | Handoff recheck | Frozen offline pnpm install, TypeScript and Vite build, Rust formatting, six Rust tests and locked offline Tauri build all exited 0. Vite warned about 667.24 and 679.48 kB JavaScript chunks. The interactive checks and benchmark figures are from the original Phase 0 runs. |
 
@@ -91,7 +91,7 @@ See [detailed results and commands](docs/validation/RESULTS.md), [benchmark meth
 
 ## Open work and limitations
 
-- **P0-13 authenticated inference is blocked.** Continue the real conversation and model-specific capability checks after a Quanta-specific provider key is configured. [Runtime evidence](docs/validation/RESULTS.md#p0-13--opencode-go-runtime-integration)
+- **P0-13 limits.** Native authenticated text and context were verified on Iceman Contributor Free. Reasoning effort controls and structured output were verified with the mock. Provision a Quanta-specific key for future live runs. [Runtime evidence](docs/validation/RESULTS.md#p0-13--opencode-go-runtime-integration)
 - **P0-14 is blocked under the current no-delegation workflow.** Controlled interruption, failed delegated tests, unavailable configured access and overlapping ownership across isolated worktrees remain unrun. Preserve the partial evidence and continue independent work. The [Phase 0 exit gate](docs/validation/PLAN.md#phase-0-exit-gate) stays closed until its requirements are met or the owner explicitly changes scope.
 - **Runtime, worker and storage limits.** The worker queue uses a synthetic fixture and a bounded JSON ledger. The separate storage probe covers forced Linux process termination. Catalog integration with the worker queue, physical power-loss behavior, production packaging and user-code isolation need later verification.
 - **Editor limits.** The canvas layout and Python scratchpad are session-only. Graph JSON is a prototype view snapshot. Python parsing, language-server services and execution are outside P0-05. The external editor uses one disposable file at a time.

@@ -217,10 +217,24 @@ fn structured_request_shares_only_selected_demo_and_persists_complete_turn() {
     server.join().unwrap();
 }
 
+fn routing_header(headers: &str) -> Option<&str> {
+    headers.lines().find_map(|line| {
+        let (name, value) = line.split_once(':')?;
+        name.eq_ignore_ascii_case("x-opencode-session")
+            .then(|| value.trim())
+    })
+}
+
 #[test]
 fn retry_preserves_selection_and_does_not_duplicate_a_turn() {
-    let (port, server) = mock_server(|mut socket| {
-        let (_, body) = read_request(&mut socket);
+    let (first_session, received_session) = std::sync::mpsc::channel();
+    let (port, server) = mock_server(move |mut socket| {
+        let (headers, body) = read_request(&mut socket);
+        let session = routing_header(&headers).expect("documented Go routing header");
+        assert!(session.strip_prefix("ses_").is_some_and(|id| {
+            id.len() == 32 && id.bytes().all(|byte| byte.is_ascii_hexdigit())
+        }));
+        first_session.send(session.to_owned()).unwrap();
         assert_eq!(body["messages"][0]["content"], DEMO);
         reply(
             &mut socket,
@@ -243,8 +257,10 @@ fn retry_preserves_selection_and_does_not_duplicate_a_turn() {
     assert!(original.error.as_deref().unwrap().contains("rate limit"));
     assert!(!original.error.unwrap().contains("private provider body"));
     server.join().unwrap();
-    let (port, retry_server) = mock_server(|mut socket| {
-        let (_, body) = read_request(&mut socket);
+    let original_session = received_session.recv().unwrap();
+    let (port, retry_server) = mock_server(move |mut socket| {
+        let (headers, body) = read_request(&mut socket);
+        assert_eq!(routing_header(&headers), Some(original_session.as_str()));
         assert_eq!(
             body["messages"],
             json!([
@@ -404,5 +420,57 @@ fn a_second_app_cannot_overwrite_the_active_transcript() {
     let other = runtime(scratch.path(), 9);
     assert!(
         matches!(other.start(request("second app")), Err(ref error) if error.contains("already open"))
+    );
+}
+
+#[test]
+fn legacy_transcript_keeps_the_original_turn_and_gains_one_private_routing_id() {
+    let scratch = tempfile::tempdir().unwrap();
+    let first = runtime(scratch.path(), 9);
+    let (mut turn, _, _) = first.start(request("legacy prompt")).unwrap();
+    turn.answer = "partial from the previous build".into();
+    turn.delivery = Delivery::Failed;
+    let path = first.path.clone();
+    fs::write(&path, serde_json::to_vec(&vec![turn]).unwrap()).unwrap();
+    drop(first);
+
+    let migrated = runtime(scratch.path(), 9);
+    let (retry, messages, _) = migrated.start(ChatRequest::Retry).unwrap();
+    assert_eq!(retry.id, 1);
+    assert_eq!(
+        messages,
+        vec![json!({"role":"user","content":"legacy prompt"})]
+    );
+    let assigned = migrated.routing_id;
+    drop(migrated);
+
+    let reopened = runtime(scratch.path(), 9);
+    assert_eq!(reopened.routing_id, assigned);
+    assert_eq!(
+        reopened.lock().unwrap().turns[0].delivery,
+        Delivery::Interrupted
+    );
+    let other = tempfile::tempdir().unwrap();
+    assert_ne!(runtime(other.path(), 9).routing_id, assigned);
+}
+
+#[test]
+fn empty_tool_fields_do_not_block_live_text() {
+    let mut decoder = Decoder::default();
+    let mut seen = Vec::new();
+    let wire = concat!(
+        "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"tool_calls\":null,\"function_call\":null}}]}\n\n",
+        "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"answer\",\"tool_calls\":[]},\"finish_reason\":\"stop\"}]}\n\n",
+        "data: [DONE]\n\n",
+    );
+    decoder
+        .feed(wire.as_bytes(), |event| {
+            seen.push(event);
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(
+        seen,
+        [StreamEvent::Text("answer".into()), StreamEvent::Done]
     );
 }

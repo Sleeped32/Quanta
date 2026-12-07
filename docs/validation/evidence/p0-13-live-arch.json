@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-07",
+  "environment": {
+    "os": "Arch Linux x86_64",
+    "sway": "1.12",
+    "webkitgtk": "2.54.4"
+  },
+  "authenticated_metadata": {
+    "usage": {
+      "status": 200,
+      "meter_states": {
+        "rolling": "rate-limited",
+        "weekly": "ok",
+        "monthly": "ok"
+      }
+    },
+    "go_catalog": {
+      "status": 200,
+      "entries": 31,
+      "free_candidates": [
+        {
+          "id": "iceman-contributor-free",
+          "zero_text_input": true,
+          "zero_text_output": true,
+          "chat_completions": true,
+          "responses": false
+        },
+        {
+          "id": "subq-savant-1.4-free",
+          "zero_text_input": true,
+          "zero_text_output": true,
+          "chat_completions": false,
+          "responses": true
+        }
+      ]
+    }
+  },
+  "initial_native_attempt": {
+    "model": "iceman-contributor-free",
+    "turn_id": 1,
+    "demo_context": false,
+    "structured": false,
+    "states": [
+      {
+        "delivery": "streaming",
+        "answer_bytes": 0,
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      {
+        "delivery": "failed",
+        "answer_bytes": 0,
+        "error": "Go rejected the selected model options.",
+        "elapsed_seconds": 0.151
+      }
+    ],
+    "numbered_lines": 0
+  },
+  "initial_harness_exit": 143,
+  "initial_wire_diagnostics": [
+    {
+      "model": "iceman-contributor-free",
+      "family": "chat_completions",
+      "status": 400,
+      "error_fields": {
+        "type": "MissingSessionID"
+      },
+      "categories": []
+    },
+    {
+      "model": "subq-savant-1.4-free",
+      "family": "responses",
+      "status": 400,
+      "error_fields": {
+        "type": "MissingSessionID"
+      },
+      "categories": []
+    }
+  ],
+  "native_with_routing_header_before_decoder_fix": {
+    "model": "iceman-contributor-free",
+    "turn_id": 1,
+    "demo_context": false,
+    "structured": false,
+    "states": [
+      {
+        "delivery": "streaming",
+        "answer_bytes": 0,
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      {
+        "delivery": "failed",
+        "answer_bytes": 0,
+        "error": "Go requested an unsupported tool call.",
+        "elapsed_seconds": 2.499
+      }
+    ],
+    "numbered_lines": 0,
+    "routing_id_persisted": true
+  },
+  "routed_wire_shape": {
+    "model": "iceman-contributor-free",
+    "routing_header": true,
+    "status": 200,
+    "media_type": "text/event-stream",
+    "tool_marker": {
+      "tool_calls": "null"
+    },
+    "same_delta_has_text": false
+  },
+  "long_native_retry_after_decoder_fix": {
+    "model": "iceman-contributor-free",
+    "turn_id": 1,
+    "demo_context": false,
+    "structured": false,
+    "states": [
+      {
+        "delivery": "streaming",
+        "answer_bytes": 0,
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      {
+        "delivery": "streaming",
+        "answer_bytes": 2,
+        "error": null,
+        "elapsed_seconds": 7.415
+      },
+      {
+        "delivery": "failed",
+        "answer_bytes": 153,
+        "error": "Go stopped before finishing its answer.",
+        "elapsed_seconds": 7.482
+      }
+    ],
+    "numbered_lines": 5,
+    "routing_id_persisted": true
+  },
+  "zero_cost_short_wire_probe": {
+    "model": "iceman-contributor-free",
+    "status": 200,
+    "media_type": "text/event-stream",
+    "done": true,
+    "nonempty_text_events": 2,
+    "billing_source": "go",
+    "cost_zero": true,
+    "finish_reasons": [
+      "stop"
+    ],
+    "synthetic_answer_matched": true
+  },
+  "native_authenticated_chat": {
+    "xdg_shell_visible": true,
+    "app_exit": 0,
+    "turns": [
+      {
+        "model": "iceman-contributor-free",
+        "turn_id": 2,
+        "demo_context": false,
+        "structured": false,
+        "states": [
+          {
+            "delivery": "streaming",
+            "answer_bytes": 0,
+            "error": null,
+            "elapsed_seconds": 0.001
+          },
+          {
+            "delivery": "complete",
+            "answer_bytes": 9,
+            "error": null,
+            "elapsed_seconds": 2.58
+          }
+        ],
+        "numbered_lines": 0,
+        "routing_id_persisted": true
+      },
+      {
+        "model": "iceman-contributor-free",
+        "turn_id": 3,
+        "demo_context": false,
+        "structured": false,
+        "states": [
+          {
+            "delivery": "streaming",
+            "answer_bytes": 0,
+            "error": null,
+            "elapsed_seconds": 0.0
+          },
+          {
+            "delivery": "streaming",
+            "answer_bytes": 1,
+            "error": null,
+            "elapsed_seconds": 3.812
+          },
+          {
+            "delivery": "complete",
+            "answer_bytes": 4,
+            "error": null,
+            "elapsed_seconds": 3.881
+          }
+        ],
+        "numbered_lines": 0,
+        "routing_id_persisted": true
+      }
+    ],
+    "expected_contextual_answers_matched": true,
+    "routing_id_unchanged": true,
+    "only_zero_price_model_requested": true
+  },
+  "model_capabilities": {
+    "model": "iceman-contributor-free",
+    "reasoning_advertised": true,
+    "explicit_reasoning_efforts": [],
+    "structured_advertised": false,
+    "usage_after": {
+      "rolling": "rate-limited"
+    }
+  },
+  "temporary_key_file_removed": true,
+  "verification": {
+    "go_tests": 14,
+    "rust_total": 36,
+    "strict_clippy": true,
+    "locked_tauri_build": true
+  }
+}
