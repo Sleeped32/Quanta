@@ -1,0 +1,30 @@
+.return-distribution__plot {
+  display: flex;
+  block-size: 7rem;
+  gap: 2px;
+  margin-block: var(--quanta-space-2);
+}
+
+.return-distribution__plot button {
+  display: flex;
+  align-items: end;
+  flex: 1;
+  min-inline-size: 0;
+  border: 1px solid transparent;
+  background: var(--quanta-surface-canvas);
+  padding: 0;
+  cursor: pointer;
+}
+
+.return-distribution__plot button[aria-pressed="true"] {
+  border-color: var(--quanta-text);
+}
+
+.return-distribution__plot button span {
+  inline-size: 100%;
+  background: var(--quanta-accent);
+}
+
+.return-distribution__plot button[data-sign="negative"] span {
+  background: var(--quanta-text-muted);
+}

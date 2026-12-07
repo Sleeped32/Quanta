@@ -3,13 +3,14 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
+import { ReturnDistributionDetails, type ReturnDistribution } from "./ReturnDistributionDetails";
 import { DrawdownDetails, type DrawdownSummary } from "./DrawdownDetails";
 import { DecisionInspector, describeDecision, type SavedDecision } from "./DecisionInspector";
 import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
-type Result = {id:string;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:{equity:string}|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
+type Result = {id:string;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:{equity:string}|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
   final_equity:string; fees:string; net_pnl?:string; realized_pnl?:string; unrealized_pnl?:string; net_return:[number,number]|null; max_drawdown:[number,number]|null;
   risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null};
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string}[]};
@@ -141,6 +142,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         </dl>
       </details>}
       {result.drawdowns && <DrawdownDetails summary={result.drawdowns} />}
+      {result.returnDistribution && <ReturnDistributionDetails key={result.id} distribution={result.returnDistribution} />}
       {result.benchmark && <p>Buy-and-hold final equity {result.benchmark.equity}</p>}
       <DecisionInspector key={result.id} id={result.id}
         onSelect={row => setSelectedDecision(row ? { id: result.id, row } : undefined)} />

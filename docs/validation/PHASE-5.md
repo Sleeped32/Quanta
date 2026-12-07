@@ -25,3 +25,9 @@ The locked native Foundation gate with isolation tests enabled passed 230 automa
 The hand-calculated equity trace matched exact depths and peak, trough and recovery timestamps. The reference buy-and-hold replay stored a deepest 20% drawdown recovered after two minutes and a later open episode. Native Results displayed both episodes, the deepest timestamps and the longest observed duration. A flat or empty trace generated no episodes, and a zero starting-equity trace kept maximum drawdown unavailable.
 
 The locked native Foundation gate with isolation tests enabled passed 233 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-05 — Return distributions
+
+The independent sample −10%, 0%, 10%, 20% produced quartiles −2.5%, 5% and 12.5%, with four observations distributed across the histogram. Flat and empty inputs used a single bucket and no buckets respectively. The saved distribution count matched the risk return count.
+
+In native Results, a five-candle buy-and-hold fixture showed four returns, including one negative, one flat and two positive. Selecting the highest histogram interval displayed two returns and its bounds. The locked native Foundation gate with isolation tests enabled passed 236 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

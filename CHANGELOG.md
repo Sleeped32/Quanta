@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-05 Return distributions — 7 December 2026
+
+- Added return quartiles, sign counts and an interactive histogram to saved results and Results.
+
 ## P5-04 Drawdown analysis — 7 December 2026
 
 - Added drawdown peaks, troughs, recovery times, duration and open episodes to saved results and the Results view.

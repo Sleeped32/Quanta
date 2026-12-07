@@ -26,6 +26,7 @@ def summary(root,key):
         }
     return {"id":key,"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
             "metricRegistryVersion":version, "quoteAsset":result.get("quoteAsset"), "drawdowns":drawdowns,
+            "returnDistribution":result.get("returnDistribution"),
             "metricDefinitions": definitions if version in COMPATIBLE_METRIC_REGISTRIES else [],
             "decisions":len(result["decisions"]),"orders":len(result["orders"]),
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}

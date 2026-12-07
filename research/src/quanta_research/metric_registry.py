@@ -5,10 +5,11 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from fractions import Fraction
 
+from quanta_research.return_distribution import ReturnDistribution
 from quanta_research.risk_metrics import RiskStatistics
 
-METRIC_REGISTRY_VERSION = 4
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 5
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -27,6 +28,7 @@ class MetricInputs:
     unrealized_pnl: Fraction
     risk: RiskStatistics = RiskStatistics()
     max_drawdown_duration_ms: int | None = None
+    distribution: ReturnDistribution = ReturnDistribution()
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +125,21 @@ METRICS = (
         "milliseconds", "Available close equity marks in replay order.",
         "The equity peak at the start of each drawdown.", lambda data: data.max_drawdown_duration_ms,
         undefined_when="No drawdown episodes with a positive starting equity.",
+    ),
+    Metric(
+        "period_return_p25", "25th-percentile bar return", "Inclusive linear 25th percentile of simple returns.",
+        "ratio", RISK_SAMPLING, "The selected run's eligible bar returns.",
+        lambda data: data.distribution.first_quartile, undefined_when="No eligible returns.",
+    ),
+    Metric(
+        "period_return_median", "Median bar return", "Inclusive linear 50th percentile of simple returns.",
+        "ratio", RISK_SAMPLING, "The selected run's eligible bar returns.",
+        lambda data: data.distribution.median, undefined_when="No eligible returns.",
+    ),
+    Metric(
+        "period_return_p75", "75th-percentile bar return", "Inclusive linear 75th percentile of simple returns.",
+        "ratio", RISK_SAMPLING, "The selected run's eligible bar returns.",
+        lambda data: data.distribution.third_quartile, undefined_when="No eligible returns.",
     ),
 )
 

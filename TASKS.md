@@ -10,8 +10,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P5-02 | Implement return and profitability analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-02--return-and-profitability-analysis) |
 | P5-03 | Implement risk-adjusted performance metrics | Passed. [Evidence](docs/validation/PHASE-5.md#p5-03--risk-adjusted-performance-metrics) |
 | P5-04 | Implement drawdown analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-04--drawdown-analysis) |
-| P5-05 | Implement return distributions | Ready |
-| P5-06 | Implement trade expectancy and statistics | Planned |
+| P5-05 | Implement return distributions | Passed. [Evidence](docs/validation/PHASE-5.md#p5-05--return-distributions) |
+| P5-06 | Implement trade expectancy and statistics | Ready |
 | P5-07 | Implement holding-period analysis | Planned |
 | P5-08 | Implement maximum favourable and adverse excursion | Planned |
 | P5-09 | Implement losing and winning streak analysis | Planned |
