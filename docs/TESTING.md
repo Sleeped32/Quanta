@@ -2,6 +2,8 @@
 
 Keep standard automated checks deterministic and runnable without network access. Separate opt-in live market and provider tests, installed desktop checks on Arch/Sway, and performance measurements. Record what ran, test inputs, environment, exit status and evidence. Carry failed cases and known limitations forward.
 
+Use the [locked production setup](../README.md#production-dependency-setup) and the [Quanta Lab build and test commands](../HANDOFF.md#build-and-test) to verify each workspace against its own lockfiles. Record Phase 1 results in [Phase 1 validation](validation/PHASE-1.md).
+
 | Layer | Coverage |
 |---|---|
 | Unit and domain | UTC availability, gap handling and resampling, component calculations and warm-up, order states, ledger arithmetic, precision, metric edge cases and schema validation |

@@ -7,7 +7,7 @@ The root [task tracker](../TASKS.md) records active work and Phase 0 acceptance.
 | ID | Planned work |
 |---|---|
 | P1-01 | Initialise production monorepo ([scope and checks](#p1-01-kickoff)) |
-| P1-02 | Configure dependency management and lockfiles |
+| P1-02 | Configure dependency management and lockfiles ([setup and checks](../README.md#production-dependency-setup)) |
 | P1-03 | Establish TypeScript, Rust and Python contracts |
 | P1-04 | Implement Nord Research design tokens |
 | P1-05 | Develop shared UI components |
@@ -41,7 +41,7 @@ At the Phase 0 baseline `0986925`, all React, Rust and Python manifests and lock
 - [x] Initialise the production layout and [document its entry points](../README.md#production-monorepo). The scaffold establishes the package and crate boundaries with no prototype code promotion.
 - [x] Verify from a clean export that the production structure resolves as documented and the Quanta Lab and reference checks still run from their original locations. [P1-01 evidence](validation/PHASE-1.md#p1-01--production-monorepo)
 
-P1-02 owns dependency policy and lockfiles, P1-03 owns shared protocol contracts, and P1-06 owns the desktop shell. Apply the scoped production checks as these entry points land.
+P1-02 established the production dependency policy and lockfiles. P1-03 owns shared protocol contracts and P1-06 owns the desktop shell. The [task tracker](../TASKS.md#phase-1--application-foundation) records dependencies and current states for all 20 Phase 1 tasks.
 
 ## Phase 2 — Market Explorer
 

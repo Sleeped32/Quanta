@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** The Phase 1 production monorepo scaffold passed P1-01. Resume at P1-02 for dependency management and lockfiles. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Production layout](README.md#production-monorepo) · [P1-01 evidence](docs/validation/PHASE-1.md#p1-01--production-monorepo) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** Production dependency setup passed P1-02. Resume at P1-03 for shared TypeScript, Rust and Python contracts. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Production setup](README.md#production-dependency-setup) · [P1-02 evidence](docs/validation/PHASE-1.md#p1-02--production-dependencies-and-lockfiles) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 
@@ -50,6 +50,8 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 | Optional runtime AI | [Go conversation panel](prototypes/quanta-lab/src/GoDiagnostics.tsx) and [Rust adapter](prototypes/quanta-lab/src-tauri/src/go/provider.rs). [Credential and mock commands](docs/AI-INTEGRATION.md#quanta-lab-p0-13) |
 
 ## Build and test
+
+For production, use the [locked setup commands](README.md#production-dependency-setup). The commands below rebuild and test Quanta Lab with its own locks.
 
 Run from the repository root. The captured target is Arch/Sway 1.12 with WebKitGTK 2.54.4, Tauri 2.13.0 and Wry 0.58.2. Use the installed `+stable` Rust toolchain explicitly. At capture it was 1.100.0 and the default was 1.88.0. The frontend uses React 19.3.1, TypeScript 5.9.3, Vite 8.4.1 and pnpm 11.25.0. Check the current host against the [environment report](docs/validation/ENVIRONMENT.md).
 

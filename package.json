@@ -1,4 +1,8 @@
 {
   "name": "quanta",
-  "private": true
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": "^24.22.3 || ^26.13.1"
+  }
 }

@@ -12,7 +12,7 @@
 | Storage | SQLite for durable metadata, Parquet for market series and large immutable artifacts, DuckDB for analytical reads. [P0-09 evidence](validation/RESULTS.md#p0-09--storage-and-reproducibility) |
 | Communication | Tauri frontend-to-host IPC and framed subprocess streams for host-to-core. [P0-07 contract and comparison](LOCAL-IPC.md) |
 | AI | Direct OpenCode Go API via a private backend adapter |
-| Tooling | Cargo, Node and pnpm, Python and uv, language lockfiles once verified |
+| Tooling | Cargo, Node and pnpm, Python and uv with separate production and Quanta Lab lockfiles. [Production setup](../README.md#production-dependency-setup) |
 
 These are candidates until confirmed in [Phase 0](validation/PLAN.md). Choose a fallback using measured evidence and record the result in [decisions](DECISIONS.md).
 
@@ -60,4 +60,4 @@ The P0-09 probe validates this publication order with a single SQLite writer, tr
 | `research/` | Python project and `src/quanta_research/` package for the coordinator, workers and research domain |
 | `docs/validation/` | Validation plans and evidence |
 
-P1-01 establishes these paths without external runtime dependencies. P1-02 sets dependency policy and toolchain floors, P1-03 introduces shared contracts, and P1-06 builds the first desktop shell. Review each prototype component against its evidence before promotion. [Decision D-32](DECISIONS.md)
+P1-01 establishes these paths without external runtime dependencies. P1-02 defines the supported toolchain versions and commits each production lockfile. P1-03 introduces shared contracts, and P1-06 builds the first desktop shell. Review each prototype component against its evidence before promotion. [Decisions D-32 and D-33](DECISIONS.md)

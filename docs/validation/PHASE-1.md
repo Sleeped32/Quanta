@@ -24,3 +24,20 @@ In a disposable fixture, the Lab command resolved the production workspace when 
 | `verify_market.py` and `verify_storage.py` with the locked Lab Python environment | 4 market-adapter tests and 5 storage tests passed. Storage replay reproduced the 10,000- and 1,000,000-candle fixtures. |
 
 These are headless checks. The [Phase 0 results](RESULTS.md) hold the original Arch/Sway desktop and live provider evidence. The production scaffold contains workspace metadata and source entry points. P1-02 owns committed production lockfiles, P1-03 owns shared contract schemas, and P1-06 owns the application shell.
+
+## P1-02 — Production dependencies and lockfiles
+
+**7 December 2026 · baseline `a612667`.** Verified a clean export of the staged changes on Arch Linux x86-64. Production used empty package caches. Quanta Lab used the existing offline dependency caches and fresh build outputs. pnpm 11.25.0 ran on its bundled Node 24.22.3, while build commands used system Node 26.13.1. The Rust and Python checks used Rust 1.100.0, uv 0.13.7 and system CPython 3.14.10.
+
+| Check | Result |
+|---|---|
+| [Production pnpm setup](../../README.md#production-dependency-setup) | The committed root lockfile was present. Frozen install passed offline, and workspace discovery returned the root, desktop and contracts packages. |
+| Production Cargo and uv setup | Rust formatting and locked offline check passed. Locked uv sync selected CPython 3.14.10 without downloading an interpreter. Python imported the repository's `quanta_research` package. |
+| Toolchain rejection | The production workspace rejected an incompatible Node range in a disposable fixture. The host rejected Rust 1.88, and uv rejected an explicit CPython 3.12.16 interpreter. |
+| Lockfile rejection | Cargo and uv rejected missing lockfiles on the baseline. pnpm created a missing lockfile for the dependency-free baseline even with `--frozen-lockfile`, so the documented command checks that the file exists first. After deliberate manifest drift in separate fixtures, all three locked commands rejected stale locks. |
+
+The production locks currently record workspace and project metadata. Each production feature adds its dependencies through the owning manifest and lockfile.
+
+Quanta Lab resolved its own pnpm workspace. Its frozen pnpm install, locked uv sync with the storage group, TypeScript/Vite build, Rust format check and locked offline Tauri build passed. The 68 tests passed across Rust (36, including IPC and worker integration), frontend graph (4), reference and strategy (19), market adapter (4), and storage (5). Exact synthetic parity passed at 10,000 and 100,000 candles, and storage replay passed at 10,000 and 1,000,000 candles. Vite emitted the existing chunk-size and module-directive warnings.
+
+All six production and Lab lockfiles remained byte-for-byte unchanged during verification. These were headless checks. The [Phase 0 results](RESULTS.md) preserve the original desktop and live provider evidence.

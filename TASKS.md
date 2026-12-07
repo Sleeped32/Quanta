@@ -7,7 +7,25 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | ID | Task | Depends on | State |
 |---|---|---|---|
 | P1-01 | Initialise the production monorepo | Phase 0 exit gate met | Passed. Verified production workspace discovery, Rust and Python entry points and Quanta Lab from a clean export. [Evidence](docs/validation/PHASE-1.md#p1-01--production-monorepo). |
-| P1-02 | Configure dependency management and lockfiles | P1-01 | Ready. [Phase 1 backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-1--application-foundation). |
+| P1-02 | Configure dependency management and lockfiles | P1-01 | Passed. Verified all three production locks and the independent Quanta Lab setup. [Evidence](docs/validation/PHASE-1.md#p1-02--production-dependencies-and-lockfiles). |
+| P1-03 | Establish TypeScript, Rust and Python contracts | P1-02 | Ready. Verify the shared versioned payloads and examples across all three languages. |
+| P1-04 | Implement Nord Research design tokens | P1-02 | Ready. Establish the default tokens for colour, typography, spacing and interaction states. |
+| P1-05 | Develop shared UI components | P1-04 | Planned. Verify the common controls with keyboard, focus and state handling. |
+| P1-06 | Build desktop application shell | P1-02, P1-05 | Planned. Verify the production Tauri window launches on Arch/Sway. |
+| P1-07 | Implement workspace and document navigation | P1-06 | Planned. Verify navigation and stable document and panel identities. |
+| P1-08 | Integrate dockable panels | P1-07 | Planned. Verify docking and recovery of a saved layout after restart. |
+| P1-09 | Implement settings and theme management | P1-04, P1-06 | Planned. Verify the Nord Research default, saved preferences and theme restore. |
+| P1-10 | Implement command palette and keyboard shortcuts | P1-07 | Planned. Verify command discovery and keyboard navigation in the workspace. |
+| P1-11 | Establish Python process management | P1-02, P1-06 | Planned. Verify startup, visible failure, restart and child shutdown. |
+| P1-12 | Implement typed local communication | P1-03, P1-11 | Planned. Verify bounded requests and replies, version negotiation and malformed-input handling. |
+| P1-13 | Establish SQLite persistence and migrations | P1-02 | Ready. Verify a fresh catalog, migration from supported versions and separate backup restore. |
+| P1-14 | Implement application logging and diagnostics | P1-06 | Planned. Verify actionable local diagnostics and credential redaction. |
+| P1-15 | Implement global error handling | P1-06, P1-14 | Planned. Verify recoverable failures surface with an actionable message and preserve existing state. |
+| P1-16 | Implement basic job scheduling | P1-12, P1-13 | Planned. Verify bounded execution, cancellation, persisted job state and interruption recovery. |
+| P1-17 | Implement OpenCode Go provider adapter | P1-06 | Planned. Verify backend credential ownership, explicit requests, streaming and cancellation. |
+| P1-18 | Build basic AI Trading Mentor | P1-07, P1-17 | Planned. Verify opt-in conversation and explicit context selection. |
+| P1-19 | Implement conversation persistence | P1-13, P1-18 | Planned. Verify private transcript storage and restore after restart. |
+| P1-20 | Establish integration and regression test infrastructure | P1-02 | Ready. Set up deterministic checks and extend coverage as the workspace, runtime, jobs and mentor land. |
 
 ## Phase 0 — Architecture validation
 
@@ -38,4 +56,4 @@ Closed on 7 December 2026. [Exit evidence](docs/validation/RESULTS.md#phase-0-cl
 - [x] Capture the original P0-14 implementation and read-only review smoke runs. The remaining delegation cases are paused.
 - [x] Update this tracker, [status](STATUS.md) and [results](docs/validation/RESULTS.md).
 
-Use `Ready`, `In progress`, `Paused`, `Blocked`, `Passed` or `Failed`. Link evidence beside any terminal state and record the condition for resuming a paused or blocked task.
+Use `Planned`, `Ready`, `In progress`, `Paused`, `Blocked`, `Passed` or `Failed`. Link evidence beside any terminal state and record the condition for resuming a paused or blocked task.

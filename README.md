@@ -8,15 +8,19 @@ Phase 1 has started the application foundation. Phase 0 validated the architectu
 
 The pnpm workspace contains `@quanta/desktop` in [apps/desktop](apps/desktop) and `@quanta/contracts` in [packages/contracts](packages/contracts). The native host crate is in [apps/desktop/src-tauri](apps/desktop/src-tauri). The Python source package is in [research/src/quanta_research](research/src/quanta_research). [Ownership and layout](docs/ARCHITECTURE.md#working-layout)
 
-Run these scaffold checks from the repository root.
+### Production dependency setup
+
+Use pnpm 11.25.0 with Node 24.22.3+ within Node 24 or 26.13.1+ within Node 26. Use Rust 1.100 or later and uv 0.13.7 with CPython 3.14.10. Run these commands from the repository root with the toolchains already installed.
 
 ```sh
+test -f pnpm-lock.yaml && pnpm install --frozen-lockfile --offline
 pnpm list --recursive --depth -1
-cargo +stable check --offline --manifest-path apps/desktop/src-tauri/Cargo.toml
-PYTHONPATH=research/src python -B -c 'import quanta_research; print(quanta_research.__file__)'
+cargo +stable check --locked --offline --manifest-path apps/desktop/src-tauri/Cargo.toml
+uv sync --project research --locked --offline --no-python-downloads
+PYTHONPATH=research/src research/.venv/bin/python -B -c 'import quanta_research; print(quanta_research.__file__)'
 ```
 
-Cargo creates a local production lockfile on the first check. The [Phase 1 backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-1--application-foundation) tracks committed production lockfiles, shared contracts and the desktop shell.
+For an intentional dependency change, update the owning manifest and refresh its lockfile with `pnpm install --lockfile-only --no-frozen-lockfile`, `cargo +stable check --manifest-path apps/desktop/src-tauri/Cargo.toml`, or `uv lock --project research`. Review and commit the manifest and lockfile together, then rerun the locked checks. Once dependencies are added, populate the relevant caches before running offline.
 
 Quanta Lab has its own pnpm workspace and lockfile in `prototypes/quanta-lab/`. Use the [handoff](HANDOFF.md#build-and-test) for its build and launch commands.
 

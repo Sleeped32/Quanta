@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 dependency management — 7 December 2026
+
+- Committed the production pnpm, Cargo and uv lockfiles and declared the toolchain requirements.
+- Documented locked setup and dependency updates, and filled in the dependencies, states and acceptance checks for all 20 Phase 1 tasks.
+
 ## Phase 1 production monorepo — 7 December 2026
 
 - Established private production workspace members for the desktop and shared contracts, a native Rust host crate and a Python research package.

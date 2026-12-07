@@ -17,5 +17,5 @@ Resume the active phase and task in STATUS.md and TASKS.md. Phase 0 is closed un
 ## First actions
 
 1. Confirm the intended checkout with `git rev-parse --show-toplevel`, `git status --short --branch`, `git worktree list` and `git remote -v`. Use the [handoff](../HANDOFF.md) to identify the verified baseline.
-2. Read the applicable acceptance criteria in the [implementation backlog](../docs/IMPLEMENTATION-BACKLOG.md) and [roadmap](../docs/ROADMAP.md). Use the [Phase 0 results](../docs/validation/RESULTS.md) when evaluating prototype code. Keep target desktop and live provider evidence distinct from headless and mocked checks.
+2. Read the applicable acceptance criteria in the [implementation backlog](../docs/IMPLEMENTATION-BACKLOG.md) and [roadmap](../docs/ROADMAP.md). Use the [locked production setup](../README.md#production-dependency-setup) and consult the [Phase 0 results](../docs/validation/RESULTS.md) when evaluating prototype code. Keep target desktop and live provider evidence distinct from headless and mocked checks.
 3. Verify, record and commit the scoped changes. Keep credentials, local research data, the distribution ZIP and build outputs out of Git.
