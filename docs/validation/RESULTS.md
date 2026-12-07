@@ -106,6 +106,24 @@ cargo +stable build --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml -
 
 The final commands exited 0 with four graph tests and eight Rust tests. Vite warned about chunks above 500 kB and the libraries’ module directives in the bundled client application.
 
+## P0-06 — Python runtime lifecycle
+
+**Passed for the coordinator probe, 7 December 2026.** Quanta Lab starts one owned CPython process at desktop launch. The probe checks the pinned interpreter and its locked dependency before announcing readiness. Diagnostics displays startup and exit state and can replace the child. The development tests ran on Arch Linux under nested Sway 1.12 with a disposable profile. The staged runtime ran on the primary Wayland session. [Delivery path](../PYTHON-RUNTIME.md) · [Test observations](evidence/p0-06-sway.json)
+
+| Scenario | Observed result |
+|---|---|
+| Managed development environment | uv 0.13.7 provisioned CPython 3.14.10 and synchronised `packaging==25.0` from the lock. A fresh virtual environment synchronised successfully offline from the warm cache. Quanta launched the virtual environment’s interpreter directly and displayed ready on attempt 1. |
+| Missing executable | An absent absolute path produced the missing executable/loader diagnosis. The native window and its webview remained usable and closed with exit 0. |
+| Missing dependency | The managed base interpreter, without the virtual environment’s wheel, made the real probe exit 41. Quanta reported the missing dependency and stayed open. |
+| Wrong interpreter | Managed CPython 3.12.16 made the real probe exit 42. Quanta displayed the required version and stayed open. |
+| Crash and explicit restart | Sending SIGKILL to the verified Python child left Quanta open. Diagnostics displayed signal 9, and the old PID disappeared without an automatic restart. **Restart Python** moved from attempt 1 to attempt 2, reached ready with a different PID, and left one Python child. |
+| App close and timeouts | Targeted Sway close exited 0 and removed the last Python PID for both provisioned layouts. Rust tests independently verified graceful EOF on restart, forced cleanup of a child ignoring EOF, malformed readiness output and a silent startup timeout. |
+| Controlled Linux prefix | Exported the lock, installed the wheel offline with hash enforcement, moved the runtime prefix, and launched it from the primary Sway session with an empty executable search path. The PID-matched child used the relocated interpreter, inherited no environment, and reported ready in the actual webview. |
+
+Quanta uses a two-second readiness deadline and gives the child 350 ms to exit after closing stdin before forcing termination and reaping it. The probe passes a single readiness marker and exercises neither research commands nor worker descendants. The verification covers one direct child, a pure-Python wheel and the target Arch host. Native research wheels and release install and rollback remain to be validated. [Delivery and remaining release checks](../PYTHON-RUNTIME.md#controlled-linux-delivery)
+
+The frozen offline frontend install and build, four graph tests, Rust formatting, thirteen Rust tests, strict Clippy and the locked offline Tauri build exited 0. Vite reported its existing bundle-size and module-directive warnings. To repeat the host checks, use the [build commands](../../HANDOFF.md#build-and-test) and open **Diagnostics → Python runtime** after launching with the [development command](../PYTHON-RUNTIME.md#development). Repeat with an absent absolute interpreter path and the managed base interpreter. To check crash recovery, first confirm the Diagnostics PID is the app’s direct Python child before sending SIGKILL to that PID, then use the restart button and verify the replacement exits on app close.
+
 ## P0-14 — Development delegation
 
 **Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.

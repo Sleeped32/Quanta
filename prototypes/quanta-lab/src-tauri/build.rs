@@ -6,6 +6,8 @@ fn main() {
             "detach_inspector",
             "return_inspector",
             "start_external_editor",
+            "read_python_runtime",
+            "restart_python_runtime",
         ]));
     tauri_build::try_build(attributes).expect("failed to run tauri-build");
 }

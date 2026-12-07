@@ -9,10 +9,10 @@ Use [the validation plan](docs/validation/PLAN.md) for pass criteria. Keep the b
 | P0-03 | Validate docking, layout restoration and detached windows | P0-02 | Passed. [Docking and detached-window evidence](docs/validation/RESULTS.md#p0-03--dockable-workspace). |
 | P0-04 | Validate financial and analytical charts | P0-02 | Passed for bounded rendering with 10k, 100k, 500k and 1M synthetic inputs on Sway. [Chart evidence](docs/validation/RESULTS.md#p0-04--financial-and-analytical-charts). |
 | P0-05 | Validate graph, code and canvas editors | P0-02 | Passed on Sway for the prototype editors and linked cards. [Editor evidence](docs/validation/RESULTS.md#p0-05--visual-editors-and-canvas). |
-| P0-06 | Validate Python lifecycle | P0-01 | Ready. [Runtime pass criteria](docs/validation/PLAN.md#p0-06--python-runtime-lifecycle). |
-| P0-07 | Validate typed local IPC and artifact transfer | P0-02, P0-06 | Pending |
+| P0-06 | Validate Python lifecycle | P0-01 | Passed for the development and relocated runtime probe. [Lifecycle evidence](docs/validation/RESULTS.md#p0-06--python-runtime-lifecycle). |
+| P0-07 | Validate typed local IPC and artifact transfer | P0-02, P0-06 | Ready next. [IPC pass criteria](docs/validation/PLAN.md#p0-07--local-communication). |
 | P0-08 | Validate workers, scheduling, cancellation and recovery | P0-06, P0-07 | Pending |
-| P0-09 | Validate SQLite, Parquet, DuckDB and reproducibility | P0-06 | Pending |
+| P0-09 | Validate SQLite, Parquet, DuckDB and reproducibility | P0-06 | Ready. |
 | P0-10 | Acquire, verify and render public historical data | P0-04, P0-09 | Pending |
 | P0-11 | Validate reference simulation and accounting | P0-06, P0-09 | Pending |
 | P0-12 | Validate strategy contracts and fast-engine feasibility | P0-11 | Pending |

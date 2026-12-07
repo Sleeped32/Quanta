@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 Python runtime lifecycle — 7 December 2026
+
+- Added startup, bounded shutdown and restart for one pinned Python coordinator probe.
+- Added runtime status and a restart control to Diagnostics.
+- Verified native failure and recovery cases and documented the uv development workflow and a relocated Linux runtime prefix.
+
 ## Phase 0 editor and research canvas validation — 7 December 2026
 
 - Added a React Flow strategy editor with versioned graph JSON, local restore, shared fixture selection and 3- and 400-node layouts.

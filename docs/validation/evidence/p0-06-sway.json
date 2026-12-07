@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-07",
+  "baseline": "f5709d8f66ee1f567c79ef717e5d0fedd68956db",
+  "environment": {
+    "platform": "Arch Linux x86-64 GNU",
+    "sway": "1.12",
+    "webkitgtk": "2.54.4",
+    "tauri": "2.13.0, debug host with production frontend",
+    "uv": "0.13.7",
+    "cpython": "3.14.10",
+    "dependency": "packaging==25.0"
+  },
+  "development": {
+    "offlineSyncInFreshVenvExit": 0,
+    "swaySession": "nested Wayland",
+    "initial": { "attempt": 1, "phase": "ready", "hostObservedStartupMs": 40 },
+    "missingRuntime": { "phase": "missingRuntime", "appExit": 0 },
+    "missingDependency": { "phase": "missingDependency", "probeExit": 41, "appExit": 0 },
+    "wrongInterpreter": {
+      "cpython": "3.12.16",
+      "phase": "incompatibleRuntime",
+      "probeExit": 42,
+      "appExit": 0
+    },
+    "crash": { "attempt": 1, "phase": "crashed", "signal": 9, "oldChildReaped": true },
+    "restart": { "attempt": 2, "phase": "ready", "hostObservedStartupMs": 40, "differentPid": true },
+    "close": { "appExit": 0, "lastChildReaped": true }
+  },
+  "controlledPrefix": {
+    "swaySession": "primary Wayland",
+    "wheelHashesRequired": true,
+    "wheelInstallOfflineExit": 0,
+    "prefixMovedBeforeLaunch": true,
+    "prefixApparentBytes": 102472518,
+    "appExecutableSearchPathEmpty": true,
+    "initialChildEnvironmentEmpty": true,
+    "observedDirectPythonChildren": 1,
+    "interpreterPathMatchedRelocatedPrefix": true,
+    "windowShell": "xdg_shell",
+    "phase": "ready",
+    "hostObservedStartupMs": 40,
+    "appExit": 0,
+    "childReaped": true
+  },
+  "limits": {
+    "readyPollMillis": 40,
+    "startupDeadlineMillis": 2000,
+    "gracefulShutdownMillis": 350,
+    "coveredDirectCoordinatorOnly": true
+  }
+}

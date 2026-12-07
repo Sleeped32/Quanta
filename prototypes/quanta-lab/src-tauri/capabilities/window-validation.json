@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "window-validation",
-  "description": "Main-only fullscreen, workspace snapshot and disposable scratch editor controls.",
+  "description": "Main-only fullscreen, workspace snapshot, disposable scratch editor and Python runtime controls.",
   "windows": ["main"],
   "permissions": [
     "core:window:allow-set-fullscreen",
@@ -10,6 +10,8 @@
     "allow-read-selection-snapshot",
     "allow-update-selection",
     "allow-detach-inspector",
-    "allow-start-external-editor"
+    "allow-start-external-editor",
+    "allow-read-python-runtime",
+    "allow-restart-python-runtime"
   ]
 }

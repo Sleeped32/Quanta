@@ -9,6 +9,7 @@ import {
   type IDockviewPanelHeaderProps,
 } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
+import RuntimeDiagnostics from "./RuntimeDiagnostics";
 import {
   lazy,
   Suspense,
@@ -251,9 +252,9 @@ function DiagnosticsPanel() {
   }, []);
 
   return (
-    <section className="panel-content diagnostics" aria-label="P0-02 validation">
-      <p className="eyebrow">P0-02 · TAURI + WAYLAND</p>
-      <h2>Window validation</h2>
+    <section className="panel-content diagnostics" aria-label="Desktop diagnostics">
+      <h2>Diagnostics</h2>
+      <RuntimeDiagnostics />
       {error && <p role="alert" className="error">Error: {error}</p>}
       <div className="validation-section">
         <h3>Window controls</h3>
