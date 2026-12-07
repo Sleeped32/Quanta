@@ -112,3 +112,5 @@ On the Linux desktop, **Edit in Neovim** opens the current Python buffer in Foot
 Use **Publish revision** in Rules or Graph to preserve a structured strategy. The Python tab's **Programmatic strategy revisions** section publishes the source and manifest. **Load into editor** opens a selected version as a working copy. In Results, **Published strategy revision** selects the immutable version for replay.
 
 In the Python tab, open **Python component revisions** to publish the current source with a component manifest or reopen a previously published component. In Rules or Graph, choose the exact component ID and version to add it to the strategy.
+
+Select a published revision and open **Branch and lineage** to inspect its ancestors. **Branch from revision** opens a working copy with the new strategy ID and pins the selected version as its parent. **Load into editor** continues the selected strategy under its existing ID.

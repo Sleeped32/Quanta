@@ -38,11 +38,14 @@ def _draft_bytes(kind: str, draft: object) -> bytes:
     _validate_kind(kind)
     if not isinstance(draft, dict):
         raise ValueError("Invalid strategy draft.")
+    if "parent_id" in draft and not is_sha256(draft["parent_id"]):
+        raise ValueError("Invalid parent strategy revision.")
+    fields = draft.keys() - {"parent_id"}
     if kind == "structured":
-        if draft.keys() != {"definition"} or not isinstance(draft["definition"], dict):
+        if fields != {"definition"} or not isinstance(draft["definition"], dict):
             raise ValueError("Expected an editable structured definition.")
     elif (
-        draft.keys() != {"manifest", "source"}
+        fields != {"manifest", "source"}
         or not isinstance(draft["source"], str)
         or not isinstance(draft["manifest"], str)
         or len(draft["source"].encode()) > SOURCE_LIMIT
@@ -92,6 +95,7 @@ class StrategyStore:
     def save_draft(self, kind: str, draft: object) -> None:
         """Save an editable document, including invalid intermediate definitions."""
         data = _draft_bytes(kind, draft)
+        self._resolve_parent(kind, draft)
         with closing(self._connect()) as db, db:
             db.execute(
                 "INSERT INTO strategy_drafts VALUES (?, ?) ON CONFLICT(kind) DO UPDATE SET data = excluded.data",
@@ -108,6 +112,7 @@ class StrategyStore:
     def publish(self, kind: str, draft: dict) -> dict:
         """Publish a validated snapshot under its content digest."""
         _draft_bytes(kind, draft)
+        parent = self._resolve_parent(kind, draft)
         if kind == "structured":
             definition = draft["definition"]
             plan = compile_strategy(definition)
@@ -134,6 +139,10 @@ class StrategyStore:
             "schema": 1, "kind": kind, "strategy_id": plan.strategy_id,
             "compiled_revision": plan.revision, **content,
         }
+        if parent:
+            if all(parent.get(field) == value for field, value in record.items()):
+                return self._version_metadata(parent)
+            record["parent_id"] = parent["id"]
         data = _canonical(record)
         key = sha256(data).hexdigest()
         with closing(self._connect()) as db, db:
@@ -144,7 +153,45 @@ class StrategyStore:
             stored, = db.execute("SELECT data FROM strategy_versions WHERE id = ?", (key,)).fetchone()
             if stored != data:
                 raise ValueError("The stored strategy revision failed its checksum.")
-        return {"id": key, "kind": kind, "strategy_id": plan.strategy_id, "compiled_revision": plan.revision}
+        return self._version_metadata({"id": key, **record})
+
+    def _resolve_parent(self, kind: str, draft: dict) -> dict | None:
+        parent_id = draft.get("parent_id")
+        if parent_id is None:
+            return None
+        parent = self.resolve(parent_id)
+        if parent["kind"] != kind:
+            raise ValueError("The parent revision has a different strategy type.")
+        return parent
+
+    @staticmethod
+    def _version_metadata(record: dict) -> dict:
+        return {field: record[field] for field in ("id", "kind", "strategy_id", "compiled_revision")}
+
+    def branch(self, key: str, strategy_id: str) -> dict:
+        """Prepare a working copy with a new strategy ID and a pinned parent."""
+        record = self.resolve(key)
+        if not is_identifier(strategy_id) or strategy_id == record["strategy_id"]:
+            raise ValueError("Choose a new strategy ID for the branch.")
+        definition = {**record["definition"], "id": strategy_id}
+        if record["kind"] == "structured":
+            return {"definition": definition, "parent_id": key}
+        definition.pop("source_sha256")
+        definition.pop("dependencies_sha256")
+        return {
+            "manifest": json.dumps(definition, indent=2), "source": record["source"], "parent_id": key,
+        }
+
+    def lineage(self, key: str) -> dict:
+        """Read a bounded page of verified ancestors from a published revision."""
+        versions = []
+        while len(versions) < PAGE_SIZE:
+            record = self.resolve(key)
+            versions.append(self._version_metadata(record))
+            key = record.get("parent_id")
+            if key is None:
+                break
+        return {"versions": versions, "next": key}
 
     def list_versions(self, offset: int = 0, kind: str | None = None) -> list[dict]:
         """Read one page of revision metadata without reading source bodies."""
@@ -167,7 +214,7 @@ class StrategyStore:
             raise ValueError("Invalid published strategy revision.")
         with closing(self._connect()) as db:
             row = db.execute("SELECT data FROM strategy_versions WHERE id = ?", (key,)).fetchone()
-        if row is None or sha256(row[0]).hexdigest() != key:
+        if row is None or not isinstance(row[0], bytes) or sha256(row[0]).hexdigest() != key:
             raise ValueError("The published strategy revision is missing or damaged.")
         return {"id": key, **json.loads(row[0])}
 

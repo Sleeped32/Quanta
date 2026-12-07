@@ -100,6 +100,8 @@ async fn strategy_editor(
                 | "publish_strategy"
                 | "list_strategy_versions"
                 | "load_strategy_version"
+                | "branch_strategy"
+                | "strategy_lineage"
                 | "publish_component"
                 | "list_component_versions"
                 | "load_component_version"

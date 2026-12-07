@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P4-19 added independently published component versions that structured strategies can discover and pin. [Evidence](docs/validation/PHASE-4.md#p4-19--component-versioning)
+**7 December 2026.** P4-20 added durable parent links and branching for structured and programmatic strategy revisions. [Evidence](docs/validation/PHASE-4.md#p4-20--strategy-branching-and-lineage)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 4 — Strategy Studio. |
-| Next task | P4-20 strategy branching and lineage. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
-| Latest verification | The locked native Foundation gate passed 199 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native version discovery, validation and draft pinning walkthrough passed. [Evidence](docs/validation/PHASE-4.md#p4-19--component-versioning) |
+| Next task | P4-21 optional strategy creation wizard. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
+| Latest verification | The locked native Foundation gate passed 202 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native branching and lineage walkthrough passed. [Evidence](docs/validation/PHASE-4.md#p4-20--strategy-branching-and-lineage) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

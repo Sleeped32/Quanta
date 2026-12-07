@@ -101,3 +101,9 @@ The store checks preserved invalid drafts across reopen while rejecting invalid 
 In native Studio, the component picker showed two versions of the same Python component. Adding version 2 applied its parameter default and the compiler accepted the resulting graph. The saved draft contained the exact published version 2 declaration and source identity.
 
 The library tests checked create-only publication, repeat publication, conflict on changed source under the same version, reserved IDs, the required Python entry point and version discovery without source. A graph containing versions 1 and 2 kept the same revision when declarations were reordered. A real sandbox replay used each version's distinct source and settled the expected one-base-unit fill. The locked native Foundation gate with isolation tests enabled passed 199 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P4-20 — Strategy branching and lineage
+
+A native Studio walkthrough selected the published example, created a branch under a new strategy ID, saved its draft and published the branch. The checksum-verified child pointed to the original revision. The draft retained the parent, the root kept its ID and definition, and Studio displayed the child followed by its parent.
+
+The Python tests covered structured and programmatic branches, source preservation, idempotent continuation, and rejection of missing or cross-kind parents. The locked native Foundation gate with isolation tests enabled passed 202 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

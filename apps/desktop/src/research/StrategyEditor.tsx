@@ -5,11 +5,12 @@ import "@xyflow/react/dist/style.css";
 import { Button } from "@quanta/desktop/ui";
 import { componentVersions, type ComponentDeclaration, type Parameter } from "./ComponentVersions";
 import { PythonSource } from "./PythonSource";
-import { libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
+import { BranchControls, libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import example from "../../../../tests/reference/spot-strategy-v1.json";
 
 type Rule = {id:string; op:string; version:number; [field:string]:string|number|undefined};
 type Definition = {schema:number;id:string;timeframe:string;allocation:Record<string,number>;nodes:Rule[];entry:string;exit:string;python_components?:ComponentDeclaration[]};
+type StructuredDraft = { definition: unknown; parent_id?: string };
 type Component = {
   id: string; version: number; inputs: Record<string, string>; output: string;
   parameters: Record<string, Parameter>; definition?: ComponentDeclaration;
@@ -49,6 +50,7 @@ export function StrategyEditor(){
   const [operation,setOperation]=useState("sma@1");
   const [status,setStatus]=useState("");
   const [published, setPublished] = useState("");
+  const [parentId, setParentId] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [version, setVersion] = useState<Version>();
   const [layout, setLayout] = useState<Record<string, Partial<Pick<VisualNode, "position" | "measured">>>>({});
@@ -73,11 +75,12 @@ export function StrategyEditor(){
   useEffect(() => {
     if (!isTauri()) return;
     let active = true;
-    void readDraft<{ definition: unknown }>("structured").then(draft => {
+    void readDraft<StructuredDraft>("structured").then(draft => {
       if (!active || generation.current || !draft) return;
       const definition = definitionFor(draft.definition);
       if (definition) {
         setSpec(definition);
+        setParentId(draft.parent_id);
         setSelected(definition.nodes[0]?.id ?? "");
       }
     }, () => { if (active) setStatus("Saved strategy draft unavailable."); });
@@ -145,7 +148,7 @@ export function StrategyEditor(){
     const token = generation.current;
     setSaving(true);
     try {
-      if (isTauri()) await writeDraft("structured", { definition: spec });
+      if (isTauri()) await writeDraft("structured", { definition: spec, parent_id: parentId });
       else localStorage.setItem(draftKey, JSON.stringify(spec));
       if (token === generation.current) setStatus("Draft saved.");
     } catch (error) {
@@ -155,10 +158,14 @@ export function StrategyEditor(){
     }
   }
   async function publish() {
+    const token = generation.current;
     try {
-      const result = await publishVersion("structured", { definition: spec });
+      const result = await publishVersion("structured", { definition: spec, parent_id: parentId });
       setPublished(result.id);
-      setStatus("Published revision " + result.id);
+      if (generation.current === token) {
+        setParentId(result.id);
+        setStatus("Published revision " + result.id);
+      }
     } catch (error) { setStatus(libraryError(error, "Could not publish the strategy.")); }
   }
   async function restore() {
@@ -166,14 +173,18 @@ export function StrategyEditor(){
     const token = ++generation.current;
     try {
       const record = await loadVersion(version.id);
-      const definition = definitionFor(record.definition);
-      if (!definition) throw new Error("Invalid stored strategy definition.");
       if (generation.current !== token) return;
-      change(definition);
-      setSelected(definition.nodes[0]?.id ?? "");
-      setLayout({});
+      applyDraft({ definition: record.definition, parent_id: record.id });
       setStatus("Revision loaded into the editor.");
     } catch (error) { setStatus(libraryError(error, "Could not load the revision.")); }
+  }
+  function applyDraft(draft: StructuredDraft) {
+    const definition = definitionFor(draft.definition);
+    if (!definition) throw new Error("Invalid stored strategy definition.");
+    change(definition);
+    setParentId(draft.parent_id);
+    setSelected(definition.nodes[0]?.id ?? "");
+    setLayout({});
   }
   const graphNodes = useMemo<VisualNode[]>(() => spec.nodes.map((node, index) => ({
     id: node.id,
@@ -203,6 +214,8 @@ export function StrategyEditor(){
     <Button onClick={() => void publish()}>Publish revision</Button>
     <VersionPicker kind="structured" selected={version} onSelect={setVersion} refresh={published} />
     <Button disabled={!version} onClick={() => void restore()}>Load into editor</Button>
+    {version && <BranchControls<StructuredDraft> key={version.id} version={version} onBranch={applyDraft} />}
+    {parentId && <p>Based on revision <code title={parentId}>{parentId.slice(0, 12)}</code></p>}
     <p role="status" style={{overflowWrap:"anywhere"}}>{status}</p>
     {view === "graph"?<div style={{height:320,background:"#2e3440"}}><ReactFlow<VisualNode> fitView nodeTypes={types}
       nodes={graphNodes} edges={graphEdges} deleteKeyCode={null}

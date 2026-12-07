@@ -74,3 +74,56 @@ export function VersionPicker({ kind, selected, onSelect, refresh = "" }: {
     {status && <span role="status"> {status}</span>}
   </div>;
 }
+
+type LineagePage = { versions: Version[]; next: string | null };
+
+export function BranchControls<T>({ version, onBranch }: {
+  version: Version;
+  onBranch: (draft: T) => void;
+}) {
+  const [strategyId, setStrategyId] = useState(`${version.strategy_id.slice(0, 41)}-branch`);
+  const [ancestors, setAncestors] = useState<Version[]>([]);
+  const [next, setNext] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void library<LineagePage>({ op: "strategy_lineage", id: version.id }).then(page => {
+      if (active) { setAncestors(page.versions); setNext(page.next); }
+    }, () => { if (active) setStatus("Could not verify the strategy lineage."); });
+    return () => { active = false; };
+  }, [version.id]);
+
+  async function older() {
+    if (!next) return;
+    try {
+      const page = await library<LineagePage>({ op: "strategy_lineage", id: next });
+      setAncestors(previous => [...previous, ...page.versions]);
+      setNext(page.next);
+    } catch (error) { setStatus(libraryError(error, "Could not read earlier ancestors.")); }
+  }
+
+  async function branch() {
+    setOpening(true);
+    try {
+      const { draft } = await library<{ draft: T }>({ op: "branch_strategy", id: version.id, strategy_id: strategyId });
+      onBranch(draft);
+      setStatus("Branch loaded into the editor.");
+    } catch (error) { setStatus(libraryError(error, "Could not open the branch.")); }
+    finally { setOpening(false); }
+  }
+
+  return <details>
+    <summary>Branch and lineage</summary>
+    <ol aria-label="Revision and ancestors">
+      {ancestors.map(ancestor => <li key={ancestor.id}>
+        {ancestor.strategy_id} · <code title={ancestor.id}>{ancestor.id.slice(0, 12)}</code>
+      </li>)}
+    </ol>
+    {next && <Button onClick={() => void older()}>Earlier ancestors</Button>}
+    <label>Branch strategy ID <input value={strategyId} onChange={event => setStrategyId(event.target.value)} /></label>
+    <Button disabled={opening || !strategyId} onClick={() => void branch()}>Branch from revision</Button>
+    {status && <p role="status">{status}</p>}
+  </details>;
+}

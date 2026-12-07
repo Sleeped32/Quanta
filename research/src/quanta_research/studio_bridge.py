@@ -51,6 +51,10 @@ def _library_request(request: dict, store: StrategyStore) -> object:
         return {"versions": store.list_versions(request["offset"], request.get("kind"))}
     if operation == "load_strategy_version" and fields == {"id"}:
         return store.resolve(request["id"])
+    if operation == "branch_strategy" and fields == {"id", "strategy_id"}:
+        return {"draft": store.branch(request["id"], request["strategy_id"])}
+    if operation == "strategy_lineage" and fields == {"id"}:
+        return store.lineage(request["id"])
     if operation == "publish_component" and fields == {"manifest", "source"}:
         try:
             manifest = json.loads(request["manifest"])

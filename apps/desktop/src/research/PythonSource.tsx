@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@quanta/desktop/ui";
 import { ComponentVersions } from "./ComponentVersions";
 import { ExternalPython } from "./ExternalPython";
-import { libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
+import { BranchControls, libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import type { SourceDiagnostic } from "./PythonMonaco";
 import "./pythonSource.css";
 
@@ -16,7 +16,7 @@ const starterManifest = JSON.stringify({
   schema: 1, id: "python-strategy", timeframe: "1m", lookback_bars: 1, parameters: {},
 }, null, 2);
 
-type PythonDraft = { source: string; manifest: string };
+type PythonDraft = { source: string; manifest: string; parent_id?: string };
 type Identity = { source_sha256: string; dependencies_sha256: string };
 type SourceCheck = Identity | { error: string; line?: number; column?: number };
 
@@ -30,6 +30,7 @@ export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean
   const [manifest, setManifest] = useState(starterManifest);
   const [saving, setSaving] = useState(false);
   const [published, setPublished] = useState("");
+  const [parentId, setParentId] = useState<string>();
   const [version, setVersion] = useState<Version>();
   const [status, setStatus] = useState("");
   const [diagnostic, setDiagnostic] = useState<SourceDiagnostic>();
@@ -42,6 +43,7 @@ export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean
       if (!active || revision.current || !draft) return;
       setManifest(draft.manifest);
       setSource(draft.source);
+      setParentId(draft.parent_id);
     }, () => { if (active) setStatus("Saved Python draft unavailable."); });
     return () => { active = false; };
   }, []);
@@ -61,7 +63,7 @@ export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean
     const token = revision.current;
     setSaving(true);
     try {
-      if (isTauri()) await writeDraft("programmatic", { manifest, source });
+      if (isTauri()) await writeDraft("programmatic", { manifest, source, parent_id: parentId });
       else localStorage.setItem(draftKey, source);
       if (token === revision.current) setStatus("Python draft saved.");
     } catch (error) {
@@ -72,10 +74,14 @@ export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean
   }
 
   async function publish() {
+    const token = revision.current;
     try {
-      const result = await publishVersion("programmatic", { manifest, source });
+      const result = await publishVersion("programmatic", { manifest, source, parent_id: parentId });
       setPublished(result.id);
-      setStatus("Published revision " + result.id);
+      if (revision.current === token) {
+        setParentId(result.id);
+        setStatus("Published revision " + result.id);
+      }
     } catch (error) { setStatus(libraryError(error, "Could not publish the Python strategy.")); }
   }
 
@@ -89,10 +95,15 @@ export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean
       const definition = { ...record.definition };
       delete definition.source_sha256;
       delete definition.dependencies_sha256;
-      edit(record.source);
-      setManifest(JSON.stringify(definition, null, 2));
+      applyDraft({ source: record.source, manifest: JSON.stringify(definition, null, 2), parent_id: record.id });
       setStatus("Revision loaded into the editor.");
     } catch (error) { setStatus(libraryError(error, "Could not load the Python revision.")); }
+  }
+
+  function applyDraft(draft: PythonDraft) {
+    edit(draft.source);
+    setManifest(draft.manifest);
+    setParentId(draft.parent_id);
   }
 
   async function check() {
@@ -138,6 +149,8 @@ export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean
       <Button onClick={() => void publish()}>Publish Python revision</Button>
       <VersionPicker kind="programmatic" selected={version} onSelect={setVersion} refresh={published} />
       <Button disabled={!version} onClick={() => void restore()}>Load into editor</Button>
+      {version && <BranchControls<PythonDraft> key={version.id} version={version} onBranch={applyDraft} />}
+      {parentId && <p>Based on revision <code title={parentId}>{parentId.slice(0, 12)}</code></p>}
     </details>
     <ComponentVersions source={source} edit={edit} refresh={onComponentPublished} />
     <p className="python-source__message" role="status">{status}</p>

@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-20 Strategy branches and lineage — 7 December 2026
+
+- Branch or continue published strategies in Studio and inspect their verified revision ancestry.
+
 ## P4-19 Component versions — 7 December 2026
 
 - Publish immutable Python component versions and use exact pinned declarations from Rules or Graph.
