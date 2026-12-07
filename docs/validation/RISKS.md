@@ -4,7 +4,7 @@ These are hypotheses for validation. Actual severity and outcome depend on measu
 
 | Risk | Investigation | Mitigation to evaluate |
 |---|---|---|
-| Sway/WebKitGTK fails core interactions | P0-02–P0-05 | The [window checks](RESULTS.md#p0-02--tauri-and-wayland) passed after correcting fullscreen control and scale detection. Docking, chart and editor behavior still need their own checks. |
+| Sway/WebKitGTK fails core interactions | P0-02–P0-05 | The [window checks](RESULTS.md#p0-02--tauri-and-wayland) and [Dockview workspace checks](RESULTS.md#p0-03--dockable-workspace) passed, including one native detached window. Chart and editor behavior still need their own checks. |
 | Orphan workers or corrupted publication | P0-06–P0-09 | Owned lifecycles, idempotent cancellation, atomic release and reconciliation |
 | Exchange access or depth is insufficient | P0-10 | Public alternative or scoped fixture coverage with live gap recorded |
 | Look-ahead, cost or ledger drift invalidates research | P0-11–P0-12 | Independent reference, deterministic clock and parity contract |

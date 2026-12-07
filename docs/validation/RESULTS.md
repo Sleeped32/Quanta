@@ -50,6 +50,25 @@ The active desktop outputs were both at 100%. The 125% and 200% cases ran on the
 
 OpenCode implemented and reviewed the scoped change in two separate runs of `opencode run --agent build "$TASK_PROMPT"` with the existing configuration. Both exited `0`. The read-only review left the staged snapshot unchanged. Codex reproduced the fullscreen and fixed-viewport scale issues and confirmed webview focus tracking for the two-window case.
 
+## P0-03 — Dockable workspace
+
+**Passed, 7 December 2026.** Started from `6ffc175` and validated Dockview `8.11.1` with the [P0-02 toolchain and build commands](#p0-02--tauri-and-wayland). Interaction tests used Sway `1.12` nested over Wayland on the target desktop, with a 1256×876 logical output and a disposable WebKitGTK profile. The native window observations came from `swaymsg -t get_tree -r`, filtered to the launched process. Composed screenshots showed the panel arrangement and shared selection. Dockview layout snapshots were read from the disposable WebKit storage.
+
+| Check | Independent observation |
+|---|---|
+| Docking and tab order | A Wayland virtual pointer reordered Diagnostics before Preview, moved Diagnostics into Explorer, then dropped it at the bottom of the Preview group to split that group. Moving Inspector into Explorer created an Explorer/Inspector tab stack. The saved tree confirmed each move. |
+| Sash resizing and maximisation | Dragging the first sash increased Explorer from about 406 to 515 logical pixels. Maximizing Diagnostics filled the dock area. Restore returned to the split. |
+| Clean restart | Closed the process with Sway and relaunched with the same disposable profile. The UI reported a restored layout. The Explorer/Inspector order, active Inspector tab, Preview/Diagnostics vertical split, group IDs and pane sizes matched the prior saved tree. |
+| Corrupt snapshot | Replaced the saved JSON with malformed text while the disposable app was closed. Restart showed the recovery message and restored Explorer, Preview/Diagnostics and Inspector to their default positions. The rebuilt layout then replaced the malformed snapshot. |
+| Detached Inspector | Detach produced two native `xdg_shell` surfaces owned by one process. Selecting `ETH/USDT` in Explorer updated the Inspector at revision 2. Selecting `BTC/USDT` in the Inspector updated Explorer and Preview at revision 3. The dock retained its Inspector slot. |
+| Return and shutdown | The Inspector's Return to workspace button and a Sway close each restored the docked panel. Closing the main window while the Inspector was open removed both surfaces and returned process exit `0`. |
+
+Sway's `seat cursor set` sequence activated tabs but did not complete drags reliably. Events from a virtual pointer with explicit press, motion and release reached Dockview's pointer strategy and changed the saved geometry. Detached-window movements use the compositor's ordinary window controls. The validated detach path is one Inspector with an explicit detach and return action. Restart restores its docked position. Cross-window tab dragging, detached window position restoration and chart performance are outside this checkpoint. [Dockview drag strategy](https://dockview.dev/docs/core/dnd/strategy/) · [Wayland virtual pointer protocol](https://raw.githubusercontent.com/swaywm/wlr-protocols/master/unstable/wlr-virtual-pointer-unstable-v1.xml)
+
+The frozen pnpm install, type check, Vite build, Rust formatting check, locked offline Cargo build and six Rust tests passed. Vite reported a JavaScript chunk above its default 500 kB warning threshold. No performance measurement was made. Independent TypeScript checks covered malformed JSON, unsupported versions, a Dockview restore error, and recovery compatibility with empty optional group collections. A native restart also accepted a layout containing those empty collections. The parser normalizes them and still rejects actual floating, browser popout and edge state.
+
+Both the delegated implementation and read-only review used `opencode run --agent build --model opencode-go/kimi-k3.1-pro "$TASK_PROMPT"`. The implementation exited `1` on the provider's five-hour usage limit after writing and building the prototype. The review exited `0` and flagged empty optional groups. Codex reproduced and corrected that case, then independently verified the integrated prototype.
+
 ## P0-14 — Development delegation
 
 **Live configured CLI, 7 December 2026, in progress.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.

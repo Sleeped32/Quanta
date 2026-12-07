@@ -1,7 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "window-validation",
-  "description": "Allow Quanta Lab to enter and exit native fullscreen.",
+  "description": "Main-only fullscreen and scoped workspace snapshot controls.",
   "windows": ["main"],
-  "permissions": ["core:window:allow-set-fullscreen"]
+  "permissions": [
+    "core:window:allow-set-fullscreen",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-read-selection-snapshot",
+    "allow-update-selection",
+    "allow-detach-inspector"
+  ]
 }

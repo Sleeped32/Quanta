@@ -1,3 +1,10 @@
 fn main() {
-    tauri_build::build()
+    let attributes =
+        tauri_build::Attributes::new().app_manifest(tauri_build::AppManifest::new().commands(&[
+            "read_selection_snapshot",
+            "update_selection",
+            "detach_inspector",
+            "return_inspector",
+        ]));
+    tauri_build::try_build(attributes).expect("failed to run tauri-build");
 }

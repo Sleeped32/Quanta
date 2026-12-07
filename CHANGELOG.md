@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 dockable workspace — 7 December 2026
+
+- Added a Dockview workspace with the existing Diagnostics view and automatic, versioned layout saving and recovery.
+- Verified pointer docking, pane resizing, maximisation, restart restoration and corrupt-layout recovery on Sway.
+- Added a native Inspector window that shares a Rust-owned selection with the workspace and returns to its reserved panel.
+
 ## Phase 0 Sway interactions — 7 December 2026
 
 - Added the React and TypeScript validation screen, a pnpm lockfile and the embedded Vite build for Quanta Lab.

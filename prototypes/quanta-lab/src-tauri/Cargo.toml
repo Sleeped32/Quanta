@@ -8,4 +8,5 @@ edition = "2021"
 tauri-build = "2"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = ["custom-protocol"] }

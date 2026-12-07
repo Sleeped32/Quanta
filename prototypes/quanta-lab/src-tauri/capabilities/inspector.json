@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "inspector",
+  "description": "Read and update the shared snapshot from the fixed Inspector window.",
+  "windows": ["inspector"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-read-selection-snapshot",
+    "allow-update-selection",
+    "allow-return-inspector"
+  ]
+}
