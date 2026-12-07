@@ -80,3 +80,5 @@ A component-ablation study runs both replays within one experiment job’s wall 
 An execution-cost study runs its baseline and stress scenarios under one experiment job’s saved resource budget. It saves each replay and publishes the scenario report after the replays complete.
 
 Lineage reads saved job IDs independently of the latest-fifty queue view. It records retry ancestors and direct retries from a single catalog snapshot, with bounded result lists. Artifact checks run separately from queue scheduling.
+
+Catalog version 14 stores named configuration snapshots with resource budgets and source job IDs. Rerunning a template admits a new job through the normal capacity check and records its template ID. An optional dataset override applies only to the new job.

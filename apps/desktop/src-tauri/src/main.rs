@@ -2,8 +2,8 @@ use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
 use quanta_desktop_host::download::ResourceBudget;
 use quanta_desktop_host::experiment_queue::{
-    ExperimentBatch, ExperimentJob, ExperimentQueue, IntelligentSearchRequest, ParetoStudy,
-    SearchPlan, plan_intelligent,
+    ExperimentBatch, ExperimentJob, ExperimentQueue, ExperimentTemplate, IntelligentSearchRequest,
+    ParetoStudy, SearchPlan, plan_intelligent,
 };
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
@@ -259,6 +259,53 @@ fn start_experiment(
         None => queue.enqueue(config.to_string()),
     }
     .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn save_experiment_template(
+    state: State<'_, ExperimentQueueState>,
+    job: u32,
+    name: String,
+) -> Result<u32, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .save_template(job, &name)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn list_experiment_templates(
+    state: State<'_, ExperimentQueueState>,
+    offset: u32,
+) -> Result<Vec<ExperimentTemplate>, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .templates(offset)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn run_experiment_template(
+    state: State<'_, ExperimentQueueState>,
+    id: u32,
+    dataset: Option<String>,
+) -> Result<u32, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .run_template(id, dataset)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -1077,6 +1124,9 @@ fn main() {
             experiment_compatibility,
             experiment_status,
             experiment_worker_limit,
+            save_experiment_template,
+            list_experiment_templates,
+            run_experiment_template,
             cancel_experiment,
             retry_experiment,
             experiment_result,

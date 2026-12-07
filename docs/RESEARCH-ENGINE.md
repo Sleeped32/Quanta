@@ -263,6 +263,12 @@ Open **Experiment lineage** in Results and inspect a saved job ID. The view show
 
 The result section verifies the saved artifact checksum and exposes the replay engine build, compiled strategy revision and metric registry where available. Completed study reports link the source replay for each work item. A missing or damaged artifact is labeled unavailable, and the queue and input metadata remain inspectable.
 
+### P6-25 Reusable experiment templates
+
+In Results, open **Experiment templates**, enter the source job ID and save a unique name. The template captures the saved configuration, strategy, resources and dataset identity of one backtest or study. Saving a selected search trial captures that replay’s chosen parameters.
+
+Running a template creates a new experiment under the saved budget. It uses the original dataset unless **Use the current dataset** is selected. This changes the dataset identity in the new job and preserves the recorded strategy and other settings. Experiment lineage shows the template name and its original source job.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

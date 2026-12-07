@@ -20,6 +20,7 @@ type Lineage = {
   job: Link & { createdAt: number; startedAt: number | null; finishedAt: number | null; wallSeconds: number; addressSpaceMib: number };
   ancestors: Link[]; retries: Link[]; partialAncestors: boolean; partialRetries: boolean;
   batch: { id: number; kind: string; seed: number | null; spaceId: string | null; trials: Link[] } | null;
+  template: { id: number; name: string; sourceJob: number } | null;
   trialParameters: Record<string, number> | null;
   workflow: StudyKind | null;
   inputs: Record<string, string | number>;
@@ -83,6 +84,8 @@ export function ExperimentLineageDetails({ jobs, onOpen, onOpenStudy }: {
         {lineage.batch.spaceId && <p>Search space <Code value={lineage.batch.spaceId} /></p>}
         {linkList(lineage.batch.trials)}
       </details>}
+      {lineage.template && <p>Template {lineage.template.name} · <Button
+        onClick={() => void inspect(lineage.template!.sourceJob)}>Inspect template source job</Button></p>}
       <details><summary>Input settings</summary><dl>
         {Object.entries({ ...lineage.inputs, ...lineage.trialParameters }).map(([name, setting]) =>
           <div key={name}><dt>{inputLabels[name] ?? name.replace(/_/g, " ")}</dt><dd>{setting}</dd></div>)}

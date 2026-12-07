@@ -90,6 +90,18 @@ pub struct ExperimentJob {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ExperimentTemplate {
+    pub id: u32,
+    pub name: String,
+    pub source_job: u32,
+    pub dataset_id: Option<String>,
+    pub workflow: Option<String>,
+    pub wall_seconds: u32,
+    pub address_space_mib: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ExperimentBatch {
     pub id: u32,
     pub job_ids: Vec<u32>,
@@ -295,6 +307,15 @@ impl ExperimentQueue {
     }
 
     pub fn enqueue_with_budget(&self, config: String, budget: ResourceBudget) -> Result<u32> {
+        self.enqueue_config(config, budget, None)
+    }
+
+    fn enqueue_config(
+        &self,
+        config: String,
+        budget: ResourceBudget,
+        template_id: Option<u32>,
+    ) -> Result<u32> {
         let budget = budget.validate().map_err(io::Error::other)?;
         if config.len() > 65536 || !serde_json::from_str::<serde_json::Value>(&config)?.is_object()
         {
@@ -305,13 +326,90 @@ impl ExperimentQueue {
         let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         ensure_capacity(&db, 1)?;
         db.execute(
-            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib) VALUES (?1, 'queued', ?2, ?3)",
-            params![config, budget.wall_seconds, budget.address_space_mib],
+            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, template_id)
+             VALUES (?1, 'queued', ?2, ?3, ?4)",
+            params![config, budget.wall_seconds, budget.address_space_mib, template_id],
         )?;
         let id = u32::try_from(db.last_insert_rowid())?;
         db.commit()?;
         self.wake();
         Ok(id)
+    }
+
+    pub fn save_template(&self, job: u32, name: &str) -> Result<u32> {
+        let name = name.trim();
+        if !(1..=80).contains(&name.chars().count()) || name.chars().any(char::is_control) {
+            return Err(io::Error::other("Enter a template name of 1 to 80 characters.").into());
+        }
+        let queue = self.lock()?;
+        let db = queue.catalog.connection()?;
+        let source = db.query_row(
+            "SELECT config, wall_seconds, address_space_mib FROM experiment_jobs job
+             LEFT JOIN experiment_batches batch ON batch.id = job.batch_id
+             WHERE job.id = ?1 AND (batch.kind IS NOT 'optuna' OR job.trial_parameters IS NOT NULL)",
+            [job],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, u32>(1)?, row.get::<_, u32>(2)?)),
+        ).optional()?.ok_or_else(|| io::Error::other("Choose an experiment with a saved replay configuration."))?;
+        let id = db.query_row(
+            "INSERT INTO experiment_templates (name, config, wall_seconds, address_space_mib, source_job)
+             VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(name) DO NOTHING RETURNING id",
+            params![name, source.0, source.1, source.2, job],
+            |row| row.get(0),
+        ).optional()?.ok_or_else(|| io::Error::other("That template name is already used."))?;
+        Ok(id)
+    }
+
+    pub fn templates(&self, offset: u32) -> Result<Vec<ExperimentTemplate>> {
+        let queue = self.lock()?;
+        let db = queue.catalog.connection()?;
+        let mut statement = db.prepare(
+            "SELECT id, name, source_job,
+                CAST(COALESCE(json_extract(config, '$.dataset_id'), json_extract(config, '$.base.dataset_id')) AS TEXT),
+                CAST(json_extract(config, '$.workflow') AS TEXT), wall_seconds, address_space_mib
+             FROM experiment_templates ORDER BY id DESC LIMIT 25 OFFSET ?1",
+        )?;
+        let rows = statement.query_map([offset], |row| {
+            Ok(ExperimentTemplate {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                source_job: row.get(2)?,
+                dataset_id: row.get(3)?,
+                workflow: row.get(4)?,
+                wall_seconds: row.get(5)?,
+                address_space_mib: row.get(6)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
+
+    pub fn run_template(&self, id: u32, dataset: Option<String>) -> Result<u32> {
+        let (mut config, budget) = {
+            let queue = self.lock()?;
+            queue.catalog.connection()?.query_row(
+                "SELECT config, wall_seconds, address_space_mib FROM experiment_templates WHERE id = ?1",
+                [id],
+                |row| Ok((row.get::<_, String>(0)?, ResourceBudget {
+                    wall_seconds: row.get(1)?, address_space_mib: row.get(2)?,
+                })),
+            ).optional()?.ok_or_else(|| io::Error::other("Saved experiment template unavailable."))?
+        };
+        if let Some(dataset) = dataset {
+            if !valid_id(&dataset) {
+                return Err(io::Error::other("Choose a valid pinned dataset.").into());
+            }
+            let mut request: serde_json::Value = serde_json::from_str(&config)?;
+            let baseline = if request["workflow"].is_string() {
+                request.get_mut("base")
+            } else {
+                Some(&mut request)
+            };
+            let fields = baseline
+                .and_then(serde_json::Value::as_object_mut)
+                .ok_or_else(|| io::Error::other("Template has an invalid replay configuration."))?;
+            fields.insert("dataset_id".into(), dataset.into());
+            config = serde_json::to_string(&request)?;
+        }
+        self.enqueue_config(config, budget, Some(id))
     }
 
     pub fn enqueue_batch(

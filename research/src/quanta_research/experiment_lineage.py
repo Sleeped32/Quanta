@@ -55,13 +55,19 @@ def _read_queue(db: sqlite3.Connection, job_id: int) -> dict:
                 "seed": group["search_seed"], "method": json.loads(group["search_method"] or "null"),
                 "trials": [job_link(trial) for trial in trials],
             }
+    template = None
+    if "template_id" in row.keys() and row["template_id"] is not None:
+        saved = db.execute("SELECT id, name, source_job FROM experiment_templates WHERE id=?",
+                           (row["template_id"],)).fetchone()
+        if saved is not None:
+            template = {"id": saved["id"], "name": saved["name"], "sourceJob": saved["source_job"]}
     return {
         "job": {**job_link(row), "createdAt": row["created_at"], "startedAt": row["started_at"],
                 "finishedAt": row["finished_at"], "wallSeconds": row["wall_seconds"],
                 "addressSpaceMib": row["address_space_mib"]},
         "ancestors": ancestors, "retries": [job_link(child) for child in child_rows[:CHAIN_LIMIT]],
         "partialAncestors": previous is not None, "partialRetries": len(child_rows) > CHAIN_LIMIT,
-        "batch": batch, "trialParameters": json.loads(row["trial_parameters"] or "null"),
+        "batch": batch, "template": template, "trialParameters": json.loads(row["trial_parameters"] or "null"),
         "configuration": json.loads(row["config"]),
     }
 

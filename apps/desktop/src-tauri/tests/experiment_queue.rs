@@ -644,3 +644,67 @@ fn sensitivity_source_exposes_only_completed_original_search_trials() {
         })
     );
 }
+
+#[test]
+fn saved_templates_reopen_and_keep_exact_config_budget_and_source() {
+    use quanta_desktop_host::download::ResourceBudget;
+    let profile = tempfile::tempdir().unwrap();
+    let private = profile.path().join("private");
+    let catalog = Arc::new(Catalog::open(&private).unwrap());
+    let python = interpreter(profile.path());
+    let queue = ExperimentQueue::start(Arc::clone(&catalog), python.clone(), profile.path().into())
+        .unwrap();
+    let dataset = "a".repeat(64);
+    let config =
+        json!({"strategy":"buy-hold","dataset_id":dataset,"initial_cash":"100","fee_bps":12});
+    let source = queue
+        .enqueue_with_budget(
+            config.to_string(),
+            ResourceBudget {
+                wall_seconds: 60,
+                address_space_mib: 1024,
+            },
+        )
+        .unwrap();
+    let template = queue.save_template(source, "  Fee baseline  ").unwrap();
+    assert!(queue.save_template(source, "Fee baseline").is_err());
+    assert!(queue.save_template(source, "  ").is_err());
+    drop(queue);
+
+    let reopened = ExperimentQueue::start(catalog, python, profile.path().into()).unwrap();
+    let collection = reopened.templates(0).unwrap();
+    assert_eq!(collection.len(), 1);
+    assert_eq!(collection[0].id, template);
+    assert_eq!(collection[0].name, "Fee baseline");
+    assert_eq!(collection[0].source_job, source);
+    let exact = reopened.run_template(template, None).unwrap();
+    let replacement = "b".repeat(64);
+    let changed = reopened
+        .run_template(template, Some(replacement.clone()))
+        .unwrap();
+    let db = rusqlite::Connection::open(private.join("catalog.sqlite3")).unwrap();
+    for (id, expected) in [
+        (exact, config.clone()),
+        (
+            changed,
+            json!({
+                "strategy":"buy-hold","dataset_id":replacement,"initial_cash":"100","fee_bps":12,
+            }),
+        ),
+    ] {
+        let saved: (String, u32, u32, u32) = db.query_row(
+            "SELECT config, wall_seconds, address_space_mib, template_id FROM experiment_jobs WHERE id=?",
+            [id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        ).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&saved.0).unwrap(),
+            expected
+        );
+        assert_eq!((saved.1, saved.2, saved.3), (60, 1024, template));
+    }
+    assert!(
+        reopened
+            .run_template(template, Some("invalid".into()))
+            .is_err()
+    );
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-25 Reusable experiment templates — 7 December 2026
+
+- Added named templates for saved backtests and studies, preserving original settings and budgets and linking new jobs to their template.
+
 ## P6-24 Experiment lineage — 7 December 2026
 
 - Added a saved-job view of retry relationships, study context, pinned dataset and strategy provenance, and result artifact links.

@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-25, reusable experiment templates**. Results can inspect an older job by ID and trace its retry history, batch context, input versions and saved replay. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-24--experiment-lineage)
+**7 December 2026.** Resume Experiment Lab at **P6-26, research command centre**. Results now saves named templates from prior jobs and can run them on their recorded dataset or the explicitly selected current dataset. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-25--reusable-experiment-templates)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-25 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
-2. Let users save experiment settings under a reusable template name. Reuse the saved resource budget and preserve the source job and pins. Make any dataset replacement an explicit choice.
+1. Read [P6-26 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
+2. Provide a workspace view for active and recent jobs, reusable templates, lineage and direct navigation to saved results. Preserve the existing Results and Strategy Studio workflows.
 
 ## Verification baseline
 
-P6-24 passed 317 automated tests, native Sway smoke and desktop-feature strict Clippy. Native Results verified a saved study’s lineage and its four replay links. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P6-25 passed 318 automated tests, native Sway smoke and desktop-feature strict Clippy. Native Results saved and reran a named study template, preserving both its report checksum and job provenance. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

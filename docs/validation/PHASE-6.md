@@ -171,3 +171,11 @@ A saved-job fixture reopened a child dataset and its parent, followed the retry 
 Native Results inspected the saved execution-cost job by ID. The view recovered its pinned source dataset with the candle and Parquet checksums, its 900-second and 4096-MiB budget, and the verified study artifact with four replay links.
 
 The locked native Foundation gate with isolation tests enabled passed 317 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-25 — Reusable experiment templates
+
+A queue fixture saved a named replay, rejected blank and duplicate names, and reopened the template after restarting the scheduler. The exact rerun retained the configuration and its 60-second and 1024-MiB budget. An override replaced only the dataset, and both jobs retained the template reference. An invalid dataset ID was rejected.
+
+Native Results saved the completed four-scenario execution-cost study as a named template. The rerun retained its exact configuration and reproduced the original study report checksum. Experiment lineage identified the template and original source job.
+
+The locked native Foundation gate with isolation tests enabled passed 318 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
