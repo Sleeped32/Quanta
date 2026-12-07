@@ -11,6 +11,7 @@ import { ExposureDetails, type ExposureMetrics } from "./ExposureDetails";
 import { CostAttributionDetails, type CostMetrics } from "./CostAttributionDetails";
 import { ReturnDistributionDetails, type ReturnDistribution } from "./ReturnDistributionDetails";
 import { DrawdownDetails, type DrawdownSummary } from "./DrawdownDetails";
+import { TradeInspector, describeTrade, type SavedTrade } from "./TradeInspector";
 import { DecisionInspector, describeDecision, type SavedDecision, type SignalDiagnostics } from "./DecisionInspector";
 import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
@@ -44,10 +45,15 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [result,setResult]=useState<Result>();
   const [key,setKey]=useState(() => {try {return localStorage.getItem(lastKey) ?? "";} catch {return "";}});
   const [requested,setRequested]=useState(key);
-  const [selectedDecision, setSelectedDecision] = useState<{ id: string; row: SavedDecision }>();
+  const [selection, setSelection] = useState<
+    { id: string; kind: "decision"; row: SavedDecision } | { id: string; kind: "trade"; row: SavedTrade }
+  >();
   const inspection = useMemo<Inspection | undefined>(() => {
     if (!result) return undefined;
-    if (selectedDecision?.id === result.id) return describeDecision(result.id, selectedDecision.row);
+    if (selection?.id === result.id) {
+      return selection.kind === "trade" ? describeTrade(result.id, selection.row, result.quoteAsset)
+        : describeDecision(result.id, selection.row);
+    }
     return {
       kind: "Backtest result", title: "Verified historical replay", id: result.id,
       fields: [
@@ -58,7 +64,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         { label: "Final equity", value: result.metrics.final_equity },
       ],
     };
-  }, [result, selectedDecision]);
+  }, [result, selection]);
   useInspection(inspect, inspection);
   useEffect(()=>{
     if(!isTauri()) return;
@@ -83,7 +89,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   useEffect(()=>{if(completed){setKey(completed);setRequested(completed);}},[completed]);
   useEffect(()=>{
     if(!requested||!isTauri())return;
-    let active=true;setResult(undefined);setSelectedDecision(undefined);
+    let active=true;setResult(undefined);setSelection(undefined);
     void invoke<Result>("experiment_result",{id:requested}).then(r=>{
       if(active){setResult(r);setMessage("");try{localStorage.setItem(lastKey,r.id);}catch{/* optional preference */}}
     },()=>{if(active)setMessage("Could not verify the saved result.");});
@@ -158,8 +164,12 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       {result.profitConcentration && <ProfitConcentrationDetails summary={result.profitConcentration} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
       {result.benchmark && <BenchmarkComparison benchmark={result.benchmark} metrics={result.metrics}
         quoteAsset={result.quoteAsset} strategyFills={result.fillCount} strategyFees={result.metrics.fees} />}
-      <DecisionInspector key={result.id} id={result.id} diagnostics={result.signalDiagnostics}
-        onSelect={row => setSelectedDecision(row ? { id: result.id, row } : undefined)} />
+      {result.tradeStatistics && <TradeInspector key={result.id} id={result.id} quoteAsset={result.quoteAsset}
+        onSelect={row => setSelection(current => row ? { id: result.id, row, kind: "trade" }
+          : current?.kind === "trade" ? undefined : current)} />}
+      <DecisionInspector key={result.id + "-decisions"} id={result.id} diagnostics={result.signalDiagnostics}
+        onSelect={row => setSelection(current => row ? { id: result.id, row, kind: "decision" }
+          : current?.kind === "decision" ? undefined : current)} />
       <h5>Recent fills</h5><ol>{result.recentFills.map(f=><li key={f.order_id}>{new Date(f.at_ms).toISOString()} · {f.side} {f.quantity} at {f.price}{result.metrics.total_execution_cost !== undefined && <> · Fee {f.fee} · Slippage {f.slippage}</>}</li>)}</ol>
     </section>}
   </section>;

@@ -100,6 +100,10 @@ Results derives diagnostics from the checksum-verified decision and order ledger
 
 Registry version 13 compares the strategy with an independent account using the same starting cash, instrument, dataset, closing marks, fees and slippage. Buy and hold submits one all-in buy after the first available close and fills at the next eligible open under the same settlement policy. A rejected or cancelled entry leaves the benchmark in cash for the remainder of the replay. Both accounts use marked equity at the final available close and the benchmark carries no strategy exits. Excess P&L is the difference in final equity. Excess return is the difference of the two net returns, displayed in percentage points.
 
+### P5-17 Interactive trade inspector
+
+Results pages completed trades in settlement order and fetches the selected trade's linked fills in separate pages of up to 24 records. The checksum-verified reader preserves the trade's original fill order IDs and checks that the referenced fills agree with the saved ledger. The Docked Inspector shows duration, net P&L, endpoint order IDs and excursions when present. Older results with saved closed-trade records remain inspectable, with duration derived from entry and exit when absent.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

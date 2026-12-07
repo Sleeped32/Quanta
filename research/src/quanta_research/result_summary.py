@@ -52,6 +52,7 @@ def summary(root,key):
 
 
 DECISION_PAGE_SIZE = 24
+TRADE_PAGE_SIZE = 24
 DECISION_FILTERS = ("all", "filled", "rejected", "cancelled", "no_order", "pending")
 DIAGNOSTIC_OUTCOMES = ("rejected", "cancelled", "no_order")
 DIAGNOSTIC_REASON_LIMIT = 12
@@ -120,7 +121,61 @@ def decision_page(root: Path, key: str, offset: int, outcome: str, reason: str |
     return {"offset": offset, "total": total, "rows": rows}
 
 
+def _trade_row(result: dict, index: int, trade: dict) -> dict:
+    entry_id, exit_id = trade["order_ids"][0], trade["order_ids"][-1]
+    excursions = result.get("tradeExcursions")
+    excursion = excursions["closed"][index] if excursions is not None else None
+    if excursion is not None and (excursion["entry_order_id"], excursion["exit_order_id"]) != (entry_id, exit_id):
+        raise ValueError("Trade and excursion references do not match.")
+    return {
+        "index": index, "entry_ms": trade["entry_ms"], "exit_ms": trade["exit_ms"],
+        "duration_ms": trade.get("duration_ms", trade["exit_ms"] - trade["entry_ms"]),
+        "entry_order_id": entry_id, "exit_order_id": exit_id,
+        "net_pnl": trade["net_pnl"], "fill_count": len(trade["order_ids"]), "excursion": excursion,
+    }
+
+
+def trade_page(root: Path, key: str, offset: int) -> dict:
+    """Read a bounded, chronological page of completed trades."""
+    if type(offset) is not int or offset < 0:
+        raise ValueError("Invalid trade page.")
+    result = reopen_result(root / "experiments", key)
+    trades = (result.get("tradeStatistics") or {}).get("closed", [])
+    return {
+        "offset": offset, "total": len(trades), "limit": TRADE_PAGE_SIZE,
+        "rows": [_trade_row(result, index, trade)
+                 for index, trade in enumerate(trades[offset:offset + TRADE_PAGE_SIZE], start=offset)],
+    }
+
+
+def trade_detail(root: Path, key: str, index: int, offset: int) -> dict:
+    """Read a completed trade and one page of its linked settled fills."""
+    if type(index) is not int or index < 0 or type(offset) is not int or offset < 0:
+        raise ValueError("Invalid trade reference.")
+    result = reopen_result(root / "experiments", key)
+    trades = (result.get("tradeStatistics") or {}).get("closed", [])
+    if index >= len(trades):
+        raise ValueError("Trade unavailable in the saved result.")
+    trade = trades[index]
+    order_ids = trade["order_ids"][offset:offset + TRADE_PAGE_SIZE]
+    requested = set(order_ids)
+    fills = [fill for fill in result["fills"] if fill["order_id"] in requested]
+    if [fill["order_id"] for fill in fills] != order_ids:
+        raise ValueError("Trade fill references do not match the saved ledger.")
+    return {
+        "trade": _trade_row(result, index, trade),
+        "offset": offset, "limit": TRADE_PAGE_SIZE, "fillCount": len(trade["order_ids"]), "fills": fills,
+    }
+
+
 if __name__ == "__main__":
     root, key = Path(sys.argv[1]), sys.argv[2]
-    view = decision_page(root, key, int(sys.argv[3]), *sys.argv[4:]) if len(sys.argv) >= 5 else summary(root, key)
+    if len(sys.argv) == 5 and sys.argv[3] == "trades":
+        view = trade_page(root, key, int(sys.argv[4]))
+    elif len(sys.argv) == 6 and sys.argv[3] == "trades":
+        view = trade_detail(root, key, int(sys.argv[5]), int(sys.argv[4]))
+    elif len(sys.argv) >= 5:
+        view = decision_page(root, key, int(sys.argv[3]), *sys.argv[4:])
+    else:
+        view = summary(root, key)
     print(json.dumps(view))

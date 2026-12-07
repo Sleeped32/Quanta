@@ -239,7 +239,7 @@ fn cancel_experiment(state: State<'_, ExperimentState>) -> Result<(), String> {
 
 #[tauri::command]
 async fn experiment_result(app: tauri::AppHandle, id: String) -> Result<serde_json::Value, String> {
-    read_result_projection(app, id, None).await
+    read_result_projection(app, id, Vec::new()).await
 }
 
 #[tauri::command]
@@ -256,13 +256,27 @@ async fn experiment_decisions(
     ) {
         return Err("Invalid signal outcome filter.".into());
     }
-    read_result_projection(app, id, Some((offset, outcome, reason))).await
+    let mut arguments = vec![offset.to_string(), outcome];
+    arguments.extend(reason);
+    read_result_projection(app, id, arguments).await
+}
+
+#[tauri::command]
+async fn experiment_trades(
+    app: tauri::AppHandle,
+    id: String,
+    offset: u32,
+    index: Option<u32>,
+) -> Result<serde_json::Value, String> {
+    let mut arguments = vec!["trades".to_string(), offset.to_string()];
+    arguments.extend(index.map(|value| value.to_string()));
+    read_result_projection(app, id, arguments).await
 }
 
 async fn read_result_projection(
     app: tauri::AppHandle,
     id: String,
-    decisions: Option<(u32, String, Option<String>)>,
+    arguments: Vec<String>,
 ) -> Result<serde_json::Value, String> {
     if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("Invalid experiment ID.".into());
@@ -278,13 +292,8 @@ async fn read_result_projection(
             .env_clear()
             .args(["-I", "-B", "-m", "quanta_research.result_summary"])
             .arg(root)
-            .arg(id);
-        if let Some((offset, outcome, reason)) = decisions {
-            command.arg(offset.to_string()).arg(outcome);
-            if let Some(reason) = reason {
-                command.arg(reason);
-            }
-        }
+            .arg(id)
+            .args(arguments);
         let output = command
             .output()
             .map_err(|_| "Could not launch results reader.")?;
@@ -608,6 +617,7 @@ fn main() {
             cancel_experiment,
             experiment_result,
             experiment_decisions,
+            experiment_trades,
             start_download,
             download_status,
             cancel_download,

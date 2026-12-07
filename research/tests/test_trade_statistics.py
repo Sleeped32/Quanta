@@ -9,7 +9,7 @@ from quanta_research.backtest_worker import reopen_result, run
 from quanta_research.experiment import Experiment
 from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.market_normalize import normalize_history
-from quanta_research.result_summary import summary
+from quanta_research.result_summary import summary, trade_detail, trade_page
 from quanta_research.spot_execution import Fill
 from quanta_research.trade_statistics import analyze_trades
 
@@ -91,6 +91,10 @@ class TradeStatisticsTests(unittest.TestCase):
             result_id = run(root, root, Experiment(key, "10", fee_bps=100, strategy="structured", definition=definition))
             result = reopen_result(root / "experiments", result_id)
             view = summary(root, result_id)
+            page = trade_page(root, result_id, 1)
+            detail = trade_detail(root, result_id, 0, 1)
+            with self.assertRaises(ValueError):
+                trade_detail(root, result_id, 2, 0)
         self.assertEqual(result["metrics"]["closed_trade_count"], 2)
         self.assertEqual(Decimal(result["metrics"]["trade_expectancy"]), Decimal("0.96"))
         self.assertEqual(result["metrics"]["trade_win_rate"], [1, 1])
@@ -120,3 +124,6 @@ class TradeStatisticsTests(unittest.TestCase):
         self.assertEqual(view["metrics"]["top_five_winning_trades_share"], [1, 1])
         self.assertEqual(view["profitConcentration"]["positivePnl"], "1.92")
         self.assertEqual([trade["exit_order_id"] for trade in view["profitConcentration"]["largest"]], [2, 4])
+        self.assertEqual((page["total"], page["rows"][0]["index"], page["rows"][0]["exit_order_id"]), (2, 1, 4))
+        self.assertEqual((detail["fillCount"], detail["fills"][0]["order_id"]), (2, 2))
+        self.assertEqual(detail["trade"]["excursion"]["favorable"], "0.97")

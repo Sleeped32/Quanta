@@ -97,3 +97,9 @@ The locked native Foundation gate with isolation tests enabled passed 253 automa
 The independent whole-atom ledger reproduced a benchmark final equity of 36, net return of 4/5 and maximum drawdown of 1/3. The strategy ended at 18, producing −18 quote units of excess P&L and −9/10 excess return. Running buy and hold as the strategy returned zero excess. A one-candle replay recorded the unfilled benchmark entry as cancelled and a zero return on retained cash. Native Results displayed the 28.90% strategy return, 296.04% benchmark return and −267.14 percentage-point difference alongside benchmark costs and fills.
 
 The locked native Foundation gate with isolation tests enabled passed 254 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-17 — Interactive trade inspector
+
+The saved replay verified positional trade pages, a second-page fill request by original order ID and an out-of-range trade rejection. The native Results walkthrough selected the first closed trade, showed its one-minute duration and 0.97 USDT net P&L, displayed the original buy and sell fills with fees and updated the Docked Inspector with the two observed excursions.
+
+The locked native Foundation gate with isolation tests enabled passed 254 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-17 Interactive trade inspector — 7 December 2026
+
+- Added an interactive closed-trade list, linked fill details and trade selection in the Docked Inspector.
+
 ## P5-16 Benchmark comparison — 7 December 2026
 
 - Added side-by-side strategy and buy-and-hold equity, P&L, return, drawdown, fills and fees, plus excess performance and the benchmark entry outcome.
