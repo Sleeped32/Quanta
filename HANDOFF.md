@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-12, random search**. Results queues every eligible candidate of a bounded parameter grid. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-11--exhaustive-grid-search)
+**7 December 2026.** Resume Experiment Lab at **P6-13, Optuna-based intelligent search**. The verified baseline is P6-12. Results queues exhaustive grids and seeded random samples of eligible candidates. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-12--seeded-random-search)
 
 ## Open the project
 
@@ -32,9 +32,21 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-12 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
-2. Keep the event-driven replay and its artifacts as the verification reference. Sample eligible candidates reproducibly using a saved seed and the shared search contract. Record unsupported strategies and settings explicitly.
-3. Run `QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native` from the primary checkout and verify desktop-feature strict Clippy before publishing. [Analytics Studio closeout](docs/validation/PHASE-5.md#phase-5-exit-gate)
+1. Read [P6-13 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
+2. Use observed replay objectives to select subsequent feasible candidates in Optuna. Reuse the version 1 search-space constraints, pinned data, existing replay and queue budgets. Record the objective, trial budget, seed, evaluated parameters and result references. The later partition and walk-forward tasks own held-out evaluation workflows.
+3. A disposable environment resolved and imported Optuna 5.1.0 with the pinned CPython 3.14.10, and a small in-memory prototype exercised seeded TPE with objective feedback. P6-13 remains ready. The production dependency lock, desktop integration and verification belong to the next session.
+
+## Verification baseline
+
+P6-12 passed 289 automated tests and the native Sway smoke check. The native Results panel queued three distinct candidates with seed 42, and the saved search declaration reproduced every candidate and result checksum. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+
+Run the same checks from the primary checkout before publishing the next checkpoint.
+
+```sh
+QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native
+cargo +stable clippy --manifest-path apps/desktop/src-tauri/Cargo.toml \
+  --locked --offline --all-targets --features desktop -- -D warnings
+```
 
 ## Production foundation
 

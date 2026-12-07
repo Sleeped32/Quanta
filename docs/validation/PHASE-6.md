@@ -67,3 +67,9 @@ The locked native Foundation gate with isolation tests enabled passed 284 automa
 Planner tests enumerated each eligible combination once, preserved the base configuration, and rejected empty, over-capacity and inapplicable-period grids. The queue test verified shared grid identity and distinct stored parameters. Native Results submitted all six combinations of three periods and two fee settings. Every completed result matched its stored candidate and its checksum, and dispatch preserved the canonical candidate order.
 
 The locked native Foundation gate with isolation tests enabled passed 287 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-12 — Seeded random search
+
+Tests reproduced a constrained sample using the same seed and changed the sample using a different seed. They verified distinct candidates, bounds on the trial count, and rejection of invalid seeds. Native Results queued three of six eligible candidates with seed 42. The saved search declaration and seed reconstructed the same ordered trial configurations. All three published results matched their configurations and SHA-256 identities. A native grid regression also verified all six trial configurations and result checksums through the shared search command.
+
+The locked native Foundation gate with isolation tests enabled passed 289 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

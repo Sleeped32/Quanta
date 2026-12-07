@@ -75,6 +75,7 @@ pub struct ExperimentJob {
     pub dataset_id: Option<String>,
     pub batch_id: Option<u32>,
     pub batch_kind: Option<String>,
+    pub search_seed: Option<u32>,
     pub trial_parameters: Option<BTreeMap<String, i64>>,
 }
 
@@ -89,6 +90,12 @@ pub struct ExperimentBatch {
 pub struct SearchTrial {
     pub config: serde_json::Value,
     pub parameters: BTreeMap<String, i64>,
+}
+
+struct SearchIdentity {
+    id: String,
+    source: String,
+    seed: Option<u32>,
 }
 
 struct GroupTrial {
@@ -228,17 +235,19 @@ impl ExperimentQueue {
                 })
             })
             .collect::<Result<Vec<_>>>()?;
-        self.enqueue_group(trials, budget, "dataset", None)
+        self.enqueue_group(trials, budget, None)
     }
 
-    pub fn enqueue_grid(
+    pub fn enqueue_search(
         &self,
         space_id: String,
+        source: String,
+        seed: Option<u32>,
         trials: Vec<SearchTrial>,
         budget: ResourceBudget,
     ) -> Result<ExperimentBatch> {
-        if !valid_id(&space_id) {
-            return Err(io::Error::other("Invalid grid search space identity.").into());
+        if !valid_id(&space_id) || source.len() > 16384 {
+            return Err(io::Error::other("Invalid experiment search space.").into());
         }
         let trials = trials
             .into_iter()
@@ -249,15 +258,22 @@ impl ExperimentQueue {
                 })
             })
             .collect::<Result<Vec<_>>>()?;
-        self.enqueue_group(trials, budget, "grid", Some(space_id))
+        self.enqueue_group(
+            trials,
+            budget,
+            Some(SearchIdentity {
+                id: space_id,
+                source,
+                seed,
+            }),
+        )
     }
 
     fn enqueue_group(
         &self,
         trials: Vec<GroupTrial>,
         budget: ResourceBudget,
-        kind: &str,
-        space_id: Option<String>,
+        search: Option<SearchIdentity>,
     ) -> Result<ExperimentBatch> {
         let budget = budget.validate().map_err(io::Error::other)?;
         let count = i64::try_from(trials.len())?;
@@ -273,9 +289,20 @@ impl ExperimentQueue {
         let mut connection = queue.catalog.connection()?;
         let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         ensure_capacity(&db, count)?;
+        let kind = match &search {
+            None => "dataset",
+            Some(identity) if identity.seed.is_some() => "random",
+            Some(_) => "grid",
+        };
         db.execute(
-            "INSERT INTO experiment_batches (kind, space_id) VALUES (?1, ?2)",
-            params![kind, space_id],
+            "INSERT INTO experiment_batches (kind, space_id, search_source, search_seed)
+             VALUES (?1, ?2, ?3, ?4)",
+            params![
+                kind,
+                search.as_ref().map(|identity| &identity.id),
+                search.as_ref().map(|identity| &identity.source),
+                search.as_ref().and_then(|identity| identity.seed),
+            ],
         )?;
         let id = u32::try_from(db.last_insert_rowid())?;
         let mut job_ids = Vec::new();
@@ -341,7 +368,8 @@ impl ExperimentQueue {
                 CASE WHEN json_extract(config, '$.strategy') IN ('close-mean','buy-hold','structured','programmatic')
                     THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib,
                 retry_of, batch_id, CAST(json_extract(config, '$.dataset_id') AS TEXT),
-                (SELECT kind FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id), trial_parameters
+                (SELECT kind FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id), trial_parameters,
+                (SELECT search_seed FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id)
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
@@ -358,6 +386,7 @@ impl ExperimentQueue {
                 retry_of: row.get(8)?,
                 batch_id: row.get(9)?,
                 batch_kind: row.get(11)?,
+                search_seed: row.get(13)?,
                 trial_parameters: row
                     .get::<_, Option<String>>(12)?
                     .and_then(|value| serde_json::from_str(&value).ok()),

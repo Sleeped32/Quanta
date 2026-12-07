@@ -13,11 +13,21 @@ type Validation = {
   first: Record<string, number> | null;
 } | { valid: false; error: string };
 
-export function SearchSpaceDetails({ disabled, onGrid }: { disabled: boolean; onGrid: (space: string) => void }) {
+export type RandomSearchRequest = { trials: number; seed: number };
+
+export function SearchSpaceDetails({ disabled, onSearch }: {
+  disabled: boolean;
+  onSearch: (space: string, random?: RandomSearchRequest) => void;
+}) {
   const [input, setInput] = useState(initial);
   const [response, setResponse] = useState<{ input: string; validation: Validation }>();
   const [busy, setBusy] = useState(false);
+  const [trials, setTrials] = useState(3);
+  const [seed, setSeed] = useState(42);
   const validation = response?.input === input ? response.validation : undefined;
+  const maxTrials = validation?.valid ? Math.min(validation.eligible, 16) : 0;
+  const randomValid = Number.isInteger(trials) && trials >= 1 && trials <= maxTrials
+    && Number.isInteger(seed) && seed >= 0 && seed <= 4294967295;
   async function validate() {
     setBusy(true);
     setResponse(undefined);
@@ -42,7 +52,17 @@ export function SearchSpaceDetails({ disabled, onGrid }: { disabled: boolean; on
         {validation.first && <p>First eligible candidate <code>{JSON.stringify(validation.first)}</code></p>}
         {validation.eligible > 16 && <p>One grid submission can contain up to 16 eligible candidates.</p>}
         {validation.eligible > 0 && validation.eligible <= 16 && <Button disabled={disabled}
-          onClick={() => onGrid(input)}>Queue exhaustive grid</Button>}
+          onClick={() => onSearch(input)}>Queue exhaustive grid</Button>}
+        {maxTrials > 0 && <fieldset>
+          <legend>Random search</legend>
+          <label>Trials <input type="number" min={1} max={maxTrials} value={Number.isNaN(trials) ? "" : trials}
+            onChange={event => setTrials(event.currentTarget.valueAsNumber)} /></label>
+          <label>Seed <input type="number" min={0} max={4294967295} value={Number.isNaN(seed) ? "" : seed}
+            onChange={event => setSeed(event.currentTarget.valueAsNumber)} /></label>
+          <Button disabled={disabled || !randomValid} onClick={() => onSearch(input, { trials, seed })}>
+            Queue random search
+          </Button>
+        </fieldset>}
       </> : <p>{validation.error}</p>}
     </div>}
   </details>;

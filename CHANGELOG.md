@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-12 Seeded random search — 7 December 2026
+
+- Added bounded random sampling without replacement, with a saved seed and exact candidate provenance.
+
 ## P6-11 Exhaustive grid search — 7 December 2026
 
 - Added atomic dispatch of every eligible grid candidate with its explicit parameters and shared search-space identity.

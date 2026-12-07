@@ -323,47 +323,61 @@ async fn validate_experiment_search_space(input: String) -> Result<serde_json::V
 
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct GridPlan {
+struct SearchPlan {
     space_id: String,
     trials: Vec<SearchTrial>,
 }
 
+#[derive(serde::Deserialize, serde::Serialize)]
+struct RandomSearchRequest {
+    trials: u32,
+    seed: u32,
+}
+
 #[tauri::command]
-async fn start_experiment_grid(
+async fn start_experiment_search(
     state: State<'_, ExperimentQueueState>,
     config: serde_json::Value,
     input: String,
     budget: ResourceBudget,
+    random: Option<RandomSearchRequest>,
 ) -> Result<ExperimentBatch, String> {
     let config = config.to_string();
     if config.len() > 65536 || input.len() > 16384 {
-        return Err("Grid configuration exceeds the input size limit.".into());
+        return Err("Search configuration exceeds the input size limit.".into());
     }
     let python = std::env::var_os("QUANTA_PYTHON")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .ok_or("Configure the research interpreter.")?;
-    let planned = tauri::async_runtime::spawn_blocking(move || -> Result<GridPlan, String> {
-        let output = std::process::Command::new(python)
+    let source = input.clone();
+    let seed = random.as_ref().map(|request| request.seed);
+    let planned = tauri::async_runtime::spawn_blocking(move || -> Result<SearchPlan, String> {
+        let mut command = std::process::Command::new(python);
+        command
             .env_clear()
             .args(["-I", "-B", "-m", "quanta_research.grid_search"])
             .arg(config)
-            .arg(input)
+            .arg(input);
+        if let Some(random) = random {
+            command.arg(serde_json::to_string(&random).map_err(|error| error.to_string())?);
+        }
+        let output = command
             .output()
-            .map_err(|_| "Could not start the grid planner.")?;
+            .map_err(|_| "Could not start the search planner.")?;
         if !output.status.success() || output.stdout.len() > 2 * 1024 * 1024 {
-            return Err("Could not verify the grid plan.".into());
+            return Err("Could not verify the search plan.".into());
         }
         let report: serde_json::Value =
-            serde_json::from_slice(&output.stdout).map_err(|_| "Invalid grid plan.")?;
+            serde_json::from_slice(&output.stdout).map_err(|_| "Invalid search plan.")?;
         if report.get("valid").and_then(serde_json::Value::as_bool) != Some(true) {
             return Err(report
                 .get("error")
                 .and_then(serde_json::Value::as_str)
-                .unwrap_or("Could not validate the grid plan.")
+                .unwrap_or("Could not validate the search plan.")
                 .to_owned());
         }
-        serde_json::from_value(report).map_err(|_| "Invalid grid plan.".into())
+        serde_json::from_value(report).map_err(|_| "Invalid search plan.".into())
     })
     .await
     .map_err(|error| error.to_string())??;
@@ -373,7 +387,7 @@ async fn start_experiment_grid(
         .map_err(|_| "Experiment queue unavailable.")?
         .as_ref()
         .ok_or("Experiment queue unavailable.")?
-        .enqueue_grid(planned.space_id, planned.trials, budget)
+        .enqueue_search(planned.space_id, source, seed, planned.trials, budget)
         .map_err(|error| error.to_string())
 }
 
@@ -811,7 +825,7 @@ fn main() {
             start_experiment,
             start_experiment_batch,
             validate_experiment_search_space,
-            start_experiment_grid,
+            start_experiment_search,
             experiment_compatibility,
             experiment_status,
             experiment_worker_limit,

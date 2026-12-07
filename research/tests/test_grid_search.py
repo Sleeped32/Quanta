@@ -32,3 +32,28 @@ class GridSearchTests(unittest.TestCase):
         impossible = {**raw, "constraints": [{"left": "period", "op": "<", "right": 0}]}
         with self.assertRaisesRegex(ValueError, "no eligible"):
             build_grid(Experiment("a" * 64, "10"), impossible)
+
+    def test_seeded_random_search_is_deterministic_and_respects_constraints(self):
+        from quanta_research.grid_search import build_random
+
+        raw = {"version": 1, "parameters": {
+            "period": {"min": 1, "max": 20, "step": 1},
+            "fee_bps": {"values": [0, 10, 20]}},
+            "constraints": [{"left": "period", "op": ">", "right": "fee_bps"}]}
+        config = Experiment("a" * 64, "100")
+        plan = build_random(config, raw, 5, 32)
+        self.assertEqual(plan, build_random(config, raw, 5, 32))
+        self.assertNotEqual(plan["trials"], build_random(config, raw, 5, 33)["trials"])
+        values = [trial["parameters"] for trial in plan["trials"]]
+        self.assertEqual(len({tuple(candidate.items()) for candidate in values}), 5)
+        self.assertTrue(all(value["period"] > value["fee_bps"] for value in values))
+        self.assertEqual(plan["seed"], 32)
+
+    def test_random_search_rejects_invalid_seed_and_oversized_sample(self):
+        from quanta_research.grid_search import build_random
+
+        raw = {"version": 1, "parameters": {"period": {"values": [2, 4]}}}
+        config = Experiment("a" * 64, "100")
+        for trials, seed in ((3, 7), (0, 7), (1, -1), (1, True), (1, 2**32)):
+            with self.subTest(trials=trials, seed=seed), self.assertRaises(ValueError):
+                build_random(config, raw, trials, seed)

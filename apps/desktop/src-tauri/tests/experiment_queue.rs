@@ -327,16 +327,18 @@ fn batch_admission_is_atomic_and_keeps_dataset_order_and_results() {
 }
 
 #[test]
-fn grid_trials_keep_parameters_and_share_one_search_identity() {
+fn search_trials_keep_parameters_and_share_one_search_identity() {
     use quanta_desktop_host::experiment_queue::SearchTrial;
     let profile = tempfile::tempdir().unwrap();
     let catalog = Arc::new(Catalog::open(&profile.path().join("private")).unwrap());
     let queue = ExperimentQueue::start(catalog, interpreter(profile.path()), profile.path().into())
         .unwrap();
     let dataset = "d".repeat(64);
-    let grid = queue
-        .enqueue_grid(
+    let random = queue
+        .enqueue_search(
             "c".repeat(64),
+            r#"{"version":1,"parameters":{"period":{"values":[2,5]}}}"#.into(),
+            Some(7),
             [2, 5]
                 .into_iter()
                 .map(|period| SearchTrial {
@@ -351,7 +353,9 @@ fn grid_trials_keep_parameters_and_share_one_search_identity() {
     assert_eq!(jobs.len(), 2);
     assert!(
         jobs.iter()
-            .all(|job| job.batch_kind.as_deref() == Some("grid") && job.batch_id == Some(grid.id))
+            .all(|job| job.batch_kind.as_deref() == Some("random")
+                && job.batch_id == Some(random.id)
+                && job.search_seed == Some(7))
     );
     assert_eq!(jobs[0].trial_parameters.as_ref().unwrap()["period"], 5);
     assert_eq!(jobs[1].trial_parameters.as_ref().unwrap()["period"], 2);

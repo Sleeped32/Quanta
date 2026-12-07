@@ -4,7 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
-import { SearchSpaceDetails } from "./SearchSpaceDetails";
+import { SearchSpaceDetails, type RandomSearchRequest } from "./SearchSpaceDetails";
 import { BatchBacktests } from "./BatchBacktests";
 import { ExperimentQueueDetails, type ExperimentJob } from "./ExperimentQueueDetails";
 import { ReportExport } from "./ReportExport";
@@ -140,7 +140,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const configurationRef = useRef(configuration);
   configurationRef.current = configuration;
   const currentCompatibility = compatibility?.signature === configuration ? compatibility.result : undefined;
-  async function prepareBacktest(run: boolean, options?: { kind: "batch"; datasets: string[] } | { kind: "grid"; space: string }) {
+  async function prepareBacktest(run: boolean, options?: { kind: "batch"; datasets: string[] } | { kind: "search"; space: string; random?: RandomSearchRequest }) {
     const batch = options?.kind === "batch" ? options.datasets : undefined;
     setMessage("");
     setCompatibility(undefined);
@@ -181,12 +181,12 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         setMessage(`Batch ${response.id} queued · ${response.jobIds.length} backtests.`);
         return;
       }
-      if (options?.kind === "grid") {
-        const response = await invoke<{ id: number; jobIds: number[] }>("start_experiment_grid", {
-          config, input: options.space, budget,
+      if (options?.kind === "search") {
+        const response = await invoke<{ id: number; jobIds: number[] }>("start_experiment_search", {
+          config, input: options.space, budget, random: options.random,
         });
         setPendingJob(undefined);
-        setMessage(`Grid ${response.id} queued · ${response.jobIds.length} trials.`);
+        setMessage(`${options.random ? "Random search" : "Grid"} ${response.id} queued · ${response.jobIds.length} trials.`);
         return;
       }
       const jobId = await invoke<number>("start_experiment", { config, budget });
@@ -241,7 +241,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         : message || queueError || currentCompatibility?.message}</p>}
     <BatchBacktests datasets={datasets} disabled={submitting || (strategy === "published" && !version)}
       onRun={datasets => void prepareBacktest(true, { kind: "batch", datasets })} />
-    <SearchSpaceDetails disabled={cannotStart} onGrid={space => void prepareBacktest(true, { kind: "grid", space })} />
+    <SearchSpaceDetails disabled={cannotStart} onSearch={(space, random) => void prepareBacktest(true, { kind: "search", space, random })} />
     <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult}
       onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))}
       onRetry={id => void invoke<number>("retry_experiment", { id }).then(newId => {

@@ -58,3 +58,7 @@ A queued request cancels directly. A running experiment receives its cooperative
 ### Batch backtesting
 
 Select two to sixteen pinned dataset versions in Results to reuse the current strategy, settlement settings, engine and worker budget. The queue validates distinct dataset IDs and checks available capacity before committing the batch and its individual requests in one transaction. A fast batch checks each dataset before submitting any jobs. Each request is dispatched in the recorded dataset order, and results, cancellation and retries remain individually traceable under the batch ID.
+
+### Parameter search submissions
+
+An exhaustive grid or a seeded random search uses the current pinned dataset and configuration. Each selected candidate becomes an independent experiment job. The catalog records the shared search-space identity and declaration, the method and the seed for random search. The submission commits as one transaction if every selected trial fits within the available queue capacity. Retry preserves the original trial configuration and search group.

@@ -17,7 +17,7 @@ use std::{
     time::Duration,
 };
 
-pub const VERSION: u32 = 8;
+pub const VERSION: u32 = 9;
 const NAME: &str = "catalog.sqlite3";
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -229,6 +229,12 @@ fn migrate(connection: &mut Connection) -> Result<()> {
             "ALTER TABLE experiment_batches ADD COLUMN kind TEXT NOT NULL DEFAULT 'dataset';
              ALTER TABLE experiment_batches ADD COLUMN space_id TEXT;
              ALTER TABLE experiment_jobs ADD COLUMN trial_parameters TEXT;",
+        )?;
+    }
+    if version < 9 {
+        transaction.execute_batch(
+            "ALTER TABLE experiment_batches ADD COLUMN search_source TEXT;
+             ALTER TABLE experiment_batches ADD COLUMN search_seed INTEGER;",
         )?;
     }
     transaction.pragma_update(None, "user_version", VERSION)?;
