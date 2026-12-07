@@ -8,6 +8,7 @@ import sys
 
 from quanta_research.backtest_worker import reopen_result
 from quanta_research.metric_registry import COMPATIBLE_METRIC_REGISTRIES, metric_catalog
+from quanta_research.research_observations import research_observations
 from quanta_research.result_chart import chart_projection
 
 
@@ -40,13 +41,14 @@ def summary(root,key):
             "policy": regimes["policy"], "latest": samples[-1] if samples else None,
             "trendCounts": regimes["trendCounts"], "volatilityCounts": regimes["volatilityCounts"],
         }
+    diagnostics = signal_diagnostics(result)
     return {"id":key,"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
             "metricRegistryVersion":version, "quoteAsset":result.get("quoteAsset"), "drawdowns":drawdowns,
             "returnDistribution":result.get("returnDistribution"), "tradeStatistics":trade_projection,
             "tradeExcursions":excursion_projection, "tradeStreaks":result.get("tradeStreaks"), "marketRegimes":regime_projection,
             "regimePerformance":result.get("regimePerformance"),
             "profitConcentration":result.get("profitConcentration"),
-            "signalDiagnostics":signal_diagnostics(result),
+            "signalDiagnostics":diagnostics, "observations":research_observations(result, diagnostics),
             "metricDefinitions": definitions if version in COMPATIBLE_METRIC_REGISTRIES else [],
             "decisions":len(result["decisions"]),"orders":len(result["orders"]),
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}

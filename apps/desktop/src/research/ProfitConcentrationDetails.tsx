@@ -17,10 +17,10 @@ function share(value: Ratio | null | undefined): string {
   return value ? (value[0] / value[1]).toLocaleString(undefined, { style: "percent", maximumFractionDigits: 2 }) : "Unavailable";
 }
 
-export function ProfitConcentrationDetails({ summary, metrics, quoteAsset }: {
-  summary: ProfitConcentration; metrics: ConcentrationMetrics; quoteAsset?: string | null;
+export function ProfitConcentrationDetails({ summary, metrics, quoteAsset, evidenceId }: {
+  summary: ProfitConcentration; metrics: ConcentrationMetrics; quoteAsset?: string | null; evidenceId?: string;
 }) {
-  return <details>
+  return <details id={evidenceId}>
     <summary>Profit concentration</summary>
     {summary.winnerCount === 0 ? <p>No profitable closed trades.</p> : <>
       <p>{summary.positivePnl}{quoteAsset ? ` ${quoteAsset}` : ""} across {summary.winnerCount.toLocaleString()} winning trades.</p>

@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-21 Deterministic research observations — 7 December 2026
+
+- Added offline observations for order rejections, open drawdowns, concentration in the largest winner and underperformance against buy and hold.
+
 ## P5-20 Multi-experiment comparison — 7 December 2026
 
 - Added side-by-side comparison of up to four checksum-verified saved results, including differences in their input conditions.

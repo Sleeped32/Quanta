@@ -25,11 +25,11 @@ function relative(value: Ratio | null | undefined, unit = "%"): string {
   return value ? `${(100 * value[0] / value[1]).toFixed(2)}${unit}` : "Unavailable";
 }
 
-export function BenchmarkComparison({ benchmark, metrics, quoteAsset, strategyFills, strategyFees }: {
-  benchmark: Benchmark; metrics: BenchmarkMetrics; quoteAsset?: string | null; strategyFills: number; strategyFees: string;
+export function BenchmarkComparison({ benchmark, metrics, quoteAsset, strategyFills, strategyFees, evidenceId }: {
+  benchmark: Benchmark; metrics: BenchmarkMetrics; quoteAsset?: string | null; strategyFills: number; strategyFees: string; evidenceId?: string;
 }) {
   if (metrics.benchmark_net_pnl === undefined) return <p>Buy-and-hold final equity {benchmark.equity}</p>;
-  return <details>
+  return <details id={evidenceId}>
     <summary>Benchmark comparison</summary>
     <table>
       <caption>{quoteAsset ? `Amounts in ${quoteAsset}` : "Strategy and buy and hold"}</caption>

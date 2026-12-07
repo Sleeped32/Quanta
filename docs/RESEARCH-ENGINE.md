@@ -116,6 +116,10 @@ The closed-trade list uses overlapping windows of up to 24 records and models th
 
 Compare up to four saved results by adding the open result or pasting a saved result ID. Each column retains its original dataset, strategy revision, starting cash, costs, quote asset and metric registry. Differences in those comparison conditions are displayed alongside the loaded results. Older artifacts retain their original metrics and missing values remain unavailable. Opening a compared result uses its full saved ID.
 
+### P5-21 Deterministic research observations
+
+Observation rule version 1 reports actual rejected orders, a final unrecovered drawdown episode, a largest trade providing at least half of positive P&L across at least two winning trades, and a strategy return below the filled buy-and-hold benchmark. Rules read the verified saved artifact and its decision diagnostics locally. Each observation links to its underlying evidence in Results. Missing evidence suppresses the applicable rule.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

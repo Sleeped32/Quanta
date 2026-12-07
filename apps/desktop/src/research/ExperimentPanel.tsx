@@ -1,9 +1,10 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { ResearchObservations, type Observations } from "./ResearchObservations";
 import { CompareExperiments } from "./CompareExperiments";
 import { ResultCharts } from "./ResultCharts";
 import { BenchmarkComparison, type Benchmark, type BenchmarkMetrics } from "./BenchmarkComparison";
@@ -19,7 +20,7 @@ import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
-type Result = {id:string;metricRegistryVersion?:number|null;signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
+type Result = {id:string;observations?:Observations;metricRegistryVersion?:number|null;signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
   realized_pnl?:string; unrealized_pnl?:string;
   risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null} & TradeMetrics & CostMetrics & ExposureMetrics & ConcentrationMetrics & BenchmarkMetrics;
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string;fee?:string;slippage?:string}[]};
@@ -33,6 +34,7 @@ function riskValue(value: string | null | undefined, percentage = false): string
 }
 
 export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
+  const evidencePrefix = useId();
   const [datasets,setDatasets]=useState<Dataset[]>([]);
   const [offset,setOffset]=useState(0);
   const [id,setId]=useState("");
@@ -146,6 +148,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         {result.metrics.realized_pnl !== undefined && <> · Realized {result.metrics.realized_pnl}</>}
         {result.metrics.unrealized_pnl !== undefined && <> · Unrealized {result.metrics.unrealized_pnl}</>}
       </p>}
+      {result.observations && <ResearchObservations observations={result.observations} evidencePrefix={evidencePrefix} />}
       {result.metrics.risk_return_count !== undefined && <details>
         <summary>Risk-adjusted performance</summary>
         <p>Annualized over 365 days with a zero risk-free return.</p>
@@ -157,7 +160,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         </dl>
       </details>}
       <ResultCharts key={result.id + "-charts"} id={result.id} quoteAsset={result.quoteAsset} />
-      {result.drawdowns && <DrawdownDetails summary={result.drawdowns} />}
+      {result.drawdowns && <DrawdownDetails summary={result.drawdowns} evidenceId={`${evidencePrefix}-drawdown`} />}
       {result.returnDistribution && <ReturnDistributionDetails key={result.id} distribution={result.returnDistribution} />}
       {result.tradeStatistics && <TradeStatisticsDetails summary={result.tradeStatistics} streaks={result.tradeStreaks} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
       {result.tradeExcursions && <TradeExcursionDetails summary={result.tradeExcursions} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
@@ -165,13 +168,13 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       <ExposureDetails metrics={result.metrics} />
       {result.marketRegimes && <MarketRegimeDetails regimes={result.marketRegimes} />}
       {result.regimePerformance && <RegimePerformanceDetails performance={result.regimePerformance} quoteAsset={result.quoteAsset} />}
-      {result.profitConcentration && <ProfitConcentrationDetails summary={result.profitConcentration} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
-      {result.benchmark && <BenchmarkComparison benchmark={result.benchmark} metrics={result.metrics}
+      {result.profitConcentration && <ProfitConcentrationDetails evidenceId={`${evidencePrefix}-concentration`} summary={result.profitConcentration} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
+      {result.benchmark && <BenchmarkComparison evidenceId={`${evidencePrefix}-benchmark`} benchmark={result.benchmark} metrics={result.metrics}
         quoteAsset={result.quoteAsset} strategyFills={result.fillCount} strategyFees={result.metrics.fees} />}
       {result.tradeStatistics && <TradeInspector key={result.id} id={result.id} count={result.metrics.closed_trade_count ?? 0} quoteAsset={result.quoteAsset}
         onSelect={row => setSelection(current => row ? { id: result.id, row, kind: "trade" }
           : current?.kind === "trade" ? undefined : current)} />}
-      <DecisionInspector key={result.id + "-decisions"} id={result.id} diagnostics={result.signalDiagnostics}
+      <DecisionInspector evidenceId={`${evidencePrefix}-signals`} key={result.id + "-decisions"} id={result.id} diagnostics={result.signalDiagnostics}
         onSelect={row => setSelection(current => row ? { id: result.id, row, kind: "decision" }
           : current?.kind === "decision" ? undefined : current)} />
       <h5>Recent fills</h5><ol>{result.recentFills.map(f=><li key={f.order_id}>{new Date(f.at_ms).toISOString()} · {f.side} {f.quantity} at {f.price}{result.metrics.total_execution_cost !== undefined && <> · Fee {f.fee} · Slippage {f.slippage}</>}</li>)}</ol>

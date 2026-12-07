@@ -121,3 +121,9 @@ The locked native Foundation gate with isolation tests enabled passed 257 automa
 Input tests verified canonical result IDs and exact starting-cash comparisons without floating-point conversion. The pinned native workflow added two saved results by ID. It displayed the same dataset and 10 USDT starting cash, identified the 100 versus 200 basis-point fee difference, and showed 28.90% versus 292.16% net returns with the original quote units and drawdowns.
 
 The locked native Foundation gate with isolation tests enabled passed 259 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-21 — Deterministic research observations
+
+Exact-ratio fixtures verified each of the four rules and confirmed identical output on repeat evaluation. Missing benchmark fills or a single winning trade suppressed the corresponding observations. Native Results showed the largest winner’s 50.52% share and the 267.14 percentage-point benchmark shortfall. Activating the profit concentration evidence link expanded the corresponding section and revealed the trades behind the observation.
+
+The locked native Foundation gate with isolation tests enabled passed 261 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

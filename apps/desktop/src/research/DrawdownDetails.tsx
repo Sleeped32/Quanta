@@ -18,9 +18,9 @@ function elapsed(milliseconds: number): string {
 
 const time = (timestamp: number) => new Date(timestamp).toISOString();
 
-export function DrawdownDetails({ summary }: { summary: DrawdownSummary }) {
+export function DrawdownDetails({ summary, evidenceId }: { summary: DrawdownSummary; evidenceId?: string }) {
   const { count, deepest, longest, open } = summary;
-  return <details>
+  return <details id={evidenceId}>
     <summary>Drawdown analysis</summary>
     {!deepest || !longest ? <p>No drawdown episodes.</p> : <dl className="workspace-inspector">
       <dt>Drawdown episodes</dt><dd>{count.toLocaleString()}</dd>

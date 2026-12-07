@@ -47,8 +47,8 @@ export function describeDecision(resultId: string, decision: SavedDecision): Ins
   };
 }
 
-export function DecisionInspector({ id, diagnostics, onSelect }: {
-  id: string; diagnostics?: SignalDiagnostics; onSelect: (row?: SavedDecision) => void;
+export function DecisionInspector({ id, diagnostics, evidenceId, onSelect }: {
+  id: string; diagnostics?: SignalDiagnostics; evidenceId?: string; onSelect: (row?: SavedDecision) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [outcome, setOutcome] = useState<Filter>("all");
@@ -83,7 +83,7 @@ export function DecisionInspector({ id, diagnostics, onSelect }: {
     setOffset(0);
   }
 
-  return <details className="decision-inspector" onToggle={event => {
+  return <details id={evidenceId} className="decision-inspector" onToggle={event => {
     const expanded = event.currentTarget.open;
     setOpen(expanded);
     if (!expanded) clearSelection();
