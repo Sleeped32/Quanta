@@ -20,8 +20,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-12 | Synchronise rule and graph representations | Passed. [Evidence](docs/validation/PHASE-4.md#p4-12--shared-rule-and-graph-definition) |
 | P4-13 | Implement custom Python component interface | Passed. [Evidence](docs/validation/PHASE-4.md#p4-13--python-component-interface) |
 | P4-14 | Implement programmatic strategy interface | Passed. [Evidence](docs/validation/PHASE-4.md#p4-14--programmatic-strategy-interface) |
-| P4-15 | Implement approved-code execution isolation | Ready |
-| P4-16 | Integrate Monaco source editor | Planned |
+| P4-15 | Implement approved-code execution isolation | Passed. [Evidence](docs/validation/PHASE-4.md#p4-15--approved-code-execution-isolation) |
+| P4-16 | Integrate Monaco source editor | Ready |
 | P4-17 | Integrate external editor support | Planned |
 | P4-18 | Implement strategy drafts and versioning | Planned |
 | P4-19 | Implement component versioning | Planned |

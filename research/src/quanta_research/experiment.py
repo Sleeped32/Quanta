@@ -7,7 +7,8 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
-from quanta_research.programmatic_strategy import compile_programmatic
+from quanta_research.isolated_python import ApprovedPython
+from quanta_research.programmatic_strategy import compile_programmatic, decode_intent
 from quanta_research.replay_history import close_windows, replay_version
 from quanta_research.simulation_clock import OpenEvent
 from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
@@ -59,11 +60,19 @@ def exact(value):
     return value
 
 
-def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
+def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
+                   python_worker: ApprovedPython | None = None):
     check_cancelled()
+    program = None
+    graph = None
     if config.strategy == "programmatic":
-        raise ValueError("Programmatic strategies require approved code and an isolated worker.")
-    graph = StructuredEvaluator(compile_strategy(config.definition)) if config.definition else None
+        if python_worker is None:
+            raise ValueError("Programmatic strategies require approved code and an isolated worker.")
+        program = compile_programmatic(config.definition)
+        source = python_worker.bind(program.source_sha256, program.dependencies_sha256)
+        python_worker.probe()
+    elif config.strategy == "structured":
+        graph = StructuredEvaluator(compile_strategy(config.definition), python_worker)
     manifest,_ = catalog.resolve(config.dataset_id)
     initial = Decimal(config.initial_cash)
     account = SpotAccount(manifest["instrument"],initial,ExecutionPolicy(config.fee_bps,config.slippage_bps))
@@ -73,7 +82,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     benchmark = SpotAccount(manifest["instrument"],initial,account.policy)
     benchmark_entry = False
     first_strategy_signal = True
-    windows = close_windows(events,config.period)
+    windows = close_windows(events, program.lookback_bars if program else config.period)
     decisions, marks = [], []
     peak = Fraction(initial)
     max_drawdown = Fraction(0)
@@ -106,6 +115,14 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
             reason,intent = protective
         elif evaluated is not None:
             reason,intent = evaluated
+        elif program:
+            grant = program.request(view)
+            if grant is None:
+                reason = "warmup"
+            else:
+                intent = decode_intent(python_worker.invoke(source, "on_close", grant))
+                if intent:
+                    reason = "strategy_signal"
         elif config.strategy == "buy-hold":
             if first_strategy_signal:
                 reason,intent = "strategy_signal",MarketIntent("buy")
@@ -128,9 +145,10 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
-                 "sim_orders","structured_strategy","python_components","spot_execution","spot_exits","market_data"):
+                 "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
+                 "_isolated_entry","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
-    return {"strategyRevision":graph.plan.revision if graph else config.strategy,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
+    return {"strategyRevision":graph.plan.revision if graph else program.revision if program else config.strategy,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
             "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],

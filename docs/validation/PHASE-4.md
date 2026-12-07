@@ -67,3 +67,11 @@ The locked native Foundation gate passed 177 automated tests, the native Sway sm
 The Studio bridge exposed parameter bounds, defaults and the revision. Explicit defaults produced the same revision as omitted defaults. Parameter, code identity and lookback changes each changed the revision. The runtime contract returned only the latest declared window and detached it from the underlying candle records. Warm-up and gaps withheld the grant, and future history was rejected. The simulated intent decoder accepted abstention and valid long-only spot intents, and rejected unsupported sides, fields and quantities. The production experiment path rejected execution before market data access pending P4-15.
 
 The locked native Foundation gate passed 182 automated tests, the native Sway smoke check and desktop-feature strict Clippy. The Vite chunk warning persisted.
+
+## P4-15 — Approved-code execution isolation
+
+With `QUANTA_TEST_ISOLATION=1`, the target sandbox withheld a synthetic profile file, denied filesystem writes, socket creation and process creation, and presented an empty environment. Unchanged reviewed bytes bound successfully; a different dependency identity, changed approval bytes, a stale review hash and revocation failed. An infinite loop and oversized reply failed within the worker limits; a subsequent probe passed.
+
+The standard backtest worker used separate approved programmatic and structured fixtures on a pinned three-candle synthetic series. Both withheld decisions during warm-up, emitted a buy and settled one base unit through the standard next-open path. A rerun after revocation produced no additional result. Tests ran against the supported local Arch profile with the real sandbox.
+
+The locked native Foundation gate with isolation tests enabled passed 186 automated tests, the native Sway smoke check and desktop-feature strict Clippy. Vite reported the existing chunk size warning.

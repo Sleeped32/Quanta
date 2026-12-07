@@ -27,6 +27,14 @@ The private journal is stored at `diagnostics/events.json` inside the app-local 
 
 Prompts, replies, delivery status and the selected synthetic-context flag stay in the owner-only SQLite application catalog. Each profile keeps distinct live and loopback scopes. A new Send sends the visible question and bounded conversation context as described in the mentor panel. Model output and private text stay out of the diagnostics journal. [Conversation validation](validation/PHASE-1.md#p1-19--conversation-persistence)
 
+## P4-15 Approved Python on Arch Linux
+
+Approval snapshots the UTF-8 source by its reviewed SHA-256 in the private market data root. The current runtime accepts one dependency identity for the Quanta CPython 3.14.10 standard-library profile. The worker checks both digests and verifies its isolation before replay. Edits require approval of the new digest. Revocation applies to subsequent experiments. A running experiment retains its approved snapshot.
+
+Each call starts a fresh unprivileged Bubblewrap sandbox with separate user, mount, PID, network and IPC namespaces. Read-only mounts expose the selected system interpreter, standard library and runtime libraries. System site-packages are masked. The sandbox receives code and a bounded data grant on standard input. Seccomp blocks socket and process creation, exec, namespace changes, keyring access and other indirect system entry points. The launcher clears inherited environment variables and closes ambient file descriptors. It enforces CPU, address-space, file-size and wall-time limits and discards child stderr. Only a bounded JSON reply reaches the research worker, which validates the output before applying it. Failed workers cannot publish experiment results.
+
+The verified profile targets x86-64 Arch Linux with the pinned CPython, Bubblewrap and libseccomp paths. Sandbox setup fails closed. One process per call gives fresh module state and adds startup cost. Keep research functions deterministic by using their supplied data and parameters.
+
 ## Security acceptance
 
 Confirm disposable imports cannot escape selected roots, malformed requests fail without side effects, logs and exports omit secrets, failed writes preserve prior results, worker failure cannot publish partial data, edited code loses approval, and AI cannot request extra data or actions beyond the current authority. Use synthetic fixtures for these tests. Block restricted code execution when the target isolation controls are unavailable.

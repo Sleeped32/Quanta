@@ -1,4 +1,4 @@
-"""Run one trusted historical experiment and atomically publish its verified result."""
+"""Run one historical experiment and atomically publish its verified result."""
 
 from hashlib import file_digest, sha256
 import json
@@ -9,6 +9,7 @@ import sys
 from tempfile import NamedTemporaryFile
 
 from quanta_research.experiment import Experiment, run_experiment
+from quanta_research.isolated_python import ApprovedPython
 from quanta_research.market_catalog import DatasetCatalog
 
 
@@ -53,7 +54,7 @@ def run(root, control, config):
     def check():
         if (control/"cancel").exists():
             raise InterruptedError()
-    result = run_experiment(DatasetCatalog(root),config,check)
+    result = run_experiment(DatasetCatalog(root), config, check, python_worker=ApprovedPython(root))
     return persist_result(root/"experiments",result,check)
 
 

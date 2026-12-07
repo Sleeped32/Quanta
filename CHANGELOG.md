@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-15 Approved Python isolation — 7 December 2026
+
+- Added private source approval and revocation and a bounded Linux sandbox for both custom Python strategy interfaces.
+
 ## P4-14 Programmatic Python strategies — 7 December 2026
 
 - Added programmatic strategy declarations with parameter discovery, pinned revisions, bounded historical candle grants and typed simulated order intents.

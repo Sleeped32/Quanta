@@ -35,6 +35,18 @@ Use the `programmatic` experiment strategy with a schema 1 definition containing
 
 The entry point is `on_close(context)`. The context has oldest-first `candles`, current `portfolio` and resolved `parameters`. Candles contain OHLCV as decimal strings and millisecond open, close and availability timestamps. Portfolio `cash` and `quantity` are decimal strings. The grant contains the declared number of contiguous, completed and already-available candles. The callable returns `None` or a dictionary with `side` (`buy` or `sell`) and optional positive `quantity_atoms`. Omitted quantity uses the existing simulator policy. Settlement stays on the standard long-only simulated next-open path.
 
+## Run approved source
+
+On the supported Linux profile, the owner can register reviewed source for the local research worker. Use the source digest you verified during review. The command returns both identities for the corresponding declaration.
+
+```sh
+market_root="${XDG_DATA_HOME:-$HOME/.local/share}/org.quanta.desktop/private/market"
+research/.venv/bin/python -I -B -m quanta_research.isolated_python "$market_root" approve strategy.py --sha256 "$reviewed_digest"
+research/.venv/bin/python -I -B -m quanta_research.isolated_python "$market_root" revoke "$reviewed_digest"
+```
+
+The backtest worker resolves approvals for custom structured and programmatic definitions. Both paths use the existing simulated settlement engine. [Isolation and dependency profile](SECURITY.md#p4-15-approved-python-on-arch-linux)
+
 ## Strategy revisions and trust
 
 Drafts are editable. Publishing creates an immutable version and captures exact component versions, code hashes and dependency metadata. Cloning and branching retain lineage. Experiment inputs link to the revision and resolved parameters. A required component that is missing or revoked causes a clear reproducibility error. Migrations preserve existing revisions and publish a new representation when semantics change.

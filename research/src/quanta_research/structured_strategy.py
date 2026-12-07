@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 from decimal import Decimal
+from quanta_research.isolated_python import ApprovedPython, ApprovedSource
 from quanta_research.python_components import PythonComponent, is_identifier, resolve_components
 from quanta_research.strategy_runtime import MarketIntent
 
@@ -373,11 +374,46 @@ def instantiate_composite(spec, *, instance, nodes, bindings, output):
     compile_strategy(result)
     return result, names[output]
 
+def _python_operation(node: Node, worker: ApprovedPython, source: ApprovedSource) -> Callable[..., Scalar]:
+    component = node.component
+    window = deque(maxlen=component.warmup_bars)
+    ports = tuple(name for name, _ in component.inputs)
+
+    def update(*values: Scalar) -> Scalar:
+        if any(value is None for value in values):
+            window.clear()
+            return None
+        window.append(values)
+        if len(window) < component.warmup_bars:
+            return None
+        inputs = dict(zip(ports, zip(*window), strict=True))
+        result = worker.invoke(source, "evaluate", {"inputs": inputs, "parameters": dict(node.arguments)})
+        if result is None:
+            return None
+        if component.output == "boolean" and type(result) is bool:
+            return result
+        if component.output == "number" and type(result) is int and -(2**63) <= result < 2**63:
+            return result
+        raise ValueError(f"{node.name}: Python output does not match the declared type.")
+
+    return update
+
+
 class StructuredEvaluator:
     """Evaluate one chronological stream. Reset state across missing market intervals."""
-    def __init__(self, plan):
-        if any(node.component for node in plan.nodes):
-            raise ValueError("Python components require approved code and an isolated worker.")
+    def __init__(self, plan, python_worker: ApprovedPython | None = None):
+        sources = {}
+        for node in plan.nodes:
+            component = node.component
+            if component is None or component.id in sources:
+                continue
+            if python_worker is None:
+                raise ValueError("Python components require approved code and an isolated worker.")
+            sources[component.id] = python_worker.bind(component.source_sha256, component.dependencies_sha256)
+        if sources:
+            python_worker.probe()
+        self.sources = sources
+        self.python_worker = python_worker
         self.plan = plan
         self.operations = {}
         self.previous = None
@@ -388,7 +424,11 @@ class StructuredEvaluator:
         if self.previous is not None and opened <= self.previous:
             return "late_observation", None
         if self.previous is None or opened != self.previous + 60000:
-            self.operations = {n.name:_operation(n) for n in self.plan.nodes if n.op not in ("close","constant")}
+            self.operations = {
+                node.name: _python_operation(node, self.python_worker, self.sources[node.op])
+                if node.component else _operation(node)
+                for node in self.plan.nodes if node.op not in ("close", "constant")
+            }
         self.previous = opened
         close = Fraction(bar["close"])
         atoms = close * ATOMS
