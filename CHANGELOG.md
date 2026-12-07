@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-05 Parallel research workers — 7 December 2026
+
+- Enabled two independent experiment workers with FIFO dispatch, individual cancellation and isolated outcomes.
+
 ## P6-04 Experiment queue — 7 December 2026
 
 - Added persistent FIFO backtest requests, individual cancellation and saved Results links.

@@ -44,7 +44,7 @@ echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 }
 
 #[test]
-fn queues_fifo_and_keeps_independent_terminal_records() {
+fn starts_two_fifo_workers_and_keeps_independent_terminal_records() {
     let profile = tempfile::tempdir().unwrap();
     let catalog = Arc::new(Catalog::open(&profile.path().join("private")).unwrap());
     let python = interpreter(profile.path());
@@ -53,37 +53,44 @@ fn queues_fifo_and_keeps_independent_terminal_records() {
     assert!(ExperimentQueue::start(Arc::clone(&catalog), python, profile.path().into()).is_err());
     let config = json!({"engine":"reference","strategy":"buy-hold"}).to_string();
     let first = queue.enqueue(config.clone()).unwrap();
-    let cancelled = queue.enqueue(config.clone()).unwrap();
     let failed = queue
         .enqueue(json!({"strategy":"fail-fixture"}).to_string())
         .unwrap();
+    let cancelled = queue.enqueue(config.clone()).unwrap();
     let complete = queue.enqueue(config).unwrap();
     eventually(|| {
         let rows = queue.recent().unwrap();
-        rows.iter()
-            .any(|row| row.id == first && row.state == ExperimentState::Running)
+        let active: Vec<_> = rows
+            .iter()
+            .filter(|row| row.state == ExperimentState::Running)
+            .map(|row| row.id)
+            .collect();
+        active == [failed, first]
             && rows
                 .iter()
-                .filter(|row| row.state == ExperimentState::Running)
-                .count()
-                == 1
+                .any(|row| row.id == cancelled && row.state == ExperimentState::Queued)
     });
     queue.cancel(cancelled).unwrap();
     queue.cancel(first).unwrap();
     eventually(|| {
-        queue
-            .recent()
-            .unwrap()
-            .iter()
-            .any(|row| row.id == failed && row.state == ExperimentState::Running)
+        let jobs = queue.recent().unwrap();
+        jobs.iter()
+            .any(|row| row.id == first && row.state == ExperimentState::Cancelled)
+            && jobs
+                .iter()
+                .any(|row| row.id == failed && row.state == ExperimentState::Running)
+            && jobs
+                .iter()
+                .any(|row| row.id == complete && row.state == ExperimentState::Running)
     });
     fs::write(profile.path().join("release"), []).unwrap();
     eventually(|| {
-        queue
-            .recent()
-            .unwrap()
-            .iter()
+        let jobs = queue.recent().unwrap();
+        jobs.iter()
             .any(|row| row.id == complete && row.state == ExperimentState::Complete)
+            && jobs
+                .iter()
+                .any(|row| row.id == failed && row.state == ExperimentState::Failed)
     });
     drop(queue);
 
@@ -104,8 +111,8 @@ fn queues_fifo_and_keeps_independent_terminal_records() {
         states,
         [
             (complete, ExperimentState::Complete),
-            (failed, ExperimentState::Failed),
             (cancelled, ExperimentState::Cancelled),
+            (failed, ExperimentState::Failed),
             (first, ExperimentState::Cancelled),
         ]
     );
@@ -133,7 +140,11 @@ fn keeps_waiting_jobs_on_shutdown_and_enforces_the_queue_bound() {
             .recent()
             .unwrap()
             .iter()
-            .any(|row| row.id == ids[0] && row.state == ExperimentState::Running)
+            .filter(|row| {
+                row.state == ExperimentState::Running && (row.id == ids[0] || row.id == ids[1])
+            })
+            .count()
+            == 2
     });
     drop(queue);
 
@@ -144,9 +155,9 @@ fn keeps_waiting_jobs_on_shutdown_and_enforces_the_queue_bound() {
             .any(|row| row.id == ids[0] && row.state == ExperimentState::Interrupted)
             && jobs
                 .iter()
-                .any(|row| row.id == ids[1] && row.state == ExperimentState::Running)
+                .any(|row| row.id == ids[2] && row.state == ExperimentState::Running)
             && jobs
                 .iter()
-                .any(|row| row.id == ids[2] && row.state == ExperimentState::Queued)
+                .any(|row| row.id == ids[4] && row.state == ExperimentState::Queued)
     });
 }

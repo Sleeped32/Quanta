@@ -25,3 +25,9 @@ The locked native Foundation gate with isolation tests enabled passed 273 automa
 Rust queue tests verified FIFO dispatch, the sixteen-request limit, exclusive profile ownership, per-job cancellation, failed-worker isolation and durable completed and pending rows. Reopening marked the previous running request interrupted and started the oldest waiting request. In native Results, two submissions on a pinned 18,000-candle fixture showed the first Running and the second Queued. The SQLite records showed the second started after the first completed. Both reopened the same byte-identical result artifact.
 
 The locked native Foundation gate with isolation tests enabled passed 275 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-05 — Parallel research workers
+
+Queue integration tests held two worker processes active, cancelled one without stopping its peer, refilled its slot and recorded independent failed and successful outcomes. Returning to the same profile preserved pending jobs and marked both previously active requests interrupted. In native Results, the 18,000-candle fixture showed two running jobs and a third waiting. SQLite timestamps confirmed overlap and FIFO refill. All three submitted configurations produced the same checksum-verified result.
+
+The locked native Foundation gate with isolation tests enabled passed 275 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

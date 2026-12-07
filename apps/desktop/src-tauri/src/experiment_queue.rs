@@ -21,6 +21,7 @@ use std::{
 
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 const MAX_PENDING: i64 = 16;
+const WORKER_SLOTS: usize = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -82,7 +83,7 @@ struct Queue {
     catalog: Arc<Catalog>,
     python: PathBuf,
     root: PathBuf,
-    active: Option<Active>,
+    active: Vec<Active>,
 }
 
 impl ExperimentQueue {
@@ -96,7 +97,7 @@ impl ExperimentQueue {
             catalog,
             python,
             root,
-            active: None,
+            active: Vec::new(),
         }));
         let stop = Arc::new(AtomicBool::new(false));
         let state = Arc::clone(&queue);
@@ -170,7 +171,7 @@ impl ExperimentQueue {
 
     pub fn cancel(&self, id: u32) -> Result<()> {
         let mut queue = self.lock()?;
-        if let Some(active) = queue.active.as_mut().filter(|worker| worker.id == id) {
+        if let Some(active) = queue.active.iter_mut().find(|worker| worker.id == id) {
             active.worker.cancel().map_err(io::Error::other)?;
             queue.catalog.connection()?.execute(
                 "UPDATE experiment_jobs SET state = 'cancelling' WHERE id = ?1 AND state = 'running'", [id],
@@ -207,7 +208,7 @@ impl Drop for ExperimentQueue {
             let _ = thread.join();
         }
         if let Ok(mut queue) = self.queue.lock() {
-            let _ = queue.active.take();
+            queue.active.clear();
             let _ = interrupt_active(&queue.catalog);
         }
     }
@@ -215,7 +216,8 @@ impl Drop for ExperimentQueue {
 
 impl Queue {
     fn tick(&mut self) -> Result<()> {
-        if let Some(active) = &mut self.active {
+        let mut index = 0;
+        while let Some(active) = self.active.get_mut(index) {
             let state = if active.launch_failed {
                 Status::Failed
             } else {
@@ -225,37 +227,44 @@ impl Queue {
                 Status::Complete { id } => ("complete", Some(id)),
                 Status::Cancelled => ("cancelled", None),
                 Status::Failed | Status::Idle => ("failed", None),
-                Status::Running | Status::Cancelling => return Ok(()),
+                Status::Running | Status::Cancelling => {
+                    index += 1;
+                    continue;
+                }
             };
             self.catalog.connection()?.execute(
                 "UPDATE experiment_jobs SET state = ?2, result_id = ?3, finished_at = unixepoch() WHERE id = ?1",
                 params![active.id, state, result],
             )?;
-            self.active = None;
+            self.active.remove(index);
         }
-        let pending = {
-            let mut connection = self.catalog.connection()?;
-            let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-            let pending: Option<(u32, String)> = db.query_row(
-                "SELECT id, config FROM experiment_jobs WHERE state = 'queued' ORDER BY id LIMIT 1",
-                [], |row| Ok((row.get(0)?, row.get(1)?)),
-            ).optional()?;
-            if let Some((id, _)) = &pending {
-                db.execute("UPDATE experiment_jobs SET state = 'running', started_at = unixepoch() WHERE id = ?1", [id])?;
-            }
-            db.commit()?;
-            pending
-        };
-        if let Some((id, config)) = pending {
+        while self.active.len() < WORKER_SLOTS {
+            let Some((id, config)) = self.claim_next()? else {
+                break;
+            };
             let mut worker = Manager::default();
             let launch_failed = worker.backtest(&self.python, &self.root, &config).is_err();
-            self.active = Some(Active {
+            self.active.push(Active {
                 id,
                 worker,
                 launch_failed,
             });
         }
         Ok(())
+    }
+
+    fn claim_next(&self) -> Result<Option<(u32, String)>> {
+        Ok(self
+            .catalog
+            .connection()?
+            .query_row(
+                "UPDATE experiment_jobs SET state = 'running', started_at = unixepoch()
+             WHERE id = (SELECT id FROM experiment_jobs WHERE state = 'queued' ORDER BY id LIMIT 1)
+             RETURNING id, config",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?)
     }
 }
 

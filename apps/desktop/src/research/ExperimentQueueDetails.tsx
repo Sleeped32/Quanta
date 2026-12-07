@@ -22,8 +22,9 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel }: {
   jobs: ExperimentJob[]; onOpen: (id: string) => void; onCancel: (id: number) => void;
 }) {
   const pending = jobs.filter(job => job.state === "queued").length;
+  const active = jobs.filter(job => job.state === "running" || job.state === "cancelling").length;
   return <details className="decision-inspector">
-    <summary>Experiment queue{pending ? ` · ${pending} queued` : ""}</summary>
+    <summary>Experiment queue{active ? ` · ${active} active` : ""}{pending ? ` · ${pending} queued` : ""}</summary>
     {jobs.length === 0 ? <p>No queued or recent experiments.</p> : <div className="decision-inspector__table">
       <table aria-label="Experiment jobs">
         <thead><tr><th scope="col">Job</th><th scope="col">Strategy</th><th scope="col">Engine</th>
