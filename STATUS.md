@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-10 added exact integer search domains and parameter constraints. [Evidence](docs/validation/PHASE-6.md#p6-10--parameter-constraints-and-search-spaces)
+**7 December 2026.** P6-11 added exhaustive grid submissions through the experiment queue. [Evidence](docs/validation/PHASE-6.md#p6-11--exhaustive-grid-search)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-11 exhaustive grid search. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked native Foundation gate passed 284 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and native search-space preview and exact constraint checks passed. [Evidence](docs/validation/PHASE-6.md#p6-10--parameter-constraints-and-search-spaces) |
+| Next task | P6-12 random search. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
+| Latest verification | The locked native Foundation gate passed 287 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and native six-trial grid submission and exact result checks passed. [Evidence](docs/validation/PHASE-6.md#p6-11--exhaustive-grid-search) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

@@ -13,7 +13,7 @@ type Validation = {
   first: Record<string, number> | null;
 } | { valid: false; error: string };
 
-export function SearchSpaceDetails() {
+export function SearchSpaceDetails({ disabled, onGrid }: { disabled: boolean; onGrid: (space: string) => void }) {
   const [input, setInput] = useState(initial);
   const [response, setResponse] = useState<{ input: string; validation: Validation }>();
   const [busy, setBusy] = useState(false);
@@ -40,6 +40,9 @@ export function SearchSpaceDetails() {
         <p>{validation.eligible.toLocaleString()} eligible of {validation.combinations.toLocaleString()} combinations.</p>
         <p>Space ID <code title={validation.spaceId}>{validation.spaceId.slice(0, 12)}</code></p>
         {validation.first && <p>First eligible candidate <code>{JSON.stringify(validation.first)}</code></p>}
+        {validation.eligible > 16 && <p>One grid submission can contain up to 16 eligible candidates.</p>}
+        {validation.eligible > 0 && validation.eligible <= 16 && <Button disabled={disabled}
+          onClick={() => onGrid(input)}>Queue exhaustive grid</Button>}
       </> : <p>{validation.error}</p>}
     </div>}
   </details>;

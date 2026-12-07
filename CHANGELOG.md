@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-11 Exhaustive grid search — 7 December 2026
+
+- Added atomic dispatch of every eligible grid candidate with its explicit parameters and shared search-space identity.
+
 ## P6-10 Parameter constraints and search spaces — 7 December 2026
 
 - Added finite integer parameter domains, exact relational constraints and a candidate count preview.

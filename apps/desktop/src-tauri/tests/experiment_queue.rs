@@ -325,3 +325,34 @@ fn batch_admission_is_atomic_and_keeps_dataset_order_and_results() {
             .all(|job| job.state == ExperimentState::Complete)
     });
 }
+
+#[test]
+fn grid_trials_keep_parameters_and_share_one_search_identity() {
+    use quanta_desktop_host::experiment_queue::SearchTrial;
+    let profile = tempfile::tempdir().unwrap();
+    let catalog = Arc::new(Catalog::open(&profile.path().join("private")).unwrap());
+    let queue = ExperimentQueue::start(catalog, interpreter(profile.path()), profile.path().into())
+        .unwrap();
+    let dataset = "d".repeat(64);
+    let grid = queue
+        .enqueue_grid(
+            "c".repeat(64),
+            [2, 5]
+                .into_iter()
+                .map(|period| SearchTrial {
+                    config: json!({"strategy":"close-mean","dataset_id":dataset,"period":period}),
+                    parameters: [("period".into(), period)].into(),
+                })
+                .collect(),
+            Default::default(),
+        )
+        .unwrap();
+    let jobs = queue.recent().unwrap();
+    assert_eq!(jobs.len(), 2);
+    assert!(
+        jobs.iter()
+            .all(|job| job.batch_kind.as_deref() == Some("grid") && job.batch_id == Some(grid.id))
+    );
+    assert_eq!(jobs[0].trial_parameters.as_ref().unwrap()["period"], 5);
+    assert_eq!(jobs[1].trial_parameters.as_ref().unwrap()["period"], 2);
+}

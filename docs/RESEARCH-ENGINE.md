@@ -185,6 +185,10 @@ The production regression gate compares full fast and event-driven results for e
 
 The version 1 search contract accepts period, fee basis points, slippage basis points, stop basis points and target basis points. Each parameter declares a set of integer values or an ascending inclusive range and step. Constraints apply exact comparisons between declared parameters or an integer constant. Results previews total and eligible combination counts up to 100,000 and shows a canonical search-space identity. Candidate enumeration uses sorted parameter names and values.
 
+### P6-11 Exhaustive grid search
+
+The grid planner enumerates every eligible candidate in the canonical search order and applies only the candidate’s declared overrides to the current backtest. Period sweeps apply to the built-in close-mean strategy. One grid can contain up to sixteen eligible candidates and must fit the available queue capacity. Admission is atomic. Each trial keeps its exact parameter values, verified result ID and common search-space identity.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

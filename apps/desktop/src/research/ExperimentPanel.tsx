@@ -140,7 +140,8 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const configurationRef = useRef(configuration);
   configurationRef.current = configuration;
   const currentCompatibility = compatibility?.signature === configuration ? compatibility.result : undefined;
-  async function prepareBacktest(run: boolean, batch?: string[]) {
+  async function prepareBacktest(run: boolean, options?: { kind: "batch"; datasets: string[] } | { kind: "grid"; space: string }) {
+    const batch = options?.kind === "batch" ? options.datasets : undefined;
     setMessage("");
     setCompatibility(undefined);
     setSubmitting(true);
@@ -178,6 +179,14 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         });
         setPendingJob(undefined);
         setMessage(`Batch ${response.id} queued · ${response.jobIds.length} backtests.`);
+        return;
+      }
+      if (options?.kind === "grid") {
+        const response = await invoke<{ id: number; jobIds: number[] }>("start_experiment_grid", {
+          config, input: options.space, budget,
+        });
+        setPendingJob(undefined);
+        setMessage(`Grid ${response.id} queued · ${response.jobIds.length} trials.`);
         return;
       }
       const jobId = await invoke<number>("start_experiment", { config, budget });
@@ -231,8 +240,8 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       && <p role="status">{checkingEngine ? "Checking fast replay compatibility…"
         : message || queueError || currentCompatibility?.message}</p>}
     <BatchBacktests datasets={datasets} disabled={submitting || (strategy === "published" && !version)}
-      onRun={batch => void prepareBacktest(true, batch)} />
-    <SearchSpaceDetails />
+      onRun={datasets => void prepareBacktest(true, { kind: "batch", datasets })} />
+    <SearchSpaceDetails disabled={cannotStart} onGrid={space => void prepareBacktest(true, { kind: "grid", space })} />
     <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult}
       onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))}
       onRetry={id => void invoke<number>("retry_experiment", { id }).then(newId => {

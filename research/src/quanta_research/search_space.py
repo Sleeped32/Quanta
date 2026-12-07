@@ -43,15 +43,19 @@ class SearchSpace:
             if all(constraint.matches(candidate) for constraint in self.constraints):
                 yield candidate
 
-    def preview(self) -> dict:
-        """Give exact counts and one candidate without submitting an experiment."""
+    def identifier(self) -> str:
+        """Fingerprint the canonical domains and constraints."""
         constraints = sorted((asdict(rule) for rule in self.constraints), key=lambda rule: json.dumps(rule, sort_keys=True))
         canonical = {"version": 1, "parameters": dict(self.parameters), "constraints": constraints}
         encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()
+        return sha256(encoded).hexdigest()
+
+    def preview(self) -> dict:
+        """Give exact counts and one candidate without submitting an experiment."""
         candidates = self.candidates()
         first = next(candidates, None)
         eligible = (1 + sum(1 for _ in candidates)) if first is not None else 0
-        return {"spaceId": sha256(encoded).hexdigest(), "version": 1,
+        return {"spaceId": self.identifier(), "version": 1,
                 "combinations": prod(len(domain) for _, domain in self.parameters), "eligible": eligible, "first": first}
 
 

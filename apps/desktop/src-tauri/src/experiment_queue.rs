@@ -5,9 +5,9 @@ use crate::{
     download::{ExperimentProgress, Manager, ResourceBudget, Status},
 };
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params, types::Type};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{
-    collections::HashSet,
+    collections::{BTreeMap, HashSet},
     error::Error,
     fs::File,
     io,
@@ -74,6 +74,8 @@ pub struct ExperimentJob {
     pub checkpoint_available: bool,
     pub dataset_id: Option<String>,
     pub batch_id: Option<u32>,
+    pub batch_kind: Option<String>,
+    pub trial_parameters: Option<BTreeMap<String, i64>>,
 }
 
 #[derive(Serialize)]
@@ -81,6 +83,17 @@ pub struct ExperimentJob {
 pub struct ExperimentBatch {
     pub id: u32,
     pub job_ids: Vec<u32>,
+}
+
+#[derive(Deserialize)]
+pub struct SearchTrial {
+    pub config: serde_json::Value,
+    pub parameters: BTreeMap<String, i64>,
+}
+
+struct GroupTrial {
+    config: String,
+    parameters: Option<String>,
 }
 
 pub struct ExperimentQueue {
@@ -182,7 +195,6 @@ impl ExperimentQueue {
         datasets: Vec<String>,
         budget: ResourceBudget,
     ) -> Result<ExperimentBatch> {
-        let budget = budget.validate().map_err(io::Error::other)?;
         let count = i64::try_from(datasets.len())?;
         if !(2..=MAX_PENDING).contains(&count) {
             return Err(
@@ -206,23 +218,72 @@ impl ExperimentQueue {
             .as_object()
             .cloned()
             .ok_or_else(|| io::Error::other("Invalid batch configuration."))?;
+        let trials = datasets
+            .into_iter()
+            .map(|dataset| {
+                config.insert("dataset_id".into(), dataset.into());
+                Ok(GroupTrial {
+                    config: serde_json::to_string(&config)?,
+                    parameters: None,
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        self.enqueue_group(trials, budget, "dataset", None)
+    }
+
+    pub fn enqueue_grid(
+        &self,
+        space_id: String,
+        trials: Vec<SearchTrial>,
+        budget: ResourceBudget,
+    ) -> Result<ExperimentBatch> {
+        if !valid_id(&space_id) {
+            return Err(io::Error::other("Invalid grid search space identity.").into());
+        }
+        let trials = trials
+            .into_iter()
+            .map(|trial| {
+                Ok(GroupTrial {
+                    config: serde_json::to_string(&trial.config)?,
+                    parameters: Some(serde_json::to_string(&trial.parameters)?),
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        self.enqueue_group(trials, budget, "grid", Some(space_id))
+    }
+
+    fn enqueue_group(
+        &self,
+        trials: Vec<GroupTrial>,
+        budget: ResourceBudget,
+        kind: &str,
+        space_id: Option<String>,
+    ) -> Result<ExperimentBatch> {
+        let budget = budget.validate().map_err(io::Error::other)?;
+        let count = i64::try_from(trials.len())?;
+        if !(1..=MAX_PENDING).contains(&count)
+            || trials.iter().any(|trial| trial.config.len() > 65536)
+        {
+            return Err(io::Error::other(
+                "Invalid grouped experiment configuration or trial count.",
+            )
+            .into());
+        }
         let queue = self.lock()?;
         let mut connection = queue.catalog.connection()?;
         let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         ensure_capacity(&db, count)?;
-        db.execute("INSERT INTO experiment_batches DEFAULT VALUES", [])?;
+        db.execute(
+            "INSERT INTO experiment_batches (kind, space_id) VALUES (?1, ?2)",
+            params![kind, space_id],
+        )?;
         let id = u32::try_from(db.last_insert_rowid())?;
         let mut job_ids = Vec::new();
-        for dataset in datasets {
-            config.insert("dataset_id".into(), dataset.into());
-            let serialized = serde_json::to_string(&config)?;
-            if serialized.len() > 65536 {
-                return Err(io::Error::other("Invalid batch experiment configuration.").into());
-            }
+        for trial in trials {
             db.execute(
-                "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, batch_id)
-                 VALUES (?1, 'queued', ?2, ?3, ?4)",
-                params![serialized, budget.wall_seconds, budget.address_space_mib, id],
+                "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, batch_id, trial_parameters)
+                 VALUES (?1, 'queued', ?2, ?3, ?4, ?5)",
+                params![trial.config, budget.wall_seconds, budget.address_space_mib, id, trial.parameters],
             )?;
             job_ids.push(u32::try_from(db.last_insert_rowid())?);
         }
@@ -237,8 +298,8 @@ impl ExperimentQueue {
         let db = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         ensure_capacity(&db, 1)?;
         let copied = db.execute(
-            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, retry_of, batch_id)
-             SELECT config, 'queued', wall_seconds, address_space_mib, id, batch_id FROM experiment_jobs
+            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, retry_of, batch_id, trial_parameters)
+             SELECT config, 'queued', wall_seconds, address_space_mib, id, batch_id, trial_parameters FROM experiment_jobs
              WHERE id = ?1 AND state IN ('cancelled','interrupted','failed')",
             [id],
         )?;
@@ -279,7 +340,8 @@ impl ExperimentQueue {
                     THEN json_extract(config, '$.engine') END,
                 CASE WHEN json_extract(config, '$.strategy') IN ('close-mean','buy-hold','structured','programmatic')
                     THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib,
-                retry_of, batch_id, CAST(json_extract(config, '$.dataset_id') AS TEXT)
+                retry_of, batch_id, CAST(json_extract(config, '$.dataset_id') AS TEXT),
+                (SELECT kind FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id), trial_parameters
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
@@ -295,6 +357,10 @@ impl ExperimentQueue {
                 address_space_mib: row.get(7)?,
                 retry_of: row.get(8)?,
                 batch_id: row.get(9)?,
+                batch_kind: row.get(11)?,
+                trial_parameters: row
+                    .get::<_, Option<String>>(12)?
+                    .and_then(|value| serde_json::from_str(&value).ok()),
                 dataset_id: row.get::<_, Option<String>>(10)?.filter(|id| valid_id(id)),
                 checkpoint_available: queue
                     .root

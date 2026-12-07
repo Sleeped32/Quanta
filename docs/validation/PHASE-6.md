@@ -61,3 +61,9 @@ The locked native Foundation gate with isolation tests enabled passed 281 automa
 Python tests verified integer range endpoints, explicit choices, canonical identity across equivalent declarations, relational comparisons and a zero-candidate region. Invalid domains, parameter names, constraint references and overlarge spaces were rejected. The native search-space editor validated the default six combinations and displayed all six as eligible, with a stable space ID and the first candidate.
 
 The locked native Foundation gate with isolation tests enabled passed 284 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-11 — Exhaustive grid search
+
+Planner tests enumerated each eligible combination once, preserved the base configuration, and rejected empty, over-capacity and inapplicable-period grids. The queue test verified shared grid identity and distinct stored parameters. Native Results submitted all six combinations of three periods and two fee settings. Every completed result matched its stored candidate and its checksum, and dispatch preserved the canonical candidate order.
+
+The locked native Foundation gate with isolation tests enabled passed 287 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

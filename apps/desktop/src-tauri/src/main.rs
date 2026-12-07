@@ -1,7 +1,9 @@
 use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
 use quanta_desktop_host::download::ResourceBudget;
-use quanta_desktop_host::experiment_queue::{ExperimentBatch, ExperimentJob, ExperimentQueue};
+use quanta_desktop_host::experiment_queue::{
+    ExperimentBatch, ExperimentJob, ExperimentQueue, SearchTrial,
+};
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
 use quanta_desktop_host::ipc::JobState;
@@ -317,6 +319,62 @@ async fn validate_experiment_search_space(input: String) -> Result<serde_json::V
     })
     .await
     .map_err(|error| error.to_string())?
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct GridPlan {
+    space_id: String,
+    trials: Vec<SearchTrial>,
+}
+
+#[tauri::command]
+async fn start_experiment_grid(
+    state: State<'_, ExperimentQueueState>,
+    config: serde_json::Value,
+    input: String,
+    budget: ResourceBudget,
+) -> Result<ExperimentBatch, String> {
+    let config = config.to_string();
+    if config.len() > 65536 || input.len() > 16384 {
+        return Err("Grid configuration exceeds the input size limit.".into());
+    }
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    let planned = tauri::async_runtime::spawn_blocking(move || -> Result<GridPlan, String> {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.grid_search"])
+            .arg(config)
+            .arg(input)
+            .output()
+            .map_err(|_| "Could not start the grid planner.")?;
+        if !output.status.success() || output.stdout.len() > 2 * 1024 * 1024 {
+            return Err("Could not verify the grid plan.".into());
+        }
+        let report: serde_json::Value =
+            serde_json::from_slice(&output.stdout).map_err(|_| "Invalid grid plan.")?;
+        if report.get("valid").and_then(serde_json::Value::as_bool) != Some(true) {
+            return Err(report
+                .get("error")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("Could not validate the grid plan.")
+                .to_owned());
+        }
+        serde_json::from_value(report).map_err(|_| "Invalid grid plan.".into())
+    })
+    .await
+    .map_err(|error| error.to_string())??;
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .enqueue_grid(planned.space_id, planned.trials, budget)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -753,6 +811,7 @@ fn main() {
             start_experiment,
             start_experiment_batch,
             validate_experiment_search_space,
+            start_experiment_grid,
             experiment_compatibility,
             experiment_status,
             experiment_worker_limit,
