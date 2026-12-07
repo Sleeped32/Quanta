@@ -18,3 +18,18 @@ For each benchmark record task, revision/environment, cold or warm state, fixtur
 Generate time includes cooperative yields while filling seven Float64 values per observation from seed `0xc0ffee`. The raw fixture marker is the generator's final state. Engine update times measure the synchronous data and series updates. The ready proxy measures through two animation frames after both updates. Each frame distribution contains 30 intervals during scripted linked cursor updates. Those intervals measure the browser's frame cadence and include compositor scheduling. [Raw trial measurements](evidence/p0-04-sway.json)
 
 Sampling at approximately 150 ms covered the app and its two WebKit descendants. Proportional set size started at roughly 342, 481 and 513 MiB across the trials and peaked at 487, 527 and 616 MiB. The process tree averaged about 115%, 108% and 99% of one CPU during the runs. These runs do not establish a steady-state memory ceiling or attribute growth to individual engines. The observed median frame intervals were near 60 FPS with occasional slower frames. Large-source generation took about 300 ms at one million observations. Keep the plotted window bounded and measure storage-backed access before widening it.
+
+## P0-05 — Strategy graph scale on Sway
+
+7 December 2026. Arch Linux, Intel Core i3-1125G4, WebKitGTK 2.54.4 and Sway 1.12. The nested Wayland output used Pixman at 1252×872 logical pixels and scale 1. React Flow 13.0.3 ran in the production-built frontend of the debug Tauri host. Three warm trials per fixture ran in one process after opening the Editors view. Each trial mounted a fresh fixture, fitted all nodes, and moved the viewport every animation frame for 120 intervals. The measurements describe the webview and compositor’s frame cadence.
+
+| Nodes | Edges | Layout ready median (range), ms | Pan median frame interval, ms | Frame p95 across trials, ms | Largest frame interval, ms | Highest process-tree PSS, MiB |
+|---:|---:|---:|---:|---:|---:|---:|
+| 3 | 1 | 26 (26–27) | 16 | 18 | 24 | 390 |
+| 400 | 399 | 160 (158–202) | 29–30 | 34 | 40 | 554 |
+
+The layout proxy starts when the generated nodes are submitted and ends at the first animation-frame callback after React Flow measures them. Timings exclude the initial lazy import. PSS was sampled roughly every 150 ms across the Tauri and WebKit process tree. CPU use, as a percentage of one logical CPU over each roughly 7.4-second sample window, averaged 17.8–18.5% for the three-node graph and 74.5–82.9% for the 400-node graph. Those windows include layout, the camera fit, panning and wait time. PSS also includes the loaded workspace and chart code. [Raw trial records and fixture fingerprints](evidence/p0-05-sway.json)
+
+The fitted 400-node graph stayed usable and its pan cadence fell to about 33–34 frames per second. Its fresh layout took 158–202 ms, above the general 100 ms interaction target. Opening and manipulating that fixture confirms basic feasibility. The measured cost warrants profiling before setting production limits, particularly for dense graphs and canvases with many interactive cards. Cold start, graphs above 400 nodes and canvases beyond the four fixture cards remain unmeasured.
+
+Vite’s lazy editor chunks were 258.37 kB for React Flow and the Editors view and 3,136.19 kB for the Monaco view with its bundled worker, minified before gzip. The kB figures describe bundled JavaScript, with CSS and the icon font measured separately by Vite.

@@ -77,6 +77,35 @@ Both the delegated implementation and read-only review used `opencode run --agen
 - WebKitGTK reported the locale as `C`. Lightweight Charts raised `RangeError: invalid language tag: C` and drew a blank pane. An explicit chart locale restored axes and candles. Resetting autoscale when loading a window kept the full candle range visible after a scale change and paging.
 - Verified OHLC ordering, chronological windows, and the complete source and plotted counts for 10k, 100k, 500k and 1M. Recorded all three scale runs. Cold startup, sustained memory stability, full-history canvas rendering and storage-backed reads remain separate investigations.
 
+## P0-05 — Visual editors and canvas
+
+**Passed for the prototype, 7 December 2026.** Quanta Lab’s **Editors** view runs React Flow `13.0.3` and Monaco `0.58.0` in the bundled Tauri webview. The interaction trials used nested Sway `1.12` on the Arch/Wayland target with WebKitGTK `2.54.4`. The nested output was 1252×872 at scale 1. The tester used the Wayland virtual pointer for drags, `wtype` for key input, `grim` for observation and a disposable WebKit profile for the saved graph. [Environment](ENVIRONMENT.md) · [Warm graph timings](BENCHMARKS.md#p0-05--strategy-graph-scale-on-sway)
+
+| Check | Observed result |
+|---|---|
+| React Flow wiring and layout | Dragging from step 2’s output to step 3’s input added an edge. Moving step 3 kept the wire attached. Loading and fitting the 400-node fixture displayed its 399 generated edges. At editing zoom, adding step 2 to step 4 raised the count to 400 and moving step 4 kept its wires attached. |
+| Graph snapshots | Graph JSON applied to the working view. Malformed JSON showed an error and preserved the two edges and moved node. Saving and restoring after a native process restart reproduced both edges and step 3 at `(560, 161)`. An independent read of the disposable WebKit store confirmed the persisted fixture IDs, edges, position and viewport. |
+| Linked selection and research canvas | Selecting the ETH strategy node updated the workspace status and highlighted the ETH canvas cards. Moved the hypothesis card by its heading and its edge followed. Edited the note, toggled the BTC preview from 14 to 7 samples and expanded the ETH table. The experiment’s link selected ETH in Explorer and Inspector. The BTC chart card opened Preview and selected BTC in the same workspace. |
+| Monaco Python editing | The bundled editor worker sent a message and the diff reported a change block. Native keyboard input inserted a separate Python comment, and syntax colours, line numbers and the diff updated in WebKitGTK. |
+| External editor and file changes | Foot `1.28.0` opened Neovim `0.12.6` on a single disposable UTF-8 scratch file. A Neovim save and exit produced one change event and added the saved line to Monaco. Concurrent edits left the Monaco draft in place until the external version was chosen. Closing Quanta with the terminal open ended both Foot and Neovim and removed the scratch directory. |
+| Native launch | The final embedded binary opened a PID-matched `xdg_shell` window on the primary Sway session, displayed the graph and canvas, received Monaco’s worker reply and exited 0 after a targeted close. |
+
+React Flow 13 removed the `colorMode` prop. The initial TypeScript build failed on that prop, and the installed component’s CSS variables and `color-scheme` now supply the theme. Monaco’s worker replied with the original policy, but its generated stylesheet and positioned inline markup were blocked. That first native run lacked syntax colour and showed overlapping text after an external save. The retest passed with inline style elements and attributes allowed and a bundled blob worker. Script execution remains restricted to the app’s own scripts. The Neovim bridge polls the private file every 150 ms and emits changed contents to the main window. Rapid writes between observations can coalesce. The host bounds reads to 64 KiB and rejects links, non-regular files and invalid UTF-8. [Monaco ESM worker integration](https://github.com/microsoft/monaco-editor/blob/main/docs/integrate-esm.md)
+
+The prototype uses synthetic fixtures. Canvas arrangement and Python edits last for the session. Graph snapshots cover view state and fixture IDs. Production graph semantics, canvas persistence, a Python language server and code execution require separate checks.
+
+```sh
+pnpm --dir prototypes/quanta-lab install --frozen-lockfile --offline
+pnpm --dir prototypes/quanta-lab build
+node --test prototypes/quanta-lab/tests/strategyGraph.test.mjs
+cargo +stable fmt --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --check
+cargo +stable test --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --locked --offline
+cargo +stable clippy --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --locked --offline --all-targets -- -D warnings
+cargo +stable build --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml --locked --offline
+```
+
+The final commands exited 0 with four graph tests and eight Rust tests. Vite warned about chunks above 500 kB and the libraries’ module directives in the bundled client application.
+
 ## P0-14 — Development delegation
 
 **Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.

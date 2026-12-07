@@ -1,0 +1,158 @@
+.editor-stack {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.45rem;
+  height: 100%;
+  min-height: 0;
+  padding: 0.35rem;
+}
+
+.editor-view {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.editor-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.editor-status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-surface,
+.python-surface {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-inset);
+}
+
+.editor-json {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.editor-json textarea,
+.research-card textarea {
+  width: 100%;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-inset);
+  color: var(--text);
+  font: inherit;
+}
+
+.editor-json textarea {
+  min-height: 4.5rem;
+  font-family: monospace;
+}
+
+.strategy-step,
+.research-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.strategy-step {
+  width: 168px;
+  min-height: 60px;
+  padding: 0.55rem 0.7rem;
+}
+
+.strategy-step strong,
+.strategy-step small,
+.card-heading small {
+  display: block;
+}
+
+.strategy-step small,
+.card-heading small {
+  color: var(--text-muted);
+}
+
+.strategy-step[data-linked="true"],
+.research-card[data-linked="true"] {
+  border-color: var(--accent);
+}
+
+.react-flow__node.selected .strategy-step,
+.research-card[data-selected="true"] {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.flow-surface .react-flow__handle {
+  width: 11px;
+  height: 11px;
+  background: var(--frost-2);
+}
+
+.research-card {
+  width: 240px;
+  min-height: 174px;
+}
+
+.research-card .react-flow__handle {
+  opacity: 0;
+}
+
+.card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+}
+
+.card-content {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.card-content p,
+.card-content table {
+  margin: 0;
+}
+
+.card-content th,
+.card-content td {
+  padding-right: 0.65rem;
+  text-align: left;
+}
+
+.card-bars {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  width: 100%;
+  height: 36px;
+}
+
+.card-bars i {
+  flex: 1 1 0;
+  background: var(--accent);
+}
+
+.flow-surface .react-flow {
+  color-scheme: dark;
+  --xy-background-color: var(--surface-inset);
+  --xy-edge-stroke: var(--accent);
+  --xy-edge-stroke-width: 1.5;
+}

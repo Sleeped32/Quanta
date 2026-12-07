@@ -170,7 +170,7 @@ pub fn handle_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
             window.app_handle().exit(0);
         }
         (INSPECTOR_LABEL, tauri::WindowEvent::Destroyed) => {
-            if let Err(error) = set_detached(&window.app_handle(), false) {
+            if let Err(error) = set_detached(window.app_handle(), false) {
                 eprintln!("quanta-lab: failed to publish Inspector close: {error}");
             }
         }

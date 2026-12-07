@@ -5,6 +5,7 @@ fn main() {
             "update_selection",
             "detach_inspector",
             "return_inspector",
+            "start_external_editor",
         ]));
     tauri_build::try_build(attributes).expect("failed to run tauri-build");
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 0 editor and research canvas validation — 7 December 2026
+
+- Added a React Flow strategy editor with versioned graph JSON, local restore, shared fixture selection and 3- and 400-node layouts.
+- Added linked chart, note, table and experiment cards to the research canvas prototype.
+- Bundled Monaco’s worker for the Tauri webview and connected a disposable Python scratchpad to Neovim through a main-window-only host command.
+- Recorded the native Sway editor checks, CSP findings and graph timings.
+
 ## Development handoff — 7 December 2026
 
 - Recorded the verified P0-01 through P0-04 checkpoint, known limits, build and test evidence, and P0-05 as the next task.

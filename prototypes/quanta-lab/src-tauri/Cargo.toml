@@ -8,5 +8,7 @@ edition = "2021"
 tauri-build = "2"
 
 [dependencies]
+libc = "0.2"
+tempfile = "3.27"
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = ["custom-protocol"] }

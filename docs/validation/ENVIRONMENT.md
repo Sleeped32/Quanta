@@ -17,3 +17,5 @@
 Inspection used `rustup toolchain list`, explicit `+stable` version checks, `pkg-config --modversion`, `pacman -Q`, `swaymsg -t get_version`, `swaymsg -t get_outputs`, `lscpu`, `free -h`, `findmnt` and `lsblk`. See [results](RESULTS.md) for the exact build and launch commands.
 
 P0-02 also used a nested Sway `1.12` running as a native Wayland client of the target session with the Wayland backend, Pixman renderer and XWayland disabled. `swaymsg`, `wtype`, `ydotool` and `grim` were used for interaction and observation. Output scale changes were confined to the nested output.
+
+P0-05 reused Arch, Sway, WebKitGTK, Tauri, Rust and pnpm at the versions above. The nested interaction session used a 1252×872 logical output at scale 1 with the Wayland backend, Pixman and XWayland disabled. Foot `1.28.0` hosted Neovim `0.12.6` for the external-editor check. See the [P0-05 benchmark](BENCHMARKS.md#p0-05--strategy-graph-scale-on-sway) for the graph workload.

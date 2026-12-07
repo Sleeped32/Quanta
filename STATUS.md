@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P0-01 through P0-04 are verified. The latest implementation checkpoint is `4f42592287d4db3ba357ed3cddc41a13f8b3706b`, published to `origin/main` before this documentation handoff. P0-04 linked both charts on Arch/Sway 1.12 while paging through four synthetic fixtures up to one million observations, with 2,000 observations per series. The handoff recheck passed the offline frontend build, Rust formatting, all six Rust tests and the offline Tauri build. [Handoff](HANDOFF.md) · [Validation results](docs/validation/RESULTS.md) · [Chart measurements](docs/validation/BENCHMARKS.md#p0-04--chart-scale-on-sway)
+**7 December 2026.** P0-01 through P0-05 are verified. The P0-05 checkpoint adds the strategy graph, research canvas and Python scratchpad to Quanta Lab. On Sway 1.12, it exercised 3- and 400-node graphs, linked source selection, interactive research cards, Monaco’s bundled worker and Neovim save events. [Editor evidence](docs/validation/RESULTS.md#p0-05--visual-editors-and-canvas) · [Graph measurements](docs/validation/BENCHMARKS.md#p0-05--strategy-graph-scale-on-sway)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 0 — Architecture validation |
-| Next task | P0-05 is ready and has yet to start. P0-06 is also ready. |
-| Architecture | Validated Dockview layout restoration and one native Inspector. Lightweight Charts and ECharts share a bounded window and linked cursor. Editors, research runtime and storage-backed chart reads remain investigations. |
+| Next task | P0-06 is ready. Verify the Python runtime lifecycle and document the delivery path. |
+| Architecture | Validated Dockview layout restoration and one native Inspector. Lightweight Charts and ECharts share a bounded window and linked cursor. React Flow, Monaco and the reference-based research canvas passed the prototype checks. Research runtime and storage-backed chart reads remain investigations. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Optional OpenCode Go API integration is pending under P0-13. Live checks require user-configured access. |
 | Development workflow | Codex executes directly. No OpenCode agent delegation. P0-14 is blocked under the current workflow, with existing smoke evidence preserved. |

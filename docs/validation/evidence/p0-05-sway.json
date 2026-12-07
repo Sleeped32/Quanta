@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-07",
+  "baseline": "bd9758f7c9353b02af675b8b855104745c9e77eb",
+  "environment": {
+    "platform": "Arch Linux",
+    "cpu": "Intel Core i3-1125G4",
+    "sway": "1.12 nested Wayland, Pixman",
+    "webkitgtk": "2.54.4",
+    "tauri": "2.13.0 debug host, production frontend",
+    "reactFlow": "13.0.3",
+    "monaco": "0.58.0",
+    "output": {
+      "width": 1252,
+      "height": 872,
+      "scale": 1
+    }
+  },
+  "fixtures": [
+    {
+      "nodes": 3,
+      "edges": 1,
+      "initialSnapshotSha256": "725bd580f46fe60e8de87a39578e72ca7aa0cb72ae94bd6828d1e6bf1efc85c7"
+    },
+    {
+      "nodes": 400,
+      "edges": 399,
+      "initialSnapshotSha256": "8999207b9aeaa489faff77b6274ca67557e3bc465bf581de661145ed4c0eced1"
+    }
+  ],
+  "method": {
+    "warm": true,
+    "fittedBeforePan": true,
+    "frameIntervalsPerTrial": 120,
+    "resourceSampleIntervalMs": 150,
+    "resourceScope": "App process tree, including WebKit. Samples include fit, pan and intentional wait time."
+  },
+  "trials": [
+    {
+      "nodes": 3,
+      "trial": 1,
+      "layoutReadyMs": 26,
+      "panMedianMs": 16,
+      "panP95Ms": 18,
+      "panMaxMs": 24,
+      "resourceSamples": 48,
+      "resourceWindowSeconds": 7.464,
+      "startPssKiB": 376795,
+      "peakPssKiB": 384395,
+      "meanOneCpuPercent": 18.5
+    },
+    {
+      "nodes": 3,
+      "trial": 2,
+      "layoutReadyMs": 27,
+      "panMedianMs": 16,
+      "panP95Ms": 18,
+      "panMaxMs": 19,
+      "resourceSamples": 47,
+      "resourceWindowSeconds": 7.34,
+      "startPssKiB": 375511,
+      "peakPssKiB": 387195,
+      "meanOneCpuPercent": 18.1
+    },
+    {
+      "nodes": 3,
+      "trial": 3,
+      "layoutReadyMs": 26,
+      "panMedianMs": 16,
+      "panP95Ms": 18,
+      "panMaxMs": 23,
+      "resourceSamples": 48,
+      "resourceWindowSeconds": 7.469,
+      "startPssKiB": 380853,
+      "peakPssKiB": 399065,
+      "meanOneCpuPercent": 17.8
+    },
+    {
+      "nodes": 400,
+      "trial": 1,
+      "layoutReadyMs": 202,
+      "panMedianMs": 29,
+      "panP95Ms": 34,
+      "panMaxMs": 38,
+      "resourceSamples": 47,
+      "resourceWindowSeconds": 7.438,
+      "startPssKiB": 381825,
+      "peakPssKiB": 483989,
+      "meanOneCpuPercent": 78.5
+    },
+    {
+      "nodes": 400,
+      "trial": 2,
+      "layoutReadyMs": 160,
+      "panMedianMs": 29,
+      "panP95Ms": 34,
+      "panMaxMs": 40,
+      "resourceSamples": 47,
+      "resourceWindowSeconds": 7.371,
+      "startPssKiB": 452424,
+      "peakPssKiB": 567011,
+      "meanOneCpuPercent": 82.9
+    },
+    {
+      "nodes": 400,
+      "trial": 3,
+      "layoutReadyMs": 158,
+      "panMedianMs": 30,
+      "panP95Ms": 34,
+      "panMaxMs": 37,
+      "resourceSamples": 48,
+      "resourceWindowSeconds": 7.58,
+      "startPssKiB": 490343,
+      "peakPssKiB": 535501,
+      "meanOneCpuPercent": 74.5
+    }
+  ]
+}

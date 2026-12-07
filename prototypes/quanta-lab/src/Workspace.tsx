@@ -109,6 +109,7 @@ function ExplorerPanel() {
   );
 }
 
+const EditorLab = lazy(() => import("./EditorLab"));
 const ChartLab = lazy(() => import("./ChartLab"));
 
 function PreviewPanel() {
@@ -372,6 +373,8 @@ export default function Workspace() {
   const controller = useSelectionController();
   const apiRef = useRef<DockviewApi | null>(null);
   const disposables = useRef<DockviewIDisposable[]>([]);
+  const [showEditors, setShowEditors] = useState(false);
+  const [visitedEditors, setVisitedEditors] = useState(false);
   const [feedback, setFeedback] = useState("Preparing workspace layout…");
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [maximizedGroupId, setMaximizedGroupId] = useState<string | null>(null);
@@ -483,43 +486,61 @@ export default function Workspace() {
     void controller.detach();
   }, [controller.detach]);
 
+  function toggleEditors() {
+    setVisitedEditors(true);
+    setShowEditors(!showEditors);
+  }
+
+  async function openSource(objectId: ResearchObjectId, chart: boolean) {
+    await controller.selectObject(objectId);
+    setShowEditors(false);
+    if (chart) apiRef.current?.getPanel("preview")?.api.setActive();
+  }
+
   return (
     <SelectionContext.Provider value={controller}>
       <main className="workspace-screen">
         <header className="workspace-header">
           <div className="brand-block">
-            <p className="eyebrow">P0-03 · DOCKABLE WORKSPACE</p>
+            <p className="eyebrow">{showEditors ? "EDITOR VALIDATION" : "DOCKABLE WORKSPACE"}</p>
             <h1>Quanta Lab</h1>
             <span className="theme-label">Nord Research</span>
           </div>
           <div className="workspace-actions" aria-label="Workspace controls">
-            <button
-              type="button"
-              className="control secondary"
-              disabled={!activeGroupId || maximizedGroupId !== null}
-              onClick={maximizeGroup}
-            >
-              Maximize group
+            <button type="button" className="control" onClick={toggleEditors}>
+              {showEditors ? "Workspace" : "Editors"}
             </button>
-            <button
-              type="button"
-              className="control secondary"
-              disabled={maximizedGroupId === null}
-              onClick={restoreGroup}
-            >
-              Restore group
-            </button>
-            <button type="button" className="control secondary" onClick={resetLayout}>
-              Reset layout
-            </button>
-            <button
-              type="button"
-              className="control"
-              disabled={controller.snapshot.inspectorDetached}
-              onClick={detachInspector}
-            >
-              Detach Inspector
-            </button>
+            {!showEditors && (
+              <>
+                <button
+                  type="button"
+                  className="control secondary"
+                  disabled={!activeGroupId || maximizedGroupId !== null}
+                  onClick={maximizeGroup}
+                >
+                  Maximize group
+                </button>
+                <button
+                  type="button"
+                  className="control secondary"
+                  disabled={maximizedGroupId === null}
+                  onClick={restoreGroup}
+                >
+                  Restore group
+                </button>
+                <button type="button" className="control secondary" onClick={resetLayout}>
+                  Reset layout
+                </button>
+                <button
+                  type="button"
+                  className="control"
+                  disabled={controller.snapshot.inspectorDetached}
+                  onClick={detachInspector}
+                >
+                  Detach Inspector
+                </button>
+              </>
+            )}
           </div>
         </header>
         <div className="workspace-status">
@@ -530,7 +551,7 @@ export default function Workspace() {
           </span>
         </div>
         {controller.error && <p role="alert" className="error">{controller.error}</p>}
-        <section className="dock-frame" aria-label="Dockable research workspace">
+        <section className="dock-frame" aria-label="Dockable research workspace" hidden={showEditors}>
           <DockviewReact
             components={DOCK_COMPONENTS}
             defaultTabComponent={WorkspaceTab}
@@ -542,7 +563,14 @@ export default function Workspace() {
             scrollbars="native"
           />
         </section>
-        <footer className="workspace-help">
+        {visitedEditors && (
+          <section className="dock-frame" aria-label="Editor validation" hidden={!showEditors}>
+            <Suspense fallback={<p role="status">Loading editors…</p>}>
+              <EditorLab onOpen={openSource} />
+            </Suspense>
+          </section>
+        )}
+        <footer className="workspace-help" hidden={showEditors}>
           Drag tabs to reorder, split, or move between groups. Drag sashes to resize.
           Keyboard: F6 changes group; Ctrl+M starts docking. Layout saves automatically.
         </footer>

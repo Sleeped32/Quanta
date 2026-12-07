@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "window-validation",
-  "description": "Main-only fullscreen and scoped workspace snapshot controls.",
+  "description": "Main-only fullscreen, workspace snapshot and disposable scratch editor controls.",
   "windows": ["main"],
   "permissions": [
     "core:window:allow-set-fullscreen",
@@ -9,6 +9,7 @@
     "core:event:allow-unlisten",
     "allow-read-selection-snapshot",
     "allow-update-selection",
-    "allow-detach-inspector"
+    "allow-detach-inspector",
+    "allow-start-external-editor"
   ]
 }
