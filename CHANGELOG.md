@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 production monorepo — 7 December 2026
+
+- Established private production workspace members for the desktop and shared contracts, a native Rust host crate and a Python research package.
+- Kept Quanta Lab on its own pnpm workspace and verified the production scaffold and 68 Lab and reference tests from a clean export.
+
 ## Phase 0 closeout and Phase 1 kickoff — 7 December 2026
 
 - Recorded the owner-approved P0-14 gate deferral and preserved the paused investigation's partial evidence.

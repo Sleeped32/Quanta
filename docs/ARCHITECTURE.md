@@ -51,13 +51,13 @@ The P0-09 probe validates this publication order with a single SQLite writer, tr
 
 ## Working layout
 
-| Path | Planned use |
+| Path | Ownership |
 |---|---|
-| `prototypes/quanta-lab/` | Phase 0 integrated validation |
+| `prototypes/quanta-lab/` | Independent Quanta Lab workspace and Phase 0 validation baseline |
 | `tests/reference/` | Independent accounting and chronological fixtures |
-| `apps/desktop/` | Proposed production React and Tauri host |
-| `packages/contracts/` | Proposed shared contract schemas and examples |
-| `research/` | Proposed Python coordinator, workers, domain, adapters and tests |
+| `apps/desktop/` | Production React workspace member and Rust host crate under `src-tauri/` |
+| `packages/contracts/` | Production workspace member for shared schemas and examples |
+| `research/` | Python project and `src/quanta_research/` package for the coordinator, workers and research domain |
 | `docs/validation/` | Validation plans and evidence |
 
-Production paths are working defaults for Phase 1 after inspection of the prototype. Final names and version floors follow the measured environment. Avoid promoting a spike with unsupported assumptions or missing verification.
+P1-01 establishes these paths without external runtime dependencies. P1-02 sets dependency policy and toolchain floors, P1-03 introduces shared contracts, and P1-06 builds the first desktop shell. Review each prototype component against its evidence before promotion. [Decision D-32](DECISIONS.md)

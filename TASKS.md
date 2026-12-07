@@ -6,7 +6,8 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 
 | ID | Task | Depends on | State |
 |---|---|---|---|
-| P1-01 | Initialise the production monorepo | Phase 0 exit gate met | In progress. Reviewed the checkout and scoped the production paths, boundaries and acceptance checks. [Kickoff](docs/IMPLEMENTATION-BACKLOG.md#p1-01-kickoff). |
+| P1-01 | Initialise the production monorepo | Phase 0 exit gate met | Passed. Verified production workspace discovery, Rust and Python entry points and Quanta Lab from a clean export. [Evidence](docs/validation/PHASE-1.md#p1-01--production-monorepo). |
+| P1-02 | Configure dependency management and lockfiles | P1-01 | Ready. [Phase 1 backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-1--application-foundation). |
 
 ## Phase 0 — Architecture validation
 

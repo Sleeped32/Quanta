@@ -1,0 +1,2 @@
+# Keep the prototype's frozen install rooted at its own lockfile.
+packages: []

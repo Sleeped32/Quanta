@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Phase 0 closed with P0-01 through P0-13 verified in Quanta Lab on the Arch/Sway target. P0-14 remains paused and was deferred from the gate in D-31. Phase 1 is underway at P1-01, starting with the [production monorepo kickoff](docs/IMPLEMENTATION-BACKLOG.md#p1-01-kickoff). [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** The Phase 1 production monorepo scaffold passed P1-01. Resume at P1-02 for dependency management and lockfiles. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Production layout](README.md#production-monorepo) · [P1-01 evidence](docs/validation/PHASE-1.md#p1-01--production-monorepo) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

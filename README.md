@@ -4,6 +4,22 @@ Quanta is a personal quantitative research workstation for Arch Linux and Sway. 
 
 Phase 1 has started the application foundation. Phase 0 validated the architecture on the target machine using **Quanta Lab**, an integrated Arch/Sway prototype with a restorable Dockview layout, a native Inspector window and linked financial and analytical charts. [Current status](STATUS.md) · [Build and launch commands](HANDOFF.md#build-and-test) · [Validation results](docs/validation/RESULTS.md)
 
+## Production monorepo
+
+The pnpm workspace contains `@quanta/desktop` in [apps/desktop](apps/desktop) and `@quanta/contracts` in [packages/contracts](packages/contracts). The native host crate is in [apps/desktop/src-tauri](apps/desktop/src-tauri). The Python source package is in [research/src/quanta_research](research/src/quanta_research). [Ownership and layout](docs/ARCHITECTURE.md#working-layout)
+
+Run these scaffold checks from the repository root.
+
+```sh
+pnpm list --recursive --depth -1
+cargo +stable check --offline --manifest-path apps/desktop/src-tauri/Cargo.toml
+PYTHONPATH=research/src python -B -c 'import quanta_research; print(quanta_research.__file__)'
+```
+
+Cargo creates a local production lockfile on the first check. The [Phase 1 backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-1--application-foundation) tracks committed production lockfiles, shared contracts and the desktop shell.
+
+Quanta Lab has its own pnpm workspace and lockfile in `prototypes/quanta-lab/`. Use the [handoff](HANDOFF.md#build-and-test) for its build and launch commands.
+
 ## Start in ChatGPT Desktop
 
 1. Open the existing Quanta checkout as the local workspace for a fresh Codex chat.

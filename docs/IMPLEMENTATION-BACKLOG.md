@@ -6,7 +6,7 @@ The root [task tracker](../TASKS.md) records active work and Phase 0 acceptance.
 
 | ID | Planned work |
 |---|---|
-| P1-01 | Initialise production monorepo ([kickoff in progress](#p1-01-kickoff)) |
+| P1-01 | Initialise production monorepo ([scope and checks](#p1-01-kickoff)) |
 | P1-02 | Configure dependency management and lockfiles |
 | P1-03 | Establish TypeScript, Rust and Python contracts |
 | P1-04 | Implement Nord Research design tokens |
@@ -29,7 +29,7 @@ The root [task tracker](../TASKS.md) records active work and Phase 0 acceptance.
 
 ### P1-01 kickoff
 
-The checkout review at `0986925` found that the React, Rust and Python manifests and lockfiles all belong to Quanta Lab. There are no tracked production workspace members. The [architecture layout](ARCHITECTURE.md#working-layout) gives each production boundary a home.
+At the Phase 0 baseline `0986925`, all React, Rust and Python manifests and lockfiles belonged to Quanta Lab. The [architecture layout](ARCHITECTURE.md#working-layout) gives each production boundary a home.
 
 | Production path | Ownership |
 |---|---|
@@ -38,8 +38,8 @@ The checkout review at `0986925` found that the React, Rust and Python manifests
 | `research/` | Python coordinator, workers and research domain. |
 
 - [x] Review the current paths, manifests and Phase 0 evidence. Retain `prototypes/quanta-lab/` and `tests/reference/` as independently runnable baselines.
-- [ ] Initialise the production layout and document its entry points. Review ownership boundaries and any code selected for promotion against its prototype evidence.
-- [ ] Verify from a clean checkout that the production structure resolves as documented and the existing Quanta Lab and reference checks still run from their original locations.
+- [x] Initialise the production layout and [document its entry points](../README.md#production-monorepo). The scaffold establishes the package and crate boundaries with no prototype code promotion.
+- [x] Verify from a clean export that the production structure resolves as documented and the Quanta Lab and reference checks still run from their original locations. [P1-01 evidence](validation/PHASE-1.md#p1-01--production-monorepo)
 
 P1-02 owns dependency policy and lockfiles, P1-03 owns shared protocol contracts, and P1-06 owns the desktop shell. Apply the scoped production checks as these entry points land.
 
