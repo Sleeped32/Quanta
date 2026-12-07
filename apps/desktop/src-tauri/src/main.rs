@@ -16,6 +16,7 @@ use std::{
     num::NonZeroU16,
     path::PathBuf,
     sync::{Arc, Mutex},
+    time::Instant,
 };
 use tauri::{Manager, State, webview::PageLoadEvent};
 
@@ -124,6 +125,43 @@ fn step_historical_replay(
         .lock()
         .map_err(|_| "Replay runtime unavailable.")?
         .step(generation, restart)
+}
+
+#[tauri::command]
+fn play_historical_replay(
+    state: State<'_, HistoricalReplayState>,
+    generation: u32,
+    rate: u8,
+) -> Result<ReplaySnapshot, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Replay runtime unavailable.")?
+        .play_at(generation, rate, Instant::now())
+}
+
+#[tauri::command]
+fn pause_historical_replay(
+    state: State<'_, HistoricalReplayState>,
+    generation: u32,
+) -> Result<ReplaySnapshot, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Replay runtime unavailable.")?
+        .pause_at(generation, Instant::now())
+}
+
+#[tauri::command]
+fn tick_historical_replay(
+    state: State<'_, HistoricalReplayState>,
+    generation: u32,
+) -> Result<ReplaySnapshot, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Replay runtime unavailable.")?
+        .tick_at(generation, Instant::now())
 }
 
 #[tauri::command]
@@ -1238,6 +1276,9 @@ fn main() {
             chart_page,
             start_historical_replay,
             step_historical_replay,
+            play_historical_replay,
+            pause_historical_replay,
+            tick_historical_replay,
             dataset_quality,
             diagnostic_entries,
             report_ui_failure,

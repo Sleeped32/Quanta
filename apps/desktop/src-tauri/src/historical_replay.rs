@@ -1,8 +1,11 @@
 //! Native-owned cursor over verified, availability-ordered historical events.
 
 use serde::{Deserialize, Serialize};
+use std::time::Instant;
 
 const MAX_EVENTS: usize = 20_000;
+const MAX_EVENTS_PER_TICK: usize = 128;
+const RECENT_EVENTS: usize = 16;
 const MAX_SAFE_TIMESTAMP: u64 = 9_007_199_254_740_991;
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -61,6 +64,7 @@ pub struct ReplayTimeline {
 #[serde(rename_all = "camelCase")]
 pub struct ReplaySnapshot {
     generation: u32,
+    revision: u32,
     dataset_id: String,
     instrument: String,
     venue: String,
@@ -69,19 +73,64 @@ pub struct ReplaySnapshot {
     position: usize,
     total: usize,
     event: Option<ReplayEvent>,
+    clock_ms: Option<u64>,
+    playing: bool,
+    recent: Vec<ObservedEvent>,
+}
+
+#[derive(Serialize)]
+struct ObservedEvent {
+    position: usize,
+    event: ReplayEvent,
+}
+
+struct Playback {
+    start: Instant,
+    start_ms: u64,
+    rate: u8,
 }
 
 struct Session {
     generation: u32,
+    revision: u32,
     position: usize,
+    clock_ms: Option<u64>,
+    playback: Option<Playback>,
     timeline: ReplayTimeline,
 }
 
 impl Session {
+    fn advance(&mut self, now: Instant) {
+        let Some(playback) = &self.playback else {
+            return;
+        };
+        let scaled_nanos = now
+            .saturating_duration_since(playback.start)
+            .as_nanos()
+            .saturating_mul(u128::from(self.timeline.timeframe_ms) * u128::from(playback.rate));
+        let target = (u128::from(playback.start_ms) + scaled_nanos / 1_000_000_000)
+            .min(u128::from(MAX_SAFE_TIMESTAMP)) as u64;
+        let events = &self.timeline.events;
+        let due = events[self.position..].partition_point(|event| event.at_ms() <= target);
+        self.position += due.min(MAX_EVENTS_PER_TICK);
+        let limited = due > MAX_EVENTS_PER_TICK;
+        let finished = self.position == events.len();
+        self.clock_ms = Some(if limited || finished {
+            events[self.position - 1].at_ms()
+        } else {
+            target
+        });
+        if finished {
+            self.playback = None;
+        }
+    }
+
     fn snapshot(&self) -> ReplaySnapshot {
         let timeline = &self.timeline;
+        let recent_start = self.position.saturating_sub(RECENT_EVENTS);
         ReplaySnapshot {
             generation: self.generation,
+            revision: self.revision,
             dataset_id: timeline.dataset_id.clone(),
             instrument: timeline.instrument.clone(),
             venue: timeline.venue.clone(),
@@ -94,7 +143,22 @@ impl Session {
                 .checked_sub(1)
                 .and_then(|index| timeline.events.get(index))
                 .cloned(),
+            clock_ms: self.clock_ms,
+            playing: self.playback.is_some(),
+            recent: timeline.events[recent_start..self.position]
+                .iter()
+                .enumerate()
+                .map(|(index, event)| ObservedEvent {
+                    position: recent_start + index + 1,
+                    event: event.clone(),
+                })
+                .collect(),
         }
+    }
+
+    fn changed(&mut self) -> ReplaySnapshot {
+        self.revision = self.revision.wrapping_add(1);
+        self.snapshot()
     }
 }
 
@@ -131,7 +195,10 @@ impl HistoricalReplay {
         }
         let session = Session {
             generation,
+            revision: 0,
             position: 0,
+            clock_ms: None,
+            playback: None,
             timeline,
         };
         let snapshot = session.snapshot();
@@ -139,18 +206,62 @@ impl HistoricalReplay {
         Ok(snapshot)
     }
 
-    pub fn step(&mut self, generation: u32, restart: bool) -> Result<ReplaySnapshot, String> {
-        let session = self
-            .session
+    fn session(&mut self, generation: u32) -> Result<&mut Session, String> {
+        self.session
             .as_mut()
             .filter(|session| session.generation == generation)
-            .ok_or("This historical replay is no longer active.")?;
+            .ok_or_else(|| "This historical replay is no longer active.".into())
+    }
+
+    pub fn step(&mut self, generation: u32, restart: bool) -> Result<ReplaySnapshot, String> {
+        let session = self.session(generation)?;
         if restart {
             session.position = 0;
-        } else if session.position < session.timeline.events.len() {
+            session.clock_ms = None;
+            session.playback = None;
+        } else if session.playback.is_some() {
+            return Err("Pause playback before stepping.".into());
+        } else if let Some(event) = session.timeline.events.get(session.position) {
             session.position += 1;
+            session.clock_ms = Some(event.at_ms());
         }
-        Ok(session.snapshot())
+        Ok(session.changed())
+    }
+
+    pub fn play_at(
+        &mut self,
+        generation: u32,
+        rate: u8,
+        now: Instant,
+    ) -> Result<ReplaySnapshot, String> {
+        if !matches!(rate, 1 | 2 | 4 | 8) {
+            return Err("Unsupported replay speed.".into());
+        }
+        let session = self.session(generation)?;
+        if session.playback.is_none() && session.position < session.timeline.events.len() {
+            session.playback = Some(Playback {
+                start: now,
+                start_ms: session
+                    .clock_ms
+                    .unwrap_or(session.timeline.events[0].at_ms()),
+                rate,
+            });
+        }
+        session.advance(now);
+        Ok(session.changed())
+    }
+
+    pub fn tick_at(&mut self, generation: u32, now: Instant) -> Result<ReplaySnapshot, String> {
+        let session = self.session(generation)?;
+        session.advance(now);
+        Ok(session.changed())
+    }
+
+    pub fn pause_at(&mut self, generation: u32, now: Instant) -> Result<ReplaySnapshot, String> {
+        let session = self.session(generation)?;
+        session.advance(now);
+        session.playback = None;
+        Ok(session.changed())
     }
 }
 
@@ -198,5 +309,73 @@ mod tests {
         assert!(runtime.install(stale, timeline()).is_err());
         runtime.install(current, timeline()).unwrap();
         assert!(runtime.step(stale, false).is_err());
+    }
+
+    #[test]
+    fn playback_uses_a_monotonic_clock_and_pause_does_not_skip_events() {
+        use std::time::{Duration, Instant};
+
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime.install(generation, timeline()).unwrap();
+        let now = Instant::now();
+        let opened = runtime.play_at(generation, 1, now).unwrap();
+        assert_eq!(opened.position, 1);
+        assert!(opened.playing);
+        assert!(runtime.step(generation, false).is_err());
+        let first_half = runtime
+            .tick_at(generation, now + Duration::from_millis(500))
+            .unwrap();
+        assert_eq!(first_half.clock_ms, Some(30000));
+        assert_eq!(first_half.position, 1);
+
+        let paused = runtime
+            .pause_at(generation, now + Duration::from_millis(600))
+            .unwrap();
+        assert!(!paused.playing);
+        assert_eq!(paused.clock_ms, Some(36000));
+        let later = now + Duration::from_millis(1600);
+        assert_eq!(
+            runtime.tick_at(generation, later).unwrap().clock_ms,
+            Some(36000)
+        );
+        assert!(runtime.play_at(generation, 0, later).is_err());
+        assert_eq!(runtime.play_at(generation, 2, later).unwrap().position, 1);
+
+        let closed = runtime
+            .tick_at(generation, later + Duration::from_millis(200))
+            .unwrap();
+        assert_eq!(closed.position, 2);
+        assert_eq!(closed.clock_ms, Some(60000));
+        assert!(!closed.playing);
+        assert_eq!(closed.recent.len(), 2);
+    }
+
+    #[test]
+    fn a_backlog_keeps_event_order_and_limits_the_observed_window() {
+        use std::time::Duration;
+
+        let mut timeline = timeline();
+        timeline.events = (0..250)
+            .map(|at_ms| ReplayEvent::Open {
+                at_ms,
+                price: at_ms.to_string(),
+            })
+            .collect();
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime.install(generation, timeline).unwrap();
+        let now = Instant::now();
+        let initial = runtime.play_at(generation, 1, now).unwrap();
+        let due = now + Duration::from_secs(1);
+        let first = runtime.tick_at(generation, due).unwrap();
+        assert_eq!((first.position, first.clock_ms), (129, Some(128)));
+        assert_eq!(first.recent.len(), 16);
+        assert_eq!(first.recent[0].position, 114);
+        assert!(first.revision > initial.revision);
+        let last = runtime.tick_at(generation, due).unwrap();
+        assert_eq!((last.position, last.clock_ms), (250, Some(249)));
+        assert_eq!(last.recent[15].event.at_ms(), 249);
+        assert!(!last.playing);
     }
 }

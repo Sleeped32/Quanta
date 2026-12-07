@@ -9,3 +9,11 @@ The native Sway run opened the four-candle fixture with zero of eight events dis
 An initial locked gate exposed an intermittent profile lock on immediate queue reopen. Shutdown now explicitly releases the advisory lock after the worker and planner teardown. The saved-template reopen test passed in the rerun.
 
 The completed locked Foundation gate passed 326 automated tests and the native Sway smoke check. Desktop-feature strict Clippy and the local Markdown link audit passed. The offline suite intentionally skips the live OpenCode Go discovery test. Vite reported its existing bundle-size and module-directive warnings.
+
+## P7-02 — Playback controls and simulation clock
+
+The fixed-clock fixture advances half an interval and pauses at 36 seconds of simulated time. A later tick while paused leaves both the clock and event cursor unchanged. Resuming at two intervals per second reveals the close at exactly 60 seconds, then stops. Manual stepping during play and unsupported speeds are rejected. A 250-event fixture verifies bounded catch-up, event order, recent-history bounds and completion at the final timestamp.
+
+Native Sway playback paused at 00:01:18 UTC with two events revealed. A second screenshot 1.2 seconds later was pixel-identical. Resuming revealed all eight events and stopped at the final close at 00:04 UTC. The standalone speed change is covered by the fixed-clock test.
+
+The locked Foundation gate passed 328 automated tests and native Sway smoke. Desktop-feature strict Clippy and the Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

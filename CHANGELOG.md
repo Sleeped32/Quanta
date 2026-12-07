@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-02 Playback controls and simulation clock — 7 December 2026
+
+- Added play, pause, resume and four playback speeds to Historical Replay. The simulation clock advances from native elapsed time and preserves market event order.
+
 ## P7-01 Interactive historical replay runtime — 7 December 2026
 
 - Added a Research document that steps through market opens and available candle closes from a pinned dataset.

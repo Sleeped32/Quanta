@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Interactive Laboratories at **P7-02, playback controls and simulation clock**. Historical Replay opens a pinned dataset and steps through market opens and candle availability. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-01--interactive-historical-replay-runtime)
+**7 December 2026.** Resume Interactive Laboratories at **P7-03, future-data visibility restrictions**. Historical Replay plays a pinned dataset on a native monotonic clock and supports pausing, resuming, single stepping and restarting. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-02--playback-controls-and-simulation-clock)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-02 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md) and the [research engine contract](docs/RESEARCH-ENGINE.md).
-2. Extend the native replay cursor with a playback clock, pause and speed controls. Deliver events in shared market order. P7-03 covers wider future-data visibility checks.
+1. Read [P7-03 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md) and the [research engine contract](docs/RESEARCH-ENGINE.md).
+2. Enforce future-data visibility through the replay observation boundary, including manual and timed progression, pause and rewind.
 
 ## Verification baseline
 
-P7-01 passed 326 automated tests, native Sway smoke and desktop-feature strict Clippy. The native replay fixture verified opening-price disclosure, delayed close availability and restart. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P7-02 passed 328 automated tests, native Sway smoke and desktop-feature strict Clippy. The native replay fixture held the clock and event table steady while paused and resumed to the final event. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 
