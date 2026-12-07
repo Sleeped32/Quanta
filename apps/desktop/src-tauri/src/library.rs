@@ -14,6 +14,26 @@ pub struct Dataset {
     pub timeframe_ms: i64,
     pub rows: i64,
     pub source: String,
+    pub partition_role: Option<PartitionRole>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PartitionRole {
+    Train,
+    Validation,
+    Test,
+}
+
+impl PartitionRole {
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            "train" => Some(Self::Train),
+            "validation" => Some(Self::Validation),
+            "test" => Some(Self::Test),
+            _ => None,
+        }
+    }
 }
 
 fn database(root: &Path) -> Result<Option<Connection>, String> {
@@ -33,17 +53,27 @@ pub fn list(root: &Path, offset: u32) -> Result<Vec<Dataset>, String> {
     // The catalog stores canonical UTF-8 JSON in a BLOB.
     let mut query = db.prepare("SELECT id, json_extract(CAST(manifest AS TEXT),'$.instrument.instrumentId'),
         json_extract(CAST(manifest AS TEXT),'$.instrument.venue'), json_extract(CAST(manifest AS TEXT),'$.timeframeMs'),
-        json_extract(CAST(manifest AS TEXT),'$.rowCount'), json_extract(CAST(manifest AS TEXT),'$.acquisition.kind')
+        json_extract(CAST(manifest AS TEXT),'$.rowCount'), json_extract(CAST(manifest AS TEXT),'$.acquisition.kind'),
+        json_extract(CAST(manifest AS TEXT),'$.acquisition.role')
         FROM datasets ORDER BY rowid DESC LIMIT 25 OFFSET ?").map_err(|e| e.to_string())?;
     query
         .query_map([offset], |r| {
+            let source = r.get::<_, Option<String>>(5)?.unwrap_or_default();
+            let partition_role = if source == "chronological-partition" {
+                r.get::<_, Option<String>>(6)?
+                    .as_deref()
+                    .and_then(PartitionRole::parse)
+            } else {
+                None
+            };
             Ok(Dataset {
                 id: r.get(0)?,
                 instrument: r.get(1)?,
                 venue: r.get(2)?,
                 timeframe_ms: r.get(3)?,
                 rows: r.get(4)?,
-                source: r.get::<_, Option<String>>(5)?.unwrap_or_default(),
+                source,
+                partition_role,
             })
         })
         .map_err(|e| e.to_string())?
@@ -92,7 +122,21 @@ pub fn verify(root: &Path, id: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub fn quality(root: &Path, id: &str, offset: usize) -> Result<serde_json::Value, String> {
+pub fn require_search_dataset(root: &Path, id: &str) -> Result<(), String> {
+    if !hash_id(id) {
+        return Err("Invalid dataset ID.".into());
+    }
+    let manifest = read_manifest(root, id)?;
+    let acquisition = &manifest["acquisition"];
+    if acquisition["kind"] == "chronological-partition"
+        && acquisition["role"].as_str().and_then(PartitionRole::parse) != Some(PartitionRole::Train)
+    {
+        return Err("Use the training partition for parameter search.".into());
+    }
+    Ok(())
+}
+
+fn read_manifest(root: &Path, id: &str) -> Result<serde_json::Value, String> {
     let db = database(root)?.ok_or("No dataset catalog.")?;
     let manifest: Vec<u8> = db
         .query_row("SELECT manifest FROM datasets WHERE id=?", [id], |r| {
@@ -102,8 +146,11 @@ pub fn quality(root: &Path, id: &str, offset: usize) -> Result<serde_json::Value
     if hex::encode(Sha256::digest(&manifest)) != id {
         return Err("Invalid manifest.".into());
     }
-    let record: serde_json::Value =
-        serde_json::from_slice(&manifest).map_err(|_| "Invalid manifest.")?;
+    serde_json::from_slice(&manifest).map_err(|_| "Invalid manifest.".into())
+}
+
+pub fn quality(root: &Path, id: &str, offset: usize) -> Result<serde_json::Value, String> {
+    let record = read_manifest(root, id)?;
     let q = &record["quality"];
     let issues = q["issues"].as_array().ok_or("Missing issue report.")?;
     let gaps = q["gaps"].as_array().ok_or("Missing gap report.")?;
@@ -118,6 +165,30 @@ pub fn quality(root: &Path, id: &str, offset: usize) -> Result<serde_json::Value
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_a_verified_training_partition_can_feed_parameter_search() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Connection::open(dir.path().join("datasets-v1.sqlite3")).unwrap();
+        db.execute_batch("CREATE TABLE datasets(id TEXT, manifest BLOB, artifact TEXT)")
+            .unwrap();
+        for (role, allowed) in [("train", true), ("validation", false), ("test", false)] {
+            let manifest = serde_json::to_vec(&serde_json::json!({
+                "acquisition": {"kind": "chronological-partition", "role": role},
+            }))
+            .unwrap();
+            let id = hex::encode(Sha256::digest(&manifest));
+            db.execute(
+                "INSERT INTO datasets VALUES(?,?,?)",
+                rusqlite::params![id, manifest, "fixture"],
+            )
+            .unwrap();
+            assert_eq!(require_search_dataset(dir.path(), &id).is_ok(), allowed);
+            db.execute("UPDATE datasets SET manifest = X'7B7D' WHERE id = ?", [&id])
+                .unwrap();
+            assert!(require_search_dataset(dir.path(), &id).is_err());
+        }
+    }
+
     #[test]
     fn empty_library_and_verified_open() {
         let dir = tempfile::tempdir().unwrap();

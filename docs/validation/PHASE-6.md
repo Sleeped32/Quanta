@@ -107,3 +107,11 @@ An exact-arithmetic fixture ended 26% ahead overall and recorded a −20% worst-
 The production queue reconstructed the ordered candidates of a four-trial robustness study and independently checked the scores against the replay marks. Native Results selected the new objective and completed three trials on a 48-candle fixture. Independent calculations matched all three stored scores and SHA-256 result IDs.
 
 The locked native Foundation gate with isolation tests enabled passed 298 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-17 — Chronological dataset partitions
+
+A verified minute fixture produced three nonoverlapping versions with a shared identity and parent. A training candle that arrived after the next window began was excluded. Candles that opened at a boundary entered the next window. Identical cutoffs reproduced all child IDs and the parent checksum remained valid. Invalid cutoffs, empty windows and partitioning an existing held-out child were rejected. A forced failure while linking the second artifact left the catalog with only the source record. A Rust test accepted search on verified training data and rejected validation, test and tampered manifests.
+
+Native Market Explorer split a 48-candle fixture at 00:15 and 00:30 UTC into train, validation and test versions of 15, 15 and 18 candles. Native Results displayed the Test role and its fixed-backtest control, with parameter search reserved for training.
+
+The locked native Foundation gate with isolation tests enabled passed 301 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed. After that gate, a focused partition rerun verified SQLite connection cleanup, and the TypeScript and native builds verified the final UTC text entry used in the interactive check.

@@ -7,9 +7,10 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { DownloadManager } from "./DownloadManager";
+import { DatasetPartitions, partitionLabels, type PartitionRole } from "./DatasetPartitions";
 
 type Dataset = {
-  id: string; instrument: string; venue: string; timeframeMs: number; rows: number; source: string;
+  id: string; instrument: string; venue: string; timeframeMs: number; rows: number; source: string; partitionRole: PartitionRole | null;
 };
 
 export function DatasetLibrary({ inspect }: { inspect?: ReportInspection }) {
@@ -60,13 +61,15 @@ export function DatasetLibrary({ inspect }: { inspect?: ReportInspection }) {
     <Button onClick={() => setRevision(r => r + 1)}>Refresh library</Button>
     <p role="status">{isTauri() ? message : "Open Quanta desktop to browse local datasets."}</p>
     <ul>{items.map(d => <li key={d.id}><Button onClick={() => void open(d)}>
-      {d.instrument} · {d.timeframeMs / 1000}s · {d.rows.toLocaleString()} candles · {d.id.slice(0, 10)}
+      {d.instrument} · {d.timeframeMs / 1000}s · {d.rows.toLocaleString()} candles · {d.id.slice(0, 10)}{d.partitionRole && ` · ${partitionLabels[d.partitionRole]}`}
     </Button></li>)}</ul>
     {offset > 0 && <Button onClick={() => setOffset(n => n - 25)}>Previous versions</Button>}
     {items.length === 25 && <Button onClick={() => setOffset(n => n + 25)}>More versions</Button>}
     {opened && <section aria-label="Open dataset"><h4>{opened.instrument} · {opened.venue}</h4>
       <p>{opened.rows.toLocaleString()} candles · {opened.source} · verified offline</p>
       <code style={{overflowWrap: "anywhere"}}>{opened.id}</code>
+      {opened.partitionRole ? <p>{partitionLabels[opened.partitionRole]} partition</p>
+        : <DatasetPartitions key={opened.id} id={opened.id} timeframeMs={opened.timeframeMs} refresh={refresh} />}
       <MarketChart key={opened.id} id={opened.id} count={opened.rows}/>
       <QualityInspector key={"quality-" + opened.id} id={opened.id}/>
     </section>}

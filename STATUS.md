@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-16 added an Optuna objective that maximizes the worst of three chronological window returns. [Evidence](docs/validation/PHASE-6.md#p6-16--robustness-first-objectives)
+**7 December 2026.** P6-17 added pinned chronological train, validation and test dataset versions. [Evidence](docs/validation/PHASE-6.md#p6-17--chronological-dataset-partitions)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-17 Chronological dataset partitions. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked native Foundation gate passed 298 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. Native Results verified three worst-third scores from saved replay marks. [Evidence](docs/validation/PHASE-6.md#p6-16--robustness-first-objectives) |
+| Next task | P6-18 Walk-forward validation. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
+| Latest verification | The locked native Foundation gate passed 301 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. Native Market Explorer published three partitions and Results kept the Test version available for fixed replay. [Evidence](docs/validation/PHASE-6.md#p6-17--chronological-dataset-partitions) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

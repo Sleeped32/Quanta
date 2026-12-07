@@ -38,45 +38,55 @@ class DatasetCatalog:
     def publish(self, history: NormalizedHistory, acquisition: dict, *, parent: str | None = None,
                 check_cancelled=lambda: None) -> str:
         """Atomically register a complete version. Cancellation callbacks raise to stop."""
-        check_cancelled()
+        return self.publish_group([(history, acquisition)], parent=parent, check_cancelled=check_cancelled)[0]
+
+    def publish_group(
+        self, entries: list[tuple[NormalizedHistory, dict]], *, parent: str | None = None,
+        check_cancelled=lambda: None,
+    ) -> list[str]:
+        """Register related versions in one catalog transaction after staging their artifacts."""
         with TemporaryDirectory(dir=self.root) as stage:
-            path = Path(stage) / "candles.parquet"
-            write_parquet(path, history)
-            content = sha256()
-            with CandleFile(path) as stored:
-                for candle in stored.candles():
-                    content.update(_canonical(candle) + b"\n")
-                instrument, timeframe = stored.instrument, stored.timeframe_ms
-            manifest = _canonical({
-                "version": 1, "instrument": instrument, "timeframeMs": timeframe,
-                "acquisition": acquisition, "parent": parent, "rowCount": len(history.candles),
-                "quality": asdict(history.quality), "candleSha256": content.hexdigest(),
-            })
-            key = sha256(manifest).hexdigest()
-            artifact = _checksum(path)
-            final = self.objects / (artifact + ".parquet")
+            staged = []
+            for index, (history, acquisition) in enumerate(entries):
+                check_cancelled()
+                path = Path(stage) / f"candles-{index}.parquet"
+                write_parquet(path, history)
+                content = sha256()
+                with CandleFile(path) as stored:
+                    for candle in stored.candles():
+                        content.update(_canonical(candle) + b"\n")
+                    instrument, timeframe = stored.instrument, stored.timeframe_ms
+                manifest = _canonical({
+                    "version": 1, "instrument": instrument, "timeframeMs": timeframe,
+                    "acquisition": acquisition, "parent": parent, "rowCount": len(history.candles),
+                    "quality": asdict(history.quality), "candleSha256": content.hexdigest(),
+                })
+                staged.append((path, sha256(manifest).hexdigest(), manifest, _checksum(path)))
+
             with closing(sqlite3.connect(self.database)) as db, db:
                 db.execute("PRAGMA foreign_keys=ON")
                 db.execute("BEGIN IMMEDIATE")
-                check_cancelled()
                 if parent is not None and not db.execute(
                     "SELECT 1 FROM datasets WHERE id=?", (parent,)
                 ).fetchone():
                     raise ValueError("Unknown parent dataset.")
-                try:
-                    os.link(path, final)
-                except FileExistsError:
-                    if _checksum(final) != artifact:
-                        raise ValueError("Stored artifact checksum mismatch.")
+                for path, _, _, artifact in staged:
+                    check_cancelled()
+                    final = self.objects / (artifact + ".parquet")
+                    try:
+                        os.link(path, final)
+                    except FileExistsError:
+                        if _checksum(final) != artifact:
+                            raise ValueError("Stored artifact checksum mismatch.")
                 directory = os.open(self.objects, os.O_DIRECTORY)
                 try:
                     os.fsync(directory)
                 finally:
                     os.close(directory)
                 check_cancelled()
-                db.execute("INSERT OR IGNORE INTO datasets VALUES (?,?,?,?)",
-                           (key, manifest, artifact, parent))
-            return key
+                db.executemany("INSERT OR IGNORE INTO datasets VALUES (?,?,?,?)",
+                               ((key, manifest, artifact, parent) for _, key, manifest, artifact in staged))
+            return [key for _, key, _, _ in staged]
 
     def resolve(self, key: str) -> tuple[dict, Path]:
         with closing(sqlite3.connect(self.database)) as db:

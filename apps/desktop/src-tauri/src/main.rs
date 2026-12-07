@@ -330,6 +330,7 @@ struct RandomSearchRequest {
 
 #[tauri::command]
 async fn start_experiment_search(
+    app: tauri::AppHandle,
     state: State<'_, ExperimentQueueState>,
     config: serde_json::Value,
     input: String,
@@ -337,10 +338,22 @@ async fn start_experiment_search(
     random: Option<RandomSearchRequest>,
     intelligent: Option<IntelligentSearchRequest>,
 ) -> Result<ExperimentBatch, String> {
+    let dataset_id = config
+        .get("dataset_id")
+        .and_then(serde_json::Value::as_str)
+        .filter(|id| id.len() == 64)
+        .ok_or("Choose a pinned dataset.")?
+        .to_owned();
     let config = config.to_string();
     if config.len() > 65536 || input.len() > 16384 {
         return Err("Search configuration exceeds the input size limit.".into());
     }
+    let root = market_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        quanta_desktop_host::library::require_search_dataset(&root, &dataset_id)
+    })
+    .await
+    .map_err(|error| error.to_string())??;
     let python = std::env::var_os("QUANTA_PYTHON")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
@@ -581,6 +594,49 @@ fn market_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .app_local_data_dir()
         .map(|p| p.join("private/market"))
         .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn partition_dataset(
+    app: tauri::AppHandle,
+    id: String,
+    validation_start_ms: u64,
+    test_start_ms: u64,
+) -> Result<serde_json::Value, String> {
+    if id.len() != 64 {
+        return Err("Choose a pinned source dataset.".into());
+    }
+    let root = market_root(&app)?;
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.dataset_partitions"])
+            .arg(root)
+            .arg(id)
+            .arg(validation_start_ms.to_string())
+            .arg(test_start_ms.to_string())
+            .output()
+            .map_err(|_| "Could not start dataset partitioning.")?;
+        if !output.status.success() || output.stdout.len() > 8192 {
+            return Err("Could not create dataset partitions.".into());
+        }
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout)
+            .map_err(|_| "Invalid dataset partition report.")?;
+        if report.get("valid").and_then(serde_json::Value::as_bool) != Some(true) {
+            return Err(report
+                .get("error")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("Could not create dataset partitions.")
+                .to_owned());
+        }
+        Ok(report)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -871,6 +927,7 @@ fn main() {
             download_status,
             cancel_download,
             list_datasets,
+            partition_dataset,
             open_dataset,
             chart_page,
             dataset_quality,

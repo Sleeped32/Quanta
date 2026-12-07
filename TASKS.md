@@ -22,8 +22,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-14 | Implement multi-objective optimisation | Passed. [Evidence](docs/validation/PHASE-6.md#p6-14--multi-objective-optimisation) |
 | P6-15 | Implement Pareto analysis | Passed. [Evidence](docs/validation/PHASE-6.md#p6-15--pareto-analysis) |
 | P6-16 | Implement robustness-first objectives | Passed. [Evidence](docs/validation/PHASE-6.md#p6-16--robustness-first-objectives) |
-| P6-17 | Implement chronological dataset partitions | Ready |
-| P6-18 | Implement walk-forward validation | Planned |
+| P6-17 | Implement chronological dataset partitions | Passed. [Evidence](docs/validation/PHASE-6.md#p6-17--chronological-dataset-partitions) |
+| P6-18 | Implement walk-forward validation | Ready |
 | P6-19 | Implement appropriate Monte Carlo and resampling methods | Planned |
 | P6-20 | Implement statistical uncertainty analysis | Planned |
 | P6-21 | Implement parameter sensitivity analysis | Planned |

@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-17 Chronological dataset partitions — 7 December 2026
+
+- Added immutable train, validation and test partitions with UTC boundaries and source lineage. Results keeps held-out partitions available for fixed replays.
+
 ## P6-16 Robustness-first objectives — 7 December 2026
 
 - Added worst-third return as an Optuna objective, so a strong full-run return can be evaluated alongside its weakest chronological window.

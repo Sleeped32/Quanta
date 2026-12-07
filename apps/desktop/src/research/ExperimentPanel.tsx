@@ -10,6 +10,7 @@ import { BatchBacktests } from "./BatchBacktests";
 import { ExperimentQueueDetails, type ExperimentJob } from "./ExperimentQueueDetails";
 import { ReportExport } from "./ReportExport";
 import { MetricDefinitions, type MetricDefinition } from "./MetricDefinitions";
+import { partitionLabels, type PartitionRole } from "../market/DatasetPartitions";
 import { MarketChart, type ChartFocus } from "../market/MarketChart";
 import { ResearchObservations, type Observations } from "./ResearchObservations";
 import { CompareExperiments } from "./CompareExperiments";
@@ -25,7 +26,7 @@ import { TradeInspector, describeTrade, type SavedTrade } from "./TradeInspector
 import { DecisionInspector, describeDecision, type SavedDecision, type SignalDiagnostics } from "./DecisionInspector";
 import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
-type Dataset = {id:string; instrument:string; rows:number};
+type Dataset = {id:string; instrument:string; rows:number; partitionRole: PartitionRole | null};
 type EngineCompatibility = { compatible: boolean; message: string; referenceAllowed: boolean };
 type Result = {id:string;engine?:string|null;observations?:Observations;metricRegistryVersion?:number|null;metricDefinitions?:MetricDefinition[];signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
   realized_pnl?:string; unrealized_pnl?:string;
@@ -140,6 +141,8 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const configuration = JSON.stringify([id, strategy, version?.id, engine, period, cash, fee, slip, wallSeconds, addressSpaceMib]);
   const configurationRef = useRef(configuration);
   configurationRef.current = configuration;
+  const partitionRole = datasets.find(dataset => dataset.id === id)?.partitionRole;
+  const heldOut = partitionRole === "validation" || partitionRole === "test";
   const currentCompatibility = compatibility?.signature === configuration ? compatibility.result : undefined;
   async function prepareBacktest(run: boolean, options?: { kind: "batch"; datasets: string[] } | { kind: "search"; space: string; sample?: SampledSearchRequest }) {
     const batch = options?.kind === "batch" ? options.datasets : undefined;
@@ -207,7 +210,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   return <section aria-label="Historical backtest">
     <h4>Configure backtest</h4>
     <label>Dataset <select value={id} onChange={e=>setId(e.target.value)}>{datasets.map(d=>
-      <option key={d.id} value={d.id}>{d.instrument} · {d.rows} candles · {d.id.slice(0,10)}</option>)}</select></label>
+      <option key={d.id} value={d.id}>{d.instrument} · {d.rows} candles · {d.id.slice(0,10)}{d.partitionRole && ` · ${partitionLabels[d.partitionRole]}`}</option>)}</select></label>
     {offset>0 && <Button onClick={()=>setOffset(offset-25)}>Previous datasets</Button>}
     {datasets.length===25 && <Button onClick={()=>setOffset(offset+25)}>More datasets</Button>}
     <label>Strategy <select value={strategy} onChange={e=>setStrategy(e.target.value)}>
@@ -244,7 +247,9 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         : message || queueError || currentCompatibility?.message}</p>}
     <BatchBacktests datasets={datasets} disabled={submitting || (strategy === "published" && !version)}
       onRun={datasets => void prepareBacktest(true, { kind: "batch", datasets })} />
-    <SearchSpaceDetails disabled={cannotStart} onSearch={(space, sample) => void prepareBacktest(true, { kind: "search", space, sample })} />
+    {heldOut ? <p>Parameter search uses the training partition. You can queue a fixed backtest on this dataset.</p>
+      : <SearchSpaceDetails disabled={cannotStart}
+        onSearch={(space, sample) => void prepareBacktest(true, { kind: "search", space, sample })} />}
     <ParetoStudyDetails jobs={jobs} onOpen={openSavedResult} />
     <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult}
       onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))}

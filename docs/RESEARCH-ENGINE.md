@@ -213,6 +213,12 @@ The **Maximize worst-third return** mode divides one replay’s equity marks int
 
 Optuna uses the score when the replay has at least three marks, at least one settled fill and positive starting equity for every window. Results displays the observed score with the original net return and saved replay. The objective measures performance across parts of the same pinned historical replay. Held-out validation requires separate data.
 
+### P6-17 Chronological dataset partitions
+
+Open a verified source in the Dataset Library and choose **Chronological partitions**. Enter the UTC start of validation and testing on the source timeframe grid. Candles belong to train, validation or test by open time. A complete candle can join a bounded window when its close and availability both occur at or before the boundary. Candles opening exactly at a boundary belong to the next window. The test window takes the remaining eligible candles from the source.
+
+The three child versions share a partition identity, explicit cutoffs and the verified parent ID. Each child records its role and the count of excluded rows from its window. Creation requires at least one eligible candle per window. Results permits grid, random and Optuna search on the train version. Any version can run a fixed backtest with its own starting cash and history.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

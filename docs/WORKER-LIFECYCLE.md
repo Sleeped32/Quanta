@@ -70,3 +70,5 @@ A multi-objective Optuna job retains net return and maximum drawdown from the sa
 Pareto analysis reads the selected study from the catalog, even when its original trial rows have left the latest-fifty queue view. Comparisons use completed original trials with both stored observations. The catalog indexes jobs by batch and trial ID.
 
 For worst-third studies, the worker derives the score from the published replay’s chronological equity marks. The catalog records the window policy and the observed score when defined. Candidate selection uses that saved score.
+
+The native search command verifies the selected dataset manifest and checks any chronological partition role before passing the configuration to a search planner. Fixed backtests remain available on validation and test versions.
