@@ -7,3 +7,7 @@ All 42 network-isolated Python tests passed. Delayed closes arrived at their ava
 ## P3-02 — Strategy runtime interface
 
 All 44 offline research tests passed. A trusted fixture returned an exact-sized buy, an unsized sell and abstention. Future history failed before invoking the strategy. Invalid return types, zero, negative, floating-point and nonfinite quantities were rejected.
+
+## P3-03 — Chronological market access
+
+All 45 network-isolated Python tests passed. A published four-bar version replayed a delayed first candle after two newer bars; it could not displace either newer bar in the two-observation lookback. All snapshots respected the triggering cutoff and no observations were fabricated in the gap.

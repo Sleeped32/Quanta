@@ -1,5 +1,9 @@
 # Changelog
 
+## P3-03 Chronological market access — 7 December 2026
+
+- Read verified version events in availability order. Bound lookback at 512 closes and order the visible observations by market open time.
+
 ## P3-02 Strategy runtime interface — 7 December 2026
 
 - Provide trusted strategies with a close event, historical closes and immutable spot balances. Accept one market intent or abstention per evaluation.

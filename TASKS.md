@@ -8,8 +8,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 |---|---|---|
 | P3-01 | Define simulation clock and event contracts | Passed. [Evidence](docs/validation/PHASE-3.md#p3-01--simulation-clock-and-events) |
 | P3-02 | Define strategy runtime interface | Passed. [Evidence](docs/validation/PHASE-3.md#p3-02--strategy-runtime-interface) |
-| P3-03 | Implement chronological market data access | Ready |
-| P3-04 | Implement indicator warm-up behaviour | Planned |
+| P3-03 | Implement chronological market data access | Passed. [Evidence](docs/validation/PHASE-3.md#p3-03--chronological-market-access) |
+| P3-04 | Implement indicator warm-up behaviour | Ready |
 | P3-05 | Implement strategy evaluation | Planned |
 | P3-06 | Implement simulated order lifecycle | Planned |
 | P3-07 | Implement market order execution | Planned |
