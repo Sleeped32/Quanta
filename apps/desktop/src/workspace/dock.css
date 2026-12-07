@@ -22,6 +22,7 @@
 .quanta-dock-theme {
   --dv-group-view-background-color: var(--quanta-surface-panel);
   --dv-tabs-and-actions-container-background-color: var(--quanta-surface-raised);
+  --dv-tabs-and-actions-container-height: var(--quanta-row-height);
   --dv-activegroup-visiblepanel-tab-background-color: var(--quanta-surface-panel);
   --dv-inactivegroup-visiblepanel-tab-background-color: var(--quanta-surface-panel);
   --dv-activegroup-hiddenpanel-tab-background-color: var(--quanta-surface-raised);

@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 appearance settings — 7 December 2026
+
+- Added local settings for Nord Research and Nord Research Light, with Comfortable and Compact density.
+- Applied appearance changes immediately, added reset and storage failure feedback, and verified that the native window restores saved preferences after restart.
+
 ## Phase 1 dockable panels — 7 December 2026
 
 - Integrated Dockview for the Explorer, Documents and Inspector panes. Workspaces remember independent layouts.

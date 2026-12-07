@@ -80,3 +80,39 @@
     --quanta-duration-normal: 0ms;
   }
 }
+
+/* Snow Storm surfaces with darker semantic colours for the light variant. */
+[data-theme="nord-research-light"] {
+  color-scheme: light;
+
+  --quanta-surface-canvas: #eceff4;
+  --quanta-surface-panel: #f7f9fc;
+  --quanta-surface-raised: #e5e9f0;
+  --quanta-surface-hover: #e1e7ef;
+  --quanta-surface-selected: #dce5f0;
+  --quanta-border-subtle: #bcc9db;
+  --quanta-border-control: #63748d;
+
+  --quanta-text: #233040;
+  --quanta-text-muted: #46556b;
+  --quanta-text-disabled: #4d5870;
+  --quanta-accent: #245771;
+  --quanta-accent-hover: #1e455c;
+  --quanta-accent-active: #174354;
+  --quanta-accent-text: #f5f8fc;
+  --quanta-focus-ring: #225d84;
+
+  --quanta-success: #35613d;
+  --quanta-warning: #795310;
+  --quanta-danger: #922e3d;
+  --quanta-info: #275878;
+
+  --quanta-chart-up: #35613d;
+  --quanta-chart-down: #922e3d;
+  --quanta-chart-series-1: #255d80;
+  --quanta-chart-series-2: #835818;
+  --quanta-chart-series-3: #765286;
+  --quanta-chart-series-4: #44680d;
+  --quanta-chart-axis: #505f75;
+  --quanta-chart-grid: #c5d1e1;
+}

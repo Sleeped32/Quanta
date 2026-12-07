@@ -16,6 +16,14 @@ Import `@quanta/desktop/tokens.css` from the desktop entry point. The [styleshee
 
 Open the [browser fixture](../apps/desktop/tests/tokens.html) in a local browser. It checks computed styles and reports the minimum contrast across the tested pairs. The [P1-04 results](validation/PHASE-1.md#p1-04--nord-research-tokens) record the browser and compositor checks.
 
+## Appearance settings
+
+Open **Settings** in the desktop header to change **Theme** or **Density**. A fresh profile uses **Nord Research** with **Comfortable** density. **Nord Research Light** uses light Snow Storm surfaces. **Compact** reduces control and dock tab heights to 28 px at the default root size, from 32 px in Comfortable. Both themes follow the system reduced-motion preference.
+
+Changes apply immediately across the desktop and save to the local Quanta profile. Restarting restores the saved appearance. **Reset appearance** restores Nord Research and Comfortable while preserving open documents and pane arrangements. Unrecognised values fall back to the default for that setting. If saving fails, the selected appearance remains in effect for the current session and Settings reports the failure.
+
+The [appearance model](../apps/desktop/src/appearance/settings.ts) owns the versioned local preferences. The browser token fixture accepts `?theme=light` to check the light palette. [Appearance verification](validation/PHASE-1.md#p1-09--settings-and-theme-management)
+
 ## Shared controls
 
 Import the controls from `@quanta/desktop/ui` and load `@quanta/desktop/tokens.css` and `@quanta/desktop/controls.css`.

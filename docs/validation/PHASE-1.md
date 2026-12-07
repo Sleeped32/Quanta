@@ -92,3 +92,14 @@ A Chromium browser check verified all three panel IDs through Research and Revie
 | Chromium pointer and layout checks | Resized the Explorer splitter, joined Inspector to Documents, reordered the pane tabs, and dragged Inspector into a new vertical split. The reordered tabs and the new split both restored after reload. |
 | Workspace and recovery | The Review layout stayed independent. Maximise and restore preserved the normal split. A malformed snapshot fell back to defaults with a notice. At 380 px, Reset layout produced a single tab group without horizontal page overflow, and Explorer still opened a document. |
 | Native restart | On Arch with WebKitGTK 2.54.4 and disposable headless Sway, Wayland virtual pointer input moved the Explorer splitter from x=226 px to x=286 px. After exiting the production process and relaunching against the same isolated WebKit profile, the splitter rendered at x=286 px. Both launches rendered the embedded workspace and closed cleanly. [Virtual pointer protocol](https://github.com/swaywm/wlr-protocols/blob/master/unstable/wlr-virtual-pointer-unstable-v1.xml) |
+
+## P1-09 — Settings and theme management
+
+**7 December 2026 · baseline `07d3db4`.** The appearance tests initially failed because the settings module was missing. After implementation, all 12 desktop tests passed, including five for appearance defaults, round trips, invalid values, reset isolation and unavailable storage. Frozen offline pnpm install, strict TypeScript, Vite and the locked offline native build passed. Vite reported a JavaScript chunk above 500 kB. Quanta Lab and its lockfiles were unchanged.
+
+| Check | Observed result |
+|---|---|
+| Fresh native profile | On Arch with WebKitGTK 2.54.4 and disposable headless Sway, Quanta launched with the Nord Research canvas colour `#2e3440` and 32 px Comfortable dock tabs. |
+| Native restart | Selected Nord Research Light and Compact using the Wayland keyboard. The production process closed cleanly and relaunched against the same isolated WebKit profile. The first captured workspace used light canvas `#eceff4` and 28 px dock tabs. Reopening Settings showed both saved selections, and the local profile contained the matching version 1 preferences. |
+| Browser behavior | Live selectors changed the computed palette and sizes. Reload restored the preferences. Reset returned to the defaults while preserving the selected document. Invalid stored JSON fell back safely, and a denied write left the current appearance usable with a warning. Settings fit at 380 px without horizontal page overflow. |
+| Token contrast and motion | The token fixture passed in Chromium in normal and reduced-motion modes for both palettes. Minimum tested text and graphics ratios were 4.58:1 and 3.57:1 for Nord Research, and 5.40:1 and 3.74:1 for Nord Research Light. |

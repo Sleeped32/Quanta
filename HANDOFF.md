@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-07 added workspace and document navigation, and P1-08 added dockable panes with per-workspace restore. Resume at P1-09 for settings and theme management. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Build and launch](README.md#build-and-launch-quanta) · [Docking evidence](docs/validation/PHASE-1.md#p1-08--dockable-panels) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-09 added local appearance settings and verified persistence across a native restart. Resume at P1-10 for the command palette and keyboard shortcuts. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Build and launch](README.md#build-and-launch-quanta) · [Appearance evidence](docs/validation/PHASE-1.md#p1-09--settings-and-theme-management) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

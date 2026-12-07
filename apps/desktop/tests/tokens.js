@@ -1,4 +1,8 @@
-const root = getComputedStyle(document.documentElement);
+const rootElement = document.documentElement;
+const darkPanel = getComputedStyle(rootElement).getPropertyValue("--quanta-surface-panel").trim();
+const light = new URLSearchParams(location.search).get("theme") === "light";
+if (light) rootElement.dataset.theme = "nord-research-light";
+const root = getComputedStyle(rootElement);
 const value = (name) => root.getPropertyValue(`--quanta-${name}`).trim();
 const node = (id) => document.getElementById(id);
 
@@ -36,7 +40,7 @@ try {
     textRatios.push(contrast("accent-text", background, 4.5));
   }
   graphicsRatios.push(...charts.map((series) => contrast(series, "surface-panel", 3)));
-  check(root.colorScheme === "dark", "The default document color scheme is not dark");
+  check(root.colorScheme === (light ? "light" : "dark"), "The document color scheme does not match the theme");
   for (const [id, height, padding] of [["normal", 32, 16], ["compact", 28, 12], ["comfortable", 32, 16]]) {
     const element = node(id);
     element.style.minBlockSize = "var(--quanta-control-height)";
@@ -55,14 +59,14 @@ try {
     check(style.fontVariantNumeric.includes("tabular-nums"), "Expected tabular numbers");
     check(style.outlineWidth === "2px" && style.outlineOffset === "2px", "Unexpected focus ring dimensions");
   }
-  check(getComputedStyle(node("compact")).getPropertyValue("--quanta-surface-panel").trim() === value("surface-panel"),
+  check(getComputedStyle(node("compact")).getPropertyValue("--quanta-surface-panel").trim() === darkPanel,
     "Explicit theme scope did not restore the Nord Research palette");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   for (const property of ["duration-fast", "duration-normal"]) {
     check(reduced ? value(property) === "0ms" : parseFloat(value(property)) > 0, `Unexpected motion token: ${property}`);
   }
   document.title = "Nord Research tokens passed";
-  node("result").textContent = `PASS motion=${reduced ? "reduced" : "normal"} text≥${Math.min(...textRatios).toFixed(2)} graphics≥${Math.min(...graphicsRatios).toFixed(2)}`;
+  node("result").textContent = `PASS motion=${reduced ? "reduced" : "normal"} theme=${light ? "light" : "dark"} text≥${Math.min(...textRatios).toFixed(2)} graphics≥${Math.min(...graphicsRatios).toFixed(2)}`;
 } catch (error) {
   document.title = "Nord Research tokens failed";
   node("result").textContent = `FAIL ${error.message}`;

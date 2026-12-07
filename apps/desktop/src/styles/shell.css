@@ -144,3 +144,18 @@ body {
   margin: 0 0 var(--quanta-space-2);
   overflow-wrap: anywhere;
 }
+
+.appearance-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--quanta-space-3);
+}
+
+.appearance-fields .quanta-field {
+  flex: 1 1 12rem;
+}
+
+.appearance-fields + .quanta-status {
+  margin-block-start: var(--quanta-space-3);
+}
