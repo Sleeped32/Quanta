@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Interactive Laboratories at **P7-01, interactive historical replay runtime**. Phase 6 closes with verified experiment recovery, including compatible replay checkpoints and source-job lineage. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-28--interrupted-job-recovery)
+**7 December 2026.** Resume Interactive Laboratories at **P7-02, playback controls and simulation clock**. Historical Replay opens a pinned dataset and steps through market opens and candle availability. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-01--interactive-historical-replay-runtime)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-01 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md) and the [research engine contract](docs/RESEARCH-ENGINE.md).
-2. Build an interactive timeline over an immutable historical dataset. Use the shared order of market opens and candle availability. Start with a bounded step-by-step runtime. P7-02 owns timed playback, and P7-03 owns the wider future-data visibility checks.
+1. Read [P7-02 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md) and the [research engine contract](docs/RESEARCH-ENGINE.md).
+2. Extend the native replay cursor with a playback clock, pause and speed controls. Deliver events in shared market order. P7-03 covers wider future-data visibility checks.
 
 ## Verification baseline
 
-P6-28 passed 322 automated tests, native Sway smoke and desktop-feature strict Clippy. Native recovery verified the interrupted source record, the resumed checkpoint checksum and the new recovery lineage. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P7-01 passed 326 automated tests, native Sway smoke and desktop-feature strict Clippy. The native replay fixture verified opening-price disclosure, delayed close availability and restart. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

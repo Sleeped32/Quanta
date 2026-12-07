@@ -7,6 +7,7 @@ use quanta_desktop_host::experiment_queue::{
 };
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
+use quanta_desktop_host::historical_replay::{HistoricalReplay, ReplaySnapshot, ReplayTimeline};
 use quanta_desktop_host::ipc::JobState;
 use quanta_desktop_host::jobs::{Job, Scheduler};
 use quanta_desktop_host::mentor::{FIXTURE_CONTEXT, MODEL, MODEL_NAME, Mentor, Turn, Update};
@@ -17,6 +18,9 @@ use std::{
     sync::{Arc, Mutex},
 };
 use tauri::{Manager, State, webview::PageLoadEvent};
+
+#[derive(Default)]
+struct HistoricalReplayState(Mutex<HistoricalReplay>);
 
 struct MentorState(Option<Mentor>);
 
@@ -50,6 +54,76 @@ async fn dataset_quality(
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn start_historical_replay(
+    app: tauri::AppHandle,
+    state: State<'_, HistoricalReplayState>,
+    dataset_id: String,
+    start_ms: u64,
+) -> Result<ReplaySnapshot, String> {
+    if dataset_id.len() != 64 || !dataset_id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("Choose a pinned historical dataset.".into());
+    }
+    let generation = state
+        .0
+        .lock()
+        .map_err(|_| "Replay runtime unavailable.")?
+        .reserve();
+    let root = market_root(&app)?;
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    let timeline = tauri::async_runtime::spawn_blocking(move || {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.interactive_replay"])
+            .arg(root)
+            .arg(&dataset_id)
+            .arg(start_ms.to_string())
+            .arg("10000")
+            .output()
+            .map_err(|_| "Could not start the historical replay reader.")?;
+        if !output.status.success() || output.stdout.len() > 16 * 1024 * 1024 {
+            return Err("Could not prepare the historical replay timeline.".to_owned());
+        }
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout)
+            .map_err(|_| "Invalid historical replay response.")?;
+        if report["valid"] != true {
+            return Err(report["error"]
+                .as_str()
+                .unwrap_or("Historical replay unavailable.")
+                .to_owned());
+        }
+        let timeline: ReplayTimeline =
+            serde_json::from_value(report).map_err(|_| "Invalid historical replay timeline.")?;
+        if timeline.dataset_id != dataset_id {
+            return Err("Historical replay returned the wrong dataset identity.".into());
+        }
+        Ok(timeline)
+    })
+    .await
+    .map_err(|error| error.to_string())??;
+    state
+        .0
+        .lock()
+        .map_err(|_| "Replay runtime unavailable.")?
+        .install(generation, timeline)
+}
+
+#[tauri::command]
+fn step_historical_replay(
+    state: State<'_, HistoricalReplayState>,
+    generation: u32,
+    restart: bool,
+) -> Result<ReplaySnapshot, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Replay runtime unavailable.")?
+        .step(generation, restart)
 }
 
 #[tauri::command]
@@ -1096,6 +1170,7 @@ fn main() {
                 .as_ref()
                 .and_then(|catalog| Mentor::open(Arc::clone(catalog), mock_setting.is_some()).ok());
             app.manage(DownloadState::default());
+            app.manage(HistoricalReplayState::default());
             app.manage(ExperimentQueueState(Mutex::new(experiments)));
             app.manage(ExternalEditorState::default());
             app.manage(MentorState(mentor));
@@ -1161,6 +1236,8 @@ fn main() {
             partition_dataset,
             open_dataset,
             chart_page,
+            start_historical_replay,
+            step_historical_replay,
             dataset_quality,
             diagnostic_entries,
             report_ui_failure,

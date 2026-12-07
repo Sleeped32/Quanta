@@ -6,8 +6,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 
 | ID | Task | State |
 |---|---|---|
-| P7-01 | Implement interactive historical replay runtime | Ready |
-| P7-02 | Implement playback controls and simulation clock | Planned |
+| P7-01 | Implement interactive historical replay runtime | Passed. [Evidence](docs/validation/PHASE-7.md#p7-01--interactive-historical-replay-runtime) |
+| P7-02 | Implement playback controls and simulation clock | Ready |
 | P7-03 | Implement future-data visibility restrictions | Planned |
 | P7-04 | Implement manual simulated trading | Planned |
 | P7-05 | Implement strategy execution during replay | Planned |

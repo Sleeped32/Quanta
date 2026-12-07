@@ -6,7 +6,7 @@ import {
 
 test("workspace, document and panel IDs are stable and unique", () => {
   assert.deepEqual(Object.keys(workspaces), ["research", "review"]);
-  assert.deepEqual(Object.keys(documents), ["market-explorer", "strategy-studio", "results", "research-command-centre"]);
+  assert.deepEqual(Object.keys(documents), ["market-explorer", "strategy-studio", "results", "historical-replay", "research-command-centre"]);
   assert.deepEqual(Object.values(panels), ["workspace-explorer", "workspace-document", "workspace-inspector"]);
 });
 
@@ -61,4 +61,13 @@ test("review opens the research command centre alongside Results and reopens eit
   state = navigate(state, { type: "open", id: "results" });
   assert.deepEqual(state.workspaces.review.open, ["results", "research-command-centre"]);
   assert.equal(state.workspaces.review.active, "results");
+});
+
+
+test("historical replay belongs to Research and restores independently of Results", () => {
+  let state = navigate(initialNavigation(), { type: "open", id: "historical-replay" });
+  assert.equal(state.workspaces.research.active, "historical-replay");
+  state = navigate(state, { type: "switch", workspace: "review" });
+  assert.equal(state.workspaces.review.active, "results");
+  assert.deepEqual(parseNavigation(JSON.stringify(state)), state);
 });

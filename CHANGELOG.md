@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-01 Interactive historical replay runtime — 7 December 2026
+
+- Added a Research document that steps through market opens and available candle closes from a pinned dataset.
+
 ## P6-28 Interrupted-job recovery — 7 December 2026
 
 - Added explicit recovery of interrupted runs with checkpoint or replay provenance, and safe requeueing of study slots interrupted before candidate selection.

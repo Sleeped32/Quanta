@@ -1,4 +1,5 @@
 import { StrategyEditor } from "../research/StrategyEditor";
+import { HistoricalReplay } from "../market/HistoricalReplay";
 import { ResearchCommandCentre } from "../research/ResearchCommandCentre";
 import { useExperimentJobs } from "../research/useExperimentJobs";
 import { ExperimentPanel, type ResultSelection } from "../research/ExperimentPanel";
@@ -101,6 +102,7 @@ export function DocumentPanel({ state, dispatch, inspect }: WorkspaceProps & {
               role="tabpanel" aria-labelledby={tabId(id)} hidden={id !== active} tabIndex={0}>
               <h3>{documents[id].title}</h3>
               {id === "market-explorer" ? <DatasetLibrary inspect={inspectDataset} /> :
+                id === "historical-replay" ? <HistoricalReplay /> :
                 id === "results" ? <ExperimentPanel inspect={inspectResult} jobs={jobs} queueError={queueError}
                   selectionRequest={resultSelection} /> :
                   id === "research-command-centre" ? <ResearchCommandCentre jobs={jobs} error={queueError}

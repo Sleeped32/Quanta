@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { Button } from "@quanta/desktop/ui";
 import { useState } from "react";
+import { readUtc } from "./utc";
 
 export type PartitionRole = "train" | "validation" | "test";
 export const partitionLabels: Record<PartitionRole, string> = {
@@ -21,14 +22,6 @@ type PartitionReport = {
 const utc = new Intl.DateTimeFormat(undefined, {
   dateStyle: "short", timeStyle: "short", timeZone: "UTC",
 });
-
-function readUtc(input: string): number {
-  const value = input.trim().replace(" ", "T");
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value)) return NaN;
-  const timestamp = value.length === 16 ? `${value}:00` : value;
-  const ms = Date.parse(`${timestamp}Z`);
-  return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(timestamp) ? ms : NaN;
-}
 
 export function DatasetPartitions({ id, timeframeMs, refresh }: {
   id: string;

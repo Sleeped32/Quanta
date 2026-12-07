@@ -11,6 +11,7 @@ use std::{
     error::Error,
     fs::File,
     io,
+    os::fd::AsRawFd,
     path::{Path, PathBuf},
     process::Command,
     sync::{
@@ -231,7 +232,7 @@ pub struct ExperimentQueue {
     queue: Arc<Mutex<Queue>>,
     stop: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
-    _profile_lock: File,
+    profile_lock: File,
 }
 
 struct Active {
@@ -300,7 +301,7 @@ impl ExperimentQueue {
             queue,
             stop,
             thread: Some(thread),
-            _profile_lock: profile_lock,
+            profile_lock,
         })
     }
 
@@ -893,6 +894,11 @@ impl Drop for ExperimentQueue {
                 let _ = planning.result.join();
             }
             let _ = interrupt_active(&queue.catalog);
+        }
+        // Release the flock after shutdown even if a concurrent fork still holds a copy
+        // of its descriptor while preparing to exec.
+        unsafe {
+            libc::flock(self.profile_lock.as_raw_fd(), libc::LOCK_UN);
         }
     }
 }

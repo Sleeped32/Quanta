@@ -282,3 +282,10 @@ An Optuna slot interrupted before candidate selection returns to the queue becau
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.
+
+
+## Interactive historical replay
+
+Open **Historical Replay** in Research, choose a pinned dataset and optionally enter a UTC start. The runtime loads up to 10,000 completed candles by source open and orders their events through the shared market clock. An open event reveals the opening price. A candle’s OHLCV becomes available at its recorded availability time. When an open and one or more candle releases share a timestamp, available closes come first.
+
+The native runtime holds the timeline and sends one event per manual step. Each new window starts with zero revealed events, and restart returns to that position. The document keeps the last 16 observed events in view. A later start opens another window on the same immutable dataset.
