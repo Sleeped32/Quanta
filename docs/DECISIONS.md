@@ -62,5 +62,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-56 | P2-07, 7 December 2026 | Audit source order before sorting distinct valid opens to measure internal gaps. Report zero-based input indexes and half-open UTC gaps. Coverage outside the observed range is unknown. |
 | D-57 | P2-08, 7 December 2026 | Require explicit epoch units and close convention. Collapse identical canonical records, reject conflicts and retain source sequence findings alongside completed history. |
 | D-58 | P2-09, 7 December 2026 | Use UTC epoch-aligned integer multiples of the source timeframe. Hash the canonical constituent records for aggregate provenance and omit partial buckets. |
+| D-59 | P2-10, 7 December 2026 | Stage owner-only Zstandard Parquet files, fsync and link create-only in the destination directory. Store exact amounts as strings and epoch milliseconds as int64. Read in validated batches of 4,096 rows. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

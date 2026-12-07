@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-10 Parquet candle storage — 7 December 2026
+
+- Parquet storage preserves exact candle values, series metadata and chronology across offline reopen.
+
 ## P2-09 Timeframe resampling — 7 December 2026
 
 - UTC resampling returns fully observed OHLCV buckets and propagates the latest source availability.

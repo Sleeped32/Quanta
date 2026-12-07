@@ -109,6 +109,10 @@ Three focused Python unittest cases in test_market_normalize.py passed. Second, 
 
 Three focused cases in test_market_resample.py verified exact OHLCV including a 33-digit volume, shuffled-input determinism, delayed availability, partial edges, an internal gap and an incomplete source minute. In the sparse two-minute fixture only the bucket opening at 360000 ms qualified. Off-grid data, mixed providers and fractional ratios failed. The Foundation gate with --native passed 135 offline tests and native Sway checks.
 
+## P2-10 — Parquet candle storage
+
+Two focused cases in test_market_parquet.py covered 4,100 rows across two row groups, an empty series, exact volume 9007199254740993.00000001, attempted overwrite and failed-write cleanup. The locked offline setup installed PyArrow 26.0.1. The Foundation gate with --native passed 137 offline tests and native Sway checks.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).
