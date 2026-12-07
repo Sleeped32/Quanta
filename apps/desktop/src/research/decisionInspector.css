@@ -1,0 +1,25 @@
+.decision-inspector {
+  margin-block: var(--quanta-space-3);
+}
+
+.decision-inspector__table {
+  overflow: auto;
+  margin-block: var(--quanta-space-2);
+}
+
+.decision-inspector table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.decision-inspector th,
+.decision-inspector td {
+  padding: var(--quanta-space-2);
+  border-block-end: 1px solid var(--quanta-border-subtle);
+  text-align: start;
+}
+
+.decision-inspector tr[data-selected] {
+  background: var(--quanta-surface-canvas);
+}

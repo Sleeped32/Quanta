@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-25 Signal outcome inspection — 7 December 2026
+
+- Inspect saved replay decisions, filter their recorded order outcomes and view the decision and settlement details in the Inspector.
+
 ## P4-24 Interactive signal previews — 7 December 2026
 
 - Preview a selected built-in component's output and inputs on a historical dataset with an interactive timeline and exact values.

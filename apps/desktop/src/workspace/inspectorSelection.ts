@@ -1,7 +1,7 @@
 import type { DocumentId, Navigation } from "./navigation";
 
 export type Inspection = {
-  kind: "Dataset" | "Strategy component" | "Backtest result";
+  kind: "Dataset" | "Strategy component" | "Backtest result" | "Signal decision";
   id: string;
   title: string;
   description?: string;

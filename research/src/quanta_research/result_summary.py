@@ -14,5 +14,41 @@ def summary(root,key):
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}
 
 
+DECISION_PAGE_SIZE = 24
+DECISION_FILTERS = ("all", "filled", "rejected", "cancelled", "no_order")
+
+
+def decision_page(root: Path, key: str, offset: int, outcome: str) -> dict:
+    """Read one page of saved decisions joined to actual simulated order outcomes."""
+    if type(offset) is not int or offset < 0 or outcome not in DECISION_FILTERS:
+        raise ValueError("Invalid signal inspection page.")
+    result = reopen_result(root / "experiments", key)
+    orders = {order["id"]: order for order in result["orders"]}
+    rows = []
+    total = 0
+    for index, decision in enumerate(result["decisions"]):
+        order_id = decision["order_id"]
+        order = orders[order_id] if order_id is not None else None
+        state = order["status"] if order else "no_order"
+        if outcome != "all" and outcome != state:
+            continue
+        if offset <= total < offset + DECISION_PAGE_SIZE:
+            rows.append({
+                "index": index,
+                "at_ms": decision["at_ms"],
+                "source_open_ms": decision["source_open_ms"],
+                "action": decision["action"],
+                "reason": decision["reason"],
+                "order_id": order_id,
+                "outcome": state,
+                "settlement_reason": order["reason"] if order else None,
+                "resolved_ms": order["resolved_ms"] if order else None,
+            })
+        total += 1
+    return {"offset": offset, "total": total, "rows": rows}
+
+
 if __name__ == "__main__":
-    print(json.dumps(summary(Path(sys.argv[1]),sys.argv[2])))
+    root, key = Path(sys.argv[1]), sys.argv[2]
+    view = decision_page(root, key, int(sys.argv[3]), sys.argv[4]) if len(sys.argv) == 5 else summary(root, key)
+    print(json.dumps(view))

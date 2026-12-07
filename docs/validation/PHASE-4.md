@@ -131,3 +131,9 @@ The desktop tests verified active-document scoping and independent selection cle
 A native Strategy Studio walkthrough previewed the sample entry condition on eight pinned synthetic candles. The first observation displayed unavailable inputs and output. Clicking the last point moved the cursor and slider to the later available close and displayed the exact false output, false left input and true right input.
 
 The Python checks exercised true, false and unavailable values, late-close handling, gap resets and state carried into subsequent pages. The preview shares the structured node evaluator with replay and limits the preview to the first 2,048 one-minute source candles of built-in graphs. The locked native Foundation gate with isolation tests enabled passed 212 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P4-25 — Accepted and rejected signal inspection
+
+A native Results walkthrough reopened a verified four-candle fixture containing one rejected buy, two fills and a cancelled final order. Selecting the rejected buy showed its candle, simulated order ID, decision time and balance-or-size rejection in the Inspector. Selecting the later filled buy updated the same Inspector. The rejection filter returned only the rejected decision.
+
+Python tests confirmed the outcomes and decision-to-order joins from the immutable result, and validated filtered paging. The locked native Foundation gate with isolation tests enabled passed 214 automated tests, the Sway smoke check and desktop-feature strict Clippy on rerun. The first smoke run had stayed in Research after the automated workspace switch. The Vite large-chunk warning persisted.

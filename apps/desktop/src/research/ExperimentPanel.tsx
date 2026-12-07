@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
+import { DecisionInspector, describeDecision, type SavedDecision } from "./DecisionInspector";
 import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
@@ -28,16 +29,21 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [result,setResult]=useState<Result>();
   const [key,setKey]=useState(() => {try {return localStorage.getItem(lastKey) ?? "";} catch {return "";}});
   const [requested,setRequested]=useState(key);
-  const inspection = useMemo<Inspection | undefined>(() => result && ({
-    kind: "Backtest result", title: "Verified historical replay", id: result.id,
-    fields: [
-      { label: "Dataset", value: result.config.dataset_id, code: true },
-      ...(result.config.strategy_revision_id ? [{ label: "Strategy revision", value: result.config.strategy_revision_id, code: true }] : []),
-      { label: "Decisions", value: result.decisions.toLocaleString() },
-      { label: "Fills", value: result.fillCount.toLocaleString() },
-      { label: "Final equity", value: result.metrics.final_equity },
-    ],
-  }), [result]);
+  const [selectedDecision, setSelectedDecision] = useState<{ id: string; row: SavedDecision }>();
+  const inspection = useMemo<Inspection | undefined>(() => {
+    if (!result) return undefined;
+    if (selectedDecision?.id === result.id) return describeDecision(result.id, selectedDecision.row);
+    return {
+      kind: "Backtest result", title: "Verified historical replay", id: result.id,
+      fields: [
+        { label: "Dataset", value: result.config.dataset_id, code: true },
+        ...(result.config.strategy_revision_id ? [{ label: "Strategy revision", value: result.config.strategy_revision_id, code: true }] : []),
+        { label: "Decisions", value: result.decisions.toLocaleString() },
+        { label: "Fills", value: result.fillCount.toLocaleString() },
+        { label: "Final equity", value: result.metrics.final_equity },
+      ],
+    };
+  }, [result, selectedDecision]);
   useInspection(inspect, inspection);
   useEffect(()=>{
     if(!isTauri()) return;
@@ -62,7 +68,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   useEffect(()=>{if(completed){setKey(completed);setRequested(completed);}},[completed]);
   useEffect(()=>{
     if(!requested||!isTauri())return;
-    let active=true;setResult(undefined);
+    let active=true;setResult(undefined);setSelectedDecision(undefined);
     void invoke<Result>("experiment_result",{id:requested}).then(r=>{
       if(active){setResult(r);setMessage("");try{localStorage.setItem(lastKey,r.id);}catch{/* optional preference */}}
     },()=>{if(active)setMessage("Could not verify the saved result.");});
@@ -112,6 +118,8 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         : result.config.strategy === "buy-hold" ? "Buy and hold"
         : result.config.strategy === "structured" ? "Structured draft" : "SMA " + result.config.period} · Starting cash {result.config.initial_cash}</p>
       {result.benchmark && <p>Buy-and-hold final equity {result.benchmark.equity}</p>}
+      <DecisionInspector key={result.id} id={result.id}
+        onSelect={row => setSelectedDecision(row ? { id: result.id, row } : undefined)} />
       <h5>Recent fills</h5><ol>{result.recentFills.map(f=><li key={f.order_id}>{new Date(f.at_ms).toISOString()} · {f.side} {f.quantity} at {f.price}</li>)}</ol>
     </section>}
   </section>;

@@ -30,8 +30,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-22 | Implement component metadata and contextual explanations | Passed. [Evidence](docs/validation/PHASE-4.md#p4-22--component-metadata-and-contextual-explanations) |
 | P4-23 | Implement universal inspector foundation | Passed. [Evidence](docs/validation/PHASE-4.md#p4-23--universal-inspector-foundation) |
 | P4-24 | Implement interactive signal previews | Passed. [Evidence](docs/validation/PHASE-4.md#p4-24--interactive-signal-previews) |
-| P4-25 | Implement accepted and rejected signal inspection | Ready |
-| P4-26 | Implement strategy verification tools | Planned |
+| P4-25 | Implement accepted and rejected signal inspection | Passed. [Evidence](docs/validation/PHASE-4.md#p4-25--accepted-and-rejected-signal-inspection) |
+| P4-26 | Implement strategy verification tools | Ready |
 | P4-27 | Implement strategy templates and cloning | Planned |
 
 ## Phase 3 — Research Engine

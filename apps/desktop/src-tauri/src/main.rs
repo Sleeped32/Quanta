@@ -238,6 +238,30 @@ fn cancel_experiment(state: State<'_, ExperimentState>) -> Result<(), String> {
 
 #[tauri::command]
 async fn experiment_result(app: tauri::AppHandle, id: String) -> Result<serde_json::Value, String> {
+    read_result_projection(app, id, None).await
+}
+
+#[tauri::command]
+async fn experiment_decisions(
+    app: tauri::AppHandle,
+    id: String,
+    offset: u32,
+    outcome: String,
+) -> Result<serde_json::Value, String> {
+    if !matches!(
+        outcome.as_str(),
+        "all" | "filled" | "rejected" | "cancelled" | "no_order"
+    ) {
+        return Err("Invalid signal outcome filter.".into());
+    }
+    read_result_projection(app, id, Some((offset, outcome))).await
+}
+
+async fn read_result_projection(
+    app: tauri::AppHandle,
+    id: String,
+    decisions: Option<(u32, String)>,
+) -> Result<serde_json::Value, String> {
     if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("Invalid experiment ID.".into());
     }
@@ -247,11 +271,16 @@ async fn experiment_result(app: tauri::AppHandle, id: String) -> Result<serde_js
         .ok_or("Configure the research interpreter.")?;
     let root = market_root(&app)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let output = std::process::Command::new(python)
+        let mut command = std::process::Command::new(python);
+        command
             .env_clear()
             .args(["-I", "-B", "-m", "quanta_research.result_summary"])
             .arg(root)
-            .arg(id)
+            .arg(id);
+        if let Some((offset, outcome)) = decisions {
+            command.arg(offset.to_string()).arg(outcome);
+        }
+        let output = command
             .output()
             .map_err(|_| "Could not launch results reader.")?;
         if !output.status.success() || output.stdout.len() > 65536 {
@@ -573,6 +602,7 @@ fn main() {
             experiment_status,
             cancel_experiment,
             experiment_result,
+            experiment_decisions,
             start_download,
             download_status,
             cancel_download,
