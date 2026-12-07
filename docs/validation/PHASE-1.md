@@ -57,3 +57,9 @@ Quanta Lab's frozen frontend install, TypeScript/Vite build, four graph tests an
 The fixture also verified the default dark colour scheme, explicit theme scoping, 32 px comfortable and 28 px compact controls and rows, density-specific panel padding, UI typography, tabular numerals, and a 2 px focus width and offset. Chromium confirmed both motion durations are positive in normal mode and zero in reduced mode. The desktop package resolved `@quanta/desktop/tokens.css` to its production stylesheet after the frozen offline install. No lockfiles changed.
 
 These checks measure the tokens on sample elements. P1-05 covers keyboard and state behavior on shared components, and P1-06 covers the production desktop shell.
+
+## P1-05 — Shared UI components
+
+**7 December 2026 · baseline `738952c`.** The [shared controls fixture](../../README.md#shared-ui-checks) initially failed to build because the controls were missing. After implementation, the frozen offline pnpm install, TypeScript typecheck and Vite fixture build passed. The desktop package's exported UI and CSS paths resolved in the fixture.
+
+WebKitGTK 2.54.4 on disposable headless Sway passed eight ordered states with Wayland virtual keyboard input. Tab and Shift+Tab followed document order and skipped the disabled button. Enter submitted once and focus stayed on the busy button. Repeated Space and Enter left the submission count at one. Typing in the input cleared its invalid state and error description, kept the hint, and updated the status. Space toggled the native checkbox. The focused controls showed a computed 2 px keyboard outline. These checks exercised browser keyboard behavior and accessibility attributes.

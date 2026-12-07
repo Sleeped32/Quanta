@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-03 established the production v1 contracts and P1-04 established the Nord Research desktop tokens. Resume at P1-05 for shared UI components. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Contract checks](README.md#shared-contract-checks) · [Token usage](docs/UI-UX.md#nord-research-tokens) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-05 added and verified shared desktop controls. Resume at P1-06 for the production desktop shell. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Shared controls](docs/UI-UX.md#shared-controls) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

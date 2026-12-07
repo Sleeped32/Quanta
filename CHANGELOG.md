@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 shared UI controls — 7 December 2026
+
+- Added token-styled React buttons, labelled text and checkbox fields, status messages and panels.
+- Verified keyboard navigation, focus rings and busy, disabled, invalid and checked states in WebKitGTK on Sway.
+
 ## Phase 1 Nord Research tokens — 7 December 2026
 
 - Added the desktop theme stylesheet for surfaces, text, chart colours, focus, spacing, density and motion.

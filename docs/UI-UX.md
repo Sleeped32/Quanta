@@ -16,6 +16,20 @@ Import `@quanta/desktop/tokens.css` from the desktop entry point. The [styleshee
 
 Open the [browser fixture](../apps/desktop/tests/tokens.html) in a local browser. It checks computed styles and reports the minimum contrast across the tested pairs. The [P1-04 results](validation/PHASE-1.md#p1-04--nord-research-tokens) record the browser and compositor checks.
 
+## Shared controls
+
+Import the controls from `@quanta/desktop/ui` and load `@quanta/desktop/tokens.css` and `@quanta/desktop/controls.css`.
+
+| Component | Behavior |
+|---|---|
+| `Button` | Native button with primary and secondary treatments. Use `disabled` for unavailable actions. A busy button keeps focus and suppresses repeated activation and form submission. |
+| `TextField` | Visible label and optional hint and error text. The input references descriptions and exposes its invalid state. |
+| `CheckboxField` | Native checkbox and clickable label, with Space activation and standard change events. |
+| `StatusMessage` | Visible status text with a semantic tone. Updates are polite by default. Set `urgent` for an alert. |
+| `Panel` | Token-styled section with a visible heading and a matching accessible name. |
+
+Keep controls in document order. Use the shared focus ring and preserve the native key behavior. [Verification fixture](../apps/desktop/tests/components/index.html) · [P1-05 results](validation/PHASE-1.md#p1-05--shared-ui-components)
+
 ## Workspace shell
 
 ```text

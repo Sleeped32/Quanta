@@ -39,6 +39,10 @@ All three checks consume the same fixture set. [Production v1 message contract](
 
 The desktop package also exports the [Nord Research tokens](docs/UI-UX.md#nord-research-tokens) for the production UI.
 
+### Shared UI checks
+
+Run `pnpm --filter @quanta/desktop run typecheck` and `pnpm --filter @quanta/desktop run build:components`. Serve `apps/desktop/dist/components/` over loopback to open the [shared controls fixture](docs/UI-UX.md#shared-controls). Use Tab and Shift+Tab to traverse the controls, Enter to submit once, and Space to toggle the checkbox. Editing the workspace name clears the error when the field becomes valid.
+
 ## Start in ChatGPT Desktop
 
 1. Open the existing Quanta checkout as the local workspace for a fresh Codex chat.

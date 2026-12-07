@@ -10,8 +10,8 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | P1-02 | Configure dependency management and lockfiles | P1-01 | Passed. Verified all three production locks and the independent Quanta Lab setup. [Evidence](docs/validation/PHASE-1.md#p1-02--production-dependencies-and-lockfiles). |
 | P1-03 | Establish TypeScript, Rust and Python contracts | P1-02 | Passed. All three implementations and the schema agreed on 27 message fixtures. [Evidence](docs/validation/PHASE-1.md#p1-03--shared-contracts). |
 | P1-04 | Implement Nord Research design tokens | P1-02 | Passed. Browser checks verified contrast, focus, typography, density and motion preferences. [Evidence](docs/validation/PHASE-1.md#p1-04--nord-research-tokens). |
-| P1-05 | Develop shared UI components | P1-04 | Ready. Verify the common controls with keyboard, focus and state handling. |
-| P1-06 | Build desktop application shell | P1-02, P1-05 | Planned. Verify the production Tauri window launches on Arch/Sway. |
+| P1-05 | Develop shared UI components | P1-04 | Passed. Verified native keyboard navigation, visible focus, disabled and busy controls, field errors and checkbox state in WebKitGTK. [Evidence](docs/validation/PHASE-1.md#p1-05--shared-ui-components). |
+| P1-06 | Build desktop application shell | P1-02, P1-05 | Ready. Verify the production Tauri window launches on Arch/Sway. |
 | P1-07 | Implement workspace and document navigation | P1-06 | Planned. Verify navigation and stable document and panel identities. |
 | P1-08 | Integrate dockable panels | P1-07 | Planned. Verify docking and recovery of a saved layout after restart. |
 | P1-09 | Implement settings and theme management | P1-04, P1-06 | Planned. Verify the Nord Research default, saved preferences and theme restore. |

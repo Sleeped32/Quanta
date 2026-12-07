@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-03 and P1-04 passed. The production v1 message contract agrees across TypeScript, Rust and Python, and the desktop exports the Nord Research tokens. [Contract evidence](docs/validation/PHASE-1.md#p1-03--shared-contracts) · [Token evidence](docs/validation/PHASE-1.md#p1-04--nord-research-tokens)
+**7 December 2026.** P1-05 passed. The desktop package exports shared controls styled with the Nord Research tokens. [Component evidence](docs/validation/PHASE-1.md#p1-05--shared-ui-components)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-05 is ready. Develop shared UI components using the Nord Research tokens. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | The token fixture passed in WebKitGTK under headless Sway and in Chromium with normal and reduced motion. The schema and all three contract implementations agreed on 27 fixtures. |
+| Next task | P1-06 is ready. Build and verify the production desktop shell. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | Desktop typechecking and fixture build passed, along with eight ordered keyboard and focus states in WebKitGTK on headless Sway. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |

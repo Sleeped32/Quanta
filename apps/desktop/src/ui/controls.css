@@ -1,0 +1,135 @@
+.quanta-button,
+.quanta-input {
+  box-sizing: border-box;
+  min-block-size: var(--quanta-control-height);
+  border: 1px solid var(--quanta-border-control);
+  border-radius: var(--quanta-radius-control);
+  background: var(--quanta-surface-panel);
+  color: var(--quanta-text);
+  font: inherit;
+}
+
+.quanta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--quanta-space-2);
+  padding: var(--quanta-space-1) var(--quanta-space-3);
+  font-weight: var(--quanta-weight-strong);
+  cursor: pointer;
+  transition: background-color var(--quanta-duration-fast) var(--quanta-ease-standard);
+}
+
+.quanta-button[data-tone="primary"] {
+  border-color: var(--quanta-accent);
+  background: var(--quanta-accent);
+  color: var(--quanta-accent-text);
+}
+
+.quanta-button:not(:disabled, [aria-disabled="true"]):hover {
+  background: var(--quanta-surface-hover);
+}
+
+.quanta-button[data-tone="primary"]:not(:disabled, [aria-disabled="true"]):hover {
+  background: var(--quanta-accent-hover);
+}
+
+.quanta-button[data-tone="primary"]:not(:disabled, [aria-disabled="true"]):active {
+  background: var(--quanta-accent-active);
+}
+
+.quanta-button:disabled,
+.quanta-button[aria-disabled="true"],
+.quanta-input:disabled {
+  border-color: var(--quanta-border-control);
+  background: var(--quanta-surface-raised);
+  color: var(--quanta-text-disabled);
+  cursor: not-allowed;
+}
+
+.quanta-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.quanta-button:focus-visible,
+.quanta-input:focus-visible,
+.quanta-checkbox input:focus-visible {
+  outline: var(--quanta-focus-width) solid var(--quanta-focus-ring);
+  outline-offset: var(--quanta-focus-offset);
+}
+
+.quanta-field {
+  display: grid;
+  gap: var(--quanta-space-1);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.quanta-field label {
+  font-weight: var(--quanta-weight-strong);
+}
+
+.quanta-input {
+  inline-size: 100%;
+  padding: var(--quanta-space-1) var(--quanta-space-2);
+}
+
+.quanta-input[aria-invalid="true"] {
+  border-color: var(--quanta-danger);
+}
+
+.quanta-field__hint,
+.quanta-field__error {
+  color: var(--quanta-text-muted);
+  font-size: var(--quanta-font-caption);
+}
+
+.quanta-field__error {
+  color: var(--quanta-danger);
+}
+
+.quanta-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--quanta-space-2);
+  min-block-size: var(--quanta-control-height);
+  cursor: pointer;
+}
+
+.quanta-checkbox input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--quanta-accent);
+}
+
+.quanta-checkbox:has(input:disabled) {
+  color: var(--quanta-text-disabled);
+  cursor: not-allowed;
+}
+
+.quanta-status {
+  --status-color: var(--quanta-info);
+  border-inline-start: 2px solid var(--status-color);
+  padding: var(--quanta-space-1) var(--quanta-space-2);
+  color: var(--status-color);
+}
+
+.quanta-status[data-tone="success"] { --status-color: var(--quanta-success); }
+.quanta-status[data-tone="warning"] { --status-color: var(--quanta-warning); }
+.quanta-status[data-tone="danger"] { --status-color: var(--quanta-danger); }
+
+.quanta-panel {
+  min-inline-size: 0;
+  padding: var(--quanta-panel-padding);
+  border: 1px solid var(--quanta-border-subtle);
+  border-radius: var(--quanta-radius-panel);
+  background: var(--quanta-surface-panel);
+  color: var(--quanta-text);
+}
+
+.quanta-panel__heading {
+  margin: 0 0 var(--quanta-space-3);
+  font-size: var(--quanta-font-heading);
+  line-height: var(--quanta-line-height-heading);
+}

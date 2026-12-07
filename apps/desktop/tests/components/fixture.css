@@ -1,0 +1,17 @@
+body {
+  margin: var(--quanta-space-4);
+  background: var(--quanta-surface-canvas);
+  color: var(--quanta-text);
+  font: var(--quanta-font-body)/var(--quanta-line-height-body) var(--quanta-font-ui);
+}
+
+#root {
+  max-inline-size: 36rem;
+  margin-inline: auto;
+}
+
+.fixture-form {
+  display: grid;
+  gap: var(--quanta-space-4);
+  justify-items: start;
+}
