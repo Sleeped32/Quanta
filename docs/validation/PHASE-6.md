@@ -115,3 +115,11 @@ A verified minute fixture produced three nonoverlapping versions with a shared i
 Native Market Explorer split a 48-candle fixture at 00:15 and 00:30 UTC into train, validation and test versions of 15, 15 and 18 candles. Native Results displayed the Test role and its fixed-backtest control, with parameter search reserved for training.
 
 The locked native Foundation gate with isolation tests enabled passed 301 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed. After that gate, a focused partition rerun verified SQLite connection cleanup, and the TypeScript and native builds verified the final UTC text entry used in the interactive check.
+
+## P6-18 — Walk-forward validation
+
+Test instrumentation observed two training candidates followed by one held-out replay in each fold. The held-out outcomes were negative and the selected parameters still came from the higher training return. An availability fixture excluded a training candle that arrived past the cutoff. When both candidates had undefined training returns, execution stopped before the held-out window. The saved report and linked replays reopened by checksum.
+
+Native Results completed 14 replays across two folds on 48 synthetic candles. Both selected period 20 with a zero basis-point fee, and both 12-candle held-out runs returned zero during indicator warm-up. Their selected parameters, pinned dataset IDs and SHA-256 references matched the report. A separate real worker run with periods 2, 3 and 5 produced held-out returns of about 1.59% and 3.52% and reproduced the full report hash on rerun.
+
+The locked native Foundation gate with isolation tests enabled passed 303 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.

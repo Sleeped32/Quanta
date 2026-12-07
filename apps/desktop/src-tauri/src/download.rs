@@ -211,17 +211,18 @@ impl Manager {
         if !python.is_absolute() || config.len() > 65536 {
             return Err("Invalid experiment configuration.".into());
         }
+        let request: serde_json::Value =
+            serde_json::from_str(config).map_err(|_| "Invalid experiment configuration.")?;
+        let module = if request["workflow"] == "walk_forward" {
+            "quanta_research.walk_forward"
+        } else {
+            "quanta_research.backtest_worker"
+        };
         let id = id.to_string();
         let previous = retry_of.map(|value| value.to_string());
         let mut arguments = vec![config, &id];
         arguments.extend(previous.as_deref());
-        self.launch(
-            python,
-            root,
-            "quanta_research.backtest_worker",
-            &arguments,
-            Some(budget.validate()?),
-        )
+        self.launch(python, root, module, &arguments, Some(budget.validate()?))
     }
 
     fn launch(

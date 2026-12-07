@@ -5,7 +5,8 @@ import { useInspection, type ReportInspection } from "../workspace/useInspection
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
 import { ParetoStudyDetails } from "./ParetoStudyDetails";
-import { SearchSpaceDetails, type SampledSearchRequest } from "./SearchSpaceDetails";
+import { WalkForwardReport } from "./WalkForwardReport";
+import { SearchSpaceDetails, type SampledSearchRequest, type WalkForwardRequest } from "./SearchSpaceDetails";
 import { BatchBacktests } from "./BatchBacktests";
 import { ExperimentQueueDetails, type ExperimentJob } from "./ExperimentQueueDetails";
 import { ReportExport } from "./ReportExport";
@@ -60,6 +61,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [jobs, setJobs] = useState<ExperimentJob[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [pendingJob, setPendingJob] = useState<number>();
+  const [walkForwardId, setWalkForwardId] = useState<string>();
   const [queueError, setQueueError] = useState("");
   const [message,setMessage]=useState("");
   const [result,setResult]=useState<Result>();
@@ -116,14 +118,17 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const awaited = jobs.find(job => job.id === pendingJob);
   useEffect(() => {
     if (awaited?.resultId) {
-      setKey(awaited.resultId);
-      setRequested(awaited.resultId);
+      if (awaited.walkForward) setWalkForwardId(awaited.resultId);
+      else {
+        setKey(awaited.resultId);
+        setRequested(awaited.resultId);
+      }
       setPendingJob(undefined);
     } else if (awaited && ["failed", "cancelled", "interrupted"].includes(awaited.state)) {
       setMessage(`Experiment ${awaited.id} ${awaited.state}.`);
       setPendingJob(undefined);
     }
-  }, [awaited?.id, awaited?.resultId, awaited?.state]);
+  }, [awaited?.id, awaited?.resultId, awaited?.state, awaited?.walkForward]);
   function openSavedResult(id: string) {
     setPendingJob(undefined);
     setKey(id);
@@ -141,10 +146,11 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const configuration = JSON.stringify([id, strategy, version?.id, engine, period, cash, fee, slip, wallSeconds, addressSpaceMib]);
   const configurationRef = useRef(configuration);
   configurationRef.current = configuration;
-  const partitionRole = datasets.find(dataset => dataset.id === id)?.partitionRole;
+  const activeDataset = datasets.find(dataset => dataset.id === id);
+  const partitionRole = activeDataset?.partitionRole;
   const heldOut = partitionRole === "validation" || partitionRole === "test";
   const currentCompatibility = compatibility?.signature === configuration ? compatibility.result : undefined;
-  async function prepareBacktest(run: boolean, options?: { kind: "batch"; datasets: string[] } | { kind: "search"; space: string; sample?: SampledSearchRequest }) {
+  async function prepareBacktest(run: boolean, options?: { kind: "batch"; datasets: string[] } | { kind: "search"; space: string; sample?: SampledSearchRequest } | { kind: "walkForward"; space: string; request: WalkForwardRequest }) {
     const batch = options?.kind === "batch" ? options.datasets : undefined;
     setMessage("");
     setCompatibility(undefined);
@@ -163,7 +169,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         definition,dataset_id:id,initial_cash:cash,
         period,fee_bps:fee,slippage_bps:slip,engine,
       };
-      if (engine === "fast") {
+      if (engine === "fast" && options?.kind !== "walkForward") {
         for (const datasetId of batch ?? [id]) {
           const preflight = await invoke<EngineCompatibility>("experiment_compatibility", {
             config: { ...config, dataset_id: datasetId },
@@ -177,6 +183,15 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         }
       }
       const budget = { wallSeconds: Number(wallSeconds), addressSpaceMib: Number(addressSpaceMib) };
+      if (options?.kind === "walkForward") {
+        const jobId = await invoke<number>("start_experiment", {
+          config: { workflow: "walk_forward", base: config, space: JSON.parse(options.space), ...options.request },
+          budget,
+        });
+        setPendingJob(jobId);
+        setMessage(`Walk-forward experiment ${jobId} queued.`);
+        return;
+      }
       if (batch) {
         const response = await invoke<{ id: number; jobIds: number[] }>("start_experiment_batch", {
           config, datasets: batch, budget,
@@ -248,15 +263,17 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     <BatchBacktests datasets={datasets} disabled={submitting || (strategy === "published" && !version)}
       onRun={datasets => void prepareBacktest(true, { kind: "batch", datasets })} />
     {heldOut ? <p>Parameter search uses the training partition. You can queue a fixed backtest on this dataset.</p>
-      : <SearchSpaceDetails disabled={cannotStart}
-        onSearch={(space, sample) => void prepareBacktest(true, { kind: "search", space, sample })} />}
+      : <SearchSpaceDetails disabled={cannotStart} sourceRows={activeDataset?.rows ?? 0}
+        onSearch={(space, sample) => void prepareBacktest(true, { kind: "search", space, sample })}
+        onWalkForward={(space, request) => void prepareBacktest(true, { kind: "walkForward", space, request })} />}
     <ParetoStudyDetails jobs={jobs} onOpen={openSavedResult} />
-    <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult}
+    <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult} onOpenWalkForward={setWalkForwardId}
       onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))}
       onRetry={id => void invoke<number>("retry_experiment", { id }).then(newId => {
         setPendingJob(newId);
         setMessage(`Experiment ${newId} queued.`);
       }, error => setMessage(typeof error === "string" ? error : "Could not retry the experiment."))} />
+    {walkForwardId && <WalkForwardReport key={walkForwardId} id={walkForwardId} onOpen={openSavedResult} />}
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>openSavedResult(key)}>Open result</Button>
     <CompareExperiments current={result} onOpen={openSavedResult} />

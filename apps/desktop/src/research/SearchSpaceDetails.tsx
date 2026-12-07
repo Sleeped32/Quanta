@@ -17,9 +17,13 @@ export type SearchMode = "net_return" | "return_drawdown" | "worst_window_return
 export type SampledSearchRequest = { trials: number; seed: number } &
   ({ method: "random" } | { method: "optuna"; mode: SearchMode });
 
-export function SearchSpaceDetails({ disabled, onSearch }: {
+export type WalkForwardRequest = { train_bars: number; test_bars: number; folds: number };
+
+export function SearchSpaceDetails({ disabled, sourceRows, onSearch, onWalkForward }: {
   disabled: boolean;
+  sourceRows: number;
   onSearch: (space: string, sample?: SampledSearchRequest) => void;
+  onWalkForward: (space: string, request: WalkForwardRequest) => void;
 }) {
   const [input, setInput] = useState(initial);
   const [response, setResponse] = useState<{ input: string; validation: Validation }>();
@@ -27,10 +31,18 @@ export function SearchSpaceDetails({ disabled, onSearch }: {
   const [trials, setTrials] = useState(3);
   const [seed, setSeed] = useState(42);
   const [mode, setMode] = useState<SearchMode>("net_return");
+  const [trainBars, setTrainBars] = useState(120);
+  const [testBars, setTestBars] = useState(60);
+  const [folds, setFolds] = useState(2);
   const validation = response?.input === input ? response.validation : undefined;
   const maxTrials = validation?.valid ? Math.min(validation.eligible, 16) : 0;
   const sampleValid = Number.isInteger(trials) && trials >= 1 && trials <= maxTrials
     && Number.isInteger(seed) && seed >= 0 && seed <= 4294967295;
+  const walkReplays = validation?.valid ? folds * (validation.eligible + 1) : 0;
+  const sourceNeeded = trainBars + testBars * folds;
+  const walkValid = [trainBars, testBars, folds].every(Number.isInteger) && trainBars > 0
+    && testBars > 0 && folds >= 2 && folds <= 8 && sourceNeeded <= Math.min(sourceRows, 100000)
+    && walkReplays > folds && walkReplays <= 16;
   async function validate() {
     setBusy(true);
     setResponse(undefined);
@@ -77,6 +89,20 @@ export function SearchSpaceDetails({ disabled, onSearch }: {
           </Button>
           {mode === "worst_window_return" && <p>Optuna scores the lowest return across three chronological windows of the same replay.</p>}
         </fieldset>}
+        <details>
+          <summary>Walk-forward validation</summary>
+          <label>Training candles <input type="number" min={1} max={100000} value={Number.isNaN(trainBars) ? "" : trainBars}
+            onChange={event => setTrainBars(event.currentTarget.valueAsNumber)} /></label>
+          <label>Held-out candles <input type="number" min={1} max={100000} value={Number.isNaN(testBars) ? "" : testBars}
+            onChange={event => setTestBars(event.currentTarget.valueAsNumber)} /></label>
+          <label>Folds <input type="number" min={2} max={8} value={Number.isNaN(folds) ? "" : folds}
+            onChange={event => setFolds(event.currentTarget.valueAsNumber)} /></label>
+          <p>Each fold chooses the highest net return in training and replays that candidate once on its later held-out candles.</p>
+          <Button disabled={disabled || !walkValid}
+            onClick={() => onWalkForward(input, { train_bars: trainBars, test_bars: testBars, folds })}>Queue walk-forward</Button>
+          {walkReplays > 0 && <p>{walkReplays} of 16 replays</p>}
+          {sourceNeeded > sourceRows && <p>This plan requires {sourceNeeded.toLocaleString()} of {sourceRows.toLocaleString()} source candles.</p>}
+        </details>
       </> : <p>{validation.error}</p>}
     </div>}
   </details>;

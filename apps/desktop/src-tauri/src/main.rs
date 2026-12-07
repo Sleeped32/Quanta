@@ -471,6 +471,35 @@ fn retry_experiment(state: State<'_, ExperimentQueueState>, id: u32) -> Result<u
 }
 
 #[tauri::command]
+async fn walk_forward_result(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<serde_json::Value, String> {
+    use sha2::{Digest, Sha256};
+    use std::{fs::File, io::Read};
+
+    if id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("Invalid walk-forward result ID.".into());
+    }
+    let directory = market_root(&app)?.join("walk-forward");
+    tauri::async_runtime::spawn_blocking(move || {
+        const MAX_BYTES: u64 = 262144;
+        let mut data = Vec::new();
+        File::open(directory.join(format!("{id}.json")))
+            .map_err(|_| "Walk-forward result unavailable.")?
+            .take(MAX_BYTES + 1)
+            .read_to_end(&mut data)
+            .map_err(|_| "Could not read walk-forward result.")?;
+        if data.len() as u64 > MAX_BYTES || hex::encode(Sha256::digest(&data)) != id {
+            return Err("Walk-forward result failed checksum verification.".into());
+        }
+        serde_json::from_slice(&data).map_err(|_| "Invalid walk-forward result.".into())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
 async fn experiment_result(app: tauri::AppHandle, id: String) -> Result<serde_json::Value, String> {
     read_result_projection(app, id, Vec::new()).await
 }
@@ -919,6 +948,7 @@ fn main() {
             cancel_experiment,
             retry_experiment,
             experiment_result,
+            walk_forward_result,
             experiment_decisions,
             experiment_trades,
             experiment_chart,

@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-18, walk-forward validation**. The Dataset Library publishes pinned train, validation and test versions at explicit UTC cutoffs. Results allows parameter search on the train partition and fixed backtests on all three. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-17--chronological-dataset-partitions)
+**7 December 2026.** Resume Experiment Lab at **P6-19, Monte Carlo and resampling methods**. Results can compare a bounded training grid in each walk-forward fold and replay the winner on its later held-out window. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-18--walk-forward-validation)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-18 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
-2. Add consecutive walk-forward windows. Select parameters on each window’s training replay and apply those exact parameters to its later held-out replay. Report the window boundaries and any overlap or gaps.
+1. Read [P6-19 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
+2. Use a seeded, dependence-aware resampling method for consecutive historical equity returns. Record the sample length, resampling settings and source result identity. P6-20 adds statistical uncertainty analysis.
 
 ## Verification baseline
 
-P6-17 passed 301 automated tests, native Sway smoke and desktop-feature strict Clippy. Native Market Explorer published three versions and Results showed the held-out Test role. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P6-18 passed 303 automated tests, native Sway smoke and desktop-feature strict Clippy. Native Results completed a two-fold walk and the linked held-out artifacts passed checksum verification. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

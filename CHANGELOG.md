@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-18 Walk-forward validation — 7 December 2026
+
+- Added rolling training searches with later held-out replays and a saved fold report linking to each run.
+
 ## P6-17 Chronological dataset partitions — 7 December 2026
 
 - Added immutable train, validation and test partitions with UTC boundaries and source lineage. Results keeps held-out partitions available for fixed replays.

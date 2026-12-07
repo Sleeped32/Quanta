@@ -66,6 +66,7 @@ pub struct ExperimentJob {
     pub state: ExperimentState,
     pub engine: Option<String>,
     pub strategy: Option<String>,
+    pub walk_forward: bool,
     pub result_id: Option<String>,
     pub failure_reason: Option<String>,
     pub wall_seconds: u32,
@@ -528,18 +529,23 @@ impl ExperimentQueue {
         let db = queue.catalog.connection()?;
         let mut statement = db.prepare(
             "SELECT id, state,
-                CASE WHEN json_extract(config, '$.engine') IN ('reference','fast')
-                    THEN json_extract(config, '$.engine') END,
-                CASE WHEN json_extract(config, '$.strategy') IN ('close-mean','buy-hold','structured','programmatic')
-                    THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib,
-                retry_of, batch_id, CAST(json_extract(config, '$.dataset_id') AS TEXT),
+                CASE WHEN engine IN ('reference','fast') THEN engine END,
+                CASE WHEN strategy IN ('close-mean','buy-hold','structured','programmatic') THEN strategy END,
+                result_id, failure_reason, wall_seconds, address_space_mib, retry_of, batch_id, dataset_id,
                 (SELECT kind FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id), trial_parameters,
                 (SELECT search_seed FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
                 (SELECT json_extract(search_method, '$.trials') FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
                 search_value, search_drawdown,
                 (SELECT search_method -> '$.mode' FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
-                search_worst_window_return
-             FROM experiment_jobs ORDER BY id DESC LIMIT 50",
+                search_worst_window_return, walk_forward
+             FROM (
+                SELECT *,
+                    COALESCE(json_extract(config, '$.workflow') = 'walk_forward', 0) AS walk_forward,
+                    COALESCE(json_extract(config, '$.engine'), json_extract(config, '$.base.engine')) AS engine,
+                    COALESCE(json_extract(config, '$.strategy'), json_extract(config, '$.base.strategy')) AS strategy,
+                    CAST(COALESCE(json_extract(config, '$.dataset_id'), json_extract(config, '$.base.dataset_id')) AS TEXT) AS dataset_id
+                FROM experiment_jobs ORDER BY id DESC LIMIT 50
+             ) AS experiment_jobs ORDER BY id DESC",
         )?;
         let rows = statement.query_map([], |row| {
             let id = row.get(0)?;
@@ -554,6 +560,7 @@ impl ExperimentQueue {
                 state: ExperimentState::parse(&row.get::<_, String>(1)?)?,
                 engine: row.get(2)?,
                 strategy: row.get(3)?,
+                walk_forward: row.get(19)?,
                 result_id: row.get(4)?,
                 failure_reason: row.get(5)?,
                 wall_seconds: row.get(6)?,

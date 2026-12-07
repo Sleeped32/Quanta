@@ -15,6 +15,13 @@ PARTITION_KIND = "chronological-partition"
 ROLES = ("train", "validation", "test")
 
 
+def available_in_window(row: Candle, end: int | None) -> bool:
+    available = row["availableTimeMs"]
+    return row["complete"] and available is not None and (
+        end is None or max(row["closeTimeMs"], available) <= end
+    )
+
+
 def partition_dataset(catalog: DatasetCatalog, parent: str, validation_start: int, test_start: int) -> dict:
     """Keep complete candles that close and become available before the next window opens."""
     manifest, path = catalog.resolve(parent)
@@ -33,10 +40,7 @@ def partition_dataset(catalog: DatasetCatalog, parent: str, validation_start: in
     with CandleFile(path) as source:
         for row in source.candles():
             index = bisect_right(cutoffs, row["openTimeMs"])
-            available = row["availableTimeMs"]
-            end = ends[index]
-            if (not row["complete"] or available is None
-                    or (end is not None and max(row["closeTimeMs"], available) > end)):
+            if not available_in_window(row, ends[index]):
                 excluded[index] += 1
                 continue
             groups[index].append(row)

@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-17 added pinned chronological train, validation and test dataset versions. [Evidence](docs/validation/PHASE-6.md#p6-17--chronological-dataset-partitions)
+**7 December 2026.** P6-18 added rolling walk-forward evaluation with fixed held-out replays. [Evidence](docs/validation/PHASE-6.md#p6-18--walk-forward-validation)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-18 Walk-forward validation. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked native Foundation gate passed 301 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. Native Market Explorer published three partitions and Results kept the Test version available for fixed replay. [Evidence](docs/validation/PHASE-6.md#p6-17--chronological-dataset-partitions) |
+| Next task | P6-19 Monte Carlo and resampling methods. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
+| Latest verification | The locked native Foundation gate passed 303 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. Native Results completed two walk-forward folds and verified their selected parameters and held-out artifacts. [Evidence](docs/validation/PHASE-6.md#p6-18--walk-forward-validation) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |
