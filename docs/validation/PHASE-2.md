@@ -141,6 +141,10 @@ A live native Sway click downloaded 1 January 2024 from an empty disposable prof
 
 After interruption the staged work was recovered from the primary checkout. The native Foundation gate passed, and the Sway webview displayed 240 of 1,440 real BTCUSDT candles with a final closing price of 44179.55. The Python page test checked a row-group boundary, partial tail, empty tail and invalid offset.
 
+## P2-16 — Chart navigation and crosshairs
+
+A native Sway pointer selected Older from the latest 240 candles of 1 January 2024. Rows 961–1200 appeared. At 18:07 UTC all five displayed OHLCV values matched archive row 1088, including close 42998.99 and volume 114.62529. Offline Foundation checks and the locked binary build passed. The combined command was interrupted after build; rerunning its native Sway stage separately passed.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-16 Chart navigation and crosshairs — 7 December 2026
+
+- Older and Newer page the verified history and the crosshair displays exact source values.
+
 ## P2-15 Historical price chart — 7 December 2026
 
 - Market Explorer renders bounded price charts from verified Parquet versions.

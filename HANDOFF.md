@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Market Explorer at P2-16. Market Explorer renders bounded price charts from verified Parquet versions. [Evidence](docs/validation/PHASE-2.md#p2-15--historical-price-chart)
+**7 December 2026.** Resume Market Explorer at P2-18. Older and Newer page the verified history and the crosshair displays exact source values. [Evidence](docs/validation/PHASE-2.md#p2-16--chart-navigation-and-crosshairs)
 
 ## Open the project
 
@@ -34,7 +34,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 ## Resume Market Explorer
 
 1. Confirm checkout health and use the [task tracker](TASKS.md#phase-2--market-explorer) to identify the next ready task.
-2. Continue with P2-16 using the [task tracker](TASKS.md).
+2. Continue with P2-18 using the [task tracker](TASKS.md).
 3. Verify the shared fixtures and Foundation regression, then record each result in [Phase 2 validation](docs/validation/PHASE-2.md). The Quanta Lab [public data and offline reopen evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) is a prototype reference for subsequent production tasks.
 
 ## Production foundation
