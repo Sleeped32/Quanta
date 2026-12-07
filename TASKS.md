@@ -2,9 +2,41 @@
 
 Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) for production milestones and the [validation plan](docs/validation/PLAN.md) for Phase 0. Keep IDs stable so evidence and handoffs can reference them.
 
+## Phase 3 — Research Engine
+
+| ID | Task | State |
+|---|---|---|
+| P3-01 | Define simulation clock and event contracts | Ready |
+| P3-02 | Define strategy runtime interface | Planned |
+| P3-03 | Implement chronological market data access | Planned |
+| P3-04 | Implement indicator warm-up behaviour | Planned |
+| P3-05 | Implement strategy evaluation | Planned |
+| P3-06 | Implement simulated order lifecycle | Planned |
+| P3-07 | Implement market order execution | Planned |
+| P3-08 | Implement explicit execution timing | Planned |
+| P3-09 | Implement fees and slippage | Planned |
+| P3-10 | Implement quantity and price rounding | Planned |
+| P3-11 | Implement cash and asset accounting | Planned |
+| P3-12 | Implement position management | Planned |
+| P3-13 | Implement basic risk management | Planned |
+| P3-14 | Implement equity tracking | Planned |
+| P3-15 | Implement stop-loss and take-profit policies | Planned |
+| P3-16 | Implement decision tracing | Planned |
+| P3-17 | Implement trade history | Planned |
+| P3-18 | Implement core performance metrics | Planned |
+| P3-19 | Implement experiment configurations | Planned |
+| P3-20 | Implement backtesting worker | Planned |
+| P3-21 | Implement result artifact persistence | Planned |
+| P3-22 | Build basic strategy configuration interface | Planned |
+| P3-23 | Build backtest configuration interface | Planned |
+| P3-24 | Build initial results dashboard | Planned |
+| P3-25 | Implement buy-and-hold benchmark | Planned |
+| P3-26 | Implement experiment reproducibility | Planned |
+| P3-27 | Implement independent financial reference tests | Planned |
+
 ## Phase 2 — Market Explorer
 
-Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validation/PHASE-2.md)
+Closed on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validation/PHASE-2.md)
 
 | ID | Task | Depends on | State |
 |---|---|---|---|

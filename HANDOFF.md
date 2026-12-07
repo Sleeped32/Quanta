@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Market Explorer at Phase 2 exit verification. Market Explorer saves per-version chart configurations and three reusable template slots. [Evidence](docs/validation/PHASE-2.md#p2-21--saved-chart-settings)
+**7 December 2026.** Resume Phase 3 at P3-01. Market Explorer passed the [Phase 2 exit gate](docs/validation/PHASE-2.md#phase-2-exit-gate).
 
 ## Open the project
 
@@ -31,11 +31,9 @@ git rev-parse HEAD
 
 Keep status, the task tracker, validation evidence and the changelog current. Record technical changes in the decision log. Quanta starts with historical spot cryptocurrency research using public or imported data and simulated orders. Apply the chronological availability, immutability and privacy rules in the [research engine](docs/RESEARCH-ENGINE.md) and [security](docs/SECURITY.md) documents.
 
-## Resume Market Explorer
+## Resume Research Engine
 
-1. Confirm checkout health and use the [task tracker](TASKS.md#phase-2--market-explorer) to identify the next ready task.
-2. Continue with Phase 2 exit verification using the [task tracker](TASKS.md).
-3. Verify the shared fixtures and Foundation regression, then record each result in [Phase 2 validation](docs/validation/PHASE-2.md). The Quanta Lab [public data and offline reopen evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) is a prototype reference for subsequent production tasks.
+Start with P3-01 in [the tracker](TASKS.md). Use the [research contract](docs/RESEARCH-ENGINE.md) and Phase 0 reference-engine evidence. Keep public historical research and simulated execution scoped to the current milestone.
 
 ## Production foundation
 

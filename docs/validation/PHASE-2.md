@@ -167,11 +167,13 @@ Native Sway restored the saved volume-off setting and enabled price overlay afte
 
 ## Phase 2 exit gate
 
-**Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).
+**Gate met on 7 December 2026 at checkpoint `c769076`.**
 
-| Criterion | Evidence to collect |
+| Criterion | Observed result |
 |---|---|
-| Public acquisition and local import | Download a real public historical spot dataset and import representative CSV and Parquet files through the production workflow. Capture source provenance and independent checks of representative UTC times, exact OHLCV and row counts. Cover cancellation, retry and exhaustion with repeatable fixtures. |
-| Data quality and immutable history | Verify duplicate, gap, invalid row and incomplete candle handling. An incremental extension retains the earlier snapshot and publishes a new fingerprint. Reopen both versions offline and check their IDs, stored contents and quality reports. Verify failed and cancelled writes preserve the previous version. |
-| Interactive exploration | On target Sway, open the offline dataset in the production library. Check bounded financial chart navigation, crosshair, volume, indicator overlays, the quality inspector and a saved chart configuration across restart. Compare a basic indicator with independent fixture values. |
-| Foundation regression | Rerun the locked offline and native Foundation gate. Record the production Market Explorer test inputs, platform and any unreproduced cases. |
+| Public acquisition and import | The desktop download and two-page API read independently published the same 1,440-candle ID. Every UTC timestamp and OHLCV value matched the separate daily archive. CSV and Parquet imports through the production research API reopened after both originals were deleted. [Downloads](#p2-04--paginated-historical-downloads) · [Imports](#p2-12--local-market-imports) |
+| Immutable history and quality | A live 1,000-candle parent and 1,440-candle child retained their separate IDs and exact common prefix. Offline fixtures covered cancellation, corruption, malformed rows and failed updates. The native inspector reproduced the source duplicate, out-of-order, incomplete and gap findings. [Extensions](#p2-05--incremental-dataset-updates) |
+| Interactive exploration | The native chart paged real data and reproduced independently checked crosshair and rolling values. A separate two-launch Sway run with only loopback networking reopened the stored public version and exercised saving chart settings. [Chart settings](#p2-21--saved-chart-settings) |
+| Regression | Locked builds, strict Clippy, shared fixtures and the native Foundation stages passed. A final network-isolated run of all 40 Python tests passed, including both import formats, both immutable versions and failure cases. The dedicated chart settings test passed. |
+
+Live coverage is Binance BTCUSDT one-minute history for the sampled date. Import is available through the local Python research API. Source coverage outside observed rows, historical exchange rule changes, real exchange bans and physical power-loss durability remain unverified.

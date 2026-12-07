@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2 Market workstation — 7 December 2026
+
+- Closed the Market Explorer gate with live archive reconciliation, offline version reopen, native charts, quality inspection and saved chart settings.
+
 ## P2-21 Saved chart settings — 7 December 2026
 
 - Market Explorer saves per-version chart configurations and three reusable template slots.
