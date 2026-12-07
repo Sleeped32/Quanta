@@ -4,6 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { ParetoStudyDetails } from "./ParetoStudyDetails";
 import { SearchSpaceDetails, type SampledSearchRequest } from "./SearchSpaceDetails";
 import { BatchBacktests } from "./BatchBacktests";
 import { ExperimentQueueDetails, type ExperimentJob } from "./ExperimentQueueDetails";
@@ -244,6 +245,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     <BatchBacktests datasets={datasets} disabled={submitting || (strategy === "published" && !version)}
       onRun={datasets => void prepareBacktest(true, { kind: "batch", datasets })} />
     <SearchSpaceDetails disabled={cannotStart} onSearch={(space, sample) => void prepareBacktest(true, { kind: "search", space, sample })} />
+    <ParetoStudyDetails jobs={jobs} onOpen={openSavedResult} />
     <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult}
       onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))}
       onRetry={id => void invoke<number>("retry_experiment", { id }).then(newId => {

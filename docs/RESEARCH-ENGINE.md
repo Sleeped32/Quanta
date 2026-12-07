@@ -203,6 +203,10 @@ Catalog version 10 records the sampler version, direction, objective, trial coun
 
 For trading research on one pinned dataset, Results can use a joint Optuna study that maximizes net return and minimizes maximum drawdown. The study receives the two metrics individually with their original signs. Both observations must be defined before Optuna can use the trial as feedback. Results displays the two observations with their trial parameters and original result link. Catalog version 11 adds the drawdown observation, and the search declaration saves the two directions. Legacy single-objective studies retain their saved returns and still maximize net return.
 
+### P6-15 Pareto analysis
+
+Open **Pareto frontier** in Results and analyze a study by its ID. A candidate is dominated when another completed trial earns at least as much net return with at most as much drawdown and improves at least one objective. Tied candidates stay on the same frontier. The table shows every original trial, including waiting and incomplete trials, and links to available replays. Frontier membership uses the values supplied to Optuna on the pinned dataset. The saved result carries the exact metrics.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

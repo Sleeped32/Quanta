@@ -91,6 +91,35 @@ pub struct ExperimentBatch {
     pub job_ids: Vec<u32>,
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ParetoStudy {
+    pub id: u32,
+    pub trial_budget: u32,
+    pub trials: Vec<ParetoTrial>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ParetoTrial {
+    pub id: u32,
+    pub state: ExperimentState,
+    pub parameters: Option<BTreeMap<String, i64>>,
+    pub result_id: Option<String>,
+    pub net_return: Option<f64>,
+    pub max_drawdown: Option<f64>,
+    pub on_frontier: Option<bool>,
+}
+
+impl ParetoTrial {
+    fn objectives(&self) -> Option<(f64, f64)> {
+        if self.state == ExperimentState::Complete && self.result_id.is_some() {
+            return Some((self.net_return?, self.max_drawdown?));
+        }
+        None
+    }
+}
+
 #[derive(Deserialize)]
 pub struct SearchTrial {
     pub config: serde_json::Value,
@@ -545,6 +574,57 @@ impl ExperimentQueue {
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn pareto_study(&self, id: u32) -> Result<ParetoStudy> {
+        let queue = self.lock()?;
+        let db = queue.catalog.connection()?;
+        let trial_budget = db.query_row(
+            "SELECT json_extract(search_method, '$.trials') FROM experiment_batches
+             WHERE id = ?1 AND kind = 'optuna' AND json_extract(search_method, '$.mode') = 'return_drawdown'",
+            [id],
+            |row| row.get(0),
+        ).optional()?.ok_or_else(|| io::Error::other("Choose a saved return and drawdown study."))?;
+
+        let mut statement = db.prepare(
+            "SELECT id, state, trial_parameters, result_id, search_value, search_drawdown
+             FROM experiment_jobs WHERE batch_id = ?1 AND retry_of IS NULL ORDER BY id",
+        )?;
+        let mut trials = statement
+            .query_map([id], |row| {
+                Ok(ParetoTrial {
+                    id: row.get(0)?,
+                    state: ExperimentState::parse(&row.get::<_, String>(1)?)?,
+                    parameters: row
+                        .get::<_, Option<String>>(2)?
+                        .and_then(|value| serde_json::from_str(&value).ok()),
+                    result_id: row.get::<_, Option<String>>(3)?.filter(|id| valid_id(id)),
+                    net_return: row
+                        .get::<_, Option<f64>>(4)?
+                        .filter(|value| value.is_finite()),
+                    max_drawdown: row
+                        .get::<_, Option<f64>>(5)?
+                        .filter(|value| value.is_finite()),
+                    on_frontier: None,
+                })
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+
+        let eligible: Vec<_> = trials.iter().filter_map(ParetoTrial::objectives).collect();
+        for trial in &mut trials {
+            trial.on_frontier = trial.objectives().map(|(gain, drawdown)| {
+                !eligible.iter().any(|&(other_gain, other_drawdown)| {
+                    other_gain >= gain
+                        && other_drawdown <= drawdown
+                        && (other_gain > gain || other_drawdown < drawdown)
+                })
+            });
+        }
+        Ok(ParetoStudy {
+            id,
+            trial_budget,
+            trials,
+        })
     }
 
     pub fn cancel(&self, id: u32) -> Result<()> {

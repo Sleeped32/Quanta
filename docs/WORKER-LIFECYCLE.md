@@ -66,3 +66,5 @@ An exhaustive grid or a seeded random search uses the current pinned dataset and
 An Optuna submission reserves all trial slots in the same transaction. The queue dispatches one original trial per study at a time and can dispatch unrelated jobs in its other slot. Before launching a later replay, the queue records the chosen parameters and configuration. A queued slot can be cancelled before selection. The remaining slots use completed original trials in order, including after a profile reopen. Explicit retries retain their source result lineage. Only original trials contribute to study feedback. Candidate planning runs outside the queue mutex and has a ten-second process deadline.
 
 A multi-objective Optuna job retains net return and maximum drawdown from the same published replay. Undefined metrics remain empty. The planner retains the candidate as evaluated and uses only complete vectors as feedback.
+
+Pareto analysis reads the selected study from the catalog, even when its original trial rows have left the latest-fifty queue view. Comparisons use completed original trials with both stored observations. The catalog indexes jobs by batch and trial ID.

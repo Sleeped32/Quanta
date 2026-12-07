@@ -91,3 +91,11 @@ The production queue ran a four-trial return-and-drawdown study and reconstructe
 Native Results selected both objectives and completed three seeded trials on 48 synthetic candles. Each objective pair matched its exact replay metric at floating-point precision, and the saved declaration reproduced the candidate sequence and all three SHA-256 result IDs.
 
 The locked native Foundation gate with isolation tests enabled passed 294 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-15 — Pareto analysis
+
+A queue fixture verified that trade-offs, negative-return candidates with zero drawdown and duplicate objective pairs remain on the frontier when nondominated. A candidate tied on drawdown with lower return was dominated. Cancelled trials and completed trials with missing objectives remained visible outside the comparison. A retry and an unrelated study could not change the result. The fixture pushed the original trials out of the recent queue and reopened the complete study with its result IDs intact.
+
+Native Results reopened the three-trial P6-14 study in a disposable profile. Trial 1 had both the highest return and lowest drawdown and appeared alone on the frontier. Trials 2 and 3 were dominated. The table showed the saved parameters, observations and result controls for all three.
+
+The locked native Foundation gate with isolation tests enabled passed 295 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.

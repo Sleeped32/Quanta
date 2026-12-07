@@ -20,8 +20,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-12 | Implement random search | Passed. [Evidence](docs/validation/PHASE-6.md#p6-12--seeded-random-search) |
 | P6-13 | Integrate Optuna-based intelligent search | Passed. [Evidence](docs/validation/PHASE-6.md#p6-13--optuna-intelligent-search) |
 | P6-14 | Implement multi-objective optimisation | Passed. [Evidence](docs/validation/PHASE-6.md#p6-14--multi-objective-optimisation) |
-| P6-15 | Implement Pareto analysis | Ready |
-| P6-16 | Implement robustness-first objectives | Planned |
+| P6-15 | Implement Pareto analysis | Passed. [Evidence](docs/validation/PHASE-6.md#p6-15--pareto-analysis) |
+| P6-16 | Implement robustness-first objectives | Ready |
 | P6-17 | Implement chronological dataset partitions | Planned |
 | P6-18 | Implement walk-forward validation | Planned |
 | P6-19 | Implement appropriate Monte Carlo and resampling methods | Planned |

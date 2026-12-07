@@ -523,3 +523,60 @@ print(DatasetCatalog(Path(sys.argv[1])).publish(normalize_history(instrument, 60
     };
     assert_eq!(run(multi).len(), 4);
 }
+
+#[test]
+fn pareto_frontier_keeps_ties_and_tradeoffs_across_a_complete_saved_study() {
+    let profile = tempfile::tempdir().unwrap();
+    let private = profile.path().join("private");
+    let catalog = Arc::new(Catalog::open(&private).unwrap());
+    let db = rusqlite::Connection::open(private.join("catalog.sqlite3")).unwrap();
+    db.execute_batch(
+        r#"INSERT INTO experiment_batches (id, kind, search_method)
+           VALUES (1, 'optuna', '{"mode":"return_drawdown","trials":7}'),
+                  (2, 'optuna', '{"mode":"net_return","trials":1}'),
+                  (3, 'grid', NULL);
+           INSERT INTO experiment_jobs
+               (id, batch_id, config, state, search_value, search_drawdown, retry_of, result_id)
+           VALUES
+               (1, 1, '{}', 'complete', 0.20, 0.25, NULL, printf('%064x',1)),
+               (2, 1, '{}', 'complete', 0.15, 0.10, NULL, printf('%064x',2)),
+               (3, 1, '{}', 'complete', 0.14, 0.10, NULL, printf('%064x',3)),
+               (4, 1, '{}', 'complete', 0.20, 0.25, NULL, printf('%064x',4)),
+               (5, 1, '{}', 'complete', 0.40, NULL, NULL, printf('%064x',5)),
+               (6, 1, '{}', 'cancelled', NULL, NULL, NULL, NULL),
+               (7, 1, '{}', 'complete', -0.05, 0.00, NULL, printf('%064x',7)),
+               (8, 1, '{}', 'complete', 0.90, 0.01, 6, printf('%064x',8)),
+               (9, 2, '{}', 'complete', 0.80, 0.00, NULL, printf('%064x',9));
+           WITH RECURSIVE new_jobs(id) AS (
+              SELECT 10 UNION ALL SELECT id + 1 FROM new_jobs WHERE id < 60
+           )
+           INSERT INTO experiment_jobs (id, batch_id, config, state)
+           SELECT id, 3, '{}', 'complete' FROM new_jobs;"#,
+    )
+    .unwrap();
+    let queue = ExperimentQueue::start(catalog, interpreter(profile.path()), profile.path().into())
+        .unwrap();
+    assert!(queue.pareto_study(2).is_err());
+    let study = queue.pareto_study(1).unwrap();
+    assert_eq!(study.id, 1);
+    assert_eq!(study.trial_budget, 7);
+    let outcome = study
+        .trials
+        .iter()
+        .map(|trial| (trial.id, trial.on_frontier))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        outcome,
+        [
+            (1, Some(true)),
+            (2, Some(true)),
+            (3, Some(false)),
+            (4, Some(true)),
+            (5, None),
+            (6, None),
+            (7, Some(true)),
+        ]
+    );
+    assert_eq!(study.trials[5].state, ExperimentState::Cancelled);
+    assert_eq!(study.trials[1].result_id, Some(format!("{:064x}", 2)));
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-15 Pareto analysis — 7 December 2026
+
+- Added a study view that identifies nondominated return-and-drawdown candidates, preserves ties and opens the saved replay for each trial.
+
 ## P6-14 Multi-objective optimisation — 7 December 2026
 
 - Added an Optuna study mode that maximizes net return and minimizes maximum drawdown on the pinned dataset. Results shows both observed metrics beside the corresponding trial.

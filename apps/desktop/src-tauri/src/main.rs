@@ -2,8 +2,8 @@ use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
 use quanta_desktop_host::download::ResourceBudget;
 use quanta_desktop_host::experiment_queue::{
-    ExperimentBatch, ExperimentJob, ExperimentQueue, IntelligentSearchRequest, SearchPlan,
-    plan_intelligent,
+    ExperimentBatch, ExperimentJob, ExperimentQueue, IntelligentSearchRequest, ParetoStudy,
+    SearchPlan, plan_intelligent,
 };
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
@@ -403,6 +403,21 @@ async fn start_experiment_search(
         .as_ref()
         .ok_or("Experiment queue unavailable.")?
         .enqueue_search(planned.space_id, source, seed, planned.trials, budget)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn experiment_pareto(
+    state: State<'_, ExperimentQueueState>,
+    batch_id: u32,
+) -> Result<ParetoStudy, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .pareto_study(batch_id)
         .map_err(|error| error.to_string())
 }
 
@@ -841,6 +856,7 @@ fn main() {
             start_experiment_batch,
             validate_experiment_search_space,
             start_experiment_search,
+            experiment_pareto,
             experiment_compatibility,
             experiment_status,
             experiment_worker_limit,
