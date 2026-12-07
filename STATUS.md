@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P4-25 added saved signal inspection with decision and order outcomes in Results. [Evidence](docs/validation/PHASE-4.md#p4-25--accepted-and-rejected-signal-inspection)
+**7 December 2026.** P4-26 added preflight reports for graph warm-up, dependency coverage and Python approval. [Evidence](docs/validation/PHASE-4.md#p4-26--strategy-verification-tools)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 4 — Strategy Studio. |
-| Next task | P4-26 strategy verification tools. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
-| Latest verification | The locked native Foundation gate passed 214 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native outcome filter and signal inspection walkthrough passed. [Evidence](docs/validation/PHASE-4.md#p4-25--accepted-and-rejected-signal-inspection) |
+| Next task | P4-27 strategy templates and cloning. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
+| Latest verification | The locked native Foundation gate passed 218 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and native preflight reports for both strategy kinds passed. [Evidence](docs/validation/PHASE-4.md#p4-26--strategy-verification-tools) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

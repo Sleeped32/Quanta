@@ -75,6 +75,10 @@ Load a published revision to continue that strategy or branch from it with a new
 
 The interactive preview uses the same forward evaluator as structured replay. It reads a verified one-minute dataset and samples a prefix of up to 2,048 source candles. Each requested page retains state from preceding observations. The preview shows late observations and unavailable inputs separately from false conditions. It supports built-in graphs. Approved Python strategies run in the backtest worker.
 
+### P4-26 Strategy preflight
+
+Preflight verifies the draft with the production compiler and reports the earliest possible outputs on contiguous, known data. It identifies nodes outside the decision paths. The Python preflight validates the manifest and callback declaration, checks source and dependency approval, and probes the isolated runtime after approval. Source code is never executed during preflight.
+
 ## Initial strategy templates
 
 Provide moving average crossover, RSI mean reversion, Bollinger Bands reversion, Donchian breakout and MACD momentum. Include parameters, valid data range, expected warm-up, examples and a small known-behaviour fixture. Present these as research templates.

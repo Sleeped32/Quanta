@@ -124,3 +124,5 @@ The docked Inspector follows the active document. It shows a verified open datas
 Open **Signal preview** for the selected component, choose a historical dataset and run the preview. Use the timeline or the observation slider to read exact inputs and outputs at a completed candle, and use the page controls to move through the available preview.
 
 After opening a verified result, expand **Signal decisions** and filter by order outcome. Select an observation time to inspect its candle, decision and settlement details in the docked Inspector.
+
+Expand **Strategy verification** in Rules, Graph or Python and choose **Run preflight** to see the compiler revision, minimum contiguous history and runtime approval status. The graph report also identifies components outside the entry and exit paths.

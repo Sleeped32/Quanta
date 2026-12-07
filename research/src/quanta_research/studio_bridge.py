@@ -5,9 +5,11 @@ import sys
 
 from pathlib import Path
 import sqlite3
+from quanta_research.isolated_python import ApprovedPython
 from quanta_research.programmatic_strategy import compile_programmatic
 from quanta_research.source_validation import validate_source
 from quanta_research.strategy_store import StrategyStore
+from quanta_research.strategy_verification import verify_programmatic, verify_structured
 from quanta_research.structured_strategy import compile_strategy, component_catalog
 
 
@@ -28,6 +30,13 @@ def respond(request: object, root: Path | None = None) -> object:
             return {"revision": compile_strategy(request["definition"]).revision}
         if request.keys() == {"op", "definition"} and request["op"] == "validate_programmatic":
             return compile_programmatic(request["definition"]).metadata()
+        if request.keys() == {"op", "kind", "draft"} and request["op"] == "verify_strategy":
+            worker = ApprovedPython(root) if root is not None else None
+            if request["kind"] == "structured":
+                return verify_structured(request["draft"], worker)
+            if request["kind"] == "programmatic":
+                return verify_programmatic(request["draft"], worker)
+            raise ValueError("Unsupported strategy verification type.")
         if root is not None and request.get("op") == "preview_signal":
             if request.keys() != {"op", "dataset_id", "definition", "node_id", "offset", "count"}:
                 raise ValueError("Invalid signal preview request.")

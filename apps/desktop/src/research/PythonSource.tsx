@@ -1,8 +1,9 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import { ComponentVersions } from "./ComponentVersions";
 import { ExternalPython } from "./ExternalPython";
+import { StrategyVerification } from "./StrategyVerification";
 import { BranchControls, libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import type { SourceDiagnostic } from "./PythonMonaco";
 import { pythonManifest, pythonStarter, type PythonDraft } from "./strategyWizard";
@@ -26,6 +27,7 @@ export function PythonSource({ hidden, onComponentPublished, initialDraft }: {
 }) {
   const [source, setSource] = useState(() => initialDraft?.source ?? readLegacySource());
   const [manifest, setManifest] = useState(initialDraft?.manifest ?? starterManifest);
+  const verificationDraft = useMemo(() => ({ source, manifest }), [source, manifest]);
   const [saving, setSaving] = useState(false);
   const [published, setPublished] = useState("");
   const [parentId, setParentId] = useState<string>();
@@ -151,6 +153,7 @@ export function PythonSource({ hidden, onComponentPublished, initialDraft }: {
       {parentId && <p>Based on revision <code title={parentId}>{parentId.slice(0, 12)}</code></p>}
     </details>
     <ComponentVersions source={source} edit={edit} refresh={onComponentPublished} />
+    <StrategyVerification kind="programmatic" draft={verificationDraft} />
     <p className="python-source__message" role="status">{status}</p>
     <Suspense fallback={<p>Loading Python editor…</p>}>
       <PythonMonaco source={source} onChange={edit} diagnostic={diagnostic} />

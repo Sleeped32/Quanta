@@ -137,3 +137,9 @@ The Python checks exercised true, false and unavailable values, late-close handl
 A native Results walkthrough reopened a verified four-candle fixture containing one rejected buy, two fills and a cancelled final order. Selecting the rejected buy showed its candle, simulated order ID, decision time and balance-or-size rejection in the Inspector. Selecting the later filled buy updated the same Inspector. The rejection filter returned only the rejected decision.
 
 Python tests confirmed the outcomes and decision-to-order joins from the immutable result, and validated filtered paging. The locked native Foundation gate with isolation tests enabled passed 214 automated tests, the Sway smoke check and desktop-feature strict Clippy on rerun. The first smoke run had stayed in Research after the automated workspace switch. The Vite large-chunk warning persisted.
+
+## P4-26 — Strategy verification tools
+
+In native Studio, preflight reported the structured example's compiler revision, nine validated nodes and a seven-bar minimum for both conditions. The Python starter reported its one-bar lookback and that source approval was required.
+
+The Python checks covered an unused graph node, invalid root references, callback signature validation, and approval before and after revocation. A real sandbox probe confirmed runtime setup without executing a fixture whose authored top-level code would raise. The locked native Foundation gate with isolation tests enabled passed 218 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

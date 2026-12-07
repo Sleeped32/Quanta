@@ -13,6 +13,7 @@ from quanta_research.python_components import (
     is_sha256,
     parse_parameters,
 )
+from quanta_research.source_validation import validate_source
 from quanta_research.strategy_runtime import MarketIntent, StrategyView
 
 TIMEFRAME_MS = 60_000
@@ -93,6 +94,28 @@ def compile_programmatic(spec: object) -> ProgrammaticPlan:
         spec["id"], sha256(canonical).hexdigest(), lookback, spec["source_sha256"],
         spec["dependencies_sha256"], parameters, tuple(values.items()),
     )
+
+
+def compile_programmatic_draft(draft: object) -> tuple[dict, ProgrammaticPlan]:
+    """Resolve a bounded manifest and compile the declared strategy without executing source."""
+    if not isinstance(draft, dict):
+        raise ValueError("Expected a Python strategy draft.")
+    manifest = draft.get("manifest")
+    if not isinstance(manifest, str) or len(manifest.encode()) > 16 * 1024:
+        raise ValueError("Expected a bounded Python strategy manifest.")
+    try:
+        definition = json.loads(manifest)
+    except (ValueError, RecursionError) as error:
+        raise ValueError("The programmatic manifest is not valid JSON.") from error
+    if not isinstance(definition, dict):
+        raise ValueError("Expected a programmatic manifest object.")
+    identity = validate_source(draft.get("source"), entry_point="on_close", positional_args=1)
+    if "error" in identity:
+        raise ValueError(f"Python source: {identity['error']}")
+    definition.update(identity)
+    plan = compile_programmatic(definition)
+    definition["values"] = dict(plan.values)
+    return definition, plan
 
 
 def decode_intent(value: object) -> MarketIntent | None:

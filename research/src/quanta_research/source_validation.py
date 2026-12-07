@@ -6,7 +6,7 @@ from hashlib import sha256
 from quanta_research.isolated_python import SOURCE_LIMIT, STDLIB_SHA256
 
 
-def validate_source(source: object, *, entry_point: str | None = None) -> dict:
+def validate_source(source: object, *, entry_point: str | None = None, positional_args: int | None = None) -> dict:
     """Compile editor text for syntax without importing or executing it."""
     if not isinstance(source, str) or not source.strip():
         raise ValueError("Enter Python source.")
@@ -26,6 +26,19 @@ def validate_source(source: object, *, entry_point: str | None = None) -> dict:
         return {"error": error.msg, "line": line, "column": column}
     if entry_point:
         tree = ast.parse(source)
-        if not any(isinstance(item, ast.FunctionDef) and item.name == entry_point for item in tree.body):
+        function = next((item for item in reversed(tree.body)
+                         if isinstance(item, ast.FunctionDef) and item.name == entry_point), None)
+        if function is None:
             return {"error": f"Declare a top-level {entry_point} function."}
+        if positional_args is not None:
+            arguments = function.args
+            capacity = len(arguments.posonlyargs) + len(arguments.args)
+            required = capacity - len(arguments.defaults)
+            if (
+                required > positional_args
+                or (capacity < positional_args and arguments.vararg is None)
+                or any(default is None for default in arguments.kw_defaults)
+            ):
+                noun = "argument" if positional_args == 1 else "arguments"
+                return {"error": f"The {entry_point} function must accept {positional_args} positional {noun}."}
     return {"source_sha256": sha256(data).hexdigest(), "dependencies_sha256": STDLIB_SHA256}

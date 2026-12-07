@@ -9,7 +9,7 @@ import sqlite3
 import stat
 
 from quanta_research.isolated_python import SOURCE_LIMIT
-from quanta_research.programmatic_strategy import compile_programmatic
+from quanta_research.programmatic_strategy import compile_programmatic_draft
 from quanta_research.python_components import MAX_VERSION, PythonComponent, is_identifier, is_sha256
 from quanta_research.source_validation import validate_source
 from quanta_research.structured_strategy import FIELDS, compile_strategy
@@ -122,18 +122,7 @@ class StrategyStore:
                 definition["python_components"] = sorted(components, key=lambda component: (component["id"], component["version"]))
             content = {"definition": definition}
         else:
-            try:
-                definition = json.loads(draft["manifest"])
-            except (ValueError, RecursionError) as error:
-                raise ValueError("The programmatic manifest is not valid JSON.") from error
-            if not isinstance(definition, dict):
-                raise ValueError("Expected a programmatic manifest object.")
-            identity = validate_source(draft["source"])
-            if "error" in identity:
-                raise ValueError(f"Python source: {identity['error']}")
-            definition = {**definition, **identity}
-            plan = compile_programmatic(definition)
-            definition["values"] = dict(plan.values)
+            definition, plan = compile_programmatic_draft(draft)
             content = {"definition": definition, "source": draft["source"]}
         record = {
             "schema": 1, "kind": kind, "strategy_id": plan.strategy_id,
@@ -222,7 +211,7 @@ class StrategyStore:
         """Publish exact source and metadata under one immutable component version."""
         if not isinstance(declaration, dict):
             raise ValueError("Expected a Python component manifest object.")
-        identity = validate_source(source, entry_point="evaluate")
+        identity = validate_source(source, entry_point="evaluate", positional_args=2)
         if "error" in identity:
             raise ValueError(f"Python source: {identity['error']}")
         definition = {**declaration, **identity}
