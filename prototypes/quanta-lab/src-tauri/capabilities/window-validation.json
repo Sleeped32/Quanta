@@ -14,6 +14,7 @@
     "allow-read-python-runtime",
     "allow-restart-python-runtime",
     "allow-compare-python-ipc",
-    "allow-worker-queue"
+    "allow-worker-queue",
+    "allow-read-market-window"
   ]
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 0 historical spot data — 7 December 2026
+
+- Added a checksum-verified Binance public spot archive importer for Quanta Lab.
+- Preserved prior dataset IDs during incremental import and reopened the latest snapshot in the existing candlestick, BTC volume and drawdown charts.
+- Verified native chart paging after a network-isolated restart.
+
 ## Phase 0 storage and reproducibility — 7 December 2026
 
 - Added a headless Quanta Lab probe for SQLite catalog migrations, immutable Parquet and DuckDB reads.

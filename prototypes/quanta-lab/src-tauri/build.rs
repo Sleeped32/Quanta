@@ -10,6 +10,7 @@ fn main() {
             "restart_python_runtime",
             "compare_python_ipc",
             "worker_queue",
+            "read_market_window",
         ]));
     tauri_build::try_build(attributes).expect("failed to run tauri-build");
 }

@@ -67,3 +67,14 @@ These timings include scheduler and transport overhead and are quantised by host
 | 1,000,000 | 10,747,358 | 123 | 129.7 (104.5–162.5) | 347.7 (345.5–357.1) | 44.9 (43.6–45.6) | 370.4 (367.7–398.6) |
 
 Publish includes compression, stage sync, full Parquet readback, SHA-256, rename, directory sync and SQLite commit. The replay timing includes CPython process startup, catalog integrity checks, reading the persisted artifacts and recomputing the result. The output Parquet contained one row and was 810 bytes at both sizes. The generated series compresses predictably. This probe did not measure cold-disk reads, process memory, CPU use, real-data compression or chart latency.
+
+## P0-10 — Historical spot reads on Arch
+
+7 December 2026. Three warm trials per page on Arch Linux x86-64 and ext4, with CPython 3.14.10, SQLite 3.54.1 and DuckDB 1.5.6. Each timed call opened a SQLite read snapshot, checked the file checksum, started a fresh in-memory DuckDB connection with one thread, ran the drawdown and window projection and materialized Python rows. The 89,705-byte Parquet contained all 2,880 live observations. [Raw timings](evidence/p0-10-arch.json)
+
+| Plotted rows | Median (range), ms |
+|---:|---:|
+| 2,000 | 24.0 (23.6–43.8) |
+| 880 | 24.3 (15.1–29.9) |
+
+These are backend wall times in a warm Python process. They exclude native subprocess startup, IPC, painting, and cold storage. CPU and memory were not instrumented in this check.

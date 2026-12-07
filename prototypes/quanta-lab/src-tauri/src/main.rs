@@ -1,6 +1,7 @@
 mod external_editor;
 mod inspector;
 mod ipc;
+mod market;
 mod runtime;
 mod workers;
 
@@ -20,6 +21,11 @@ fn main() {
             let python = std::env::var_os("QUANTA_LAB_PYTHON").map(PathBuf::from);
             let supervisor = runtime::RuntimeSupervisor::spawn(python.clone())?;
             let data = app.path().app_local_data_dir()?;
+            app.manage(Arc::new(market::Market {
+                python: python.clone(),
+                root: data.join("market-lab"),
+                gate: Mutex::new(()),
+            }));
             app.manage(Arc::new(workers::Queue::new(
                 python,
                 data.join("worker-lab"),
@@ -37,6 +43,7 @@ fn main() {
             runtime::restart_python_runtime,
             ipc::compare_python_ipc,
             workers::worker_queue,
+            market::read_market_window,
         ])
         .on_window_event(inspector::handle_window_event)
         .on_page_load(|_webview, payload| {

@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import {
   CandlestickSeries, ColorType, HistogramSeries, LineSeries, createChart,
@@ -15,7 +16,16 @@ import "./chartLab.css";
 
 use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
-type Row = ReturnType<typeof readWindow>[number];
+type SyntheticRow = ReturnType<typeof readWindow>[number];
+type Row = Omit<SyntheticRow, "ema"> & { ema?: number };
+interface HistoricalWindow {
+  id: string;
+  count: number;
+  start: number;
+  end: number;
+  rows: Row[];
+}
+const utc = (seconds: number) => new Date(seconds * 1000).toISOString().slice(0, 16).replace("T", " ");
 const colors = { surface: "#232933", grid: "#3b4252", text: "#d8dee9", cyan: "#88c0d0" };
 const countFormat = new Intl.NumberFormat("en-GB");
 const resultKey = "quanta-lab.chart-validation";
@@ -82,17 +92,17 @@ function createViews(priceHost: HTMLElement, analyticsHost: HTMLElement, onCurso
   observer.observe(analyticsHost);
 
   return {
-    draw(next: Row[]) {
+    draw(next: Row[], synthetic = true) {
       rows = next;
       const start = performance.now();
       candles.setData(rows.map(({ time, open, high, low, close }) => ({
         time: time as UTCTimestamp, open, high, low, close,
       })));
-      overlay.setData(rows.map(({ time, ema }) => ({ time: time as UTCTimestamp, value: ema })));
+      overlay.setData(rows.flatMap(({ time, ema }) => ema === undefined ? [] : [{ time: time as UTCTimestamp, value: ema }]));
       volume.setData(rows.map(({ time, volume }) => ({ time: time as UTCTimestamp, value: volume })));
-      markers.setMarkers(rows.filter((_, index) => index % 100 === 25).map(({ time }) => ({
+      markers.setMarkers(synthetic ? rows.filter((_, index) => index % 100 === 25).map(({ time }) => ({
         time: time as UTCTimestamp, position: "aboveBar", shape: "circle", color: "#ebcb8b",
-      })));
+      })) : []);
       candles.priceScale().setAutoScale(true);
       volume.priceScale().setAutoScale(true);
       price.timeScale().fitContent();
@@ -155,6 +165,7 @@ export default function ChartLab() {
   const fixture = useRef<ChartFixture | null>(null);
   const task = useRef<AbortController | null>(null);
   const [end, setEnd] = useState(0);
+  const [historical, setHistorical] = useState<HistoricalWindow | null>(null);
   const [size, setSize] = useState<FixtureSize>(10_000);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
@@ -189,6 +200,7 @@ export default function ChartLab() {
         const generateMs = performance.now() - start;
         controller.signal.throwIfAborted();
         fixture.current = source;
+        setHistorical(null);
         setSize(input);
         const drawStart = performance.now();
         const draw = showWindow(source, source.count);
@@ -231,11 +243,43 @@ export default function ChartLab() {
     }
   }
 
+  async function loadHistory(until = 0, datasetId?: string, startup = false) {
+    task.current?.abort();
+    const controller = new AbortController();
+    task.current = controller;
+    setBusy(true);
+    setError("");
+    setProgress("Verifying local historical data…");
+    try {
+      const page = await invoke<HistoricalWindow | null>("read_market_window", { until, datasetId });
+      controller.signal.throwIfAborted();
+      if (!page) {
+        if (startup) void run(10_000, false);
+        else setError("No BTC/USDT history is imported.");
+        return;
+      }
+      if (!views.current || !page.rows.length) throw new Error("Historical page is empty.");
+      views.current.draw(page.rows, false);
+      setCursor(null);
+      setHistorical(page);
+      setEnd(page.end);
+      setMeasurements([]);
+      fixture.current = null;
+    } catch (cause) {
+      if (!controller.signal.aborted) setError(String(cause));
+    } finally {
+      if (task.current === controller) {
+        setBusy(false);
+        setProgress("");
+      }
+    }
+  }
+
   useEffect(() => {
     if (!priceHost.current || !analyticsHost.current) return;
     const instance = createViews(priceHost.current, analyticsHost.current, setCursor);
     views.current = instance;
-    void run(10_000, false);
+    void loadHistory(0, undefined, true);
     return () => {
       task.current?.abort();
       task.current = null;
@@ -246,15 +290,23 @@ export default function ChartLab() {
   }, []);
 
   function page(direction: number) {
+    if (historical) {
+      const until = direction < 0 ? historical.start : Math.min(historical.count, historical.end + windowLimit);
+      void loadHistory(until, historical.id);
+      return;
+    }
     const source = fixture.current;
     if (source) showWindow(source, Math.min(source.count, Math.max(windowLimit, end + direction * windowLimit)));
   }
 
-  const sourceCount = fixture.current?.count ?? 0;
+  const sourceCount = historical?.count ?? fixture.current?.count ?? 0;
+  const start = historical?.start ?? Math.max(0, end - windowLimit);
   return (
     <section className="chart-lab" aria-label="Chart validation">
       <div className="chart-controls">
-        <label>
+        {!historical && <button type="button" disabled={busy} onClick={() => void loadHistory()}>BTC/USDT history</button>}
+        {(historical || !fixture.current) && <button type="button" disabled={busy} onClick={() => void run(size, false)}>Synthetic</button>}
+        {!historical && <label>
           Synthetic observations{" "}
           <select value={size} disabled={busy} onChange={(event) => {
             const selected = fixtureSizes.find((value) => value === Number(event.target.value));
@@ -262,17 +314,20 @@ export default function ChartLab() {
           }}>
             {fixtureSizes.map((count) => <option key={count} value={count}>{countFormat.format(count)}</option>)}
           </select>
-        </label>
-        <button type="button" disabled={busy || end <= windowLimit} onClick={() => page(-1)}>Older</button>
+        </label>}
+        <button type="button" disabled={busy || start <= 0} onClick={() => page(-1)}>Older</button>
         <button type="button" disabled={busy || end >= sourceCount} onClick={() => page(1)}>Newer</button>
-        <button type="button" disabled={busy} onClick={() => void run(size, true)}>Run scale checks</button>
+        {!historical && <button type="button" disabled={busy} onClick={() => void run(size, true)}>Run scale checks</button>}
       </div>
       <p className="chart-status" role="status">
-        {progress || (sourceCount ? `Rows ${countFormat.format(Math.max(0, end - windowLimit) + 1)}–${countFormat.format(end)} of ${countFormat.format(sourceCount)}` : "Preparing charts…")}
+        {progress || (sourceCount ? `Rows ${countFormat.format(start + 1)}–${countFormat.format(end)} of ${countFormat.format(sourceCount)}` : error ? "No chart data loaded" : "Preparing charts…")}
       </p>
+      {historical && <p className="chart-legend">
+        Binance spot · BTC/USDT · 1 minute · {utc(historical.rows[0].time)} → {utc(historical.rows[historical.rows.length - 1].time)} UTC · {historical.id.slice(0, 12)}
+      </p>}
       {error && <p role="alert" className="error">{error}</p>}
       <p className="chart-legend">
-        {cursor ? `${new Date(cursor.time * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC · close ${cursor.close.toFixed(2)} · drawdown ${cursor.drawdown.toFixed(2)}%` : "Synthetic candles · EMA 20 · volume"}
+        {cursor ? `${utc(cursor.time)} UTC · close ${cursor.close.toFixed(2)} · drawdown ${cursor.drawdown.toFixed(2)}%` : historical ? "Candles · BTC volume" : "Synthetic candles · EMA 20 · volume"}
       </p>
       <div className="chart-price" ref={priceHost} aria-label="Candles, EMA and volume" />
       <p className="chart-legend">Drawdown (%)</p>

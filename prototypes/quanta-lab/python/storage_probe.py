@@ -9,7 +9,7 @@ import re
 import sqlite3
 import stat
 import tempfile
-from contextlib import ExitStack, closing
+from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
@@ -224,6 +224,26 @@ class Store:
     ) -> None:
         self.resources.close()
 
+    @contextmanager
+    def read_snapshot(self):
+        """Read a committed catalog snapshot while a separate writer publishes."""
+        _private_directory(self.root)
+        _private_directory(self.artifacts)
+        catalog = self.root / "catalog.sqlite"
+        _private_file(catalog.lstat())
+        for suffix in ("-wal", "-shm"):
+            try:
+                _private_file(catalog.with_name(catalog.name + suffix).lstat())
+            except FileNotFoundError:
+                pass
+        with closing(sqlite3.connect(catalog.as_uri() + "?mode=ro", uri=True)) as db:
+            self.db = db
+            db.execute("PRAGMA trusted_schema = OFF")
+            db.execute("BEGIN")
+            if db.execute("PRAGMA user_version").fetchone() != (self.version,):
+                raise ValueError("Unsupported catalog version")
+            yield self
+
     def _verified_artifact(self, digest: str, size: int) -> Artifact:
         if not SHA256.fullmatch(digest):
             raise ValueError("Invalid artifact identity")
@@ -324,13 +344,6 @@ class Store:
 
     def add_dataset(self, table: pa.Table) -> str:
         """Publish a table from the trusted synthetic candle generator."""
-        if (
-            table.schema != CANDLE_SCHEMA
-            or not 1 <= table.num_rows <= MAX_CANDLES
-            or any(column.null_count for column in table.columns)
-        ):
-            raise ValueError("Unsupported candle schema or row count")
-        artifact = self._write_artifact(table)
         manifest = {
             "schema": "candle-v1",
             "source": "quanta-synthetic-minute-v1",
@@ -340,6 +353,21 @@ class Store:
             "price_tick": "0.01",
             "quantity_atom": "0.00000001",
             "rows": table.num_rows,
+        }
+        return self.publish_candles(table, manifest)
+
+    def publish_candles(self, table: pa.Table, provenance: dict) -> str:
+        """Publish normalized candles with their immutable source manifest."""
+        if (
+            table.schema != CANDLE_SCHEMA
+            or not 1 <= table.num_rows <= MAX_CANDLES
+            or any(column.null_count for column in table.columns)
+        ):
+            raise ValueError("Unsupported candle schema or row count")
+        artifact = self._write_artifact(table)
+        manifest = {
+            **provenance,
+            "schema": "candle-v1",
             "artifact_sha256": artifact.sha256,
         }
         dataset_id = fingerprint(manifest)

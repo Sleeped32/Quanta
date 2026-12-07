@@ -1,0 +1,182 @@
+{
+  "date_utc": "2026-12-07",
+  "environment": {
+    "os": "Arch Linux x86_64",
+    "filesystem": "ext4",
+    "sway": "1.12",
+    "webkitgtk": "2.54.4",
+    "python": "3.14.10",
+    "sqlite": "3.54.1",
+    "pyarrow": "26.0.1",
+    "duckdb": "1.5.6"
+  },
+  "live": {
+    "first": {
+      "id": "cc761633267eb731144692cd40b305edefa701a00055e950e4c7b73e236b9894",
+      "manifest": {
+        "artifact_sha256": "7d9f6ab6204bd1c23e1779b48cf34cff03871b81e80ba7e9a5da77d61f82aa31",
+        "gaps": 0,
+        "instrument": "BTC/USDT",
+        "interval_ms": 60000,
+        "market": "spot",
+        "pages": [
+          {
+            "archive_sha256": "10a12909f1b0e3fcc6b7f502e5ea9be5d1ba3455dd8ab16cc61c8650640ba7c0",
+            "bytes": 69062,
+            "day": "2025-01-01",
+            "duplicates": 0,
+            "rows": 1440,
+            "url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2025-01-01.zip"
+          }
+        ],
+        "price_tick": "0.00000001",
+        "quantity_atom": "0.00000001",
+        "rows": 1440,
+        "schema": "candle-v1",
+        "source": "binance-vision-btcusdt-1m-v1",
+        "start_ms": 1735689600000,
+        "through": "2025-01-01",
+        "venue": "Binance"
+      },
+      "pages_fetched": 1
+    },
+    "latest": {
+      "id": "5edb73521010ea7615fb446b615a8a8f31bf5e6ae59b319ba4571d61faf3438c",
+      "manifest": {
+        "artifact_sha256": "3bcecc3eec29ce299b7138f3b43c51bafb154acea85ed6aa69bbfa42ab6079e2",
+        "gaps": 0,
+        "instrument": "BTC/USDT",
+        "interval_ms": 60000,
+        "market": "spot",
+        "pages": [
+          {
+            "archive_sha256": "10a12909f1b0e3fcc6b7f502e5ea9be5d1ba3455dd8ab16cc61c8650640ba7c0",
+            "bytes": 69062,
+            "day": "2025-01-01",
+            "duplicates": 0,
+            "rows": 1440,
+            "url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2025-01-01.zip"
+          },
+          {
+            "archive_sha256": "136bb226ab2c8a70063d5b4990d0724831ddb3a49a4e97ea47175e48b1dd8bf3",
+            "bytes": 72077,
+            "day": "2025-01-02",
+            "duplicates": 0,
+            "rows": 1440,
+            "url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2025-01-02.zip"
+          }
+        ],
+        "price_tick": "0.00000001",
+        "quantity_atom": "0.00000001",
+        "rows": 2880,
+        "schema": "candle-v1",
+        "source": "binance-vision-btcusdt-1m-v1",
+        "start_ms": 1735689600000,
+        "through": "2025-01-02",
+        "venue": "Binance"
+      },
+      "pages_fetched": 1
+    },
+    "repeat_pages_fetched": 0,
+    "fresh_pages_fetched": 2,
+    "fresh_id": "5edb73521010ea7615fb446b615a8a8f31bf5e6ae59b319ba4571d61faf3438c",
+    "independent_parquet_and_spot_check": {
+      "parquet_sha256": "3bcecc3eec29ce299b7138f3b43c51bafb154acea85ed6aa69bbfa42ab6079e2",
+      "parquet_bytes": 89705,
+      "prior_parquet_bytes": 41677,
+      "count": 2880,
+      "unique_timestamps": 2880,
+      "first_open_ms": 1735689600000,
+      "last_open_ms": 1735862340000,
+      "last_available_ms": 1735862400000,
+      "violations": 0,
+      "original_rows_missing_from_latest": 0,
+      "rest_spot_rows_matching": 3,
+      "warm_catalog_and_duckdb_trials": [
+        {
+          "until": 0,
+          "rows": 2000,
+          "ms": 43.81
+        },
+        {
+          "until": 880,
+          "rows": 880,
+          "ms": 24.28
+        },
+        {
+          "until": 0,
+          "rows": 2000,
+          "ms": 24.04
+        },
+        {
+          "until": 880,
+          "rows": 880,
+          "ms": 29.86
+        },
+        {
+          "until": 0,
+          "rows": 2000,
+          "ms": 23.63
+        },
+        {
+          "until": 880,
+          "rows": 880,
+          "ms": 15.08
+        }
+      ]
+    }
+  },
+  "fixture": {
+    "tests": 4,
+    "features": [
+      "deduplication",
+      "UTC close availability",
+      "gap rejection",
+      "conflicting duplicates rejected",
+      "bad OHLC and ZIP rejected",
+      "429/503 backoff",
+      "retry cap and exhaustion",
+      "checksum rejection",
+      "incremental preservation",
+      "committed reads during a writer transaction"
+    ]
+  },
+  "desktop": {
+    "online_exit": 0,
+    "offline_exit": 0,
+    "visible_shell": "xdg_shell",
+    "dataset_id_display_prefix": "5edb73521010",
+    "online_rows_visible": [
+      881,
+      2880
+    ],
+    "offline_rows_visible": [
+      [
+        881,
+        2880
+      ],
+      [
+        1,
+        880
+      ],
+      [
+        881,
+        2880
+      ]
+    ],
+    "visible_series": [
+      "candles",
+      "BTC volume",
+      "drawdown"
+    ],
+    "offline_network": {
+      "interfaces": [
+        {
+          "name": "lo",
+          "operstate": "DOWN"
+        }
+      ],
+      "routes": []
+    }
+  }
+}

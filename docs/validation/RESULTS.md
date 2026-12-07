@@ -184,6 +184,36 @@ The suite prints a sanitized JSON report after five passing checks and removes i
 
 Verified scope covers Linux process interruption and a single app-owned writer. Physical power-loss, disk exhaustion, multi-writer operation, production backup policy, worker-ledger integration and rendering a live dataset through the desktop remain open.
 
+## P0-10 — Historical data acquisition
+
+**Passed, 7 December 2026.** Quanta Lab acquired Binance spot BTC/USDT one-minute candles for 1–2 January 2025. The 2,880 observations span 00:00 UTC on 1 January through 23:59 UTC on 2 January, with the final candle available at 00:00 UTC on 3 January. The archive and the separate market-data endpoint both responded without credentials. [Binance Spot archive format](https://github.com/binance/binance-public-data/) · [Public Spot API](https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md) · [Raw observations, URLs and digests](evidence/p0-10-arch.json)
+
+| Scope | Observed result |
+|---|---|
+| Live acquisition | Both daily ZIPs matched their published SHA-256 checksums. The first import published 1,440 rows. The incremental import fetched only the second archive and published 2,880 rows under a new ID. The earlier Parquet remained readable by its original ID, and every earlier row matched the extended version. A repeat fetched zero pages. A fresh two-page import reproduced the extended ID and Parquet digest. |
+| Live validation | A separate DuckDB audit found 2,880 unique UTC opens, zero gaps, and zero OHLC, volume or availability violations. The first three timestamps and exact OHLCV values matched a separate query to the public Binance Spot API. The extended Parquet was 89,705 bytes. |
+| Fixture validation | Four Python checks covered shuffled rows, exact duplicates, conflicting duplicates, incomplete-candle exclusion, gaps, malformed ZIP/OHLC, checksum failure, 429/503 retry and exhaustion, preservation after a failed append, and reads during a writer transaction. No rate limit or incomplete candle was observed in the live archives. |
+| Native and offline | The Tauri binary opened a visible native window on Sway 1.12 with WebKitGTK 2.54.4. Preview rendered candles, BTC volume and drawdown with dataset ID prefix `5edb73521010`. After a clean close, the same app launched in a fresh Linux network namespace with only a down loopback interface and no routes. It reopened rows 881–2,880 under the same ID. Older rendered 1–880 and Newer restored 881–2,880. Both launches exited 0 after a targeted Sway close. |
+
+The adapter verifies the paired archive checksum, checks a single bounded CSV member, parses post-2024 Spot timestamps in microseconds and stores UTC milliseconds. It retains exact OHLCV as integers using eight decimal places and makes each observation available at the next minute boundary. It collapses identical completed rows and rejects conflicting duplicates and any uncovered minute. Live pages are daily archives. The prototype retries transient 429, 5xx and transport failures up to three attempts, with bounded backoff and support for short numeric `Retry-After` values.
+
+From the repository root on Arch, import the first day and append the second. Use the same application data root for both runs.
+
+```sh
+lab="$PWD/prototypes/quanta-lab"
+data_root="${XDG_DATA_HOME:-$HOME/.local/share}/org.quanta.lab/market-lab"
+uv sync --project "$lab/python" --locked --group storage --python /usr/bin/python3.14 --no-build
+"$lab/python/.venv/bin/python" "$lab/python/market_data.py" "$data_root" 2025-01-01
+"$lab/python/.venv/bin/python" "$lab/python/market_data.py" "$data_root" 2025-01-02
+"$lab/python/.venv/bin/python" "$lab/python/verify_market.py"
+QUANTA_LAB_PYTHON="$lab/python/.venv/bin/python" \
+  unshare --user --map-current-user --net "$lab/src-tauri/target/debug/quanta-lab"
+```
+
+Build the desktop with the [handoff commands](../../HANDOFF.md#build-and-test). Preview opens the stored history automatically. The chart reads a committed SQLite snapshot, verifies the selected manifest and Parquet bytes, and queries a page of up to 2,000 observations in DuckDB. Older and Newer stay on the same dataset version. The historical Preview uses actual candles, volume and drawdown. The shared Inspector and synthetic benchmark still use their existing fixture selections.
+
+The two live days and archive adapter are an architecture fixture for one instrument and interval, with an import range capped at 14 days from 1 January 2025. Exchange coverage beyond the tested days, sustained ingestion and cold-disk or end-to-end render latency were not measured. P0-09's storage scenarios were rerun successfully after adding the read-only snapshot and shared candle publisher. The P0-09 run IDs in its historical evidence include that checkpoint's source digest.
+
 ## P0-14 — Development delegation
 
 **Partial live evidence, 7 December 2026.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.
