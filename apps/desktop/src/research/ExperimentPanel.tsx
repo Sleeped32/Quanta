@@ -4,6 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { ExperimentQueueDetails, type ExperimentJob } from "./ExperimentQueueDetails";
 import { ReportExport } from "./ReportExport";
 import { MetricDefinitions, type MetricDefinition } from "./MetricDefinitions";
 import { MarketChart, type ChartFocus } from "../market/MarketChart";
@@ -22,7 +23,6 @@ import { DecisionInspector, describeDecision, type SavedDecision, type SignalDia
 import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
-type Status = {state:string; id?:string};
 type EngineCompatibility = { compatible: boolean; message: string; referenceAllowed: boolean };
 type Result = {id:string;engine?:string|null;observations?:Observations;metricRegistryVersion?:number|null;metricDefinitions?:MetricDefinition[];signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
   realized_pnl?:string; unrealized_pnl?:string;
@@ -51,7 +51,10 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [cash,setCash]=useState("1000");
   const [fee,setFee]=useState(0);
   const [slip,setSlip]=useState(0);
-  const [status,setStatus]=useState<Status>({state:"idle"});
+  const [jobs, setJobs] = useState<ExperimentJob[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [pendingJob, setPendingJob] = useState<number>();
+  const [queueError, setQueueError] = useState("");
   const [message,setMessage]=useState("");
   const [result,setResult]=useState<Result>();
   const [metricHelp, setMetricHelp] = useState<{ key: string }>();
@@ -97,15 +100,29 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     let active=true;
     async function poll(){
       try {
-        const s=await invoke<Status>("experiment_status");
-        if(active)setStatus(s);
-      }catch{if(active)setMessage("Experiment manager unavailable.");}
+        const latest = await invoke<ExperimentJob[]>("experiment_status");
+        if (active) { setJobs(latest); setQueueError(""); }
+      } catch { if (active) setQueueError("Experiment queue unavailable."); }
     }
     void poll();const timer=setInterval(()=>void poll(),750);
     return ()=>{active=false;clearInterval(timer);};
   },[]);
-  const completed=status.id;
-  useEffect(()=>{if(completed){setKey(completed);setRequested(completed);}},[completed]);
+  const awaited = jobs.find(job => job.id === pendingJob);
+  useEffect(() => {
+    if (awaited?.resultId) {
+      setKey(awaited.resultId);
+      setRequested(awaited.resultId);
+      setPendingJob(undefined);
+    } else if (awaited && ["failed", "cancelled", "interrupted"].includes(awaited.state)) {
+      setMessage(`Experiment ${awaited.id} ${awaited.state}.`);
+      setPendingJob(undefined);
+    }
+  }, [awaited?.id, awaited?.resultId, awaited?.state]);
+  function openSavedResult(id: string) {
+    setPendingJob(undefined);
+    setKey(id);
+    setRequested(id);
+  }
   useEffect(()=>{
     if(!requested||!isTauri())return;
     let active=true;setResult(undefined);setSelection(undefined);setMetricHelp(undefined);setChartFocus(undefined);
@@ -115,7 +132,6 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     return ()=>{active=false;};
   },[requested]);
   const canExplain = (key: string) => result?.metricDefinitions?.some(definition => definition.key === key);
-  const busy=status.state==="running"||status.state==="cancelling";
   const configuration = JSON.stringify([id, strategy, version?.id, engine, period, cash, fee, slip]);
   const configurationRef = useRef(configuration);
   configurationRef.current = configuration;
@@ -123,6 +139,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   async function prepareBacktest(run: boolean) {
     setMessage("");
     setCompatibility(undefined);
+    setSubmitting(true);
     if (engine === "fast") setCheckingEngine(true);
     try {
       if (strategy === "published" && !version) return;
@@ -145,17 +162,18 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
           return;
         }
       }
-      await invoke("start_experiment", { config });
-      setMessage("");
-      setStatus({state:"running"});
-    } catch {
-      setMessage(run ? "Could not start the experiment. Check the selected inputs and configuration."
+      const jobId = await invoke<number>("start_experiment", { config });
+      setPendingJob(jobId);
+      setMessage(`Experiment ${jobId} queued.`);
+    } catch (error) {
+      setMessage(run ? typeof error === "string" ? error : "Could not queue the experiment. Check the selected inputs and configuration."
         : "Could not verify fast replay compatibility. Check the selected dataset and strategy.");
     } finally {
       setCheckingEngine(false);
+      setSubmitting(false);
     }
   }
-  const cannotStart = !id || busy || checkingEngine || (strategy === "published" && !version);
+  const cannotStart = !id || submitting || (strategy === "published" && !version);
   return <section aria-label="Historical backtest">
     <h4>Configure backtest</h4>
     <label>Dataset <select value={id} onChange={e=>setId(e.target.value)}>{datasets.map(d=>
@@ -178,18 +196,20 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     <label>Starting quote cash <input value={cash} onChange={e=>setCash(e.target.value)}/></label>
     <label>Fee (bps) <input type="number" min="0" max="9999" value={fee} onChange={e=>setFee(Number(e.target.value))}/></label>
     <label>Slippage (bps) <input type="number" min="0" max="9999" value={slip} onChange={e=>setSlip(Number(e.target.value))}/></label>
-    <Button disabled={cannotStart} onClick={()=>void prepareBacktest(true)}>Run backtest</Button>
+    <Button disabled={cannotStart} onClick={()=>void prepareBacktest(true)}>Queue backtest</Button>
     {engine === "fast" && <Button disabled={cannotStart} onClick={() => void prepareBacktest(false)}>Check fast compatibility</Button>}
     {currentCompatibility?.compatible === false && currentCompatibility.referenceAllowed && <Button onClick={() => {
       setEngine("reference");
       setMessage("");
     }}>Use event-driven reference</Button>}
-    {busy&&<Button onClick={()=>void invoke("cancel_experiment").catch(()=>setMessage("Cancellation failed."))}>Cancel</Button>}
-    <p role="status">{checkingEngine ? "Checking fast replay compatibility…"
-      : message || currentCompatibility?.message || ("Worker · " + status.state)}</p>
+    {(checkingEngine || message || queueError || currentCompatibility)
+      && <p role="status">{checkingEngine ? "Checking fast replay compatibility…"
+        : message || queueError || currentCompatibility?.message}</p>}
+    <ExperimentQueueDetails jobs={jobs} onOpen={openSavedResult}
+      onCancel={id => void invoke("cancel_experiment", { id }).catch(() => setMessage("Cancellation failed."))} />
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
-    <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>setRequested(key)}>Open result</Button>
-    <CompareExperiments current={result} onOpen={id => { setKey(id); setRequested(id); }} />
+    <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>openSavedResult(key)}>Open result</Button>
+    <CompareExperiments current={result} onOpen={openSavedResult} />
     {result&&<section><h4>Backtest results</h4>{result.engine && <p>{result.engine === "spot-fast-v1" ? "Fast contiguous replay" : "Event-driven reference"}</p>}<p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
       <p>Final equity {result.metrics.final_equity} · Fees {result.metrics.fees} · Return {percent(result.metrics.net_return)} · Max drawdown {percent(result.metrics.max_drawdown)}</p>
       <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy_revision_id ? "Revision " + result.config.strategy_revision_id.slice(0, 12)

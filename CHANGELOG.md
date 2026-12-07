@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-04 Experiment queue — 7 December 2026
+
+- Added persistent FIFO backtest requests, individual cancellation and saved Results links.
+
 ## P6-03 Cross-engine equivalence — 7 December 2026
 
 - Added exact fast and event-driven parity checks for graph strategies, sizing, protective exits, terminal orders and saved artifacts.

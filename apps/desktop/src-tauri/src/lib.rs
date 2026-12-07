@@ -3,6 +3,7 @@
 pub mod catalog;
 pub mod diagnostics;
 pub mod download;
+pub mod experiment_queue;
 pub mod external_editor;
 pub mod go;
 pub mod ipc;

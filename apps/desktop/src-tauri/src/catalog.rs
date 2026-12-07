@@ -17,7 +17,7 @@ use std::{
     time::Duration,
 };
 
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 const NAME: &str = "catalog.sqlite3";
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -186,6 +186,21 @@ fn migrate(connection: &mut Connection) -> Result<()> {
                 error TEXT CHECK (length(CAST(error AS BLOB)) <= 512),
                 PRIMARY KEY (scope, id)
             );",
+        )?;
+    }
+    if version < 4 {
+        transaction.execute_batch(
+            "CREATE TABLE experiment_jobs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                config TEXT NOT NULL CHECK (length(CAST(config AS BLOB)) <= 65536),
+                state TEXT NOT NULL CHECK (state IN
+                    ('queued', 'running', 'cancelling', 'complete', 'failed', 'cancelled', 'interrupted')),
+                created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+                started_at INTEGER,
+                finished_at INTEGER,
+                result_id TEXT
+            );
+            CREATE INDEX experiment_jobs_by_state ON experiment_jobs (state, id);",
         )?;
     }
     transaction.pragma_update(None, "user_version", VERSION)?;

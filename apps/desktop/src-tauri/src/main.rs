@@ -1,5 +1,6 @@
 use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
+use quanta_desktop_host::experiment_queue::{ExperimentJob, ExperimentQueue};
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
 use quanta_desktop_host::ipc::JobState;
@@ -204,8 +205,7 @@ fn stop_external_python(state: State<'_, ExternalEditorState>, id: String) {
     }
 }
 
-#[derive(Default)]
-struct ExperimentState(Mutex<quanta_desktop_host::download::Manager>);
+struct ExperimentQueueState(Mutex<Option<ExperimentQueue>>);
 
 #[tauri::command]
 async fn experiment_compatibility(
@@ -241,38 +241,41 @@ async fn experiment_compatibility(
 
 #[tauri::command]
 fn start_experiment(
-    app: tauri::AppHandle,
-    state: State<'_, ExperimentState>,
+    state: State<'_, ExperimentQueueState>,
     config: serde_json::Value,
-) -> Result<(), String> {
-    let python = std::env::var_os("QUANTA_PYTHON")
-        .map(PathBuf::from)
-        .ok_or("Configure the research interpreter.")?;
+) -> Result<u32, String> {
     state
         .0
         .lock()
-        .map_err(|_| "Experiment manager unavailable.")?
-        .backtest(&python, &market_root(&app)?, &config.to_string())
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .enqueue(config.to_string())
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
-fn experiment_status(
-    state: State<'_, ExperimentState>,
-) -> Result<quanta_desktop_host::download::Status, String> {
+fn experiment_status(state: State<'_, ExperimentQueueState>) -> Result<Vec<ExperimentJob>, String> {
     state
         .0
         .lock()
-        .map_err(|_| "Experiment manager unavailable.")?
-        .status()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .recent()
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
-fn cancel_experiment(state: State<'_, ExperimentState>) -> Result<(), String> {
+fn cancel_experiment(state: State<'_, ExperimentQueueState>, id: u32) -> Result<(), String> {
     state
         .0
         .lock()
-        .map_err(|_| "Experiment manager unavailable.")?
-        .cancel()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .cancel(id)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -627,11 +630,18 @@ fn main() {
                 .as_ref()
                 .zip(path.clone())
                 .and_then(|(catalog, path)| Scheduler::start(Arc::clone(catalog), path).ok());
+            let experiments = catalog
+                .as_ref()
+                .zip(path.clone())
+                .and_then(|(catalog, python)| {
+                    let root = market_root(app.handle()).ok()?;
+                    ExperimentQueue::start(Arc::clone(catalog), python, root).ok()
+                });
             let mentor = catalog
                 .as_ref()
                 .and_then(|catalog| Mentor::open(Arc::clone(catalog), mock_setting.is_some()).ok());
             app.manage(DownloadState::default());
-            app.manage(ExperimentState::default());
+            app.manage(ExperimentQueueState(Mutex::new(experiments)));
             app.manage(ExternalEditorState::default());
             app.manage(MentorState(mentor));
             app.manage(CatalogState(catalog));
@@ -703,8 +713,8 @@ fn main() {
                 if let Ok(mut editor) = app.state::<ExternalEditorState>().lock() {
                     *editor = Default::default();
                 }
-                if let Ok(mut manager) = app.state::<ExperimentState>().0.lock() {
-                    *manager = Default::default();
+                if let Ok(mut queue) = app.state::<ExperimentQueueState>().0.lock() {
+                    drop(queue.take());
                 }
                 if let Ok(mut manager) = app.state::<DownloadState>().lock() {
                     *manager = Default::default();

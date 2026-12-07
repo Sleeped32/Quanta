@@ -19,3 +19,9 @@ The locked native Foundation gate with isolation tests enabled passed 268 automa
 Five production tests compared complete result artifacts after normalising only their two engine identity fields. Fixtures covered EMA/SMA/RSI graphs with fixed and capped cash sizing, execution rounding and fees, protective exits, zero starting equity and rejected orders, end-of-data cancellation, and earlier decisions, fills and marks after a future suffix changed. Separate worker runs produced distinct engine-specific artifact IDs, and repeating fast replay returned the original verified ID. All nine fast and compatibility tests passed in a network-isolated process.
 
 The locked native Foundation gate with isolation tests enabled passed 273 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-04 — Experiment queue
+
+Rust queue tests verified FIFO dispatch, the sixteen-request limit, exclusive profile ownership, per-job cancellation, failed-worker isolation and durable completed and pending rows. Reopening marked the previous running request interrupted and started the oldest waiting request. In native Results, two submissions on a pinned 18,000-candle fixture showed the first Running and the second Queued. The SQLite records showed the second started after the first completed. Both reopened the same byte-identical result artifact.
+
+The locked native Foundation gate with isolation tests enabled passed 275 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

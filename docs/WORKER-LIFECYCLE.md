@@ -38,3 +38,7 @@ QUANTA_LAB_TEST_PYTHON="$PWD/prototypes/quanta-lab/python/.venv/bin/python" \
   cargo +stable test --manifest-path prototypes/quanta-lab/src-tauri/Cargo.toml \
   --locked --offline workers::tests -- --ignored --nocapture
 ```
+
+## Production experiment queue
+
+Results stores each submitted configuration in the private catalog before dispatch. The oldest queued request starts when the worker slot is free. The queue holds up to sixteen queued, running or cancelling experiments and shows the most recent fifty jobs and their result IDs. A queued request can be cancelled directly, and a running request cooperatively checks its cancellation marker. The single owner lock prevents a second desktop from dispatching the same profile’s jobs. On reopen, waiting requests remain queued and previously running requests are recorded as interrupted.

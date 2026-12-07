@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-04, experiment queue**. The production engines have exact equivalence checks on synthetic fixtures. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-03--cross-engine-equivalence)
+**7 December 2026.** Resume Experiment Lab at **P6-05, parallel research workers**. Results submits immutable requests to a durable FIFO experiment queue. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-04--experiment-queue)
 
 ## Open the project
 
@@ -32,8 +32,8 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-04 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
-2. Keep the event-driven replay and its artifacts as the verification reference. Reuse the worker settlement and saved-result contracts when queueing experiments. Record unsupported strategies and settings explicitly.
+1. Read [P6-05 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
+2. Keep the event-driven replay and its artifacts as the verification reference. Expand production execution slots while preserving FIFO dispatch, per-job cancellation and result identity. Record unsupported strategies and settings explicitly.
 3. Run `QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native` from the primary checkout and verify desktop-feature strict Clippy before publishing. [Analytics Studio closeout](docs/validation/PHASE-5.md#phase-5-exit-gate)
 
 ## Production foundation
