@@ -1,6 +1,16 @@
 # Quanta tasks
 
-Use [the validation plan](docs/validation/PLAN.md) for pass criteria. Keep the backlog IDs stable so evidence and handoffs can reference them.
+Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) for Phase 1. Keep IDs stable so evidence and handoffs can reference them.
+
+## Phase 1 — Application foundation
+
+| ID | Task | Depends on | State |
+|---|---|---|---|
+| P1-01 | Initialise the production monorepo | Phase 0 exit gate met | In progress. Reviewed the checkout and scoped the production paths, boundaries and acceptance checks. [Kickoff](docs/IMPLEMENTATION-BACKLOG.md#p1-01-kickoff). |
+
+## Phase 0 — Architecture validation
+
+Closed on 7 December 2026. [Exit evidence](docs/validation/RESULTS.md#phase-0-closeout)
 
 | ID | Phase 0 task | Depends on | State |
 |---|---|---|---|
@@ -17,14 +27,14 @@ Use [the validation plan](docs/validation/PLAN.md) for pass criteria. Keep the b
 | P0-11 | Validate reference simulation and accounting | P0-06, P0-09 | Passed for the headless BTC/USDT simulator, independent fixtures and offline catalog replay. [Reference evidence](docs/validation/RESULTS.md#p0-11--reference-engine). |
 | P0-12 | Validate strategy contracts and fast-engine feasibility | P0-11 | Passed for the versioned strategy contract and bounded spot batch mode. [Parity and timings](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility). |
 | P0-13 | Validate OpenCode Go runtime integration | P0-02, P0-07, user-configured provider access for live cases | Passed for native authenticated chat and streaming on Iceman Contributor Free, with public discovery and local mock cases verified. [Runtime evidence](docs/validation/RESULTS.md#p0-13--opencode-go-runtime-integration). |
-| P0-14 | Validate Codex-to-OpenCode delegation | P0-01, user reauthorisation and configured OpenCode for new agent runs | Blocked under the current workflow. Continue other Phase 0 work and retain the partial evidence. [Evidence and remaining cases](docs/validation/RESULTS.md#p0-14--development-delegation). |
+| P0-14 | Validate Codex-to-OpenCode delegation | P0-01, user reauthorisation and configured OpenCode for new agent runs | Paused. Deferred from the Phase 0 exit gate by D-31. [Partial evidence and remaining cases](docs/validation/RESULTS.md#p0-14--development-delegation). |
 
 ## First working session record
 
 - [x] Inspect the workspace and initialise local Git when the root is confirmed. Record the repository path and remote check without printing unrelated machine configuration.
 - [x] Capture the installed versions and missing prerequisites in the [environment report](docs/validation/ENVIRONMENT.md).
 - [x] Define the P0-01 build and launch check. Start Quanta Lab and record actual evidence or the exact blocker.
-- [x] Capture the original P0-14 implementation and read-only review smoke runs. The remaining delegation cases are blocked under the current workflow.
+- [x] Capture the original P0-14 implementation and read-only review smoke runs. The remaining delegation cases are paused.
 - [x] Update this tracker, [status](STATUS.md) and [results](docs/validation/RESULTS.md).
 
-Use `Ready`, `In progress`, `Blocked`, `Passed` or `Failed`. Link evidence beside any terminal state and include the next action for a blocked or failed check. The [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) cover subsequent phases.
+Use `Ready`, `In progress`, `Paused`, `Blocked`, `Passed` or `Failed`. Link evidence beside any terminal state and record the condition for resuming a paused or blocked task.

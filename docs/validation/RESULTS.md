@@ -278,7 +278,31 @@ The implementation invocation `opencode run --agent build "$TASK_PROMPT"` exited
 
 A separate read-only review used the same exact invocation and exited `0`. Comparing `git write-tree`, `git diff`, the untracked file list, HEAD and branch before and after confirmed the checkout stayed read-only. The review reported no actionable findings. The build contradicted its assessment of the draft by failing on the missing icon. `cargo +stable tree --locked --offline -e features -i tauri` also showed that the draft did not enable `custom-protocol` through defaults, contrary to the review. Both issues were addressed in Quanta's local checkout and independently verified for P0-01.
 
-P0-03 added a live provider quota failure. The controlled interruption, failed delegated test, unavailable configured access and overlapping ownership cases remain unrun. No project OpenCode job was active at handoff, and the P0-03 task was independently finished even though the implementation invocation stopped on quota. P0-14 is blocked under the [current development workflow](../DELEGATION.md).
+P0-03 added a live provider quota failure. The controlled interruption, failed delegated test, unavailable configured access and overlapping ownership cases remain unrun. No project OpenCode job was active at handoff, and Codex independently finished P0-03 after the implementation invocation stopped on quota. The owner deferred P0-14 from the exit gate under [D-31](../DECISIONS.md). It remains paused under the [direct development workflow](../DELEGATION.md).
+
+## Phase 0 closeout
+
+**7 December 2026 · baseline `0986925`.** Phase 0 closed after review of the recorded evidence against the [revised exit gate](PLAN.md#phase-0-exit-gate).
+
+| Gate requirement | Accepted evidence |
+|---|---|
+| Arch/Sway launch, desktop interactions, docking, charts and editors | [P0-01](#p0-01--development-environment), [P0-02](#p0-02--tauri-and-wayland), [P0-03](#p0-03--dockable-workspace), [P0-04](#p0-04--financial-and-analytical-charts), [P0-05](#p0-05--visual-editors-and-canvas). |
+| Runtime, IPC and worker isolation and recovery | [P0-06](#p0-06--python-runtime-lifecycle), [P0-07](#p0-07--local-communication), [P0-08](#p0-08--workers-and-scheduling). |
+| Immutable storage, public market data and offline reopen | [P0-09](#p0-09--storage-and-reproducibility), [P0-10](#p0-10--historical-data-acquisition). |
+| Independent accounting and the bounded fast-engine contract | [P0-11](#p0-11--reference-engine), [P0-12](#p0-12--strategy-contract-and-fast-engine-feasibility). |
+| Live in-app Go | [P0-13 authenticated follow-up](#authenticated-follow-up). |
+| Owner-approved scope change | [D-31](../DECISIONS.md) defers [P0-14](#p0-14--development-delegation) with partial evidence and four unrun cases. |
+
+Fresh baseline checks passed on the existing Arch checkout with cached dependencies and the pinned Quanta Lab Python.
+
+| Check | Result |
+|---|---|
+| Frozen offline pnpm install and TypeScript/Vite build | Exited 0. Vite reported large chunks and dependency module directives. |
+| `node --test prototypes/quanta-lab/tests/strategyGraph.test.mjs` | 4 passed. |
+| Rust format check, locked offline tests with `QUANTA_LAB_TEST_PYTHON` and `--include-ignored`, and locked offline Tauri build | 36 tests passed, including the IPC and worker integration cases. Formatting and build exited 0. |
+| [Reference tests and parity commands](../STRATEGY-FRAMEWORK.md#p0-12-strategy-contract-and-batch-boundary) | 19 tests passed with the documented module path. Exact parity passed on 10,000 and 100,000 synthetic candles. |
+
+Desktop interactions, live Binance acquisition and authenticated Go results use the original evidence above. Production limits and follow-on checks remain in [risks](RISKS.md) and [handoff](../../HANDOFF.md#open-work-and-limitations). Phase 1 started with the [P1-01 monorepo kickoff](../IMPLEMENTATION-BACKLOG.md#p1-01-kickoff).
 
 ## Handoff recheck
 

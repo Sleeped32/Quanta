@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 0 closeout and Phase 1 kickoff — 7 December 2026
+
+- Recorded the owner-approved P0-14 gate deferral and preserved the paused investigation's partial evidence.
+- Closed Phase 0 on the verified P0-01 through P0-13 evidence and opened Phase 1 with the P1-01 production monorepo layout review and acceptance checks.
+
 ## Phase 0 OpenCode Go runtime — 7 December 2026
 
 - Added a private, optional OpenCode Go adapter and conversation panel to Quanta Lab Diagnostics.

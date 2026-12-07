@@ -2,7 +2,7 @@
 
 **Goal** — Resolve the architectural choices that would be expensive to reverse and establish reproducible simulation correctness on the target machine.
 
-**Approach** — Build a small integrated Quanta Lab under `prototypes/quanta-lab/`. It uses the proposed desktop, research, storage and provider boundaries. Keep independent financial fixtures under `tests/reference/`. Promote prototype code only after integration review and verification. The [task tracker](../../TASKS.md) is the live dependency map. P0-14 can run alongside technical spikes once the environment and configured CLI are ready.
+**Approach** — Build a small integrated Quanta Lab under `prototypes/quanta-lab/`. It uses the proposed desktop, research, storage and provider boundaries. Keep independent financial fixtures under `tests/reference/`. Promote prototype code only after integration review and verification. The [task tracker](../../TASKS.md) is the live dependency map.
 
 ## P0-01 — Development environment
 
@@ -58,7 +58,7 @@ Build a minimal conversation view with backend provider adapter. Test user-owned
 
 ## P0-14 — Development delegation
 
-This investigation is blocked under the [current development workflow](../DELEGATION.md). The original criteria covered CLI discovery, implementation and read-only review in disposable worktrees, real diff inspection and independent tests. They also covered interruption, failed delegated tests, unavailable configured access and isolated parallel ownership. **Pass** requires evidence from a real scoped task and review, with failures and guardrails recorded. The [partial results](RESULTS.md#p0-14--development-delegation) preserve the executed cases.
+**Paused and deferred from the exit gate** by owner decision D-31. The original criteria covered CLI discovery, implementation and read-only review in disposable worktrees, real diff inspection and independent tests. They also covered interruption, failed delegated tests, unavailable configured access and isolated parallel ownership. A future pass still requires the remaining cases and evidence of failures and guardrails. The [partial results](RESULTS.md#p0-14--development-delegation) preserve the executed cases.
 
 ## Measurement targets
 
@@ -84,6 +84,8 @@ Evaluate Electron if the target webview prevents stable core desktop operation, 
 
 ## Phase 0 exit gate
 
-Require a working Arch/Sway prototype. Confirm viable docking, charts and editors, stable runtime and IPC, isolated workers and recovery, reopened originals through the storage stack, a live public market dataset, independently reconciled reference results and a documented fast-engine boundary. Verify live runtime Go and local delegation separately. Record environment, decisions, results, benchmarks and risks. Keep failures visible and link each to measured mitigation, revised scope, or a user-approved deferral. Critical issues affecting correctness, stability or runtime communication keep the full Phase 1 gate closed.
+Require P0-01 through P0-13 within their documented acceptance scope. Confirm the working Arch/Sway prototype, viable docking, charts and editors, stable runtime and IPC, isolated workers and recovery, reopened originals through the storage stack, a live public market dataset, independently reconciled reference results, a documented fast-engine boundary and live in-app Go. Record environment, decisions, results, benchmarks and risks. Keep failures visible and link each to measured mitigation, revised scope, or a user-approved deferral. Critical issues affecting correctness, stability or runtime communication block advancement.
+
+**Met on 7 December 2026.** The owner deferred P0-14 from this gate under [D-31](../DECISIONS.md). Phase 0 closed and Phase 1 started on the strength of the [closeout evidence](RESULTS.md#phase-0-closeout).
 
 Evidence lives in [environment](ENVIRONMENT.md), [results](RESULTS.md), [benchmarks](BENCHMARKS.md) and [risks](RISKS.md). Update [decisions](../DECISIONS.md) and the root [status](../../STATUS.md) at the gate.

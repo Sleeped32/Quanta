@@ -1,10 +1,10 @@
 # Quanta roadmap
 
-All phases are planned. Version numbers describe usable milestones. Phase 0 comes first, the mentor ships early, and the event-driven engine precedes the production fast engine.
+Phase 0 is closed and Phase 1 is underway. Version numbers describe usable milestones. The mentor ships early, and the event-driven engine precedes the production fast engine.
 
 | Phase | Usable milestone | Scope and exit gate |
 |---|---|---|
-| 0 — Architecture validation | Quanta Lab | Validate the desktop, editors, Python lifecycle, local IPC, workers, storage, public data, reference engine, fast parity, Go API and OpenCode workflow. Meet the [Phase 0 exit gate](validation/PLAN.md#phase-0-exit-gate). |
+| 0 — Architecture validation | Quanta Lab | [Exit gate met](validation/PLAN.md#phase-0-exit-gate). Verified the desktop, editors, Python lifecycle, local IPC, workers, storage, public data, reference engine, fast parity and Go API. The owner deferred the paused P0-14 delegation investigation. |
 | 1 — Application foundation | v0.1 Foundation | Launch and restore a persistent workspace, use settings and keyboard controls, exercise the Python bridge and job stack, and use the basic conversational AI mentor. |
 | 2 — Market Explorer | v0.2 Market workstation | Acquire or import, validate and version real public cryptocurrency data. Reopen offline and explore with interactive financial charts and independently verified indicators. |
 | 3 — Research Engine | v0.3 Research workstation | Select historical data and strategy, configure execution, run in a worker, inspect and save results, reopen the experiment and reproduce it. Pass chronological and independent ledger checks. |
@@ -21,7 +21,7 @@ The source roadmap is visible through early Phase 9. The later gates and Phase 9
 
 ## Phase prerequisites and checkpoints
 
-- Start at [P0-01 in the task tracker](../TASKS.md). Confirm phase gates using observed results before promotion.
+- Start Phase 1 with [P1-01 in the task tracker](../TASKS.md#phase-1--application-foundation). Confirm each phase gate using observed results before promotion.
 - Begin product delivery with the workspace, mentor and persistence. Add the smallest complete market-data workflow before production simulation.
 - Build a trusted reference-engine path and meaningful analytics before performance and strategy discovery. Route unsupported strategies to a user-visible choice.
 - Keep replay, optimisation and portfolio outcomes tied to the same versioned research contracts. Keep runtime AI optional throughout.

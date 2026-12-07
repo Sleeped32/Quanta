@@ -1,12 +1,12 @@
 # Quanta implementation backlog
 
-Phase 0 uses the root [task tracker](../TASKS.md) and detailed [validation plan](validation/PLAN.md). All items below are planned. Use the matching [roadmap gate](ROADMAP.md) to define the implementation checkpoint and relevant [test evidence](TESTING.md). Break down tasks against the actual repository before their phase starts.
+The root [task tracker](../TASKS.md) records active work and Phase 0 acceptance. Use the matching [roadmap gate](ROADMAP.md) to define implementation checkpoints and [test evidence](TESTING.md). Break down tasks against the actual repository before implementation.
 
 ## Phase 1 — Application foundation
 
 | ID | Planned work |
 |---|---|
-| P1-01 | Initialise production monorepo |
+| P1-01 | Initialise production monorepo ([kickoff in progress](#p1-01-kickoff)) |
 | P1-02 | Configure dependency management and lockfiles |
 | P1-03 | Establish TypeScript, Rust and Python contracts |
 | P1-04 | Implement Nord Research design tokens |
@@ -26,6 +26,22 @@ Phase 0 uses the root [task tracker](../TASKS.md) and detailed [validation plan]
 | P1-18 | Build basic AI Trading Mentor |
 | P1-19 | Implement conversation persistence |
 | P1-20 | Establish integration and regression test infrastructure |
+
+### P1-01 kickoff
+
+The checkout review at `0986925` found that the React, Rust and Python manifests and lockfiles all belong to Quanta Lab. There are no tracked production workspace members. The [architecture layout](ARCHITECTURE.md#working-layout) gives each production boundary a home.
+
+| Production path | Ownership |
+|---|---|
+| `apps/desktop/` | React view and Tauri host. The host owns desktop permissions, runtime lifecycle and provider credentials. |
+| `packages/contracts/` | Shared versioned schemas and examples for typed boundaries. |
+| `research/` | Python coordinator, workers and research domain. |
+
+- [x] Review the current paths, manifests and Phase 0 evidence. Retain `prototypes/quanta-lab/` and `tests/reference/` as independently runnable baselines.
+- [ ] Initialise the production layout and document its entry points. Review ownership boundaries and any code selected for promotion against its prototype evidence.
+- [ ] Verify from a clean checkout that the production structure resolves as documented and the existing Quanta Lab and reference checks still run from their original locations.
+
+P1-02 owns dependency policy and lockfiles, P1-03 owns shared protocol contracts, and P1-06 owns the desktop shell. Apply the scoped production checks as these entry points land.
 
 ## Phase 2 — Market Explorer
 

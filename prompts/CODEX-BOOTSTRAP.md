@@ -11,11 +11,11 @@ Inspect the working tree, worktrees, branch and remote. Preserve existing work a
 
 Implement, review and verify work directly in Codex. Do not delegate development or review to OpenCode agents or change my OpenCode configuration.
 
-Resume Phase 0 at the next task in STATUS.md and TASKS.md. Verify against the owning criteria and update status, tasks and validation evidence. Keep Phase 1 behind the documented Phase 0 gate.
+Resume the active phase and task in STATUS.md and TASKS.md. Phase 0 is closed under D-31 and P0-14 stays paused. Verify against the owning criteria and update status, tasks and validation evidence.
 ```
 
 ## First actions
 
 1. Confirm the intended checkout with `git rev-parse --show-toplevel`, `git status --short --branch`, `git worktree list` and `git remote -v`. Use the [handoff](../HANDOFF.md) to identify the verified baseline.
-2. Read the applicable criteria in the [validation plan](../docs/validation/PLAN.md). Confirm the relevant toolchain and the Arch/Sway session. Keep target desktop and live provider evidence distinct from headless and mocked checks.
-3. Verify, record and commit the scoped changes. Keep credentials, local research data, the distribution ZIP and build outputs out of Git. Preserve the [Phase 0 exit gate](../docs/validation/PLAN.md#phase-0-exit-gate).
+2. Read the applicable acceptance criteria in the [implementation backlog](../docs/IMPLEMENTATION-BACKLOG.md) and [roadmap](../docs/ROADMAP.md). Use the [Phase 0 results](../docs/validation/RESULTS.md) when evaluating prototype code. Keep target desktop and live provider evidence distinct from headless and mocked checks.
+3. Verify, record and commit the scoped changes. Keep credentials, local research data, the distribution ZIP and build outputs out of Git.
