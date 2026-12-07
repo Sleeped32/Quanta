@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-15 Signal and rejection diagnostics — 7 December 2026
+
+- Added action and order outcome counts with clickable reason filters for rejected, cancelled and no-order decisions.
+
 ## P5-14 Profit concentration — 7 December 2026
 
 - Added the share of positive closed-trade P&L from the largest winner, top five winners and top tenth, with the five leading trades and their exit order IDs.

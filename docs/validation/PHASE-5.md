@@ -85,3 +85,9 @@ The locked native Foundation gate with isolation tests enabled passed 250 automa
 An independent ledger with 11 winning trades verified a largest-winner share of 10/37, top-five share of 31/37 and top-tenth share of 20/37. A large losing trade and an unfinished position contributed nothing to positive closed-trade P&L. Tied winners kept the earlier exit order. Native Results showed 1.92 USDT of positive P&L, a largest trade share of 50.52%, the combined 100% share, and individually ranked 0.97 and 0.95 USDT trades.
 
 The locked native Foundation gate with isolation tests enabled passed 252 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-15 — Signal and rejection diagnostics
+
+A pinned worker fixture reconciled three buy signals and one sell with one rejection, two fills and one cancellation. Reason filtering retained the end-of-data order ID and returned no rows for a mismatched outcome. The native zero-cash replay displayed six buy decisions, five insufficient-balance or size rejections and one end-of-data cancellation. Activating the rejection reason set the journal to the Rejected outcome and exposed the clear-reason control.
+
+The locked native Foundation gate with isolation tests enabled passed 253 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

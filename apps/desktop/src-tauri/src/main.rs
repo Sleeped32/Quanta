@@ -248,20 +248,21 @@ async fn experiment_decisions(
     id: String,
     offset: u32,
     outcome: String,
+    reason: Option<String>,
 ) -> Result<serde_json::Value, String> {
     if !matches!(
         outcome.as_str(),
-        "all" | "filled" | "rejected" | "cancelled" | "no_order"
+        "all" | "filled" | "rejected" | "cancelled" | "no_order" | "pending"
     ) {
         return Err("Invalid signal outcome filter.".into());
     }
-    read_result_projection(app, id, Some((offset, outcome))).await
+    read_result_projection(app, id, Some((offset, outcome, reason))).await
 }
 
 async fn read_result_projection(
     app: tauri::AppHandle,
     id: String,
-    decisions: Option<(u32, String)>,
+    decisions: Option<(u32, String, Option<String>)>,
 ) -> Result<serde_json::Value, String> {
     if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("Invalid experiment ID.".into());
@@ -278,8 +279,11 @@ async fn read_result_projection(
             .args(["-I", "-B", "-m", "quanta_research.result_summary"])
             .arg(root)
             .arg(id);
-        if let Some((offset, outcome)) = decisions {
+        if let Some((offset, outcome, reason)) = decisions {
             command.arg(offset.to_string()).arg(outcome);
+            if let Some(reason) = reason {
+                command.arg(reason);
+            }
         }
         let output = command
             .output()

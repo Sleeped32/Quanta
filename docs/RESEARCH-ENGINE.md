@@ -92,6 +92,10 @@ Performance schema version 1 groups by trend and volatility known at the interva
 
 Registry version 12 measures the share of positive closed-trade P&L from the largest winner, up to five leading winners and the top tenth of winners. The tenth uses the ceiling of the winning-trade count divided by ten. Tied profits retain settlement order. Ratios preserve exact integer pairs and are undefined with no profitable closes. The contribution list retains up to five exit order IDs, close timestamps and net quote P&L.
 
+### P5-15 Signal and rejection diagnostics
+
+Results derives diagnostics from the checksum-verified decision and order ledgers. Every decision contributes one action and one outcome. Rejection and cancellation reasons come from actual order settlement. No-order reasons come from the decision. The twelve most frequent reasons per outcome are shown in count order with code order breaking ties. Selecting a reason filters that outcome in the paginated signal journal, retaining the original decision and linked order IDs. Verified older results use the same projection.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

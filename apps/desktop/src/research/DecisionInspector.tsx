@@ -14,7 +14,14 @@ const labels = {
   pending: "Pending",
 } as const;
 type Outcome = keyof typeof labels;
-type Filter = Exclude<Outcome, "pending">;
+type Filter = Outcome;
+const reasonOutcomes = ["rejected", "cancelled", "no_order"] as const;
+
+export type SignalDiagnostics = {
+  actions: Partial<Record<"buy" | "sell" | "hold", number>>;
+  outcomes: Partial<Record<Exclude<Outcome, "all">, number>>;
+  reasons: Record<(typeof reasonOutcomes)[number], { reason: string; count: number }[]>;
+};
 
 export type SavedDecision = {
   index: number; at_ms: number; source_open_ms: number; action: string; reason: string;
@@ -40,9 +47,12 @@ export function describeDecision(resultId: string, decision: SavedDecision): Ins
   };
 }
 
-export function DecisionInspector({ id, onSelect }: { id: string; onSelect: (row?: SavedDecision) => void }) {
+export function DecisionInspector({ id, diagnostics, onSelect }: {
+  id: string; diagnostics?: SignalDiagnostics; onSelect: (row?: SavedDecision) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [outcome, setOutcome] = useState<Filter>("all");
+  const [reason, setReason] = useState<string>();
   const [offset, setOffset] = useState(0);
   const [page, setPage] = useState<DecisionPage>();
   const [selected, setSelected] = useState<number>();
@@ -53,17 +63,24 @@ export function DecisionInspector({ id, onSelect }: { id: string; onSelect: (row
     let active = true;
     setPage(undefined);
     setStatus("Loading saved decisions…");
-    void invoke<DecisionPage>("experiment_decisions", { id, outcome, offset }).then(result => {
+    void invoke<DecisionPage>("experiment_decisions", { id, outcome, offset, reason }).then(result => {
       if (!active) return;
       setPage(result);
-      setStatus(result.rows.length ? "" : "No decisions match this outcome.");
+      setStatus(result.rows.length ? "" : "No decisions match the current filters.");
     }, () => { if (active) setStatus("Could not read decisions from the saved result."); });
     return () => { active = false; };
-  }, [id, outcome, offset, open]);
+  }, [id, outcome, offset, reason, open]);
 
   function clearSelection() {
     setSelected(undefined);
     onSelect(undefined);
+  }
+
+  function filter(nextOutcome: Filter, nextReason?: string) {
+    clearSelection();
+    setOutcome(nextOutcome);
+    setReason(nextReason);
+    setOffset(0);
   }
 
   return <details className="decision-inspector" onToggle={event => {
@@ -72,14 +89,22 @@ export function DecisionInspector({ id, onSelect }: { id: string; onSelect: (row
     if (!expanded) clearSelection();
   }}>
     <summary>Signal decisions</summary>
-    <label>Order outcome <select value={outcome} onChange={event => {
-      clearSelection();
-      setOutcome(event.target.value as Filter);
-      setOffset(0);
-    }}>
-      {(["all", "filled", "rejected", "cancelled", "no_order"] as const).map(value =>
+    {diagnostics && <section aria-label="Signal diagnostics">
+      <p>{diagnostics.actions.buy ?? 0} buy · {diagnostics.actions.sell ?? 0} sell · {diagnostics.actions.hold ?? 0} hold</p>
+      <p>{diagnostics.outcomes.filled ?? 0} filled · {diagnostics.outcomes.rejected ?? 0} rejected · {diagnostics.outcomes.cancelled ?? 0} cancelled · {diagnostics.outcomes.no_order ?? 0} no order
+        {!!diagnostics.outcomes.pending && ` · ${diagnostics.outcomes.pending} pending`}</p>
+      {reasonOutcomes.map(kind => diagnostics.reasons[kind].length > 0 && <div key={kind}>
+        <span>{labels[kind]} reasons </span>
+        {diagnostics.reasons[kind].map(item => <Button key={item.reason}
+          aria-pressed={outcome === kind && reason === item.reason}
+          onClick={() => filter(kind, item.reason)}>{reasonText(item.reason)} · {item.count}</Button>)}
+      </div>)}
+    </section>}
+    <label>Order outcome <select value={outcome} onChange={event => filter(event.target.value as Filter)}>
+      {(["all", "filled", "rejected", "cancelled", "no_order", "pending"] as const).map(value =>
         <option key={value} value={value}>{labels[value]}</option>)}
     </select></label>
+    {reason && <Button onClick={() => filter(outcome)}>Clear reason filter</Button>}
     {status && <p role="status">{status}</p>}
     {page && page.rows.length > 0 && <>
       <div className="decision-inspector__table">

@@ -6,7 +6,7 @@ from quanta_research.backtest_worker import run
 from quanta_research.experiment import Experiment
 from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.market_normalize import normalize_history
-from quanta_research.result_summary import decision_page
+from quanta_research.result_summary import decision_page, summary
 
 from test_market_quality import INSTRUMENT, candle
 
@@ -48,3 +48,15 @@ class DecisionSummaryTests(unittest.TestCase):
         for offset, kind in ((-1, "filled"), (0, "unsupported")):
             with self.assertRaises(ValueError):
                 decision_page(self.root, self.key, offset, kind)
+
+    def test_diagnostics_count_actual_outcomes_and_reason_filter_keeps_order_links(self):
+        diagnostics = summary(self.root, self.key)["signalDiagnostics"]
+        self.assertEqual(diagnostics["actions"], {"buy": 3, "sell": 1})
+        self.assertEqual(diagnostics["outcomes"], {"rejected": 1, "filled": 2, "cancelled": 1})
+        self.assertEqual(diagnostics["reasons"]["rejected"], [{"reason": "insufficient_balance_or_size", "count": 1}])
+        page = decision_page(self.root, self.key, 0, "cancelled", reason="end_of_data")
+        self.assertEqual(page["total"], 1)
+        self.assertEqual(page["rows"][0]["order_id"], 4)
+        self.assertEqual(decision_page(self.root, self.key, 0, "rejected", reason="end_of_data")["total"], 0)
+        with self.assertRaises(ValueError):
+            decision_page(self.root, self.key, 0, "all", reason="not a code")
