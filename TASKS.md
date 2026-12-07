@@ -15,10 +15,10 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-07 | Expand indicator library | Passed. [Evidence](docs/validation/PHASE-4.md#p4-07--additional-rolling-indicators) |
 | P4-08 | Expand signal and filter library | Passed. [Evidence](docs/validation/PHASE-4.md#p4-08--signal-and-filter-components) |
 | P4-09 | Expand sizing and risk components | Passed. [Evidence](docs/validation/PHASE-4.md#p4-09--structured-sizing-and-risk) |
-| P4-10 | Implement structured rule editor | Ready |
-| P4-11 | Implement visual node editor | Planned |
-| P4-12 | Synchronise rule and graph representations | Planned |
-| P4-13 | Implement custom Python component interface | Planned |
+| P4-10 | Implement structured rule editor | Passed. [Evidence](docs/validation/PHASE-4.md#p4-10--structured-rule-editor) |
+| P4-11 | Implement visual node editor | Passed. [Evidence](docs/validation/PHASE-4.md#p4-11--visual-node-editor) |
+| P4-12 | Synchronise rule and graph representations | Passed. [Evidence](docs/validation/PHASE-4.md#p4-12--shared-rule-and-graph-definition) |
+| P4-13 | Implement custom Python component interface | Ready |
 | P4-14 | Implement programmatic strategy interface | Planned |
 | P4-15 | Implement approved-code execution isolation | Planned |
 | P4-16 | Integrate Monaco source editor | Planned |

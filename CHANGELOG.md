@@ -1,5 +1,10 @@
 # Changelog
 
+## P4-10–P4-12 Strategy Studio editors — 7 December 2026
+
+- Added rule editing, a visual component graph and shared input editing with production compiler validation.
+- Saved drafts can be selected in Results for a historical simulation.
+
 ## P4-09 Structured sizing and risk — 7 December 2026
 
 - Run typed structured strategies through the production replay and settlement path. Support fixed base size or a close-priced cash budget with an optional base-size cap. Preserve next-open affordability checks.

@@ -54,6 +54,16 @@ export function ExperimentPanel() {
     return ()=>{active=false;};
   },[requested]);
   const busy=status.state==="running"||status.state==="cancelling";
+  async function start() {
+    setMessage("");
+    try {
+      const definition = strategy === "structured" ? JSON.parse(localStorage.getItem("quanta.strategy.draft") ?? "null") : undefined;
+      if (strategy === "structured" && !definition) throw new Error("Missing draft.");
+      await invoke("start_experiment",{config:{strategy,definition,dataset_id:id,initial_cash:cash,
+        period,fee_bps:fee,slippage_bps:slip}});
+      setStatus({state:"running"});
+    } catch { setMessage("Could not start the experiment. Check the strategy draft and configuration."); }
+  }
   return <section aria-label="Historical backtest">
     <h4>Configure backtest</h4>
     <label>Dataset <select value={id} onChange={e=>setId(e.target.value)}>{datasets.map(d=>
@@ -61,15 +71,13 @@ export function ExperimentPanel() {
     {offset>0 && <Button onClick={()=>setOffset(offset-25)}>Previous datasets</Button>}
     {datasets.length===25 && <Button onClick={()=>setOffset(offset+25)}>More datasets</Button>}
     <label>Strategy <select value={strategy} onChange={e=>setStrategy(e.target.value)}>
-      <option value="close-mean">Close versus moving average</option><option value="buy-hold">Buy and hold</option></select></label>
+      <option value="close-mean">Close versus moving average</option><option value="buy-hold">Buy and hold</option><option value="structured">Saved Strategy Studio draft</option></select></label>
     <p>Long-only · next-open execution</p>
     <label>Mean period <input type="number" min="1" max="500" value={period} onChange={e=>setPeriod(Number(e.target.value))}/></label>
     <label>Starting quote cash <input value={cash} onChange={e=>setCash(e.target.value)}/></label>
     <label>Fee (bps) <input type="number" min="0" max="9999" value={fee} onChange={e=>setFee(Number(e.target.value))}/></label>
     <label>Slippage (bps) <input type="number" min="0" max="9999" value={slip} onChange={e=>setSlip(Number(e.target.value))}/></label>
-    <Button disabled={!id||busy} onClick={()=>{setMessage("");void invoke("start_experiment",{config:{
-      strategy,dataset_id:id,initial_cash:cash,period,fee_bps:fee,slippage_bps:slip}}).then(()=>setStatus({state:"running"}),
-      ()=>setMessage("Could not start the configured experiment."));}}>Run backtest</Button>
+    <Button disabled={!id||busy} onClick={()=>void start()}>Run backtest</Button>
     {busy&&<Button onClick={()=>void invoke("cancel_experiment").catch(()=>setMessage("Cancellation failed."))}>Cancel</Button>}
     <p role="status">{message||("Worker · "+status.state)}</p>
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>

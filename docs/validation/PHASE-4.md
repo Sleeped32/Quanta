@@ -35,3 +35,21 @@ All 61 offline Python tests passed. Both breakout instances returned [unknown, u
 ## P4-09 — Structured sizing and risk
 
 All 62 network-isolated research tests passed. A pinned two-candle experiment using 50% of ten quote units bought five base units at one; applying a two-unit cap bought two. Both results recorded the compiled strategy revision.
+
+## P4-10 — Structured rule editor
+
+In an isolated 1100 × 1200 Sway profile, Strategy Studio loaded the registered components and the P0-12 example. Adding an SMA rule produced `sma1` with period 3 and input `close`. The production compiler accepted the edited draft and returned its SHA-256 revision. A controlled bridge request with a boolean component on the numeric port returned a typed diagnostic.
+
+## P4-11 — Visual node editor
+
+The first native graph check showed an empty canvas and a WebKit ResizeObserver error. Keeping measured dimensions in controlled node state and ignoring unchanged measurements restored the rendered graph. The retest showed ten components and their connections. A Wayland pointer connected the `short` output to the `sma1` input.
+
+## P4-12 — Shared rule and graph definition
+
+Switching back to Rules displayed `short` as the input on `sma1`. Saving the draft, restarting Quanta and inspecting the disposable WebKit profile confirmed that the rewired input persisted. The saved definition compiled to `af18140d700fa9859148c64deda45ba5926a8f8b87f1ba680868869bc3e38563`. A separate network-isolated backtest worker used those saved bytes to replay the pinned 1,440-candle BTCUSDT version. It recorded the same strategy revision, 90 fills and final equity of 1003.3283 in the checksum-verified result `6bfab3a98ccface4ed965f51da1cba9f5d614a520f723b0b03e90ce85196db92`. The worker invocation verified this path independently of the Results form.
+
+The editor saves one local draft. Immutable strategy publishing and revision management are P4-18 onward. Custom Python work starts at P4-13 and remains subject to the approved-code boundary.
+
+## Editor checkpoint regression
+
+On 7 December 2026, `./scripts/check-foundation.sh --native` exited 0. It passed 75 contract tests, 16 desktop tests, 62 Python tests and 20 Rust tests, plus the locked build and native workspace restore, job and loopback mentor checks. The opt-in public model discovery case was ignored. Desktop-feature strict Clippy also exited 0. Vite reported the 1,107.59 kB JavaScript chunk size.

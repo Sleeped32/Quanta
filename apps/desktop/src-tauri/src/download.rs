@@ -88,7 +88,7 @@ impl Manager {
     }
 
     pub fn backtest(&mut self, python: &Path, root: &Path, config: &str) -> Result<(), String> {
-        if !python.is_absolute() || config.len() > 4096 {
+        if !python.is_absolute() || config.len() > 65536 {
             return Err("Invalid experiment configuration.".into());
         }
         self.launch(python, root, "quanta_research.backtest_worker", &[config])

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
+    "@xyflow/react": "13.0.3",
     "dockview-react": "8.11.1",
     "lightweight-charts": "5.3.0",
     "react": "19.3.1",

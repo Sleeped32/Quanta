@@ -1,0 +1,115 @@
+import { invoke } from "@tauri-apps/api/core";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ReactFlow, Background, Controls, Handle, Position, type NodeProps, type Node, type OnNodesChange } from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import { Button } from "@quanta/desktop/ui";
+import example from "../../../../tests/reference/spot-strategy-v1.json";
+
+type Rule = {id:string; op:string; version:number; [field:string]:string|number|undefined};
+type Definition = {schema:number;id:string;timeframe:string;allocation:Record<string,number>;nodes:Rule[];entry:string;exit:string};
+type Component = {id:string;version:number;inputs:Record<string,string>;output:string;parameters:Record<string,{min:number;max:number}>};
+const draftKey="quanta.strategy.draft";
+const start=()=>{try {const d=JSON.parse(localStorage.getItem(draftKey)??"null");
+  if(d?.schema===1 && Array.isArray(d.nodes) && d.nodes.every((r:Rule)=>r && typeof r.id==="string" && typeof r.op==="string"))return d as Definition;
+} catch {/* recover malformed drafts */} return example as Definition;};
+
+type VisualNode = Node<{rule:Rule; inputs:string[]}, "component">;
+function GraphNode({data}:NodeProps<VisualNode>) {
+  return <div style={{background:"#3b4252",color:"#eceff4",padding:12,border:"1px solid #81a1c1"}}>
+    <strong>{data.rule.id}</strong><div>{data.rule.op}</div>
+    {data.inputs.map((port,i)=><Handle key={port} id={port} type="target" position={Position.Left}
+      style={{top:(i+1)*100/(data.inputs.length+1)+"%"}}/>)}
+    <Handle type="source" position={Position.Right}/>
+  </div>;
+}
+const types={component:GraphNode};
+
+export function StrategyEditor(){
+  const [spec,setSpec]=useState<Definition>(start);
+  const [catalog,setCatalog]=useState<Component[]>([]);
+  const [selected,setSelected]=useState(spec.nodes[0]?.id??"");
+  const [graph,setGraph]=useState(false);
+  const [operation,setOperation]=useState("sma");
+  const [status,setStatus]=useState("");
+  const [layout, setLayout] = useState<Record<string, Partial<Pick<VisualNode, "position" | "measured">>>>({});
+  const onNodesChange = useCallback<OnNodesChange<VisualNode>>(changes => {
+    setLayout(previous => {
+      let next = previous;
+      for (const change of changes) {
+        if (change.type !== "position" && change.type !== "dimensions") continue;
+        const node = next[change.id] ?? {};
+        if (change.type === "position" && change.position &&
+            (node.position?.x !== change.position.x || node.position?.y !== change.position.y)) {
+          next = {...next, [change.id]: {...node, position: change.position}};
+        } else if (change.type === "dimensions" && change.dimensions &&
+            (node.measured?.width !== change.dimensions.width || node.measured?.height !== change.dimensions.height)) {
+          next = {...next, [change.id]: {...node, measured: change.dimensions}};
+        }
+      }
+      return next;
+    });
+  }, []);
+  const generation=useRef(0);
+  useEffect(()=>{let active=true;void invoke<Component[]>("strategy_editor",{request:{op:"catalog"}})
+    .then(c=>{if(active)setCatalog(c);},()=>{if(active)setStatus("Research component catalog unavailable.");});
+    return ()=>{active=false;};},[]);
+  const schema=(op:string)=>catalog.find(c=>c.id===op);
+  const rule=spec.nodes.find(n=>n.id===selected);
+  const component=rule&&schema(rule.op);
+  function change(d:Definition){generation.current++;setSpec(d);setStatus("Draft changed.");}
+  function edit(id:string,field:string,value:string|number){change({...spec,nodes:spec.nodes.map(n=>n.id===id?{...n,[field]:value}:n)});}
+  function add(){
+    const c=schema(operation);if(!c||spec.nodes.length>=64)return;
+    let i=1;while(spec.nodes.some(n=>n.id===operation+i))i++;
+    const n:Rule={id:operation+i,op:operation,version:c.version};
+    for(const [port,type] of Object.entries(c.inputs))n[port]=spec.nodes.find(x=>schema(x.op)?.output===type)?.id??"";
+    for(const key of Object.keys(c.parameters))n[key]=key==="period"?3:0;
+    change({...spec,nodes:[...spec.nodes,n]});setSelected(n.id);
+  }
+  async function validate(){
+    const token=generation.current;
+    try{const r=await invoke<{error?:string;revision?:string}>("strategy_editor",{request:{op:"validate",definition:spec}});
+      if(token===generation.current)setStatus(r.error??"Verified revision "+r.revision);
+    }catch{if(token===generation.current)setStatus("Could not validate the definition.");}
+  }
+  const graphNodes = useMemo<VisualNode[]>(() => spec.nodes.map((node, index) => ({
+    id: node.id,
+    type: "component",
+    data: {rule: node, inputs: Object.keys(catalog.find(c => c.id === node.op)?.inputs ?? {})},
+    position: layout[node.id]?.position ?? {x: index % 3 * 175, y: Math.floor(index / 3) * 95},
+    measured: layout[node.id]?.measured,
+    selected: node.id === selected,
+  })), [spec.nodes, catalog, layout, selected]);
+  const graphEdges = useMemo(() => spec.nodes.flatMap(node =>
+    Object.keys(catalog.find(c => c.id === node.op)?.inputs ?? {}).filter(port => node[port]).map(port => ({
+      id: node.id + "-" + port, source: String(node[port]), target: node.id, targetHandle: port, label: port,
+    }))), [spec.nodes, catalog]);
+  const predicates=spec.nodes.filter(n=>schema(n.op)?.output==="boolean");
+  return <section aria-label="Structured strategy"><label>Strategy ID <input value={spec.id} onChange={e=>change({...spec,id:e.target.value})}/></label>
+    <Button onClick={()=>setGraph(false)} aria-pressed={!graph}>Rules</Button>
+    <Button onClick={()=>setGraph(true)} aria-pressed={graph}>Graph</Button>
+    <Button onClick={()=>{try{localStorage.setItem(draftKey,JSON.stringify(spec));setStatus("Draft saved.");}catch{setStatus("Could not save draft.");}}}>Save draft</Button>
+    <Button onClick={()=>void validate()}>Validate</Button>
+    <p role="status" style={{overflowWrap:"anywhere"}}>{status}</p>
+    {graph?<div style={{height:320,background:"#2e3440"}}><ReactFlow<VisualNode> fitView nodeTypes={types}
+      nodes={graphNodes} edges={graphEdges} deleteKeyCode={null}
+      onNodeClick={(_, node) => setSelected(node.id)} onNodesChange={onNodesChange}
+      onConnect={c=>{if(c.target&&c.source&&c.targetHandle)edit(c.target,c.targetHandle,c.source);}}>
+      <Background/><Controls/></ReactFlow></div>:
+      <label>Rule <select value={selected} onChange={e=>setSelected(e.target.value)}>
+        {spec.nodes.map(n=><option key={n.id} value={n.id}>{n.id} · {n.op}</option>)}</select></label>}
+    <label>Component <select value={operation} onChange={e=>setOperation(e.target.value)}>{catalog.map(c=>
+      <option key={c.id}>{c.id}</option>)}</select></label><Button onClick={add}>Add component</Button>
+    {rule&&component&&<fieldset><legend>{rule.id} · {rule.op} v{rule.version}</legend>
+      {Object.entries(component.inputs).map(([port,type])=><label key={port}>{port} <select value={rule[port]}
+        onChange={e=>edit(rule.id,port,e.target.value)}><option value="">Choose input</option>
+        {spec.nodes.filter(n=>n.id!==rule.id&&schema(n.op)?.output===type).map(n=><option key={n.id}>{n.id}</option>)}</select></label>)}
+      {Object.entries(component.parameters).map(([key,p])=><label key={key}>{key} <input type="number" min={p.min} max={p.max} value={rule[key]}
+        onChange={e=>edit(rule.id,key,Number(e.target.value))}/></label>)}
+      <Button onClick={()=>{change({...spec,nodes:spec.nodes.filter(n=>n.id!==rule.id)});setSelected(spec.nodes.find(n=>n.id!==rule.id)?.id??"");}}>Remove component</Button>
+    </fieldset>}
+    {(["entry","exit"] as const).map(action=><label key={action}>{action} <select value={spec[action]}
+      onChange={e=>change({...spec,[action]:e.target.value})}><option value="">Choose condition</option>
+      {predicates.map(n=><option key={n.id}>{n.id}</option>)}</select></label>)}
+  </section>;
+}

@@ -80,6 +80,42 @@ async fn chart_page(
     .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+async fn strategy_editor(request: serde_json::Value) -> Result<serde_json::Value, String> {
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    let payload = serde_json::to_vec(&request).map_err(|e| e.to_string())?;
+    if payload.len() > 65536 {
+        return Err("Definition exceeds the editor budget.".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        use std::io::Write;
+        use std::process::{Command, Stdio};
+        let mut child = Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.studio_bridge"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        let written = child
+            .stdin
+            .take()
+            .ok_or("Editor pipe unavailable.")?
+            .write_all(&payload);
+        let output = child.wait_with_output().map_err(|e| e.to_string())?;
+        if written.is_err() || !output.status.success() || output.stdout.len() > 65536 {
+            return Err("Could not compile editor request.".into());
+        }
+        serde_json::from_slice(&output.stdout).map_err(|_| "Invalid editor response.".into())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[derive(Default)]
 struct ExperimentState(Mutex<quanta_desktop_host::download::Manager>);
 
@@ -447,6 +483,7 @@ fn main() {
             python_status,
             python_restart,
             catalog_version,
+            strategy_editor,
             start_experiment,
             experiment_status,
             cancel_experiment,

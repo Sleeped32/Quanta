@@ -1,3 +1,4 @@
+import { StrategyEditor } from "../research/StrategyEditor";
 import { ExperimentPanel } from "../research/ExperimentPanel";
 import { DatasetLibrary } from "../market/DatasetLibrary";
 import { useLayoutEffect, useRef, type Dispatch, type KeyboardEvent } from "react";
@@ -85,7 +86,7 @@ export function DocumentPanel({ state, dispatch }: WorkspaceProps) {
             <article key={id} id={`document-${id}`} data-document-id={id}
               role="tabpanel" aria-labelledby={tabId(id)} hidden={id !== active} tabIndex={0}>
               <h3>{documents[id].title}</h3>
-              {id === "market-explorer" ? <DatasetLibrary /> : id === "results" ? <ExperimentPanel /> : <p>{documents[id].empty}</p>}
+              {id === "market-explorer" ? <DatasetLibrary /> : id === "results" ? <ExperimentPanel /> : <StrategyEditor/>}
             </article>
           ))}
         </div>
