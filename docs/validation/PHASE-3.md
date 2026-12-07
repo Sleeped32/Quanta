@@ -11,3 +11,7 @@ All 44 offline research tests passed. A trusted fixture returned an exact-sized 
 ## P3-03 — Chronological market access
 
 All 45 network-isolated Python tests passed. A published four-bar version replayed a delayed first candle after two newer bars; it could not displace either newer bar in the two-observation lookback. All snapshots respected the triggering cutoff and no observations were fabricated in the gap.
+
+## P3-04 — Indicator warm-up
+
+All 46 network-isolated research tests passed. A delayed first input held back a three-close indicator, the contiguous third bar produced its first result at 180000 ms, and a later gap restarted warm-up.

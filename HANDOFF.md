@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Phase 3 at P3-04. Market Explorer passed the [Phase 2 exit gate](docs/validation/PHASE-2.md#phase-2-exit-gate).
+**7 December 2026.** Resume Phase 3 at P3-05. Market Explorer passed the [Phase 2 exit gate](docs/validation/PHASE-2.md#phase-2-exit-gate).
 
 ## Open the project
 
@@ -33,7 +33,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Research Engine
 
-Start with P3-04 in [the tracker](TASKS.md). Use the [research contract](docs/RESEARCH-ENGINE.md) and Phase 0 reference-engine evidence. Keep public historical research and simulated execution scoped to the current milestone.
+Start with P3-05 in [the tracker](TASKS.md). Use the [research contract](docs/RESEARCH-ENGINE.md) and Phase 0 reference-engine evidence. Keep public historical research and simulated execution scoped to the current milestone.
 
 ## Production foundation
 

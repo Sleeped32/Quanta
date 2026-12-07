@@ -1,5 +1,9 @@
 # Changelog
 
+## P3-04 Indicator warm-up — 7 December 2026
+
+- Evaluate indicator windows ending at the triggering candle using only known contiguous closes; return no value until the declared period is available.
+
 ## P3-03 Chronological market access — 7 December 2026
 
 - Read verified version events in availability order. Bound lookback at 512 closes and order the visible observations by market open time.

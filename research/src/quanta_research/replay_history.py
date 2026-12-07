@@ -30,3 +30,19 @@ def close_windows(events, lookback):
         if len(window) > lookback:
             window.pop(0)
         yield event, tuple(window)
+
+
+def indicator_at_close(trigger, history, period):
+    """Return the indicator for the triggering bar when its contiguous inputs are known."""
+    from quanta_research.indicators import rolling_prices
+
+    if type(period) is not int or not 1 <= period <= 500:
+        raise ValueError("Invalid indicator warm-up period.")
+    opened = trigger.candle["openTimeMs"]
+    required = [e for e in history if e.candle["openTimeMs"] <= opened][-period:]
+    if not required or required[-1] != trigger:
+        return None
+    if any(e.time_ms > trigger.time_ms for e in required):
+        raise ValueError("Indicator input was unavailable at the trigger.")
+    values = rolling_prices((e.candle for e in required), trigger.candle["timeframeMs"], period)
+    return list(values)[-1]

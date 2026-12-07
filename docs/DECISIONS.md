@@ -79,5 +79,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-73 | P3-01, 7 December 2026 | Model the open price at the candle open and expose the full immutable record only at its availability time. Prioritize close events before same-time open events. |
 | D-74 | P3-02, 7 December 2026 | Provide trusted strategies with a close event, historical closes and immutable spot balances. Accept one market intent or abstention per evaluation. |
 | D-75 | P3-03, 7 December 2026 | Read verified version events in availability order. Bound lookback at 512 closes and order the visible observations by market open time. |
+| D-76 | P3-04, 7 December 2026 | Evaluate indicator windows ending at the triggering candle using only known contiguous closes; return no value until the declared period is available. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

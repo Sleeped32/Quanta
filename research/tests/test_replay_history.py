@@ -18,3 +18,11 @@ class HistoryTests(unittest.TestCase):
                          [[60000], [60000,120000], [60000,120000], [120000,300000]])
         for e,h in views:
             self.assertTrue(all(x.time_ms <= e.time_ms for x in h))
+
+    def test_warmup_delays_and_gaps(self):
+        from quanta_research.replay_history import indicator_at_close
+        from quanta_research.simulation_clock import market_events
+        rows = [dict(candle(0), availableTimeMs=130000), candle(60000), candle(120000), candle(300000)]
+        views = close_windows(market_events(INSTRUMENT, 60000, rows), 3)
+        results = [indicator_at_close(e, h, 3) for e,h in views]
+        self.assertEqual(results, [None, None, dict(sma="1",highest="1",lowest="1",availableTimeMs=180000), None])
