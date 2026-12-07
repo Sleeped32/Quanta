@@ -1,6 +1,5 @@
 """Bounded desktop projection of a verified experiment artifact."""
 
-from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -10,6 +9,8 @@ from quanta_research.backtest_worker import reopen_result
 from quanta_research.metric_registry import COMPATIBLE_METRIC_REGISTRIES, metric_catalog
 from quanta_research.research_observations import research_observations
 from quanta_research.result_chart import chart_projection
+from quanta_research.result_report import export_report
+from quanta_research.signal_diagnostics import diagnostic_reason, joined_decisions, signal_diagnostics
 
 
 def _drawdown_links(result: dict, episodes: tuple[dict | None, ...]) -> tuple[dict | None, ...]:
@@ -72,41 +73,6 @@ def summary(root,key):
 DECISION_PAGE_SIZE = 24
 TRADE_PAGE_SIZE = 24
 DECISION_FILTERS = ("all", "filled", "rejected", "cancelled", "no_order", "pending")
-DIAGNOSTIC_OUTCOMES = ("rejected", "cancelled", "no_order")
-DIAGNOSTIC_REASON_LIMIT = 12
-
-
-def _joined_decisions(result: dict):
-    orders = {order["id"]: order for order in result["orders"]}
-    for index, decision in enumerate(result["decisions"]):
-        order_id = decision["order_id"]
-        order = orders[order_id] if order_id is not None else None
-        outcome = order["status"] if order is not None else "no_order"
-        yield index, decision, order, outcome
-
-
-def _diagnostic_reason(decision: dict, order: dict | None) -> str:
-    return (order["reason"] or "unspecified") if order is not None else decision["reason"]
-
-
-def signal_diagnostics(result: dict) -> dict:
-    """Count actions, outcomes and decision or settlement reasons from the saved journal."""
-    actions: Counter[str] = Counter()
-    outcomes: Counter[str] = Counter()
-    reasons: dict[str, Counter[str]] = {outcome: Counter() for outcome in DIAGNOSTIC_OUTCOMES}
-    for _, decision, order, outcome in _joined_decisions(result):
-        actions[decision["action"]] += 1
-        outcomes[outcome] += 1
-        if outcome in reasons:
-            reasons[outcome][_diagnostic_reason(decision, order)] += 1
-    return {
-        "actions": dict(actions), "outcomes": dict(outcomes),
-        "reasons": {
-            outcome: [{"reason": reason, "count": count}
-                      for reason, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:DIAGNOSTIC_REASON_LIMIT]]
-            for outcome, counts in reasons.items()
-        },
-    }
 
 
 def decision_page(root: Path, key: str, offset: int, outcome: str, reason: str | None = None) -> dict:
@@ -118,10 +84,10 @@ def decision_page(root: Path, key: str, offset: int, outcome: str, reason: str |
     result = reopen_result(root / "experiments", key)
     rows = []
     total = 0
-    for index, decision, order, state in _joined_decisions(result):
+    for index, decision, order, state in joined_decisions(result):
         if outcome != "all" and outcome != state:
             continue
-        if reason is not None and reason != _diagnostic_reason(decision, order):
+        if reason is not None and reason != diagnostic_reason(decision, order):
             continue
         if offset <= total < offset + DECISION_PAGE_SIZE:
             rows.append({
@@ -188,7 +154,9 @@ def trade_detail(root: Path, key: str, index: int, offset: int) -> dict:
 
 if __name__ == "__main__":
     root, key = Path(sys.argv[1]), sys.argv[2]
-    if len(sys.argv) == 4 and sys.argv[3] == "chart":
+    if len(sys.argv) == 4 and sys.argv[3] == "report":
+        view = export_report(root, key)
+    elif len(sys.argv) == 4 and sys.argv[3] == "chart":
         view = chart_projection(root, key)
     elif len(sys.argv) == 5 and sys.argv[3] == "trades":
         view = trade_page(root, key, int(sys.argv[4]))

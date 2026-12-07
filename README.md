@@ -2,7 +2,7 @@
 
 Quanta is a personal quantitative research workstation for Arch Linux and Sway. It brings historical cryptocurrency data, strategy authoring, reproducible simulation, optimisation, analysis and optional AI assistance into a local-first Linux desktop application.
 
-The v0.4 Strategy workstation passed its exit gate. Analytics Studio is the active milestone. [Current status](STATUS.md) · [Market data contract](docs/RESEARCH-ENGINE.md#production-v1-market-data-contract) · [Build and launch](#build-and-launch-quanta)
+Analytics Studio passed its exit gate and extends the v0.4 Strategy workstation. Experiment Lab is the active milestone. [Current status](STATUS.md) · [Market data contract](docs/RESEARCH-ENGINE.md#production-v1-market-data-contract) · [Build and launch](#build-and-launch-quanta)
 
 Phase 0 validated the architecture on the target machine using **Quanta Lab**, an integrated Arch/Sway prototype with a restorable Dockview layout, a native Inspector window and linked financial and analytical charts. [Quanta Lab results](docs/validation/RESULTS.md)
 

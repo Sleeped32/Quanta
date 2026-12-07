@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Analytics Studio at **P5-24, research report exports**. Results links trade and drawdown evidence to the pinned historical price chart. [Current status](STATUS.md) · [Analytics Studio verification](docs/validation/PHASE-5.md#p5-23--historical-chart-links)
+**7 December 2026.** Resume Experiment Lab at **P6-01, production fast research engine**. Analytics Studio passed its exit gate. [Current status](STATUS.md) · [Analytics Studio verification](docs/validation/PHASE-5.md#phase-5-exit-gate)
 
 ## Open the project
 
@@ -30,14 +30,11 @@ git rev-parse HEAD
 
 Keep status, the task tracker, validation evidence and the changelog current. Record technical changes in the decision log. Quanta starts with historical spot cryptocurrency research using public or imported data and simulated orders. Apply the chronological availability, immutability and privacy rules in the [research engine](docs/RESEARCH-ENGINE.md) and [security](docs/SECURITY.md) documents.
 
-## Resume Analytics Studio
+## Resume Experiment Lab
 
-1. Read [P5-24 onward in the tracker](TASKS.md#phase-5--analytics-studio) and [the research results contract](docs/RESEARCH-ENGINE.md). P5-24 exports a basic offline report from a verified saved result. [Strategy Studio contract](docs/STRATEGY-FRAMEWORK.md) Keep custom execution gated on source and dependency approval plus enforced OS restrictions.
-2. Extend the production [compiler and evaluator](research/src/quanta_research/structured_strategy.py) and [desktop compiler bridge](research/src/quanta_research/studio_bridge.py). The [P0-12 fixture](tests/reference/spot-strategy-v1.json) is the reference for the initial structured strategy. The [Strategy Studio editor](apps/desktop/src/research/StrategyEditor.tsx) uses one definition for Rules and Graph. Its drafts and immutable versions are stored in the local research library. Published branches retain their parent revisions.
-3. To reproduce the editor check, use the [locked setup and build](README.md#build-and-launch-quanta). Open **Strategy Studio**, add an SMA in Rules, connect the sample `short` node to its input in Graph, then return to Rules to confirm the connection. Save and validate the draft. Restart and verify the input survives. **Results** offers **Saved Strategy Studio draft** for a simulation against a pinned dataset.
-4. Run `QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native` from the primary checkout on the verified Arch profile. The Phase 4 exit passed 222 automated tests, native Sway smoke and desktop-feature strict Clippy. Vite reports large entry and lazy Monaco chunks. [Phase 4 results](docs/validation/PHASE-4.md#phase-4-exit-gate)
-
-The [Market Explorer exit gate](docs/validation/PHASE-2.md#phase-2-exit-gate) records public data acquisition and offline reopening. The [Research Engine exit gate](docs/validation/PHASE-3.md#phase-3-exit-gate) records the pinned native simulation and independent ledger checks. The Phase 0 sections below retain the prototype history.
+1. Read [P6-01 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
+2. Keep the event-driven replay and its artifacts as the verification reference. Reuse the proved bounded evaluator where it preserves chronological availability and exact settlement. Record unsupported strategies and settings explicitly.
+3. Run `QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native` from the primary checkout and verify desktop-feature strict Clippy before publishing. [Analytics Studio closeout](docs/validation/PHASE-5.md#phase-5-exit-gate)
 
 ## Production foundation
 
@@ -45,7 +42,7 @@ The [Market Explorer exit gate](docs/validation/PHASE-2.md#phase-2-exit-gate) re
 - The workspace includes docked panels, persisted appearance, command search and keyboard navigation. [Workspace controls](docs/UI-UX.md#workspace-shell)
 - Diagnostics shows the managed Python bridge, private catalog and local journal. The Jobs panel exercises the bounded synthetic Python queue. [Runtime](docs/PYTHON-RUNTIME.md#production-desktop) · [Jobs](docs/WORKER-LIFECYCLE.md#production-sample-queue)
 - Trading Mentor uses OpenCode Go with GLM-5.3 and restores private conversation history. The native authenticated check completed two live turns across a restart. [Model and key setup](docs/AI-INTEGRATION.md#production-trading-mentor) · [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check)
-- Keep the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) passing alongside the [Phase 4 checks](docs/validation/PHASE-4.md).
+- Keep the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) passing alongside the [Phase 5 checks](docs/validation/PHASE-5.md).
 
 ## Quanta Lab implementation map
 

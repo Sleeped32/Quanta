@@ -1,5 +1,10 @@
 # Changelog
 
+## P5-24 Research report exports — 7 December 2026
+
+- Added a versioned research manifest and portable metrics CSV with pinned inputs, registry definitions and evidence references.
+- Completed the Analytics Studio exit gate and opened Experiment Lab.
+
 ## P5-23 Historical chart links — 7 December 2026
 
 - Added price-chart markers for settled trade entries, exits and the deepest drawdown trough on the original pinned dataset.

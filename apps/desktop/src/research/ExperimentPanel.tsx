@@ -4,6 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { ReportExport } from "./ReportExport";
 import { MetricDefinitions, type MetricDefinition } from "./MetricDefinitions";
 import { MarketChart, type ChartFocus } from "../market/MarketChart";
 import { ResearchObservations, type Observations } from "./ResearchObservations";
@@ -163,6 +164,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         {canExplain("net_return") && <Button onClick={() => setMetricHelp({ key: "net_return" })}>Net return definition</Button>}
         {canExplain("max_drawdown") && <Button onClick={() => setMetricHelp({ key: "max_drawdown" })}>Drawdown definition</Button>}
       </div>
+      <ReportExport key={result.id + "-report"} id={result.id} />
       <MetricDefinitions key={result.id + "-metrics"} definitions={result.metricDefinitions ?? []}
         version={result.metricRegistryVersion} quoteAsset={result.quoteAsset} request={metricHelp} />
       {result.observations && <ResearchObservations observations={result.observations} evidencePrefix={evidencePrefix} />}

@@ -128,6 +128,10 @@ Results displays the calculation definition for each registered metric present i
 
 Trade entries and exits link to the candle where the first and last fills settled. The deepest drawdown links to the source candle of the recorded trough valuation, retaining its separate availability timestamp. The price chart reads a bounded candle page centred on the exact pinned dataset row where possible. A missing evidence candle fails explicitly.
 
+### P5-24 Research report exports
+
+The local export publishes a versioned `report.json` and `metrics.csv` from the checksum-verified saved result. The manifest records the result, dataset and engine identities, quote asset, selected run settings, metric definitions and a checksum of the CSV. Numeric ratios use separate numerator and denominator columns. The source label appears when the pinned dataset is available. Code, credentials and raw dataset bytes are outside this report format. Files publish together in a content-addressed directory and matching repeats reuse that directory.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

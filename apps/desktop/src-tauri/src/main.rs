@@ -284,6 +284,14 @@ async fn experiment_chart(app: tauri::AppHandle, id: String) -> Result<serde_jso
     read_result_projection(app, id, vec!["chart".to_string()]).await
 }
 
+#[tauri::command]
+async fn export_experiment_report(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<serde_json::Value, String> {
+    read_result_projection(app, id, vec!["report".to_string()]).await
+}
+
 async fn read_result_projection(
     app: tauri::AppHandle,
     id: String,
@@ -630,6 +638,7 @@ fn main() {
             experiment_decisions,
             experiment_trades,
             experiment_chart,
+            export_experiment_report,
             start_download,
             download_status,
             cancel_download,

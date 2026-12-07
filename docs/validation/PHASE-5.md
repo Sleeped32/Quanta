@@ -139,3 +139,13 @@ The locked native Foundation gate with isolation tests enabled passed 262 automa
 The anchored reader found the exact candle across a Parquet row-group boundary and rejected an absent timestamp. The drawdown projection mapped the saved trough valuation to its original source candle. Native Results opened the first trade’s entry marker at 00:01 UTC and the deepest drawdown’s source marker at 00:03 UTC, one minute before its availability timestamp. The same walkthrough exposed shared React keys on two Results panels. Distinct keys removed the duplicate Return distribution sections on repeat verification.
 
 The locked native Foundation gate with isolation tests enabled passed 262 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-24 — Research report exports
+
+An independent report check recovered exact decimal values and ratio components from the CSV, matched the checksum to the versioned manifest and verified synthetic data provenance and the pinned result ID. A corrupted result produced no report, and repeat export rejected modified existing files. Native Results exported both files in an owner-only directory. Repeating the same export from a network-isolated command returned the same report directory and file checksums. The native report retained the fixture’s final equity of 12.89 USDT and exact net return of 289/1000.
+
+The locked native Foundation gate with isolation tests enabled passed 264 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## Phase 5 exit gate
+
+Analytics Studio passed on Arch Linux/Sway on 7 December 2026. Independent ledgers reconciled profitability, risk, trade statistics, execution costs, exposure and benchmark comparison. Native saved Results linked observations, decisions and trade fills to their evidence, opened the precise pinned candle for a trade and drawdown, compared two results, and produced a reproducible offline report. The report records the dataset, engine and strategy references and the rules used to express each metric. The phase uses the single-instrument historical spot reference path. Production fast-engine selection and equivalence remain Phase 6 work.

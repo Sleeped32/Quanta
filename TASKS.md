@@ -2,6 +2,39 @@
 
 Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) for production milestones and the [validation plan](docs/validation/PLAN.md) for Phase 0. Keep IDs stable so evidence and handoffs can reference them.
 
+## Phase 6 — Experiment Lab
+
+| ID | Task | State |
+|---|---|---|
+| P6-01 | Implement production fast research engine | Ready |
+| P6-02 | Implement engine compatibility detection | Planned |
+| P6-03 | Establish cross-engine equivalence tests | Planned |
+| P6-04 | Implement experiment queue | Planned |
+| P6-05 | Implement parallel research workers | Planned |
+| P6-06 | Implement resource budgets and concurrency limits | Planned |
+| P6-07 | Implement progress and intermediate results | Planned |
+| P6-08 | Implement cancellation and checkpointing | Planned |
+| P6-09 | Implement batch backtesting | Planned |
+| P6-10 | Implement parameter constraints and search spaces | Planned |
+| P6-11 | Implement exhaustive grid search | Planned |
+| P6-12 | Implement random search | Planned |
+| P6-13 | Integrate Optuna-based intelligent search | Planned |
+| P6-14 | Implement multi-objective optimisation | Planned |
+| P6-15 | Implement Pareto analysis | Planned |
+| P6-16 | Implement robustness-first objectives | Planned |
+| P6-17 | Implement chronological dataset partitions | Planned |
+| P6-18 | Implement walk-forward validation | Planned |
+| P6-19 | Implement appropriate Monte Carlo and resampling methods | Planned |
+| P6-20 | Implement statistical uncertainty analysis | Planned |
+| P6-21 | Implement parameter sensitivity analysis | Planned |
+| P6-22 | Implement component ablation studies | Planned |
+| P6-23 | Implement execution-cost sensitivity | Planned |
+| P6-24 | Implement experiment lineage | Planned |
+| P6-25 | Implement reusable experiment templates | Planned |
+| P6-26 | Build research command centre | Planned |
+| P6-27 | Build optimisation visualisations | Planned |
+| P6-28 | Implement interrupted-job recovery | Planned |
+
 ## Phase 5 — Analytics Studio
 
 | ID | Task | State |
@@ -29,7 +62,7 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P5-21 | Implement deterministic research observations | Passed. [Evidence](docs/validation/PHASE-5.md#p5-21--deterministic-research-observations) |
 | P5-22 | Implement metric definitions and contextual help | Passed. [Evidence](docs/validation/PHASE-5.md#p5-22--metric-definitions-and-contextual-help) |
 | P5-23 | Link trades and drawdowns to historical charts | Passed. [Evidence](docs/validation/PHASE-5.md#p5-23--historical-chart-links) |
-| P5-24 | Implement basic research report exports | Ready |
+| P5-24 | Implement basic research report exports | Passed. [Evidence](docs/validation/PHASE-5.md#p5-24--research-report-exports) |
 
 ## Phase 4 — Strategy Studio
 
