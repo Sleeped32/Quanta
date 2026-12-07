@@ -1,11 +1,12 @@
-import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from "react";
 import {
   DockviewReact, themeNord, type AddPanelOptions, type DockviewApi,
   type DockviewReadyEvent, type DockviewTheme, type IDockviewPanelHeaderProps,
 } from "dockview-react";
 import { Button, StatusMessage } from "@quanta/desktop/ui";
 import { DocumentPanel, Explorer, Inspector, type WorkspaceProps } from "./Workspace";
-import { panels } from "./navigation";
+import { activeInspection, setInspection, type Inspection, type Inspections } from "./inspectorSelection";
+import { panels, type DocumentId } from "./navigation";
 import { isPanelId, layoutKey, panelTitles, parseLayout, serializeLayout, type PanelId } from "./layout";
 import "dockview-react/dist/styles/dockview.css";
 import "./dock.css";
@@ -19,7 +20,11 @@ const theme: DockviewTheme = {
   dndTabIndicator: "line",
 };
 
-type PaneContext = WorkspaceProps & { openDocument: () => void };
+type PaneContext = WorkspaceProps & {
+  openDocument: () => void;
+  inspect: (document: DocumentId, selection?: Inspection) => void;
+  inspections: Inspections;
+};
 const paneContext = createContext<PaneContext | null>(null);
 
 function useWorkspace() {
@@ -41,7 +46,8 @@ function DocumentsPane() {
 }
 
 function InspectorPane() {
-  return <Inspector {...useWorkspace()} />;
+  const { state, dispatch, inspections } = useWorkspace();
+  return <Inspector state={state} dispatch={dispatch} inspection={activeInspection(state, inspections)} />;
 }
 
 const components = {
@@ -80,6 +86,10 @@ export function WorkspaceDock(props: WorkspaceProps) {
   const [active, setActive] = useState<PanelId>(panels.document);
   const [maximized, setMaximized] = useState(false);
   const [notice, setNotice] = useState("");
+  const [inspections, setInspections] = useState<Inspections>({});
+  const inspect = useCallback((source: DocumentId, selection?: Inspection) => {
+    setInspections(previous => setInspection(previous, source, selection));
+  }, []);
 
   const isNarrow = () => (dockElement.current?.clientWidth ?? 0) < 650;
 
@@ -160,7 +170,7 @@ export function WorkspaceDock(props: WorkspaceProps) {
       </div>
       {notice && <StatusMessage>{notice}</StatusMessage>}
       <div className="workspace-dock" ref={dockElement}>
-        <paneContext.Provider value={{ ...props, openDocument: () => selectPane(panels.document) }}>
+        <paneContext.Provider value={{ ...props, inspect, inspections, openDocument: () => selectPane(panels.document) }}>
           <DockviewReact components={components} defaultTabComponent={PaneTab} onReady={onReady} theme={theme}
             disableFloatingGroups keyboardNavigation dndStrategy="pointer" scrollbars="native" />
         </paneContext.Provider>

@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-23 Universal Inspector — 7 December 2026
+
+- Use the docked Inspector to see the active document's selected dataset, strategy component or verified result.
+
 ## P4-22 Component explanations — 7 December 2026
 
 - Show selected components' calculations, limitations and examples in Strategy Studio and allow versioned explanations in Python component manifests.

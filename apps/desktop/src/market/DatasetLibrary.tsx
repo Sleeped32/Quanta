@@ -1,22 +1,34 @@
 import { QualityInspector } from "./QualityInspector";
 import { MarketChart } from "./MarketChart";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 
+import { useInspection, type ReportInspection } from "../workspace/useInspection";
+import type { Inspection } from "../workspace/inspectorSelection";
 import { DownloadManager } from "./DownloadManager";
 
 type Dataset = {
   id: string; instrument: string; venue: string; timeframeMs: number; rows: number; source: string;
 };
 
-export function DatasetLibrary() {
+export function DatasetLibrary({ inspect }: { inspect?: ReportInspection }) {
   const [offset, setOffset] = useState(0);
   const [revision, setRevision] = useState(0);
   const [items, setItems] = useState<Dataset[]>([]);
   const [opened, setOpened] = useState<Dataset>();
   const [message, setMessage] = useState("");
   const selection = useRef(0);
+  const inspection = useMemo<Inspection | undefined>(() => opened && ({
+    kind: "Dataset", title: opened.instrument, id: opened.id,
+    fields: [
+      { label: "Venue", value: opened.venue },
+      { label: "Timeframe", value: `${opened.timeframeMs / 1000} seconds` },
+      { label: "Candles", value: opened.rows.toLocaleString() },
+      { label: "Source", value: opened.source || "Unspecified" },
+    ],
+  }), [opened]);
+  useInspection(inspect, inspection);
   useEffect(() => {
     if (!isTauri()) return;
     let active = true;

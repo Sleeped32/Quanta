@@ -118,3 +118,5 @@ Select a published revision and open **Branch and lineage** to inspect its ances
 Use **New strategy** to open the optional wizard. Choose Rules and Graph or Python, supply an ID and starter settings, then review the draft. **Create draft** opens it in Studio. The normal save and publish controls remain available.
 
 Select a component in Rules or Graph and expand **Component behavior** to see its output type, calculation, example and limits. Python components also show their declared data grant.
+
+The docked Inspector follows the active document. It shows a verified open dataset, the component selected in Rules or Graph, or a verified backtest result. When a document has no selected research object, the Inspector shows that document's identity.

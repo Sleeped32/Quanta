@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReactFlow, Background, Controls, Handle, Position, type NodeProps, type Node, type OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Button } from "@quanta/desktop/ui";
+import { useInspection, type ReportInspection } from "../workspace/useInspection";
+import type { Inspection } from "../workspace/inspectorSelection";
 import { ComponentExplanation, type ComponentMetadata } from "./ComponentExplanation";
 import { componentVersions, type ComponentDeclaration, type Parameter } from "./ComponentVersions";
 import { PythonSource } from "./PythonSource";
@@ -41,7 +43,7 @@ function GraphNode({data}:NodeProps<VisualNode>) {
 }
 const types={component:GraphNode};
 
-export function StrategyEditor(){
+export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
   const [spec,setSpec]=useState<Definition>(start);
   const [builtIns, setBuiltIns] = useState<Component[]>([]);
   const [reusable, setReusable] = useState<ComponentDeclaration[]>([]);
@@ -119,6 +121,22 @@ export function StrategyEditor(){
   const schema = ({ op, version }: Rule) => catalog.get(componentKey(op, version));
   const rule=spec.nodes.find(n=>n.id===selected);
   const component=rule&&schema(rule);
+  const inspection = useMemo<Inspection | undefined>(() => {
+    if (!rule || wizardOpen || view === "python") return undefined;
+    const inputs = Object.keys(component?.inputs ?? {});
+    const parameters = Object.keys(component?.parameters ?? {});
+    return {
+      kind: "Strategy component", title: component?.metadata?.title ?? rule.op, id: rule.id,
+      description: component?.metadata?.summary,
+      fields: [
+        { label: "Component", value: `${rule.op} v${rule.version}`, code: true },
+        ...(component ? [{ label: "Output", value: component.output }] : []),
+        ...inputs.map(name => ({ label: `Input · ${name}`, value: String(rule[name] || "Unbound"), code: true })),
+        ...parameters.map(name => ({ label: `Parameter · ${name}`, value: String(rule[name] ?? "Unset") })),
+      ],
+    };
+  }, [component, rule, view, wizardOpen]);
+  useInspection(inspect, inspection);
   function change(d:Definition){generation.current++;setSpec(d);setStatus("Draft changed.");}
   function edit(id:string,field:string,value:string|number){change({...spec,nodes:spec.nodes.map(n=>n.id===id?{...n,[field]:value}:n)});}
   function add(){

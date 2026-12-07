@@ -1,6 +1,8 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
+import { useInspection, type ReportInspection } from "../workspace/useInspection";
+import type { Inspection } from "../workspace/inspectorSelection";
 import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
@@ -11,7 +13,7 @@ type Result = {id:string;benchmark?:{equity:string}|null;config:{strategy?:strin
 const lastKey = "quanta.experiment.last";
 const percent = (ratio:[number,number]|null) => ratio ? (100*ratio[0]/ratio[1]).toFixed(2)+"%" : "Undefined";
 
-export function ExperimentPanel() {
+export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [datasets,setDatasets]=useState<Dataset[]>([]);
   const [offset,setOffset]=useState(0);
   const [id,setId]=useState("");
@@ -26,6 +28,17 @@ export function ExperimentPanel() {
   const [result,setResult]=useState<Result>();
   const [key,setKey]=useState(() => {try {return localStorage.getItem(lastKey) ?? "";} catch {return "";}});
   const [requested,setRequested]=useState(key);
+  const inspection = useMemo<Inspection | undefined>(() => result && ({
+    kind: "Backtest result", title: "Verified historical replay", id: result.id,
+    fields: [
+      { label: "Dataset", value: result.config.dataset_id, code: true },
+      ...(result.config.strategy_revision_id ? [{ label: "Strategy revision", value: result.config.strategy_revision_id, code: true }] : []),
+      { label: "Decisions", value: result.decisions.toLocaleString() },
+      { label: "Fills", value: result.fillCount.toLocaleString() },
+      { label: "Final equity", value: result.metrics.final_equity },
+    ],
+  }), [result]);
+  useInspection(inspect, inspection);
   useEffect(()=>{
     if(!isTauri()) return;
     let active=true;

@@ -1,8 +1,9 @@
 import { StrategyEditor } from "../research/StrategyEditor";
 import { ExperimentPanel } from "../research/ExperimentPanel";
 import { DatasetLibrary } from "../market/DatasetLibrary";
-import { useLayoutEffect, useRef, type Dispatch, type KeyboardEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, type Dispatch, type KeyboardEvent } from "react";
 import { Button, Panel } from "@quanta/desktop/ui";
+import type { Inspection } from "./inspectorSelection";
 import {
   documents, panels, workspaces, type DocumentId, type Navigation, type NavigationAction,
 } from "./navigation";
@@ -29,7 +30,12 @@ function tabId(id: DocumentId): string {
   return `document-tab-${id}`;
 }
 
-export function DocumentPanel({ state, dispatch }: WorkspaceProps) {
+export function DocumentPanel({ state, dispatch, inspect }: WorkspaceProps & {
+  inspect: (document: DocumentId, selection?: Inspection) => void;
+}) {
+  const inspectDataset = useCallback((selection?: Inspection) => inspect("market-explorer", selection), [inspect]);
+  const inspectStrategy = useCallback((selection?: Inspection) => inspect("strategy-studio", selection), [inspect]);
+  const inspectResult = useCallback((selection?: Inspection) => inspect("results", selection), [inspect]);
   const { active, open } = state.workspaces[state.workspace];
   const focusAfterClose = useRef(false);
   const empty = useRef<HTMLParagraphElement>(null);
@@ -86,7 +92,8 @@ export function DocumentPanel({ state, dispatch }: WorkspaceProps) {
             <article key={id} id={`document-${id}`} data-document-id={id}
               role="tabpanel" aria-labelledby={tabId(id)} hidden={id !== active} tabIndex={0}>
               <h3>{documents[id].title}</h3>
-              {id === "market-explorer" ? <DatasetLibrary /> : id === "results" ? <ExperimentPanel /> : <StrategyEditor/>}
+              {id === "market-explorer" ? <DatasetLibrary inspect={inspectDataset} /> :
+                id === "results" ? <ExperimentPanel inspect={inspectResult} /> : <StrategyEditor inspect={inspectStrategy} />}
             </article>
           ))}
         </div>
@@ -95,11 +102,21 @@ export function DocumentPanel({ state, dispatch }: WorkspaceProps) {
   );
 }
 
-export function Inspector({ state }: WorkspaceProps) {
+export function Inspector({ state, inspection }: WorkspaceProps & { inspection?: Inspection }) {
   const selected = state.workspaces[state.workspace].active;
   return (
     <Panel heading="Inspector" id={panels.inspector} className="workspace-panel">
-      {selected ? <dl className="workspace-inspector">
+      {inspection ? <div aria-label="Selected research object">
+        <dl className="workspace-inspector">
+          <dt>{inspection.kind}</dt><dd><strong>{inspection.title}</strong></dd>
+          <dt>ID</dt><dd><code>{inspection.id}</code></dd>
+          {inspection.description && <><dt>Behavior</dt><dd>{inspection.description}</dd></>}
+          {inspection.fields.map(field => <div key={field.label}>
+            <dt>{field.label}</dt>
+            <dd>{field.code ? <code>{field.value}</code> : field.value}</dd>
+          </div>)}
+        </dl>
+      </div> : selected ? <dl className="workspace-inspector">
         <dt>Selected view</dt>
         <dd>{documents[selected].title}</dd>
         <dt>Document ID</dt>
