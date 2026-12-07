@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-15 Historical price chart — 7 December 2026
+
+- Market Explorer renders bounded price charts from verified Parquet versions.
+
 ## P2-14 Desktop download manager — 7 December 2026
 
 - Market Explorer can download or extend BTCUSDT minute history, show job state, cancel acquisition and refresh the library.

@@ -32,6 +32,38 @@ enum UiFailure {
     UiOperationFailed,
 }
 
+#[tauri::command]
+async fn chart_page(
+    app: tauri::AppHandle,
+    id: String,
+    offset: u32,
+) -> Result<serde_json::Value, String> {
+    if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("Invalid version.".into());
+    }
+    let root = market_root(&app)?;
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.chart_page"])
+            .arg(root)
+            .arg(id)
+            .arg(offset.to_string())
+            .output()
+            .map_err(|_| "Could not start chart reader.")?;
+        if !output.status.success() || output.stdout.len() > 256 * 1024 {
+            return Err("Could not read the selected dataset page.".into());
+        }
+        serde_json::from_slice(&output.stdout).map_err(|_| "Invalid chart response.".into())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 type DownloadState = Mutex<quanta_desktop_host::download::Manager>;
 
 #[tauri::command]
@@ -337,6 +369,7 @@ fn main() {
             cancel_download,
             list_datasets,
             open_dataset,
+            chart_page,
             diagnostic_entries,
             report_ui_failure,
             list_jobs,

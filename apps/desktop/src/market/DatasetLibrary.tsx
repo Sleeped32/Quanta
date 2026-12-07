@@ -1,3 +1,4 @@
+import { MarketChart } from "./MarketChart";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
@@ -53,6 +54,7 @@ export function DatasetLibrary() {
     {opened && <section aria-label="Open dataset"><h4>{opened.instrument} · {opened.venue}</h4>
       <p>{opened.rows.toLocaleString()} candles · {opened.source} · verified offline</p>
       <code style={{overflowWrap: "anywhere"}}>{opened.id}</code>
+      <MarketChart key={opened.id} id={opened.id} count={opened.rows}/>
     </section>}
   </section>;
 }

@@ -137,6 +137,10 @@ In a disposable headless Sway desktop, opening Market Explorer showed the seeded
 
 A live native Sway click downloaded 1 January 2024 from an empty disposable profile. The UI reported publication and listed 1,440 candles; SQLite returned the same cabf5731ba8615aba10d725991cd55f700fc869b19a03b2b7085edb91154ba32 version as P2-04. The Foundation gate with --native passed. An additional deterministic worker test verified inclusive UTC dates and cancellation before extending a published parent. Cancellation is cooperative between pages and publication checkpoints.
 
+## P2-15 — Historical price chart
+
+After interruption the staged work was recovered from the primary checkout. The native Foundation gate passed, and the Sway webview displayed 240 of 1,440 real BTCUSDT candles with a final closing price of 44179.55. The Python page test checked a row-group boundary, partial tail, empty tail and invalid offset.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).
