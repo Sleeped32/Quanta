@@ -20,6 +20,7 @@ from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
 from quanta_research.spot_exits import ExitPolicy
 from quanta_research.structured_strategy import compile_strategy, StructuredEvaluator
 from quanta_research.strategy_store import StrategyStore
+from quanta_research.trade_statistics import analyze_trades
 from quanta_research.strategy_runtime import CloseMeanStrategy, MarketIntent, Portfolio, StrategyView, decide
 
 
@@ -167,6 +168,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
     drawdowns = analyze_drawdowns(marks, Fraction(initial))
     distribution = analyze_returns(marks, manifest["timeframeMs"])
+    trades = analyze_trades(account.fills)
     metrics = calculate_metrics(MetricInputs(
         Fraction(initial), equity, len(account.fills),
         sum((fill.fee for fill in account.fills), Fraction(0)),
@@ -174,12 +176,12 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         mark.realized if mark is not None else Fraction(0),
         mark.unrealized if mark is not None else Fraction(0),
         risk_statistics(marks, manifest["timeframeMs"]),
-        drawdowns.longest_duration_ms, distribution,
+        drawdowns.longest_duration_ms, distribution, trades,
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
@@ -188,4 +190,4 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             "fills":[exact(asdict(f)) for f in account.fills], "marks":marks,
             "metricRegistryVersion": METRIC_REGISTRY_VERSION, "quoteAsset": manifest["instrument"]["quoteAsset"],
             "metrics": exact(metrics), "drawdownAnalysis": exact(drawdowns.payload()),
-            "returnDistribution": exact(distribution.payload())}
+            "returnDistribution": exact(distribution.payload()), "tradeStatistics": exact(trades.payload())}

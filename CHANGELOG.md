@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-06 Trade expectancy and statistics — 7 December 2026
+
+- Added fee-inclusive statistics for completed positions, with underlying order IDs and an open-position indicator.
+
 ## P5-05 Return distributions — 7 December 2026
 
 - Added return quartiles, sign counts and an interactive histogram to saved results and Results.

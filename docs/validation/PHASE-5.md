@@ -31,3 +31,9 @@ The locked native Foundation gate with isolation tests enabled passed 233 automa
 The independent sample −10%, 0%, 10%, 20% produced quartiles −2.5%, 5% and 12.5%, with four observations distributed across the histogram. Flat and empty inputs used a single bucket and no buckets respectively. The saved distribution count matched the risk return count.
 
 In native Results, a five-candle buy-and-hold fixture showed four returns, including one negative, one flat and two positive. Selecting the highest histogram interval displayed two returns and its bounds. The locked native Foundation gate with isolation tests enabled passed 236 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-06 — Trade expectancy and statistics
+
+Independent fill ledgers verified scaling, partial exits, fee-inclusive breakeven trades and separate open inventory. A six-candle replay saved two winning round trips of 0.96 USDT each and one open position. Native Results showed two completed trades, 100% win rate and 0.96 USDT expectancy. A fixture with losses verified exact win-rate and profit-factor ratios.
+
+The locked native Foundation gate with isolation tests enabled passed 239 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

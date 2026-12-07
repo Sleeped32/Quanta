@@ -7,9 +7,10 @@ from fractions import Fraction
 
 from quanta_research.return_distribution import ReturnDistribution
 from quanta_research.risk_metrics import RiskStatistics
+from quanta_research.trade_statistics import TradeStatistics
 
-METRIC_REGISTRY_VERSION = 5
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 6
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -29,6 +30,7 @@ class MetricInputs:
     risk: RiskStatistics = RiskStatistics()
     max_drawdown_duration_ms: int | None = None
     distribution: ReturnDistribution = ReturnDistribution()
+    trades: TradeStatistics = TradeStatistics()
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +60,11 @@ def _net_return(data: MetricInputs) -> tuple[int, int] | None:
     return ((data.final_equity - data.starting_equity) / data.starting_equity).as_integer_ratio()
 
 
+def _ratio(value: Fraction | None) -> tuple[int, int] | None:
+    return value.as_integer_ratio() if value is not None else None
+
+
+CLOSED_SAMPLING = "Settled position cycles from first buy to zero inventory."
 METRICS = (
     Metric(
         "final_equity", "Final equity", "Quote cash plus inventory marked at the final available close.",
@@ -140,6 +147,35 @@ METRICS = (
         "period_return_p75", "75th-percentile bar return", "Inclusive linear 75th percentile of simple returns.",
         "ratio", RISK_SAMPLING, "The selected run's eligible bar returns.",
         lambda data: data.distribution.third_quartile, undefined_when="No eligible returns.",
+    ),
+    Metric(
+        "closed_trade_count", "Closed trades", "Count completed spot positions.", "count", CLOSED_SAMPLING,
+        "The settled fill ledger.", lambda data: len(data.trades.closed),
+    ),
+    Metric(
+        "trade_win_rate", "Win rate", "Profitable closed trades divided by all closed trades.", "ratio", CLOSED_SAMPLING,
+        "Trades with positive realized P&L.", lambda data: _ratio(data.trades.win_rate),
+        undefined_when="No closed trades.",
+    ),
+    Metric(
+        "trade_expectancy", "Trade expectancy", "Mean net P&L per closed trade.", "quote_currency", CLOSED_SAMPLING,
+        "Net proceeds and allocated purchase cost basis, including execution fees.",
+        lambda data: data.trades.expectancy, undefined_when="No closed trades.",
+    ),
+    Metric(
+        "average_trade_win", "Average winning trade", "Mean P&L of profitable closed trades.", "quote_currency",
+        CLOSED_SAMPLING, "Profitable trades' realized P&L.", lambda data: data.trades.average_win,
+        undefined_when="No profitable closed trades.",
+    ),
+    Metric(
+        "average_trade_loss", "Average losing trade", "Mean P&L of loss-making closed trades.", "quote_currency",
+        CLOSED_SAMPLING, "Loss-making trades' realized P&L.", lambda data: data.trades.average_loss,
+        undefined_when="No loss-making closed trades.",
+    ),
+    Metric(
+        "profit_factor", "Profit factor", "Total winning P&L divided by the magnitude of total losing P&L.",
+        "ratio", CLOSED_SAMPLING, "Closed trade profits and losses after fees.",
+        lambda data: _ratio(data.trades.profit_factor), undefined_when="No loss-making closed trades.",
     ),
 )
 

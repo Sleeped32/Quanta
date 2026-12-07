@@ -56,6 +56,10 @@ Registry version 4 adds the longest observed drawdown duration. An episode start
 
 Registry version 5 adds the 25th, 50th and 75th percentiles over the same eligible bar returns as risk analysis. Use linear interpolation at `(n − 1) × percentile` on the sorted sample. Persist sign counts, range and up to twelve equal-width intervals. Intervals include their lower bound, and the last interval also includes the upper bound. A constant sample uses one interval. An empty sample leaves the percentiles unavailable.
 
+### P5-06 Trade expectancy and statistics
+
+Registry version 6 groups fills from the first buy until inventory returns to zero. A cycle may contain several buys and partial sales. Its net P&L is the sum of the sale realizations after fees. Win rate includes flat trades in its denominator. Expectancy includes all closed trades, and profit factor divides winning P&L by the magnitude of losing P&L. A position that remains open is excluded from completed-trade metrics. Mean quote amounts use half-even rounding to twelve fractional places.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.
