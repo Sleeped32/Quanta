@@ -12,6 +12,8 @@ const styles = {Candles: CandlestickSeries, OHLC: BarSeries, Line: LineSeries, A
 
 export function MarketChart({id, count}: {id: string; count: number}) {
   const element = useRef<HTMLDivElement>(null);
+  const [period, setPeriod] = useState(20);
+  const [metric, setMetric] = useState<"sma" | "highest" | "lowest">("sma");
   const [volume, setVolume] = useState(true);
   const [overlay, setOverlay] = useState(true);
   const [view, setView] = useState<View>("Candles");
@@ -22,11 +24,11 @@ export function MarketChart({id, count}: {id: string; count: number}) {
   useEffect(() => {
     let active = true;
     setPage(undefined); setCursor(undefined); setError("");
-    void invoke<Page>("chart_page", {id, offset, period: 20}).then(
+    void invoke<Page>("chart_page", {id, offset, period}).then(
       result => { if (active) setPage(result); },
       () => { if (active) setError("Could not read this chart page."); });
     return () => { active = false; };
-  }, [id, offset]);
+  }, [id, offset, period]);
   useEffect(() => {
     if (!page?.rows.length || !element.current) return;
     const chart = createChart(element.current, {
@@ -49,20 +51,30 @@ export function MarketChart({id, count}: {id: string; count: number}) {
       if (overlay) {
         const line = chart.addSeries(LineSeries, {color: "#ebcb8b", lineWidth: 2, priceLineVisible: false});
         line.setData(page.rows.map(row => row.indicator ? {time: row.openTimeMs / 1000 as UTCTimestamp,
-          value: Number(row.indicator.sma)} : {time: row.openTimeMs / 1000 as UTCTimestamp}));
+          value: Number(row.indicator[metric])} : {time: row.openTimeMs / 1000 as UTCTimestamp}));
       }
       const byTime = new Map(page.rows.map(row => [row.openTimeMs / 1000, row]));
       chart.subscribeCrosshairMove(event => setCursor(typeof event.time === "number" ? byTime.get(event.time) : undefined));
       chart.timeScale().fitContent();
     } catch { setError("The chart could not render these candles."); }
     return () => chart.remove();
-  }, [page, view, volume, overlay]);
+  }, [page, view, volume, overlay, metric]);
   return <section aria-label="Historical price chart">
     <label>Price view <select value={view} onChange={e => setView(e.target.value as View)}>
       {Object.keys(styles).map(type => <option key={type}>{type}</option>)}
     </select></label>
     <label><input type="checkbox" checked={volume} onChange={e => setVolume(e.target.checked)}/>Volume</label>
-    <label><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.target.checked)}/>SMA 20</label>
+    <label><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.target.checked)}/>Indicator</label>
+    <details><summary>Indicator playground</summary>
+      <label>Calculation <select value={metric} onChange={e => setMetric(e.target.value as typeof metric)}>
+        <option value="sma">Simple moving average</option><option value="highest">Highest close</option>
+        <option value="lowest">Lowest close</option></select></label>
+      <label>Period <select value={period} onChange={e => setPeriod(Number(e.target.value))}>
+        {[3, 5, 10, 20, 50, 100, 200].map(n => <option key={n}>{n}</option>)}</select></label>
+      <p>{period} consecutive completed closes. A gap restarts warm-up.</p>
+      {cursor && <output>{cursor.indicator ? cursor.indicator[metric] + " · available " +
+        new Date(cursor.indicator.availableTimeMs).toISOString() : "Warming up"}</output>}
+    </details>
     <p role="status">{error || (page ? page.rows.length ? `${page.rows.length} of ${page.total} candles · UTC` :
       "This version contains no completed candles." : "Loading chart…")}</p>
     <Button disabled={offset === 0} onClick={() => setOffset(n => Math.max(0, n - 240))}>Older</Button>

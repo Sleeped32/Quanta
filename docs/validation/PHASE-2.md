@@ -153,6 +153,10 @@ All 40 Python tests passed. Independent three-close windows [2,4,9] and [4,9,8] 
 
 All 240 SMA20 and volume values in the final page matched an independent computation from the Binance daily CSV. The first mean was 43469.2755. A native Sway walkthrough also rendered the overlay and volume after paging to rows 961–1200. The Foundation gate with --native passed.
 
+## P2-19 — Indicator playground
+
+The native Sway playground displayed the calculation and period controls, warm-up policy and SMA20 overlay. Across seven periods, independent archive calculations matched all 5,040 values for three metrics over 240 displayed bars. The Foundation gate with --native passed.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-19 Indicator playground — 7 December 2026
+
+- Market Explorer lets the user select a rolling mean or closing-price extreme and change its period.
+
 ## P2-17 Volume and indicator overlays — 7 December 2026
 
 - Historical charts show an optional volume pane and a rolling mean with warm-up from preceding pages.
