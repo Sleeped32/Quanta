@@ -233,6 +233,12 @@ Open **Monte Carlo resampling** in a completed replay. Set the number of paths, 
 
 Resampling starts equity at one and reports compounded return and peak-to-trough drawdown. Outcomes describe simulations drawn from the selected replay under the assumption that its blocks are representative. The method reuses the fitted strategy’s return history and does not run new trades or model structural changes. The checksum-addressed report records the source result and dataset IDs, settings, usable returns, eligible blocks and every path outcome. Limits are 512 paths, a block of 2–256 returns, a horizon of up to 100,000 steps and two million simulated steps per request.
 
+### P6-20 Statistical uncertainty analysis
+
+Open **Statistical uncertainty** under Monte Carlo resampling and analyze the saved report ID. Results gives the 5th, 50th and 95th percentiles for net return and maximum drawdown using linear interpolation between ordered path outcomes. The central 90% describes variation across simulated paths under the saved block model.
+
+The loss rate counts simulated terminal returns strictly below zero. Its 95% Wilson score interval describes finite Monte Carlo sampling error conditional on the selected replay and resampling model. Real-world outcomes and model uncertainty require additional evidence. The analysis saves the replay and resampling IDs, outcome count, percentile method and loss-rate interval. [Wilson’s score interval paper](https://doi.org/10.1080/01621459.1927.10502953)
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

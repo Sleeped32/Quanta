@@ -513,8 +513,26 @@ async fn resample_experiment(
     id: String,
     settings: ResamplingRequest,
 ) -> Result<serde_json::Value, String> {
+    let request = serde_json::to_string(&settings).map_err(|error| error.to_string())?;
+    run_saved_analysis(app, id, "quanta_research.resampling", Some(request)).await
+}
+
+#[tauri::command]
+async fn analyze_resampling(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<serde_json::Value, String> {
+    run_saved_analysis(app, id, "quanta_research.uncertainty", None).await
+}
+
+async fn run_saved_analysis(
+    app: tauri::AppHandle,
+    id: String,
+    module: &'static str,
+    request: Option<String>,
+) -> Result<serde_json::Value, String> {
     if id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Err("Invalid experiment result ID.".into());
+        return Err("Invalid analysis source ID.".into());
     }
     let root = market_root(&app)?;
     let python = std::env::var_os("QUANTA_PYTHON")
@@ -524,22 +542,22 @@ async fn resample_experiment(
     tauri::async_runtime::spawn_blocking(move || {
         let output = std::process::Command::new(python)
             .env_clear()
-            .args(["-I", "-B", "-m", "quanta_research.resampling"])
+            .args(["-I", "-B", "-m", module])
             .arg(root)
             .arg(id)
-            .arg(serde_json::to_string(&settings).map_err(|error| error.to_string())?)
+            .args(request)
             .output()
-            .map_err(|_| "Could not start resampling.")?;
+            .map_err(|_| "Could not start analysis.")?;
         if !output.status.success() || output.stdout.len() > 131072 {
-            return Err("Could not complete resampling.".into());
+            return Err("Could not complete analysis.".into());
         }
         let report: serde_json::Value =
-            serde_json::from_slice(&output.stdout).map_err(|_| "Invalid resampling report.")?;
+            serde_json::from_slice(&output.stdout).map_err(|_| "Invalid analysis report.")?;
         if report.get("valid").and_then(serde_json::Value::as_bool) != Some(true) {
             return Err(report
                 .get("error")
                 .and_then(serde_json::Value::as_str)
-                .unwrap_or("Could not resample this replay.")
+                .unwrap_or("Could not complete analysis.")
                 .to_owned());
         }
         Ok(report)
@@ -999,6 +1017,7 @@ fn main() {
             experiment_result,
             walk_forward_result,
             resample_experiment,
+            analyze_resampling,
             experiment_decisions,
             experiment_trades,
             experiment_chart,

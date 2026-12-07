@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-20, statistical uncertainty analysis**. Results can resample contiguous blocks from a pinned replay and save the simulated path outcomes. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-19--monte-carlo-resampling)
+**7 December 2026.** Resume Experiment Lab at **P6-21, parameter sensitivity analysis**. Results can summarize a saved resampling report with empirical percentiles and a Wilson interval for the simulated loss rate. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-20--statistical-uncertainty-analysis)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-20 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
-2. Summarize uncertainty from saved resampling outcomes. Disclose the sample size, interval method and distinction between simulated-path spread and Monte Carlo error.
+1. Read [P6-21 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
+2. Compare observed changes in parameters using the same pinned inputs and replay assumptions. Record which trials support each comparison and keep gaps visible.
 
 ## Verification baseline
 
-P6-19 passed 305 automated tests, native Sway smoke and desktop-feature strict Clippy. A subsequent Python rerun covered the added resampling persistence fixture. Native Results completed a 128-path run and reproduced the report ID. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P6-20 passed 309 automated tests, native Sway smoke and desktop-feature strict Clippy. Native Results analyzed 128 saved paths and reproduced the uncertainty report checksum. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

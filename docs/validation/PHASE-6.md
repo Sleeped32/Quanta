@@ -131,3 +131,11 @@ Hand-calculated fixtures verified that each sampled block stayed on one side of 
 Native Results generated 128 paths of 47 steps from blocks of eight returns with seed 42. The pinned replay supplied 40 eligible blocks. A repeat run reconstructed the same paths and SHA-256 report ID.
 
 The locked native Foundation gate with isolation tests enabled passed 305 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed. The subsequent Python suite and focused resampling tests passed with the added persistence fixture.
+
+## P6-20 — Statistical uncertainty analysis
+
+A five-path fixture verified linearly interpolated 5th, median and 95th percentiles for both return and drawdown. It counted two losses and matched independently calculated Wilson bounds. Constant, zero-loss and all-loss fixtures retained defined endpoints. Invalid outcomes were rejected. A persistence fixture reopened the linked resampling report, reproduced the analysis checksum and rejected a modified source artifact.
+
+Native Results analyzed the 128-path report from P6-19. It counted 56 simulated losses and recorded a 43.75% loss rate with Wilson bounds of about 35.46% and 52.40%. Independent percentile and Wilson calculations matched the stored values, and a rerun reproduced the report checksum.
+
+The locked native Foundation gate with isolation tests enabled passed 309 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.

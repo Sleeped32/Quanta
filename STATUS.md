@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-19 added seeded moving-block resampling from saved equity returns. [Evidence](docs/validation/PHASE-6.md#p6-19--monte-carlo-resampling)
+**7 December 2026.** P6-20 added empirical path ranges and a Monte Carlo interval for the simulated loss rate. [Evidence](docs/validation/PHASE-6.md#p6-20--statistical-uncertainty-analysis)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-20 Statistical uncertainty analysis. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked native Foundation gate passed 305 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. Native Results completed 128 paths and the saved report reproduced its checksum. [Evidence](docs/validation/PHASE-6.md#p6-19--monte-carlo-resampling) |
+| Next task | P6-21 Parameter sensitivity analysis. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
+| Latest verification | The locked native Foundation gate passed 309 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. Native Results analyzed 128 saved paths, with independently verified percentiles and loss-rate interval. [Evidence](docs/validation/PHASE-6.md#p6-20--statistical-uncertainty-analysis) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

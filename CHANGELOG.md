@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-20 Statistical uncertainty analysis — 7 December 2026
+
+- Added empirical return and drawdown percentiles and a Wilson interval for Monte Carlo error in the simulated loss rate.
+
 ## P6-19 Monte Carlo resampling — 7 December 2026
 
 - Added reproducible simulations that compound sampled blocks of historical equity returns and save each path’s return and maximum drawdown.

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { Button } from "@quanta/desktop/ui";
 import { useState } from "react";
+import { UncertaintyDetails } from "./UncertaintyDetails";
 import "./decisionInspector.css";
 
 type ResamplingReport = {
@@ -79,5 +80,6 @@ export function ResamplingDetails({ id, markCount }: { id: string; markCount: nu
         <Button disabled={page + PAGE_SIZE >= report.paths} onClick={() => setPage(page + PAGE_SIZE)}>Next paths</Button>
       </>}
     </>}
+    <UncertaintyDetails key={report?.id ?? id} suggestedId={report?.id} />
   </details>;
 }
