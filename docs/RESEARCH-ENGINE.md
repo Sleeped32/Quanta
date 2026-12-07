@@ -120,6 +120,10 @@ Compare up to four saved results by adding the open result or pasting a saved re
 
 Observation rule version 1 reports actual rejected orders, a final unrecovered drawdown episode, a largest trade providing at least half of positive P&L across at least two winning trades, and a strategy return below the filled buy-and-hold benchmark. Rules read the verified saved artifact and its decision diagnostics locally. Each observation links to its underlying evidence in Results. Missing evidence suppresses the applicable rule.
 
+### P5-22 Metric definitions and contextual help
+
+Results displays the calculation definition for each registered metric present in the saved artifact. It reports the registry version, formula, sampling, baseline, annualization, unit and defined reasons for an undefined value. Contextual controls select net return and maximum drawdown directly. The reader returns available definitions for legacy metrics and shows an explicit unavailable state for unsupported registry versions.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

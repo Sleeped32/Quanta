@@ -27,8 +27,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P5-19 | Build virtualised trade tables | Passed. [Evidence](docs/validation/PHASE-5.md#p5-19--virtualised-trade-tables) |
 | P5-20 | Implement multi-experiment comparison | Passed. [Evidence](docs/validation/PHASE-5.md#p5-20--multi-experiment-comparison) |
 | P5-21 | Implement deterministic research observations | Passed. [Evidence](docs/validation/PHASE-5.md#p5-21--deterministic-research-observations) |
-| P5-22 | Implement metric definitions and contextual help | Ready |
-| P5-23 | Link trades and drawdowns to historical charts | Planned |
+| P5-22 | Implement metric definitions and contextual help | Passed. [Evidence](docs/validation/PHASE-5.md#p5-22--metric-definitions-and-contextual-help) |
+| P5-23 | Link trades and drawdowns to historical charts | Ready |
 | P5-24 | Implement basic research report exports | Planned |
 
 ## Phase 4 — Strategy Studio

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from quanta_research.backtest_worker import reopen_result, run
+from quanta_research.backtest_worker import persist_result, reopen_result, run
 from quanta_research.experiment import Experiment, exact
 from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.market_normalize import normalize_history
@@ -66,3 +66,15 @@ class MetricRegistryTests(unittest.TestCase):
         self.assertEqual(result["metricRegistryVersion"], 13)
         self.assertEqual(projection["metricRegistryVersion"], 13)
         self.assertEqual({metric["key"] for metric in projection["metricDefinitions"]}, set(result["metrics"]))
+
+    def test_definition_help_exposes_only_the_metrics_in_compatible_saved_results(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            result = {"config": {"initial_cash": "0"}, "decisions": [], "orders": [], "fills": [],
+                      "metrics": {"net_return": None}}
+            legacy = persist_result(root / "experiments", result)
+            future = persist_result(root / "experiments", {**result, "metricRegistryVersion": 999})
+            definition, = summary(root, legacy)["metricDefinitions"]
+            self.assertEqual(definition["key"], "net_return")
+            self.assertEqual(definition["undefined_when"], "Starting equity is zero.")
+            self.assertEqual(summary(root, future)["metricDefinitions"], [])

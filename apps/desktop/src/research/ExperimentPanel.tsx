@@ -4,6 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { MetricDefinitions, type MetricDefinition } from "./MetricDefinitions";
 import { ResearchObservations, type Observations } from "./ResearchObservations";
 import { CompareExperiments } from "./CompareExperiments";
 import { ResultCharts } from "./ResultCharts";
@@ -20,7 +21,7 @@ import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
-type Result = {id:string;observations?:Observations;metricRegistryVersion?:number|null;signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
+type Result = {id:string;observations?:Observations;metricRegistryVersion?:number|null;metricDefinitions?:MetricDefinition[];signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
   realized_pnl?:string; unrealized_pnl?:string;
   risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null} & TradeMetrics & CostMetrics & ExposureMetrics & ConcentrationMetrics & BenchmarkMetrics;
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string;fee?:string;slippage?:string}[]};
@@ -47,6 +48,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [status,setStatus]=useState<Status>({state:"idle"});
   const [message,setMessage]=useState("");
   const [result,setResult]=useState<Result>();
+  const [metricHelp, setMetricHelp] = useState<{ key: string }>();
   const [key,setKey]=useState(() => {try {return localStorage.getItem(lastKey) ?? "";} catch {return "";}});
   const [requested,setRequested]=useState(key);
   const [selection, setSelection] = useState<
@@ -93,12 +95,13 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   useEffect(()=>{if(completed){setKey(completed);setRequested(completed);}},[completed]);
   useEffect(()=>{
     if(!requested||!isTauri())return;
-    let active=true;setResult(undefined);setSelection(undefined);
+    let active=true;setResult(undefined);setSelection(undefined);setMetricHelp(undefined);
     void invoke<Result>("experiment_result",{id:requested}).then(r=>{
       if(active){setResult(r);setMessage("");try{localStorage.setItem(lastKey,r.id);}catch{/* optional preference */}}
     },()=>{if(active)setMessage("Could not verify the saved result.");});
     return ()=>{active=false;};
   },[requested]);
+  const canExplain = (key: string) => result?.metricDefinitions?.some(definition => definition.key === key);
   const busy=status.state==="running"||status.state==="cancelling";
   async function start() {
     setMessage("");
@@ -148,6 +151,12 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         {result.metrics.realized_pnl !== undefined && <> · Realized {result.metrics.realized_pnl}</>}
         {result.metrics.unrealized_pnl !== undefined && <> · Unrealized {result.metrics.unrealized_pnl}</>}
       </p>}
+      <div aria-label="Metric help">
+        {canExplain("net_return") && <Button onClick={() => setMetricHelp({ key: "net_return" })}>Net return definition</Button>}
+        {canExplain("max_drawdown") && <Button onClick={() => setMetricHelp({ key: "max_drawdown" })}>Drawdown definition</Button>}
+      </div>
+      <MetricDefinitions key={result.id + "-metrics"} definitions={result.metricDefinitions ?? []}
+        version={result.metricRegistryVersion} quoteAsset={result.quoteAsset} request={metricHelp} />
       {result.observations && <ResearchObservations observations={result.observations} evidencePrefix={evidencePrefix} />}
       {result.metrics.risk_return_count !== undefined && <details>
         <summary>Risk-adjusted performance</summary>

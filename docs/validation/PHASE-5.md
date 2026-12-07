@@ -127,3 +127,9 @@ The locked native Foundation gate with isolation tests enabled passed 259 automa
 Exact-ratio fixtures verified each of the four rules and confirmed identical output on repeat evaluation. Missing benchmark fills or a single winning trade suppressed the corresponding observations. Native Results showed the largest winner’s 50.52% share and the 267.14 percentage-point benchmark shortfall. Activating the profit concentration evidence link expanded the corresponding section and revealed the trades behind the observation.
 
 The locked native Foundation gate with isolation tests enabled passed 261 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-22 — Metric definitions and contextual help
+
+A legacy result with a single undefined return retained the matching definition and its zero-equity clause. An unsupported registry version returned no definitions. In native Results, the Drawdown definition control opened the metric selector at Maximum drawdown and displayed the registry version, formula, sampling, baseline and annualization rule.
+
+The locked native Foundation gate with isolation tests enabled passed 262 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-22 Metric definitions and contextual help — 7 December 2026
+
+- Added definitions from the saved result’s registry with direct links for net return and maximum drawdown.
+
 ## P5-21 Deterministic research observations — 7 December 2026
 
 - Added offline observations for order rejections, open drawdowns, concentration in the largest winner and underperformance against buy and hold.
