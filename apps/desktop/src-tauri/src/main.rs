@@ -1,5 +1,6 @@
 use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
+use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
 use quanta_desktop_host::ipc::JobState;
 use quanta_desktop_host::jobs::{Job, Scheduler};
@@ -129,6 +130,41 @@ async fn strategy_editor(request: serde_json::Value) -> Result<serde_json::Value
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+type ExternalEditorState = Mutex<ExternalEditor>;
+
+#[tauri::command]
+fn start_external_python(
+    window: tauri::WebviewWindow,
+    state: State<'_, ExternalEditorState>,
+    source: String,
+) -> Result<String, &'static str> {
+    if window.label() != "main" {
+        return Err("Open the Python editor from Strategy Studio.");
+    }
+    state
+        .lock()
+        .map_err(|_| "External editor unavailable.")?
+        .start(source)
+}
+
+#[tauri::command]
+fn update_external_python(
+    state: State<'_, ExternalEditorState>,
+    id: String,
+) -> Result<EditorUpdate, &'static str> {
+    state
+        .lock()
+        .map_err(|_| "External editor unavailable.")?
+        .update(&id)
+}
+
+#[tauri::command]
+fn stop_external_python(state: State<'_, ExternalEditorState>, id: String) {
+    if let Ok(mut editor) = state.lock() {
+        editor.stop(&id);
+    }
 }
 
 #[derive(Default)]
@@ -472,6 +508,7 @@ fn main() {
                 .and_then(|catalog| Mentor::open(Arc::clone(catalog), mock_setting.is_some()).ok());
             app.manage(DownloadState::default());
             app.manage(ExperimentState::default());
+            app.manage(ExternalEditorState::default());
             app.manage(MentorState(mentor));
             app.manage(CatalogState(catalog));
             app.manage(JobStateStore(Mutex::new(scheduler)));
@@ -499,6 +536,9 @@ fn main() {
             python_restart,
             catalog_version,
             strategy_editor,
+            start_external_python,
+            update_external_python,
+            stop_external_python,
             start_experiment,
             experiment_status,
             cancel_experiment,
@@ -531,6 +571,9 @@ fn main() {
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 mentor_stop(app.state::<GoState>());
+                if let Ok(mut editor) = app.state::<ExternalEditorState>().lock() {
+                    *editor = Default::default();
+                }
                 if let Ok(mut manager) = app.state::<ExperimentState>().0.lock() {
                     *manager = Default::default();
                 }

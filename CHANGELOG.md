@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-17 External Python editor — 7 December 2026
+
+- Added a Neovim round trip for the Python draft with conflict resolution and disposable native sessions.
+
 ## P4-16 Monaco source editor — 7 December 2026
 
 - Added a Python source tab with syntax highlighting, local draft saving, native syntax diagnostics and source and dependency hashes.

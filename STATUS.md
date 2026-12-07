@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P4-16 added the Monaco Python source tab, local source drafts and syntax checking. [Evidence](docs/validation/PHASE-4.md#p4-16--monaco-source-editor)
+**7 December 2026.** P4-17 added disposable external Python editing with conflict handling in Strategy Studio. [Evidence](docs/validation/PHASE-4.md#p4-17--external-editor-support)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 4 — Strategy Studio. |
-| Next task | P4-17 external editor support. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
-| Latest verification | The locked native Foundation gate passed 189 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native Python edit, validation and restart walkthrough passed. [Evidence](docs/validation/PHASE-4.md#p4-16--monaco-source-editor) |
+| Next task | P4-18 strategy drafts and versioning. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
+| Latest verification | The locked native Foundation gate passed 191 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and a native external save, conflict resolution and cleanup walkthrough passed. [Evidence](docs/validation/PHASE-4.md#p4-17--external-editor-support) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

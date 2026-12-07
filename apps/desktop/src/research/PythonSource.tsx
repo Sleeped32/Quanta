@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
+import { ExternalPython } from "./ExternalPython";
 import type { SourceDiagnostic } from "./PythonMonaco";
 import "./pythonSource.css";
 
@@ -73,6 +74,7 @@ export function PythonSource({ hidden }: { hidden: boolean }) {
     <div className="python-source__toolbar">
       <Button onClick={save}>Save Python draft</Button>
       <Button onClick={() => void check()}>Check syntax</Button>
+      <ExternalPython source={source} edit={edit} />
     </div>
     <p role="status">{status}</p>
     <Suspense fallback={<p>Loading Python editor…</p>}>

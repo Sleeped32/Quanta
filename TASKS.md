@@ -22,8 +22,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-14 | Implement programmatic strategy interface | Passed. [Evidence](docs/validation/PHASE-4.md#p4-14--programmatic-strategy-interface) |
 | P4-15 | Implement approved-code execution isolation | Passed. [Evidence](docs/validation/PHASE-4.md#p4-15--approved-code-execution-isolation) |
 | P4-16 | Integrate Monaco source editor | Passed. [Evidence](docs/validation/PHASE-4.md#p4-16--monaco-source-editor) |
-| P4-17 | Integrate external editor support | Ready |
-| P4-18 | Implement strategy drafts and versioning | Planned |
+| P4-17 | Integrate external editor support | Passed. [Evidence](docs/validation/PHASE-4.md#p4-17--external-editor-support) |
+| P4-18 | Implement strategy drafts and versioning | Ready |
 | P4-19 | Implement component versioning | Planned |
 | P4-20 | Implement strategy branching and lineage | Planned |
 | P4-21 | Implement optional strategy creation wizard | Planned |

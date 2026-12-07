@@ -3,6 +3,7 @@
 pub mod catalog;
 pub mod diagnostics;
 pub mod download;
+pub mod external_editor;
 pub mod go;
 pub mod ipc;
 pub mod jobs;

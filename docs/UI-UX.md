@@ -106,3 +106,5 @@ Dismiss an unexpected operation notice and retry the action. If the workspace vi
 Verify layout, window state, keyboard traversal, scaling, chart performance and failure recovery on the target display and compositor. See [P0-02 through P0-05](validation/PLAN.md#p0-02--tauri-and-wayland).
 
 In **Strategy Studio → Python**, edit either Python entry point in Monaco. **Check syntax** uses the local compiler to show line and column problems or the source and dependency digests. **Save Python draft** saves the buffer in the current profile. Approval is a separate owner action. [Python execution and approval](STRATEGY-FRAMEWORK.md#run-approved-source)
+
+On the Linux desktop, **Edit in Neovim** opens the current Python buffer in Foot. Saving in Neovim brings the edit into Studio. If both editors changed, choose **Use external version** or **Keep Studio version** before saving the Studio draft. Closing the external terminal or Quanta cleans up the scratch file.

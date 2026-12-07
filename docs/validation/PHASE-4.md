@@ -83,3 +83,9 @@ A disposable Sway profile opened the Python tab, rendered both lines with syntax
 The first native pass overlapped lines because WebKit blocked Monaco's generated style attributes. A later pass exposed an expected cancellation in Monaco's WebKit clipboard handler as a workspace failure. The final pass allowed inline styles through the style directives and handled the exact cancellation without reporting a workspace failure. The worker is bundled locally.
 
 The locked native Foundation gate with isolation tests enabled passed 189 automated tests, the Sway smoke check and desktop-feature strict Clippy. Vite reported a 1,112.07 kB entry chunk and a lazy 3,216.14 kB Monaco chunk.
+
+## P4-17 — External editor support
+
+In a disposable Sway profile, Studio opened the supported Foot and Neovim pair on the Python draft. A save loaded into Monaco. A subsequent save with changes in both editors preserved the Studio buffer and displayed both resolution actions. Keeping Studio retained the local edit. Accepting a later external save loaded the external text, and saving the draft persisted the chosen content. Closing Quanta while Foot and Neovim were open reaped both processes and removed the scratch directory.
+
+Rust checks verified private file creation, atomic UTF-8 replacement, and rejection of symlinks, hard links, directories, invalid UTF-8 and oversized files. The locked native Foundation gate with isolation tests enabled passed 191 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

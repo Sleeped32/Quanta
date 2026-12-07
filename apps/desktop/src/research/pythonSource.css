@@ -10,6 +10,10 @@
   margin-block: var(--quanta-space-3);
 }
 
+.python-source__external-status {
+  align-self: center;
+}
+
 .python-source__identity dd {
   margin-inline-start: 0;
   overflow-wrap: anywhere;
