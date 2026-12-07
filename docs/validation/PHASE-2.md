@@ -161,6 +161,10 @@ The native Sway playground displayed the calculation and period controls, warm-u
 
 Native Sway displayed five source rows, four distinct opens, four row findings and one gap for the mixed fixture. The duplicate, two late arrivals and incomplete candle matched their source indexes. The displayed gap ran from 00:02 to 00:04 UTC on 1 January 1970. The Foundation gate with --native passed.
 
+## P2-21 — Saved chart settings
+
+Native Sway restored the saved volume-off setting and enabled price overlay after closing Quanta, restarting, and reopening the 1,440-row BTCUSDT snapshot. A separate Node test verified template serialization and rejection of malformed, unsupported and invalid-period records. Offline Foundation tests and the locked native build passed. The combined command ended during native smoke; the standalone native regression passed.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

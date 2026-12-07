@@ -7,16 +7,20 @@ import { AreaSeries, HistogramSeries, BarSeries, CandlestickSeries, ColorType, L
 type Indicator = {sma: string; lowest: string; highest: string; availableTimeMs: number};
 type Row = {indicator: Indicator | null; openTimeMs: number; availableTimeMs: number; open: string; high: string; low: string; close: string; volume: string};
 type Page = {offset: number; total: number; rows: Row[]};
-type View = "Candles" | "OHLC" | "Line" | "Area";
+import { defaults, periods, readSettings, saveSettings, type View, type Metric } from "./chartSettings";
 const styles = {Candles: CandlestickSeries, OHLC: BarSeries, Line: LineSeries, Area: AreaSeries};
 
 export function MarketChart({id, count}: {id: string; count: number}) {
   const element = useRef<HTMLDivElement>(null);
-  const [period, setPeriod] = useState(20);
-  const [metric, setMetric] = useState<"sma" | "highest" | "lowest">("sma");
-  const [volume, setVolume] = useState(true);
-  const [overlay, setOverlay] = useState(true);
-  const [view, setView] = useState<View>("Candles");
+  const configKey = "quanta.chart.version." + id;
+  const [initial] = useState(() => readSettings(configKey) ?? defaults);
+  const [slot, setSlot] = useState("1");
+  const [notice, setNotice] = useState("");
+  const [period, setPeriod] = useState(initial.period);
+  const [metric, setMetric] = useState<Metric>(initial.metric);
+  const [volume, setVolume] = useState(initial.volume);
+  const [overlay, setOverlay] = useState(initial.overlay);
+  const [view, setView] = useState<View>(initial.view);
   const [offset, setOffset] = useState(Math.max(0, count - 240));
   const [cursor, setCursor] = useState<Row>();
   const [page, setPage] = useState<Page>();
@@ -59,6 +63,10 @@ export function MarketChart({id, count}: {id: string; count: number}) {
     } catch { setError("The chart could not render these candles."); }
     return () => chart.remove();
   }, [page, view, volume, overlay, metric]);
+  function save(key: string) {
+    try { saveSettings(key, {view, period, metric, volume, overlay}); setNotice("Chart settings saved."); }
+    catch {setNotice("Chart settings could not be saved.");}
+  }
   return <section aria-label="Historical price chart">
     <label>Price view <select value={view} onChange={e => setView(e.target.value as View)}>
       {Object.keys(styles).map(type => <option key={type}>{type}</option>)}
@@ -70,7 +78,7 @@ export function MarketChart({id, count}: {id: string; count: number}) {
         <option value="sma">Simple moving average</option><option value="highest">Highest close</option>
         <option value="lowest">Lowest close</option></select></label>
       <label>Period <select value={period} onChange={e => setPeriod(Number(e.target.value))}>
-        {[3, 5, 10, 20, 50, 100, 200].map(n => <option key={n}>{n}</option>)}</select></label>
+        {periods.map(n => <option key={n}>{n}</option>)}</select></label>
       <p>{period} consecutive completed closes. A gap restarts warm-up.</p>
       {cursor && <output>{cursor.indicator ? cursor.indicator[metric] + " · available " +
         new Date(cursor.indicator.availableTimeMs).toISOString() : "Warming up"}</output>}
@@ -83,5 +91,18 @@ export function MarketChart({id, count}: {id: string; count: number}) {
     <p>{cursor ? new Date(cursor.openTimeMs).toISOString() + " · O " + cursor.open + " H " + cursor.high
       + " L " + cursor.low + " C " + cursor.close + " V " + cursor.volume : "Move over a candle to inspect its UTC time and OHLCV."}</p>
     <div ref={element} style={{height: 260, minWidth: 0}}/>
+    <details><summary>Chart settings</summary>
+      <Button onClick={() => save(configKey)}>Save for this version</Button>
+      <label>Template <select value={slot} onChange={e => setSlot(e.target.value)}>
+        {["1","2","3"].map(n => <option key={n}>{n}</option>)}</select></label>
+      <Button onClick={() => save("quanta.chart.template." + slot)}>Save template</Button>
+      <Button onClick={() => {
+        const t = readSettings("quanta.chart.template." + slot);
+        if (!t) {setNotice("Template is empty or unreadable."); return;}
+        setView(t.view); setMetric(t.metric); setPeriod(t.period); setOverlay(t.overlay); setVolume(t.volume);
+        setNotice("Template applied.");
+      }}>Apply template</Button>
+      <p role="status">{notice}</p>
+    </details>
   </section>;
 }

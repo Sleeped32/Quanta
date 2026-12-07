@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-21 Saved chart settings — 7 December 2026
+
+- Market Explorer saves per-version chart configurations and three reusable template slots.
+
 ## P2-20 Dataset quality inspector — 7 December 2026
 
 - Market Explorer displays the pinned version’s source-row findings and UTC gap intervals.

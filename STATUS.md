@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P2-20 passed. Market Explorer displays the pinned version’s source-row findings and UTC gap intervals. [Evidence](docs/validation/PHASE-2.md#p2-20--dataset-quality-inspector)
+**7 December 2026.** P2-21 passed. Market Explorer saves per-version chart configurations and three reusable template slots. [Evidence](docs/validation/PHASE-2.md#p2-21--saved-chart-settings)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 2 — Market Explorer (v0.2 Market workstation). v0.1 Foundation is complete. |
-| Next task | P2-21 is ready. [Task tracker](TASKS.md) |
-| Latest verification | Market Explorer displays the pinned version’s source-row findings and UTC gap intervals. [Evidence](docs/validation/PHASE-2.md#p2-20--dataset-quality-inspector) |
+| Next task | Phase 2 exit verification is ready. [Task tracker](TASKS.md) |
+| Latest verification | Market Explorer saves per-version chart configurations and three reusable template slots. [Evidence](docs/validation/PHASE-2.md#p2-21--saved-chart-settings) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |
