@@ -133,3 +133,9 @@ The locked native Foundation gate with isolation tests enabled passed 261 automa
 A legacy result with a single undefined return retained the matching definition and its zero-equity clause. An unsupported registry version returned no definitions. In native Results, the Drawdown definition control opened the metric selector at Maximum drawdown and displayed the registry version, formula, sampling, baseline and annualization rule.
 
 The locked native Foundation gate with isolation tests enabled passed 262 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-23 — Historical chart links
+
+The anchored reader found the exact candle across a Parquet row-group boundary and rejected an absent timestamp. The drawdown projection mapped the saved trough valuation to its original source candle. Native Results opened the first trade’s entry marker at 00:01 UTC and the deepest drawdown’s source marker at 00:03 UTC, one minute before its availability timestamp. The same walkthrough exposed shared React keys on two Results panels. Distinct keys removed the duplicate Return distribution sections on repeat verification.
+
+The locked native Foundation gate with isolation tests enabled passed 262 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

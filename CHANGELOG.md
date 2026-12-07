@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-23 Historical chart links — 7 December 2026
+
+- Added price-chart markers for settled trade entries, exits and the deepest drawdown trough on the original pinned dataset.
+
 ## P5-22 Metric definitions and contextual help — 7 December 2026
 
 - Added definitions from the saved result’s registry with direct links for net return and maximum drawdown.

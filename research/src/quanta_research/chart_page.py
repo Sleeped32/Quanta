@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import sys
 
+from pyarrow.compute import index
+
 from quanta_research.indicators import rolling_prices
 from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.market_parquet import CandleFile
@@ -12,20 +14,36 @@ PAGE_SIZE = 240
 _FIELDS = ["openTimeMs", "open", "high", "low", "close", "volume", "availableTimeMs"]
 
 
-def chart_page(root, key, offset, period=20):
+def _candle_index(source: CandleFile, open_ms: int) -> int:
+    skipped = 0
+    for group in range(source.file.num_row_groups):
+        column = source.file.read_row_group(group, columns=["openTimeMs"])["openTimeMs"]
+        found = index(column, open_ms).as_py()
+        if found >= 0:
+            return skipped + found
+        skipped += len(column)
+    raise ValueError("The evidence candle is not present in the pinned dataset.")
+
+
+def chart_page(root, key, offset, period=20, focus_open_ms=None):
     manifest, path = DatasetCatalog(root).resolve(key)
     count = manifest["rowCount"]
     if not 0 <= offset <= count:
         raise ValueError("Invalid candle page offset.")
     if type(period) is not int or not 1 <= period <= 500:
         raise ValueError("Invalid indicator period.")
-    first = max(0, offset - period + 1)
-    limit = PAGE_SIZE + offset - first
     rows = []
     skipped = 0
     with CandleFile(path) as source:
         if source.file.metadata.num_rows != count:
             raise ValueError("Stored row count differs from manifest.")
+        if focus_open_ms is not None:
+            if type(focus_open_ms) is not int or focus_open_ms < 0:
+                raise ValueError("Invalid evidence candle timestamp.")
+            candle_index = _candle_index(source, focus_open_ms)
+            offset = max(0, min(candle_index - PAGE_SIZE // 2, count - PAGE_SIZE))
+        first = max(0, offset - period + 1)
+        limit = PAGE_SIZE + offset - first
         for group in range(source.file.num_row_groups):
             length = source.file.metadata.row_group(group).num_rows
             if skipped + length > first and skipped < offset + PAGE_SIZE:
@@ -41,4 +59,5 @@ def chart_page(root, key, offset, period=20):
 
 
 if __name__ == "__main__":
-    print(json.dumps(chart_page(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])), separators=(",", ":")))
+    arguments = map(int, sys.argv[3:])
+    print(json.dumps(chart_page(Path(sys.argv[1]), sys.argv[2], *arguments), separators=(",", ":")))

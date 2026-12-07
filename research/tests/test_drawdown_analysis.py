@@ -49,4 +49,5 @@ class DrawdownAnalysisTests(unittest.TestCase):
         self.assertEqual(result["metrics"]["max_drawdown_duration_ms"], 120000)
         self.assertEqual(projection["drawdowns"]["count"], 2)
         self.assertEqual(projection["drawdowns"]["deepest"]["depth"], [1, 5])
+        self.assertEqual(projection["drawdowns"]["deepest"]["trough_source_open_ms"], 120000)
         self.assertIsNone(projection["drawdowns"]["open"]["recovered_ms"])

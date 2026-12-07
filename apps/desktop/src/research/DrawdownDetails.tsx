@@ -1,6 +1,10 @@
+import { Button } from "@quanta/desktop/ui";
+import type { ChartFocus } from "../market/MarketChart";
+
 type Episode = {
   peak_ms: number; trough_ms: number; end_ms: number; recovered_ms: number | null;
   depth: [number, number]; duration_ms: number;
+  trough_source_open_ms?: number | null;
 };
 
 export type DrawdownSummary = {
@@ -18,7 +22,9 @@ function elapsed(milliseconds: number): string {
 
 const time = (timestamp: number) => new Date(timestamp).toISOString();
 
-export function DrawdownDetails({ summary, evidenceId }: { summary: DrawdownSummary; evidenceId?: string }) {
+export function DrawdownDetails({ summary, evidenceId, onChart }: {
+  summary: DrawdownSummary; evidenceId?: string; onChart?: (focus: ChartFocus) => void;
+}) {
   const { count, deepest, longest, open } = summary;
   return <details id={evidenceId}>
     <summary>Drawdown analysis</summary>
@@ -26,7 +32,11 @@ export function DrawdownDetails({ summary, evidenceId }: { summary: DrawdownSumm
       <dt>Drawdown episodes</dt><dd>{count.toLocaleString()}</dd>
       <dt>Deepest drawdown</dt><dd>{(deepest.depth[0] / deepest.depth[1] * 100).toFixed(2)}%</dd>
       <dt>Peak</dt><dd>{time(deepest.peak_ms)}</dd>
-      <dt>Trough</dt><dd>{time(deepest.trough_ms)}</dd>
+      <dt>Trough</dt><dd>{time(deepest.trough_ms)}
+        {deepest.trough_source_open_ms != null && onChart && <Button onClick={() => {
+          if (deepest.trough_source_open_ms != null) onChart({ openMs: deepest.trough_source_open_ms, label: "Drawdown trough" });
+        }}>Show trough on price chart</Button>}
+      </dd>
       <dt>Recovery</dt><dd>{deepest.recovered_ms === null ? "Still open at the final mark" : time(deepest.recovered_ms)}</dd>
       <dt>Longest peak-to-recovery or end</dt><dd>{elapsed(longest.duration_ms)}</dd>
       {open && <><dt>Open drawdown at the final mark</dt><dd>

@@ -12,6 +12,19 @@ from quanta_research.research_observations import research_observations
 from quanta_research.result_chart import chart_projection
 
 
+def _drawdown_links(result: dict, episodes: tuple[dict | None, ...]) -> tuple[dict | None, ...]:
+    targets = {(episode["trough_ms"], episode["trough_equity"]) for episode in episodes if episode is not None}
+    sources = {}
+    for mark in result["marks"]:
+        key = (mark["at_ms"], mark["equity"])
+        if key in targets and key not in sources:
+            sources[key] = mark.get("source_open_ms")
+    return tuple(
+        {**episode, "trough_source_open_ms": sources.get((episode["trough_ms"], episode["trough_equity"]))}
+        if episode is not None else None for episode in episodes
+    )
+
+
 def summary(root,key):
     result=reopen_result(root/"experiments",key)
     version = result.get("metricRegistryVersion")
@@ -22,11 +35,13 @@ def summary(root,key):
         episodes = drawdown_analysis["episodes"]
         deepest = drawdown_analysis["deepestIndex"]
         longest = drawdown_analysis["longestIndex"]
+        deepest_row, longest_row, open_row = _drawdown_links(result, (
+            episodes[deepest] if deepest is not None else None,
+            episodes[longest] if longest is not None else None,
+            episodes[-1] if episodes and episodes[-1]["recovered_ms"] is None else None,
+        ))
         drawdowns = {
-            "count": len(episodes),
-            "deepest": episodes[deepest] if deepest is not None else None,
-            "longest": episodes[longest] if longest is not None else None,
-            "open": episodes[-1] if episodes and episodes[-1]["recovered_ms"] is None else None,
+            "count": len(episodes), "deepest": deepest_row, "longest": longest_row, "open": open_row,
         }
     trade_statistics = result.get("tradeStatistics")
     trade_projection = ({key: trade_statistics[key] for key in ("wins", "losses", "flat", "open_position")}

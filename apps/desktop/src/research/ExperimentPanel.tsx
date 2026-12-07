@@ -1,10 +1,11 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
 import { MetricDefinitions, type MetricDefinition } from "./MetricDefinitions";
+import { MarketChart, type ChartFocus } from "../market/MarketChart";
 import { ResearchObservations, type Observations } from "./ResearchObservations";
 import { CompareExperiments } from "./CompareExperiments";
 import { ResultCharts } from "./ResultCharts";
@@ -49,6 +50,13 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [message,setMessage]=useState("");
   const [result,setResult]=useState<Result>();
   const [metricHelp, setMetricHelp] = useState<{ key: string }>();
+  const [chartFocus, setChartFocus] = useState<ChartFocus>();
+  const historicalChart = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!chartFocus) return;
+    historicalChart.current?.focus({ preventScroll: true });
+    historicalChart.current?.scrollIntoView({ block: "start" });
+  }, [chartFocus]);
   const [key,setKey]=useState(() => {try {return localStorage.getItem(lastKey) ?? "";} catch {return "";}});
   const [requested,setRequested]=useState(key);
   const [selection, setSelection] = useState<
@@ -95,7 +103,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   useEffect(()=>{if(completed){setKey(completed);setRequested(completed);}},[completed]);
   useEffect(()=>{
     if(!requested||!isTauri())return;
-    let active=true;setResult(undefined);setSelection(undefined);setMetricHelp(undefined);
+    let active=true;setResult(undefined);setSelection(undefined);setMetricHelp(undefined);setChartFocus(undefined);
     void invoke<Result>("experiment_result",{id:requested}).then(r=>{
       if(active){setResult(r);setMessage("");try{localStorage.setItem(lastKey,r.id);}catch{/* optional preference */}}
     },()=>{if(active)setMessage("Could not verify the saved result.");});
@@ -169,8 +177,15 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         </dl>
       </details>}
       <ResultCharts key={result.id + "-charts"} id={result.id} quoteAsset={result.quoteAsset} />
-      {result.drawdowns && <DrawdownDetails summary={result.drawdowns} evidenceId={`${evidencePrefix}-drawdown`} />}
-      {result.returnDistribution && <ReturnDistributionDetails key={result.id} distribution={result.returnDistribution} />}
+      {chartFocus && <section aria-label="Historical chart evidence" tabIndex={-1} ref={historicalChart}>
+        <h5>{chartFocus.label} · {new Date(chartFocus.openMs).toISOString()}</h5>
+        <Button onClick={() => setChartFocus(undefined)}>Close historical evidence</Button>
+        <MarketChart key={`${result.config.dataset_id}/${chartFocus.openMs}/${chartFocus.label}`}
+          id={result.config.dataset_id} focus={chartFocus} />
+      </section>}
+      {result.drawdowns && <DrawdownDetails summary={result.drawdowns} evidenceId={`${evidencePrefix}-drawdown`}
+        onChart={setChartFocus} />}
+      {result.returnDistribution && <ReturnDistributionDetails key={result.id + "-distribution"} distribution={result.returnDistribution} />}
       {result.tradeStatistics && <TradeStatisticsDetails summary={result.tradeStatistics} streaks={result.tradeStreaks} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
       {result.tradeExcursions && <TradeExcursionDetails summary={result.tradeExcursions} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
       <CostAttributionDetails metrics={result.metrics} quoteAsset={result.quoteAsset} />
@@ -180,7 +195,8 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       {result.profitConcentration && <ProfitConcentrationDetails evidenceId={`${evidencePrefix}-concentration`} summary={result.profitConcentration} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
       {result.benchmark && <BenchmarkComparison evidenceId={`${evidencePrefix}-benchmark`} benchmark={result.benchmark} metrics={result.metrics}
         quoteAsset={result.quoteAsset} strategyFills={result.fillCount} strategyFees={result.metrics.fees} />}
-      {result.tradeStatistics && <TradeInspector key={result.id} id={result.id} count={result.metrics.closed_trade_count ?? 0} quoteAsset={result.quoteAsset}
+      {result.tradeStatistics && <TradeInspector key={result.id + "-trades"} id={result.id} count={result.metrics.closed_trade_count ?? 0} quoteAsset={result.quoteAsset}
+        onChart={setChartFocus}
         onSelect={row => setSelection(current => row ? { id: result.id, row, kind: "trade" }
           : current?.kind === "trade" ? undefined : current)} />}
       <DecisionInspector evidenceId={`${evidencePrefix}-signals`} key={result.id + "-decisions"} id={result.id} diagnostics={result.signalDiagnostics}

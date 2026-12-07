@@ -22,3 +22,8 @@ class ChartPageTests(unittest.TestCase):
                                  [i*60000 for i in range(offset, offset+size)])
             with self.assertRaises(ValueError):
                 chart_page(root, key, -1)
+            anchored = chart_page(root, key, 0, focus_open_ms=4096 * 60000)
+            self.assertEqual(anchored["offset"], 3976)
+            self.assertEqual(anchored["rows"][120]["openTimeMs"], 4096 * 60000)
+            with self.assertRaisesRegex(ValueError, "not present"):
+                chart_page(root, key, 0, focus_open_ms=4096 * 60000 + 1)

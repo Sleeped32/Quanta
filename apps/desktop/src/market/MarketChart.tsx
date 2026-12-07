@@ -2,7 +2,7 @@ import { Button } from "@quanta/desktop/ui";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import { AreaSeries, HistogramSeries, BarSeries, CandlestickSeries, ColorType, LineSeries,
-  createChart, type UTCTimestamp } from "lightweight-charts";
+  createChart, createSeriesMarkers, type UTCTimestamp } from "lightweight-charts";
 
 type Indicator = {sma: string; lowest: string; highest: string; availableTimeMs: number};
 type Row = {indicator: Indicator | null; openTimeMs: number; availableTimeMs: number; open: string; high: string; low: string; close: string; volume: string};
@@ -10,7 +10,9 @@ type Page = {offset: number; total: number; rows: Row[]};
 import { defaults, periods, readSettings, saveSettings, type View, type Metric } from "./chartSettings";
 const styles = {Candles: CandlestickSeries, OHLC: BarSeries, Line: LineSeries, Area: AreaSeries};
 
-export function MarketChart({id, count}: {id: string; count: number}) {
+export type ChartFocus = { openMs: number; label: string };
+
+export function MarketChart({id, count, focus}: {id: string; count?: number; focus?: ChartFocus}) {
   const element = useRef<HTMLDivElement>(null);
   const configKey = "quanta.chart.version." + id;
   const [initial] = useState(() => readSettings(configKey) ?? defaults);
@@ -21,18 +23,19 @@ export function MarketChart({id, count}: {id: string; count: number}) {
   const [volume, setVolume] = useState(initial.volume);
   const [overlay, setOverlay] = useState(initial.overlay);
   const [view, setView] = useState<View>(initial.view);
-  const [offset, setOffset] = useState(Math.max(0, count - 240));
+  const [offset, setOffset] = useState(Math.max(0, (count ?? 0) - 240));
+  const [focusOpenMs, setFocusOpenMs] = useState(focus?.openMs);
   const [cursor, setCursor] = useState<Row>();
   const [page, setPage] = useState<Page>();
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
     setPage(undefined); setCursor(undefined); setError("");
-    void invoke<Page>("chart_page", {id, offset, period}).then(
+    void invoke<Page>("chart_page", {id, offset, period, focusOpenMs}).then(
       result => { if (active) setPage(result); },
       () => { if (active) setError("Could not read this chart page."); });
     return () => { active = false; };
-  }, [id, offset, period]);
+  }, [id, offset, period, focusOpenMs]);
   useEffect(() => {
     if (!page?.rows.length || !element.current) return;
     const chart = createChart(element.current, {
@@ -47,6 +50,12 @@ export function MarketChart({id, count}: {id: string; count: number}) {
         time: row.openTimeMs / 1000 as UTCTimestamp, open: Number(row.open), high: Number(row.high),
         low: Number(row.low), close: Number(row.close), value: Number(row.close),
       })));
+      if (focus && page.rows.some(row => row.openTimeMs === focus.openMs)) {
+        createSeriesMarkers(series, [{
+          time: focus.openMs / 1000 as UTCTimestamp,
+          position: "aboveBar", color: "#ebcb8b", shape: "arrowDown", text: focus.label,
+        }]);
+      }
       if (volume) {
         const bars = chart.addSeries(HistogramSeries, {priceFormat: {type: "volume"}, color: "#81a1c1"}, 1);
         bars.setData(page.rows.map(row => ({time: row.openTimeMs / 1000 as UTCTimestamp, value: Number(row.volume)})));
@@ -62,11 +71,17 @@ export function MarketChart({id, count}: {id: string; count: number}) {
       chart.timeScale().fitContent();
     } catch { setError("The chart could not render these candles."); }
     return () => chart.remove();
-  }, [page, view, volume, overlay, metric]);
+  }, [page, view, volume, overlay, metric, focus]);
   function save(key: string) {
     try { saveSettings(key, {view, period, metric, volume, overlay}); setNotice("Chart settings saved."); }
     catch {setNotice("Chart settings could not be saved.");}
   }
+  function move(next: number) {
+    setFocusOpenMs(undefined);
+    setOffset(next);
+  }
+  const displayedOffset = page?.offset ?? offset;
+  const total = page?.total ?? count ?? 0;
   return <section aria-label="Historical price chart">
     <label>Price view <select value={view} onChange={e => setView(e.target.value as View)}>
       {Object.keys(styles).map(type => <option key={type}>{type}</option>)}
@@ -85,8 +100,9 @@ export function MarketChart({id, count}: {id: string; count: number}) {
     </details>
     <p role="status">{error || (page ? page.rows.length ? `${page.rows.length} of ${page.total} candles · UTC` :
       "This version contains no completed candles." : "Loading chart…")}</p>
-    <Button disabled={offset === 0} onClick={() => setOffset(n => Math.max(0, n - 240))}>Older</Button>
-    <Button disabled={offset + 240 >= count} onClick={() => setOffset(n => Math.min(count - 240, n + 240))}>Newer</Button>
+    <Button disabled={!page || displayedOffset === 0} onClick={() => move(Math.max(0, displayedOffset - 240))}>Older</Button>
+    <Button disabled={!page || displayedOffset + 240 >= total}
+      onClick={() => move(Math.min(total - 240, displayedOffset + 240))}>Newer</Button>
     {page?.rows.length ? <small> Rows {page.offset + 1}–{page.offset + page.rows.length}</small> : null}
     <p>{cursor ? new Date(cursor.openTimeMs).toISOString() + " · O " + cursor.open + " H " + cursor.high
       + " L " + cursor.low + " C " + cursor.close + " V " + cursor.volume : "Move over a candle to inspect its UTC time and OHLCV."}</p>

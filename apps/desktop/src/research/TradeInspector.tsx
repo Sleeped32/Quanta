@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { VirtualTradeTable } from "./VirtualTradeTable";
+import type { ChartFocus } from "../market/MarketChart";
 import { formatDuration } from "./formatDuration";
 import "./decisionInspector.css";
 
@@ -39,8 +40,9 @@ export function describeTrade(id: string, row: SavedTrade, quoteAsset?: string |
   };
 }
 
-export function TradeInspector({ id, count, quoteAsset, onSelect }: {
+export function TradeInspector({ id, count, quoteAsset, onSelect, onChart }: {
   id: string; count: number; quoteAsset?: string | null; onSelect: (row?: SavedTrade) => void;
+  onChart: (focus: ChartFocus) => void;
 }) {
   const [open, setOpen] = useState(false);
   const position = useRef(0);
@@ -87,6 +89,8 @@ export function TradeInspector({ id, count, quoteAsset, onSelect }: {
       }} />}
     {detail && <>
       <p>Trade {detail.trade.index + 1} · {formatDuration(detail.trade.duration_ms)} · Net P&L {detail.trade.net_pnl} {quoteAsset}</p>
+      <Button onClick={() => onChart({ openMs: detail.trade.entry_ms, label: "Trade entry" })}>Show entry on price chart</Button>
+      <Button onClick={() => onChart({ openMs: detail.trade.exit_ms, label: "Trade exit" })}>Show exit on price chart</Button>
       <div className="decision-inspector__table">
         <table aria-label="Settled trade fills">
           <thead><tr><th scope="col">Order</th><th scope="col">Fill UTC</th><th scope="col">Side</th>

@@ -53,6 +53,7 @@ async fn chart_page(
     id: String,
     offset: u32,
     period: u16,
+    focus_open_ms: Option<u64>,
 ) -> Result<serde_json::Value, String> {
     if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("Invalid version.".into());
@@ -63,13 +64,18 @@ async fn chart_page(
         .filter(|p| p.is_absolute())
         .ok_or("Configure the research interpreter.")?;
     tauri::async_runtime::spawn_blocking(move || {
-        let output = std::process::Command::new(python)
+        let mut command = std::process::Command::new(python);
+        command
             .env_clear()
             .args(["-I", "-B", "-m", "quanta_research.chart_page"])
             .arg(root)
             .arg(id)
             .arg(offset.to_string())
-            .arg(period.to_string())
+            .arg(period.to_string());
+        if let Some(focus) = focus_open_ms {
+            command.arg(focus.to_string());
+        }
+        let output = command
             .output()
             .map_err(|_| "Could not start chart reader.")?;
         if !output.status.success() || output.stdout.len() > 512 * 1024 {

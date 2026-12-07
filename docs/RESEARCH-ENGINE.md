@@ -124,6 +124,10 @@ Observation rule version 1 reports actual rejected orders, a final unrecovered d
 
 Results displays the calculation definition for each registered metric present in the saved artifact. It reports the registry version, formula, sampling, baseline, annualization, unit and defined reasons for an undefined value. Contextual controls select net return and maximum drawdown directly. The reader returns available definitions for legacy metrics and shows an explicit unavailable state for unsupported registry versions.
 
+### P5-23 Historical chart links
+
+Trade entries and exits link to the candle where the first and last fills settled. The deepest drawdown links to the source candle of the recorded trough valuation, retaining its separate availability timestamp. The price chart reads a bounded candle page centred on the exact pinned dataset row where possible. A missing evidence candle fails explicitly.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.
