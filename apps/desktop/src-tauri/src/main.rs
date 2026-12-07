@@ -32,6 +32,43 @@ enum UiFailure {
     UiOperationFailed,
 }
 
+type DownloadState = Mutex<quanta_desktop_host::download::Manager>;
+
+#[tauri::command]
+fn start_download(
+    app: tauri::AppHandle,
+    state: State<'_, DownloadState>,
+    first: String,
+    last: String,
+    parent: String,
+) -> Result<(), String> {
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .ok_or("Configure the research interpreter in QUANTA_PYTHON.")?;
+    state
+        .lock()
+        .map_err(|_| "Download manager unavailable.")?
+        .start(&python, &market_root(&app)?, &first, &last, &parent)
+}
+
+#[tauri::command]
+fn download_status(
+    state: State<'_, DownloadState>,
+) -> Result<quanta_desktop_host::download::Status, String> {
+    state
+        .lock()
+        .map_err(|_| "Download manager unavailable.")?
+        .status()
+}
+
+#[tauri::command]
+fn cancel_download(state: State<'_, DownloadState>) -> Result<(), String> {
+    state
+        .lock()
+        .map_err(|_| "Download manager unavailable.")?
+        .cancel()
+}
+
 fn market_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_local_data_dir()
@@ -268,6 +305,7 @@ fn main() {
             let mentor = catalog
                 .as_ref()
                 .and_then(|catalog| Mentor::open(Arc::clone(catalog), mock_setting.is_some()).ok());
+            app.manage(DownloadState::default());
             app.manage(MentorState(mentor));
             app.manage(CatalogState(catalog));
             app.manage(JobStateStore(Mutex::new(scheduler)));
@@ -294,6 +332,9 @@ fn main() {
             python_status,
             python_restart,
             catalog_version,
+            start_download,
+            download_status,
+            cancel_download,
             list_datasets,
             open_dataset,
             diagnostic_entries,
@@ -317,6 +358,9 @@ fn main() {
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 mentor_stop(app.state::<GoState>());
+                if let Ok(mut manager) = app.state::<DownloadState>().lock() {
+                    *manager = Default::default();
+                }
                 let jobs = app.state::<JobStateStore>();
                 let scheduler = jobs
                     .0

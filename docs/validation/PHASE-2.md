@@ -133,6 +133,10 @@ Two representative local files imported shuffled, duplicated second-unit candles
 
 In a disposable headless Sway desktop, opening Market Explorer showed the seeded two-candle BTCUSDT version. Selecting it with a Wayland virtual pointer displayed the instrument, venue, source, count, verified status and full ID b12565df84801b1fea33c683431cb27c190f93c67eba45474a7fd53cd38263fa. The Foundation gate with --native passed. A focused Rust test also verified missing catalog, page offset, valid open, corrupt bytes and invalid ID rejection. An initial Rust build exposed SQLite integer and digest formatting type errors; the corrected build passed.
 
+## P2-14 — Desktop download manager
+
+A live native Sway click downloaded 1 January 2024 from an empty disposable profile. The UI reported publication and listed 1,440 candles; SQLite returned the same cabf5731ba8615aba10d725991cd55f700fc869b19a03b2b7085edb91154ba32 version as P2-04. The Foundation gate with --native passed. An additional deterministic worker test verified inclusive UTC dates and cancellation before extending a published parent. Cancellation is cooperative between pages and publication checkpoints.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

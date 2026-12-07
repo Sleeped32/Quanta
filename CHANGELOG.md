@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-14 Desktop download manager — 7 December 2026
+
+- Market Explorer can download or extend BTCUSDT minute history, show job state, cancel acquisition and refresh the library.
+
 ## P2-13 Desktop dataset library — 7 December 2026
 
 - Market Explorer lists local dataset versions and verifies the selected manifest and artifact before opening.

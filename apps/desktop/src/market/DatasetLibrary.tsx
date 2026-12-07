@@ -1,6 +1,8 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
+
+import { DownloadManager } from "./DownloadManager";
 
 type Dataset = {
   id: string; instrument: string; venue: string; timeframeMs: number; rows: number; source: string;
@@ -24,6 +26,8 @@ export function DatasetLibrary() {
     return () => { active = false; selection.current++; };
   }, [offset, revision]);
 
+  const refresh = useCallback(() => {setOffset(0); setRevision(r => r + 1);}, []);
+
   async function open(dataset: Dataset) {
     const token = ++selection.current;
     setOpened(undefined);
@@ -37,6 +41,7 @@ export function DatasetLibrary() {
   }
 
   return <section aria-label="Dataset library">
+    <DownloadManager parent={opened?.source.startsWith("public-") ? opened.id : undefined} refresh={refresh}/>
     <h4>Dataset library</h4>
     <Button onClick={() => setRevision(r => r + 1)}>Refresh library</Button>
     <p role="status">{isTauri() ? message : "Open Quanta desktop to browse local datasets."}</p>

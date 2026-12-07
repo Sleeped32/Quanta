@@ -68,5 +68,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-62 | P2-05, 7 December 2026 | Extend public versions from the last stored close, retain parent quality and lineage and return the original ID when no completed candles are added. Store the delta and cumulative requests. |
 | D-63 | P2-12, 7 December 2026 | Import six explicit columns (open_time, open, high, low, close, volume) with caller-specified epoch units, instrument and timeframe. Limit local imports to 64 MiB and 250,000 rows. Use fixed-point text, integer or decimal amounts and assume completion at exclusive close. |
 | D-64 | P2-13, 7 December 2026 | Keep the research catalog in private/market under desktop app data. Read SQLite summaries in pages of 25 and verify SHA-256 in a native blocking task before displaying a selected version. |
+| D-65 | P2-14, 7 December 2026 | Install the pinned research package in the managed interpreter. Launch one isolated download worker per desktop, pass fixed arguments, poll its exit status and signal cancellation through a private temporary directory. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

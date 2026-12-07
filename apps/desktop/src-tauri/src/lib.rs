@@ -2,6 +2,7 @@
 
 pub mod catalog;
 pub mod diagnostics;
+pub mod download;
 pub mod go;
 pub mod ipc;
 pub mod jobs;
