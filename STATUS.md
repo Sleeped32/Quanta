@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P2-11 passed. Dataset versions retain canonical candle fingerprints, acquisition metadata, source quality and parent identity. [Evidence](docs/validation/PHASE-2.md#p2-11--dataset-fingerprints-and-versioning)
+**7 December 2026.** P2-04 passed. Paginated downloads publish one validated immutable version after all requested pages complete. [Evidence](docs/validation/PHASE-2.md#p2-04--paginated-historical-downloads)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 2 — Market Explorer (v0.2 Market workstation). v0.1 Foundation is complete. |
-| Next task | P2-04 is ready. [Task tracker](TASKS.md) |
-| Latest verification | Dataset versions retain canonical candle fingerprints, acquisition metadata, source quality and parent identity. [Evidence](docs/validation/PHASE-2.md#p2-11--dataset-fingerprints-and-versioning) |
+| Next task | P2-05 is ready. [Task tracker](TASKS.md) |
+| Latest verification | Paginated downloads publish one validated immutable version after all requested pages complete. [Evidence](docs/validation/PHASE-2.md#p2-04--paginated-historical-downloads) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

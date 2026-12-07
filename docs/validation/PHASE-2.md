@@ -117,6 +117,10 @@ Two focused cases in test_market_parquet.py covered 4,100 rows across two row gr
 
 Two concurrent publications returned the same ID. A child version reopened with two candles while the parent retained one candle and its duplicate finding. Cancellation before catalog insertion, missing-parent rejection and detection of corrupted artifact bytes passed. Run test_market_catalog.py with Python unittest discovery. The Foundation gate with --native passed 139 offline tests and native Sway checks. Forced power loss was outside this run. Cancellation after linking can leave an unreferenced content-addressed artifact.
 
+## P2-04 — Paginated historical downloads
+
+Two live Binance pages covered all 1,440 minutes on 1 January 2024. Every reopened UTC interval and exact OHLCV matched the separately downloaded Binance daily archive identified in P2-03. Version cabf5731ba8615aba10d725991cd55f700fc869b19a03b2b7085edb91154ba32 had zero gaps or row findings. Offline tests covered an unaligned start, an empty middle page, clipping to the cutoff, cancellation and a later page failure with zero catalog entries. The Foundation gate with --native passed 141 offline tests and native Sway checks.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

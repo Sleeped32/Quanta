@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-04 Paginated historical downloads — 7 December 2026
+
+- Paginated downloads publish one validated immutable version after all requested pages complete.
+
 ## P2-11 Dataset fingerprints and versioning — 7 December 2026
 
 - Dataset versions retain canonical candle fingerprints, acquisition metadata, source quality and parent identity.
