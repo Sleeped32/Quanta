@@ -76,3 +76,5 @@ The native search command verifies the selected dataset manifest and checks any 
 A walk-forward submission occupies one experiment job and uses the saved wall and memory budgets for all its replays. It emits replay counts as progress and publishes a content-addressed report after all folds complete. Each replay result is saved independently. Retrying uses the same request and recomputes the walk; ordinary replay checkpoints apply to standalone backtests.
 
 A component-ablation study runs both replays within one experiment job’s wall and memory budgets. It publishes each replay using the standard contract, then saves a checksum-addressed report with both result IDs and the fixed component output.
+
+An execution-cost study runs its baseline and stress scenarios under one experiment job’s saved resource budget. It saves each replay and publishes the scenario report after the replays complete.

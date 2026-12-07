@@ -216,6 +216,7 @@ impl Manager {
         let module = match request["workflow"].as_str() {
             Some("walk_forward") => "quanta_research.walk_forward",
             Some("component_ablation") => "quanta_research.component_ablation",
+            Some("execution_cost") => "quanta_research.execution_cost_sensitivity",
             _ => "quanta_research.backtest_worker",
         };
         let id = id.to_string();

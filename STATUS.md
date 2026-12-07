@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-22 added paired studies that fix one structured strategy component’s boolean output. [Evidence](docs/validation/PHASE-6.md#p6-22--component-ablation-studies)
+**7 December 2026.** P6-23 added controlled fee and slippage sensitivity studies. [Evidence](docs/validation/PHASE-6.md#p6-23--execution-cost-sensitivity)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-23 Execution-cost sensitivity. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked native Foundation gate passed 314 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. A native ablation produced two verified replays with unchanged pinned inputs. [Evidence](docs/validation/PHASE-6.md#p6-22--component-ablation-studies) |
+| Next task | P6-24 Experiment lineage. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
+| Latest verification | The locked Foundation suite passed 316 automated tests. The Sway smoke check passed on rerun, and desktop-feature strict Clippy passed. Native Results verified all four execution-cost scenarios. [Evidence](docs/validation/PHASE-6.md#p6-23--execution-cost-sensitivity) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

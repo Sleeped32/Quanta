@@ -486,6 +486,14 @@ async fn component_ablation_result(
     read_study_result(app, id, "component-ablation").await
 }
 
+#[tauri::command]
+async fn execution_cost_result(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<serde_json::Value, String> {
+    read_study_result(app, id, "execution-cost").await
+}
+
 async fn read_study_result(
     app: tauri::AppHandle,
     id: String,
@@ -1063,6 +1071,7 @@ fn main() {
             experiment_result,
             walk_forward_result,
             component_ablation_result,
+            execution_cost_result,
             resample_experiment,
             analyze_resampling,
             parameter_sensitivity,

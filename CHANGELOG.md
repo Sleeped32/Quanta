@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-23 Execution-cost sensitivity — 7 December 2026
+
+- Added controlled fee and slippage shocks with standalone and combined settings, execution-cost attribution and linked replay outcomes.
+
 ## P6-22 Component ablation studies — 7 December 2026
 
 - Added paired replays for a structured strategy with one boolean component fixed to true or false, with linked outcomes and metric changes.

@@ -155,3 +155,11 @@ The graph fixture verified that the target’s boolean replacement changed its c
 Native Results queued a paired study for a saved structured draft. Setting the entry condition false changed the baseline from one fill to zero and lowered net return by 24.5 percentage points on the synthetic fixture. The two replay checksums matched, the pinned data and execution settings agreed, and the draft was preserved.
 
 The locked native Foundation gate with isolation tests enabled passed 314 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-23 — Execution-cost sensitivity
+
+Scenario tests verified additive fee and slippage settings, unchanged pinned inputs and execution policies, and rejection of negative, empty or out-of-range requests. A four-replay fixture produced positive fee and slippage attribution and lower combined net return than baseline. The saved report and each scenario verified by checksum, and rerunning the unchanged request reproduced the report ID.
+
+Native Results added 10 basis points of fee and 10 basis points of slippage on a 48-candle fixture. The baseline, fee, slippage and combined cases all used the same dataset. Independent checks verified each cost configuration, replay checksum and exact return delta. Combined net return fell by about 0.8159 percentage points against baseline.
+
+The locked Foundation suite with isolation tests enabled passed 316 automated tests. The initial Sway smoke run persisted Research as the active workspace, although it had opened Results. The same binary passed the native Sway smoke check on rerun. Desktop-feature strict Clippy and the Markdown link audit passed.

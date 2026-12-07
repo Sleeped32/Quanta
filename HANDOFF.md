@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-23, execution-cost sensitivity**. Results supports a paired study that fixes one reachable boolean component’s output and links the baseline and ablated replays. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-22--component-ablation-studies)
+**7 December 2026.** Resume Experiment Lab at **P6-24, experiment lineage**. Results can compare the same historical strategy under baseline, higher fee, higher slippage and combined execution settings. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-23--execution-cost-sensitivity)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-23 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
-2. Compare explicit fee and slippage scenarios with the current backtest configuration. Preserve the pinned replay inputs, the exact settings for each scenario and the outcome links.
+1. Read [P6-24 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
+2. Expose lineage for saved jobs, including dataset and strategy identities, links to results, shared study context and retry relationships. Keep provenance inspectable after the job leaves the recent queue.
 
 ## Verification baseline
 
-P6-22 passed 314 automated tests, native Sway smoke and desktop-feature strict Clippy. Native Results completed the ablation study, and both replay references passed checksum verification. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P6-23 passed 316 automated tests and desktop-feature strict Clippy. The native Sway smoke check passed on rerun, and Native Results verified the four scenario replays. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

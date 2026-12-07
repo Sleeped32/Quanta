@@ -251,6 +251,12 @@ In Results, choose a structured draft or published structured strategy and open 
 
 If the graph needs a numeric constant for the substitute condition, the variant uses one available node slot. The study records both result IDs, fill counts, net returns and maximum drawdowns. Changes are measured as variant minus baseline. The selected fixed output defines the intervention, including when the same component feeds several downstream conditions.
 
+### P6-23 Execution-cost sensitivity
+
+In Results, open **Execution-cost sensitivity** and enter fee and slippage increases in basis points. The baseline uses the current backtest settings. A positive increase creates a scenario for that cost. When both increases are positive, the study adds a combined scenario. Each final cost is capped at 9,999 basis points.
+
+Every scenario replays the same pinned data, strategy, initial cash and risk configuration. Changes in execution cost can change fill quantities, balances and subsequent signals. The report shows settled fees, slippage, total cost, fill count, maximum drawdown and net-return change from baseline. Each scenario links to its own verified replay.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

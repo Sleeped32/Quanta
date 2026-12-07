@@ -4,13 +4,19 @@ import { useEffect, useState } from "react";
 import type { SearchMode } from "./SearchSpaceDetails";
 import "./decisionInspector.css";
 
+export type StudyKind = "walk_forward" | "component_ablation" | "execution_cost";
+const studies: Record<StudyKind, { label: string; open: string }> = {
+  walk_forward: { label: "Walk-forward", open: "Open walk-forward" },
+  component_ablation: { label: "Component ablation", open: "Open ablation" },
+  execution_cost: { label: "Execution-cost sensitivity", open: "Open cost study" },
+};
+
 export type ExperimentJob = {
   id: number;
   state: "queued" | "running" | "cancelling" | "complete" | "failed" | "cancelled" | "interrupted";
   engine: "reference" | "fast" | null;
   strategy: string | null;
-  walkForward: boolean;
-  componentAblation: boolean;
+  workflow: StudyKind | null;
   resultId: string | null;
   failureReason: "wall_time" | "worker_start" | "search_planner" | "cancelled_after_grace" | null;
   wallSeconds: number;
@@ -52,8 +58,8 @@ const percent = (value: number) => value.toLocaleString(undefined, { style: "per
 const phaseLabels = { preparing: "Preparing inputs", replaying: "Replaying bars",
   analyzing: "Calculating analytics", saving: "Saving result" };
 
-export function ExperimentQueueDetails({ jobs, onOpen, onOpenWalkForward, onOpenAblation, onCancel, onRetry }: {
-  jobs: ExperimentJob[]; onOpen: (id: string) => void; onOpenWalkForward: (id: string) => void; onOpenAblation: (id: string) => void; onCancel: (id: number) => void; onRetry: (id: number) => void;
+export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, onRetry }: {
+  jobs: ExperimentJob[]; onOpen: (id: string) => void; onOpenStudy: (kind: StudyKind, id: string) => void; onCancel: (id: number) => void; onRetry: (id: number) => void;
 }) {
   const pending = jobs.filter(job => job.state === "queued").length;
   const active = jobs.filter(job => job.state === "running" || job.state === "cancelling").length;
@@ -94,8 +100,7 @@ export function ExperimentQueueDetails({ jobs, onOpen, onOpenWalkForward, onOpen
             {job.searchSeed !== null && <div>Seed {job.searchSeed}</div>}
             {job.searchTrials !== null && <div>{job.searchTrials} trials{job.searchMode && <div>{objectiveLabels[job.searchMode]}</div>}</div>}
             {job.retryOf !== null && <div>Retry of {job.retryOf}</div>}</th>
-          <td>{job.walkForward && <div>Walk-forward</div>}
-            {job.componentAblation && <div>Component ablation</div>}
+          <td>{job.workflow && <div>{studies[job.workflow].label}</div>}
             {job.strategy ? strategyLabels[job.strategy] : "Unavailable"}
             {job.datasetId && <div><code title={job.datasetId}>{job.datasetId.slice(0, 10)}</code></div>}
             {job.trialParameters && <div>{Object.entries(job.trialParameters)
@@ -111,11 +116,11 @@ export function ExperimentQueueDetails({ jobs, onOpen, onOpenWalkForward, onOpen
             : job.failureReason === "search_planner" ? "Could not select candidate" : labels[job.state]}
             {job.checkpointAvailable && job.state !== "complete" && <div>Publication checkpoint available</div>}
             {job.progress && <div>
-              <div>{(job.walkForward || job.componentAblation) && job.progress.phase === "replaying" ? "Running study replays" : phaseLabels[job.progress.phase]}</div>
+              <div>{job.workflow && job.progress.phase === "replaying" ? "Running study replays" : phaseLabels[job.progress.phase]}</div>
               {job.progress.total > 0 && <>
                 <progress aria-label={`Replay progress for experiment ${job.id}`}
                   max={job.progress.total} value={job.progress.processed} style={{ width: "8rem", maxWidth: "100%" }} />
-                <div>{job.progress.processed.toLocaleString()} / {job.progress.total.toLocaleString()} {job.walkForward || job.componentAblation ? "replays" : "bars"}</div>
+                <div>{job.progress.processed.toLocaleString()} / {job.progress.total.toLocaleString()} {job.workflow ? "replays" : "bars"}</div>
               </>}
               {job.progress.equity !== null && <div>
                 {job.progress.fills.toLocaleString()} fills · Equity {job.progress.equity} {job.progress.quoteAsset}
@@ -127,8 +132,8 @@ export function ExperimentQueueDetails({ jobs, onOpen, onOpenWalkForward, onOpen
           </td>
           <td>{job.wallSeconds} s · {job.addressSpaceMib} MiB</td>
           <td>{job.resultId && <Button onClick={() => job.resultId
-            && (job.walkForward ? onOpenWalkForward(job.resultId) : job.componentAblation ? onOpenAblation(job.resultId) : onOpen(job.resultId))}>
-            {job.walkForward ? "Open walk-forward" : job.componentAblation ? "Open ablation" : "Open result"}
+            && (job.workflow ? onOpenStudy(job.workflow, job.resultId) : onOpen(job.resultId))}>
+            {job.workflow ? studies[job.workflow].open : "Open result"}
           </Button>}
             {(job.batchKind !== "optuna" || job.trialParameters)
               && (["interrupted", "failed", "cancelled"] as const).some(state => state === job.state) && <Button
