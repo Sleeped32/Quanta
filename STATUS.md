@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P3-21 passed. Result artifact persistence. [Evidence](docs/validation/PHASE-3.md#p3-21--result-artifact-persistence)
+**7 December 2026.** P3-24 passed. Initial results dashboard. [Evidence](docs/validation/PHASE-3.md#p3-24--initial-results-dashboard)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 3 — Research Engine (v0.3 Research workstation). |
-| Next task | P3-22. [Research Engine tracker](TASKS.md#phase-3--research-engine) |
-| Latest verification | All 56 network-isolated research tests passed. Two fresh processes produced the identical SHA-256 result ID, reopening returned the same metrics and byte corruption failed checksum validation. [Evidence](docs/validation/PHASE-3.md#p3-21--result-artifact-persistence) |
+| Next task | P3-25. [Research Engine tracker](TASKS.md#phase-3--research-engine) |
+| Latest verification | The offline Sway process restarted and reopened result 8a24964c7be2db691b078b9033a82a4713f78499630237288740a8a75a3ab30e. It displayed 1,440 decisions, 127 simulated fills, final equity 1036.5642269, recent fill timestamps, and the pinned dataset. The native Foundation gate passed. [Evidence](docs/validation/PHASE-3.md#p3-24--initial-results-dashboard) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

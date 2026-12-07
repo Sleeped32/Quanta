@@ -27,10 +27,10 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P3-19 | Implement experiment configurations | Passed. [Evidence](docs/validation/PHASE-3.md#p3-19--experiment-configurations) |
 | P3-20 | Implement backtesting worker | Passed. [Evidence](docs/validation/PHASE-3.md#p3-20--backtesting-worker) |
 | P3-21 | Implement result artifact persistence | Passed. [Evidence](docs/validation/PHASE-3.md#p3-21--result-artifact-persistence) |
-| P3-22 | Build basic strategy configuration interface | Ready |
-| P3-23 | Build backtest configuration interface | Planned |
-| P3-24 | Build initial results dashboard | Planned |
-| P3-25 | Implement buy-and-hold benchmark | Planned |
+| P3-22 | Build basic strategy configuration interface | Passed. [Evidence](docs/validation/PHASE-3.md#p3-22--strategy-configuration-interface) |
+| P3-23 | Build backtest configuration interface | Passed. [Evidence](docs/validation/PHASE-3.md#p3-23--backtest-configuration-interface) |
+| P3-24 | Build initial results dashboard | Passed. [Evidence](docs/validation/PHASE-3.md#p3-24--initial-results-dashboard) |
+| P3-25 | Implement buy-and-hold benchmark | Ready |
 | P3-26 | Implement experiment reproducibility | Planned |
 | P3-27 | Implement independent financial reference tests | Planned |
 

@@ -1,0 +1,80 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
+import { Button } from "@quanta/desktop/ui";
+
+type Dataset = {id:string; instrument:string; rows:number};
+type Status = {state:string; id?:string};
+type Result = {id:string;config:{dataset_id:string;period:number;initial_cash:string};metrics:{
+  final_equity:string; fees:string; net_return:[number,number]|null; max_drawdown:[number,number]|null};
+  decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string}[]};
+const lastKey = "quanta.experiment.last";
+const percent = (ratio:[number,number]|null) => ratio ? (100*ratio[0]/ratio[1]).toFixed(2)+"%" : "Undefined";
+
+export function ExperimentPanel() {
+  const [datasets,setDatasets]=useState<Dataset[]>([]);
+  const [offset,setOffset]=useState(0);
+  const [id,setId]=useState("");
+  const [period,setPeriod]=useState(20);
+  const [cash,setCash]=useState("1000");
+  const [fee,setFee]=useState(0);
+  const [slip,setSlip]=useState(0);
+  const [status,setStatus]=useState<Status>({state:"idle"});
+  const [message,setMessage]=useState("");
+  const [result,setResult]=useState<Result>();
+  const [key,setKey]=useState(() => {try {return localStorage.getItem(lastKey) ?? "";} catch {return "";}});
+  const [requested,setRequested]=useState(key);
+  useEffect(()=>{
+    if(!isTauri()) return;
+    let active=true;
+    void invoke<Dataset[]>("list_datasets",{offset}).then(rows=>{if(active){
+      setDatasets(rows);setId(rows[0]?.id ?? "");}},()=>{if(active)setMessage("Dataset catalog unavailable.");});
+    return ()=>{active=false;};
+  },[offset]);
+  useEffect(()=>{
+    if(!isTauri())return;
+    let active=true;
+    async function poll(){
+      try {
+        const s=await invoke<Status>("experiment_status");
+        if(active)setStatus(s);
+      }catch{if(active)setMessage("Experiment manager unavailable.");}
+    }
+    void poll();const timer=setInterval(()=>void poll(),750);
+    return ()=>{active=false;clearInterval(timer);};
+  },[]);
+  const completed=status.id;
+  useEffect(()=>{if(completed){setKey(completed);setRequested(completed);}},[completed]);
+  useEffect(()=>{
+    if(!requested||!isTauri())return;
+    let active=true;setResult(undefined);
+    void invoke<Result>("experiment_result",{id:requested}).then(r=>{
+      if(active){setResult(r);setMessage("");try{localStorage.setItem(lastKey,r.id);}catch{/* optional preference */}}
+    },()=>{if(active)setMessage("Could not verify the saved result.");});
+    return ()=>{active=false;};
+  },[requested]);
+  const busy=status.state==="running"||status.state==="cancelling";
+  return <section aria-label="Historical backtest">
+    <h4>Configure backtest</h4>
+    <label>Dataset <select value={id} onChange={e=>setId(e.target.value)}>{datasets.map(d=>
+      <option key={d.id} value={d.id}>{d.instrument} · {d.rows} candles · {d.id.slice(0,10)}</option>)}</select></label>
+    {offset>0 && <Button onClick={()=>setOffset(offset-25)}>Previous datasets</Button>}
+    {datasets.length===25 && <Button onClick={()=>setOffset(offset+25)}>More datasets</Button>}
+    <p>Long-only close versus moving average · next-open execution</p>
+    <label>Mean period <input type="number" min="1" max="500" value={period} onChange={e=>setPeriod(Number(e.target.value))}/></label>
+    <label>Starting quote cash <input value={cash} onChange={e=>setCash(e.target.value)}/></label>
+    <label>Fee (bps) <input type="number" min="0" max="9999" value={fee} onChange={e=>setFee(Number(e.target.value))}/></label>
+    <label>Slippage (bps) <input type="number" min="0" max="9999" value={slip} onChange={e=>setSlip(Number(e.target.value))}/></label>
+    <Button disabled={!id||busy} onClick={()=>{setMessage("");void invoke("start_experiment",{config:{
+      dataset_id:id,initial_cash:cash,period,fee_bps:fee,slippage_bps:slip}}).then(()=>setStatus({state:"running"}),
+      ()=>setMessage("Could not start the configured experiment."));}}>Run backtest</Button>
+    {busy&&<Button onClick={()=>void invoke("cancel_experiment").catch(()=>setMessage("Cancellation failed."))}>Cancel</Button>}
+    <p role="status">{message||("Worker · "+status.state)}</p>
+    <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
+    <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>setRequested(key)}>Open result</Button>
+    {result&&<section><h4>Backtest results</h4><p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
+      <p>Final equity {result.metrics.final_equity} · Fees {result.metrics.fees} · Return {percent(result.metrics.net_return)} · Max drawdown {percent(result.metrics.max_drawdown)}</p>
+      <p>Dataset {result.config.dataset_id.slice(0,12)} · SMA {result.config.period} · Starting cash {result.config.initial_cash}</p>
+      <h5>Recent fills</h5><ol>{result.recentFills.map(f=><li key={f.order_id}>{new Date(f.at_ms).toISOString()} · {f.side} {f.quantity} at {f.price}</li>)}</ol>
+    </section>}
+  </section>;
+}

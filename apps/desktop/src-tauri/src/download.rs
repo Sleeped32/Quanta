@@ -71,10 +71,6 @@ impl Manager {
         last: &str,
         parent: &str,
     ) -> Result<(), String> {
-        self.status()?;
-        if self.active.is_some() {
-            return Err("Another download is running.".into());
-        }
         if !python.is_absolute()
             || first.len() != 10
             || last.len() != 10
@@ -83,13 +79,39 @@ impl Manager {
         {
             return Err("Invalid download configuration.".into());
         }
+        self.launch(
+            python,
+            root,
+            "quanta_research.download_worker",
+            &[first, last, parent],
+        )
+    }
+
+    pub fn backtest(&mut self, python: &Path, root: &Path, config: &str) -> Result<(), String> {
+        if !python.is_absolute() || config.len() > 4096 {
+            return Err("Invalid experiment configuration.".into());
+        }
+        self.launch(python, root, "quanta_research.backtest_worker", &[config])
+    }
+
+    fn launch(
+        &mut self,
+        python: &Path,
+        root: &Path,
+        module: &str,
+        args: &[&str],
+    ) -> Result<(), String> {
+        self.status()?;
+        if self.active.is_some() {
+            return Err("A worker is already running.".into());
+        }
         let control = tempfile::tempdir().map_err(|e| e.to_string())?;
         let child = Command::new(python)
             .env_clear()
-            .args(["-I", "-B", "-m", "quanta_research.download_worker"])
+            .args(["-I", "-B", "-m", module])
             .arg(root)
             .arg(control.path())
-            .args([first, last, parent])
+            .args(args)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

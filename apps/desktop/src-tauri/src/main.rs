@@ -80,6 +80,72 @@ async fn chart_page(
     .map_err(|e| e.to_string())?
 }
 
+#[derive(Default)]
+struct ExperimentState(Mutex<quanta_desktop_host::download::Manager>);
+
+#[tauri::command]
+fn start_experiment(
+    app: tauri::AppHandle,
+    state: State<'_, ExperimentState>,
+    config: serde_json::Value,
+) -> Result<(), String> {
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .ok_or("Configure the research interpreter.")?;
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment manager unavailable.")?
+        .backtest(&python, &market_root(&app)?, &config.to_string())
+}
+
+#[tauri::command]
+fn experiment_status(
+    state: State<'_, ExperimentState>,
+) -> Result<quanta_desktop_host::download::Status, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment manager unavailable.")?
+        .status()
+}
+
+#[tauri::command]
+fn cancel_experiment(state: State<'_, ExperimentState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Experiment manager unavailable.")?
+        .cancel()
+}
+
+#[tauri::command]
+async fn experiment_result(app: tauri::AppHandle, id: String) -> Result<serde_json::Value, String> {
+    if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("Invalid experiment ID.".into());
+    }
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    let root = market_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.result_summary"])
+            .arg(root)
+            .arg(id)
+            .output()
+            .map_err(|_| "Could not launch results reader.")?;
+        if !output.status.success() || output.stdout.len() > 65536 {
+            return Err("Result unavailable or damaged.".into());
+        }
+        serde_json::from_slice(&output.stdout).map_err(|_| "Invalid results projection.".into())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 type DownloadState = Mutex<quanta_desktop_host::download::Manager>;
 
 #[tauri::command]
@@ -354,6 +420,7 @@ fn main() {
                 .as_ref()
                 .and_then(|catalog| Mentor::open(Arc::clone(catalog), mock_setting.is_some()).ok());
             app.manage(DownloadState::default());
+            app.manage(ExperimentState::default());
             app.manage(MentorState(mentor));
             app.manage(CatalogState(catalog));
             app.manage(JobStateStore(Mutex::new(scheduler)));
@@ -380,6 +447,10 @@ fn main() {
             python_status,
             python_restart,
             catalog_version,
+            start_experiment,
+            experiment_status,
+            cancel_experiment,
+            experiment_result,
             start_download,
             download_status,
             cancel_download,
@@ -408,6 +479,9 @@ fn main() {
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 mentor_stop(app.state::<GoState>());
+                if let Ok(mut manager) = app.state::<ExperimentState>().0.lock() {
+                    *manager = Default::default();
+                }
                 if let Ok(mut manager) = app.state::<DownloadState>().lock() {
                     *manager = Default::default();
                 }

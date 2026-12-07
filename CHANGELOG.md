@@ -1,5 +1,17 @@
 # Changelog
 
+## P3-24 Initial results dashboard — 7 December 2026
+
+- Verify result artifacts before showing metrics, configuration and recent fills. Retain the last viewed result ID locally for reopen.
+
+## P3-23 Backtest configuration interface — 7 December 2026
+
+- Use explicit dataset, initial cash, fee and slippage inputs and share worker supervision and cancellation mechanics with historical downloads.
+
+## P3-22 Strategy configuration interface — 7 December 2026
+
+- Configure the first trusted strategy in the Results workspace with an explicit mean period.
+
 ## P3-21 Result artifact persistence — 7 December 2026
 
 - Serialize results deterministically into private staged files, fsync, publish create-only under the content hash and verify bytes at reopen.

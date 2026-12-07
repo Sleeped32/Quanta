@@ -83,3 +83,15 @@ A fresh isolated interpreter replayed a pinned version offline, returned its res
 ## P3-21 — Result artifact persistence
 
 All 56 network-isolated research tests passed. Two fresh processes produced the identical SHA-256 result ID, reopening returned the same metrics and byte corruption failed checksum validation.
+
+## P3-22 — Strategy configuration interface
+
+The network-isolated Sway Results view exposed the long-only close-versus-mean strategy and its adjustable period. The verified native run used period 20.
+
+## P3-23 — Backtest configuration interface
+
+A native click submitted the selected 1,440-candle version, 1000 starting cash and zero fee/slippage to the isolated worker and published a result.
+
+## P3-24 — Initial results dashboard
+
+The offline Sway process restarted and reopened result 8a24964c7be2db691b078b9033a82a4713f78499630237288740a8a75a3ab30e. It displayed 1,440 decisions, 127 simulated fills, final equity 1036.5642269, recent fill timestamps, and the pinned dataset. The native Foundation gate passed.
