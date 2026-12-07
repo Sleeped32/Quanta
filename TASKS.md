@@ -8,13 +8,13 @@ Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validati
 
 | ID | Task | Depends on | State |
 |---|---|---|---|
-| P2-01 | Define instrument and market data schemas | v0.1 Foundation gate met | Ready. [Implementation plan](docs/superpowers/plans/2026-12-07-market-data-contract.md) |
-| P2-02 | Implement data-provider interface | P2-01 | Planned |
+| P2-01 | Define instrument and market data schemas | v0.1 Foundation gate met | Passed. The structural schema and three production validators matched 48 shared fixtures. [Evidence](docs/validation/PHASE-2.md#p2-01--instrument-and-market-data-contract) |
+| P2-02 | Implement data-provider interface | P2-01 | Ready. Consume the [production v1 market-data contract](docs/RESEARCH-ENGINE.md#production-v1-market-data-contract). |
 | P2-03 | Implement initial cryptocurrency provider | P2-02 | Planned |
 | P2-04 | Implement paginated historical downloads | P2-06, P2-11 | Planned |
 | P2-05 | Implement incremental dataset updates | P2-04 | Planned |
 | P2-06 | Implement rate-limit and retry handling | P2-03 | Planned |
-| P2-07 | Implement market data validation | P2-01 | Planned |
+| P2-07 | Implement market data validation | P2-01 | Ready. Extend single-record validation with sequence quality checks. |
 | P2-08 | Implement timestamp and candle normalisation | P2-07 | Planned |
 | P2-09 | Implement timeframe resampling | P2-08 | Planned |
 | P2-10 | Implement Parquet storage | P2-08 | Planned |

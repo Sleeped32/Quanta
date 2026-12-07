@@ -11,7 +11,7 @@ Inspect the working tree, worktrees, branch and remote. Preserve existing work a
 
 Implement, review and verify work directly in Codex. Do not delegate development or review to OpenCode agents or change my OpenCode configuration.
 
-Resume the active phase and task in STATUS.md and TASKS.md. The v0.2 Market Explorer kickoff starts at P2-01. Read the linked implementation plan and Phase 2 validation record. Phase 0 is closed under D-31 and P0-14 stays paused. Verify against the owning criteria and update status, tasks and validation evidence.
+Resume the active phase and task in STATUS.md and TASKS.md. For Market Explorer, read the linked contract, backlog and Phase 2 validation record. Phase 0 is closed under D-31 and P0-14 stays paused. Verify against the owning criteria and update status, tasks and validation evidence.
 ```
 
 ## First actions

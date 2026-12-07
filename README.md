@@ -2,7 +2,7 @@
 
 Quanta is a personal quantitative research workstation for Arch Linux and Sway. It brings historical cryptocurrency data, strategy authoring, reproducible simulation, optimisation, analysis and optional AI assistance into a local-first Linux desktop application.
 
-The v0.1 Foundation milestone is complete. Development is starting v0.2 Market Explorer with the production instrument and market-data schemas. [Current status](STATUS.md) · [Market Explorer kickoff](docs/IMPLEMENTATION-BACKLOG.md#p2-01-kickoff) · [Build and launch](#build-and-launch-quanta)
+The v0.1 Foundation milestone is complete. v0.2 Market Explorer has a verified spot instrument and market-data contract. [Current status](STATUS.md) · [Market data contract](docs/RESEARCH-ENGINE.md#production-v1-market-data-contract) · [Build and launch](#build-and-launch-quanta)
 
 Phase 0 validated the architecture on the target machine using **Quanta Lab**, an integrated Arch/Sway prototype with a restorable Dockview layout, a native Inspector window and linked financial and analytical charts. [Quanta Lab results](docs/validation/RESULTS.md)
 
@@ -37,7 +37,7 @@ cargo +stable test --locked --offline --manifest-path apps/desktop/src-tauri/Car
 PYTHONPATH=research/src research/.venv/bin/python -B -m unittest discover -s research/tests
 ```
 
-All three checks consume the same fixture set. [Production v1 message contract](docs/LOCAL-IPC.md#production-v1-message-contract)
+Each contract uses a common fixture set across the three languages. [Production v1 message contract](docs/LOCAL-IPC.md#production-v1-message-contract) · [Market data validation](docs/validation/PHASE-2.md#p2-01--instrument-and-market-data-contract)
 
 The desktop package also exports the [Nord Research tokens](docs/UI-UX.md#nord-research-tokens) for the production UI.
 

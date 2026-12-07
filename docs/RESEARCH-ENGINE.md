@@ -6,6 +6,14 @@ Normalised candles identify provider, venue, instrument, timeframe, UTC open/clo
 
 Maintain immutable dataset versions and fingerprints over a defined canonical representation. Record raw source metadata and adapter/schema versions. An incremental update publishes a new manifest and preserves older experiment references. A reproducible synthetic dataset also records its generator/version, seed and scenario parameters.
 
+### Production v1 market data contract
+
+The spot instrument record identifies a venue and instrument, distinct base and quote assets, and positive price and quantity increments. A candle repeats the instrument ID and venue, identifies the provider and source snapshot, and records OHLCV in canonical decimal strings of up to 64 characters. Volume is in base units. Runtime validators compare prices exactly without floating-point conversion.
+
+Open and exclusive close are UTC epoch milliseconds within the safe JSON integer range, and their difference is the positive timeframe. A completed candle has an availability time at or after close. An incomplete candle has null availability. Use both instrument ID and venue to match a parsed candle to the associated metadata.
+
+Use `@quanta/contracts/market-data` in TypeScript, `quanta_desktop_host::market_data` in Rust and `quanta_research.market_data` in Python. Each parser validates decoded JSON. The accompanying context validator checks the parsed identity. [JSON Schema](../packages/contracts/schemas/market-data-v1.schema.json) · [Shared fixtures](../packages/contracts/fixtures/market-data-v1.json) · [Verification](validation/PHASE-2.md#p2-01--instrument-and-market-data-contract)
+
 ## Simulation loop
 
 For each event, advance the chronological clock, reveal eligible observations, process eligible fills, update the ledger, evaluate strategy/risk where scheduled, and record valuation and traces. Specify the exact precedence for same-time event types and a stable secondary order for instruments, strategies and order IDs. Each component reads a bounded history as of the simulation clock, including the close availability of higher-timeframe bars. Warm-up affects signal eligibility and is recorded in the manifest.

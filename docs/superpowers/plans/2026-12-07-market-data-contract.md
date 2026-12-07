@@ -16,7 +16,7 @@ JSON Schema draft 2020-12, TypeScript and Node, Rust and Serde, and CPython.
 
 **Spec**
 
-[Market observations and charting](../../SPECIFICATION.md#market-observations-and-charting), [research data contract](../../RESEARCH-ENGINE.md#data-contract) and [P2-01 acceptance](../../IMPLEMENTATION-BACKLOG.md#p2-01-kickoff). The proposed wire choices are recorded in D-52 in the [decision log](../../DECISIONS.md).
+[Market observations and charting](../../SPECIFICATION.md#market-observations-and-charting), [research data contract](../../RESEARCH-ENGINE.md#data-contract) and [P2-01 acceptance](../../IMPLEMENTATION-BACKLOG.md#p2-01-kickoff). The wire choices are recorded in D-52 in the [decision log](../../DECISIONS.md).
 
 ## Constraints and interfaces
 
@@ -40,18 +40,18 @@ JSON Schema draft 2020-12, TypeScript and Node, Rust and Serde, and CPython.
 
 ## Build and verify P2-01
 
-- [ ] Create `packages/contracts/fixtures/market-data-v1.json` with a valid metadata record, valid completed and incomplete candles, and the review cases above. Model each case with `name`, `record`, `structuralValid`, `valid`, optional `instrument` and optional `canonical`. Add unsupported version, unknown field, fractional/unsafe timestamp, mismatched timeframe, noncanonical decimal, invalid base/quote and mismatched instrument ID cases. A valid case defaults to a canonical record equal to its input. Assert parsed values and rejections as well as structural outcomes.
-- [ ] Add fixture tests in `packages/contracts/tests/market-data.test.mjs`, `apps/desktop/src-tauri/tests/market_data.rs` and `research/tests/test_market_data.py`. Run the commands below and confirm the new tests fail before the contract exists.
-- [ ] Add `packages/contracts/schemas/market-data-v1.schema.json` and the types and validators in `packages/contracts/src/market-data.ts`. Export the contract through `packages/contracts/package.json` and include the new module in its typecheck. TypeScript exposes `parseMarketRecord(value: unknown): MarketRecord` and `validateCandleForInstrument(candle: Candle, instrument: Instrument): void`, throwing on invalid input.
-- [ ] Add `apps/desktop/src-tauri/src/market_data.rs` and export the module in `apps/desktop/src-tauri/src/lib.rs`. Expose `parse_market_record(value: serde_json::Value) -> Result<MarketRecord, MarketDataError>` and `Candle::validate_for(&self, instrument: &Instrument) -> Result<(), MarketDataError>`. Serialise accepted records in the shared JSON representation.
-- [ ] Add `research/src/quanta_research/market_data.py`. Expose `parse_market_record(value: object) -> MarketRecord` and `validate_candle_for_instrument(candle: Candle, instrument: Instrument) -> None`. Return JSON-compatible typed records and raise `ValueError` on invalid input.
-- [ ] Validate the schema itself and compare `Draft202012Validator.is_valid(case["record"])` with `structuralValid` for every case using an isolated verification environment with `jsonschema`. Keep this verification tool outside the production locks. Compare the runtime verdict after any required instrument check with `valid`, and compare each accepted output with its canonical record.
-- [ ] Rerun the focused checks and the offline Foundation gate. Record the fixture totals, tool versions, commands and results in [Phase 2 validation](../../validation/PHASE-2.md#p2-01--instrument-and-market-data-contract). Update the task state, status, decision log, handoff and changelog. Review the scoped set before committing and publishing the verified checkpoint.
+- [x] Create `packages/contracts/fixtures/market-data-v1.json` with a valid metadata record, valid completed and incomplete candles, and the review cases above. Model each case with `name`, `record`, `structuralValid`, `valid`, optional `instrument` and optional `canonical`. Add unsupported version, unknown field, fractional/unsafe timestamp, mismatched timeframe, noncanonical decimal, invalid base/quote and mismatched instrument ID cases. A valid case defaults to a canonical record equal to its input. Assert parsed values and rejections as well as structural outcomes.
+- [x] Add fixture tests in `packages/contracts/tests/market-data.test.mjs`, `apps/desktop/src-tauri/tests/market_data.rs` and `research/tests/test_market_data.py`. Run the commands below and confirm the new tests fail before the contract exists.
+- [x] Add `packages/contracts/schemas/market-data-v1.schema.json` and the types and validators in `packages/contracts/src/market-data.ts`. Export the contract through `packages/contracts/package.json` and include the new module in its typecheck. TypeScript exposes `parseMarketRecord(value: unknown): MarketRecord` and `validateCandleForInstrument(candle: Candle, instrument: Instrument): void`, throwing on invalid input.
+- [x] Add `apps/desktop/src-tauri/src/market_data.rs` and export the module in `apps/desktop/src-tauri/src/lib.rs`. Expose `parse_market_record(value: serde_json::Value) -> Result<MarketRecord, MarketDataError>` and `Candle::validate_for(&self, instrument: &Instrument) -> Result<(), MarketDataError>`. Serialise accepted records in the shared JSON representation.
+- [x] Add `research/src/quanta_research/market_data.py`. Expose `parse_market_record(value: object) -> MarketRecord` and `validate_candle_for_instrument(candle: Candle, instrument: Instrument) -> None`. Return JSON-compatible typed records and raise `ValueError` on invalid input.
+- [x] Validate the schema itself and compare `Draft202012Validator.is_valid(case["record"])` with `structuralValid` for every case using an isolated verification environment with `jsonschema`. Keep this verification tool outside the production locks. Compare the runtime verdict after any required instrument check with `valid`, and compare each accepted output with its canonical record.
+- [x] Rerun the focused checks and the offline Foundation gate. Record the fixture totals, tool versions, commands and results in [Phase 2 validation](../../validation/PHASE-2.md#p2-01--instrument-and-market-data-contract). Update the task state, status, decision log, handoff and changelog. Review the scoped set before committing and publishing the verified checkpoint.
 
 ```sh
 pnpm --filter @quanta/contracts run typecheck
 pnpm --filter @quanta/contracts test
 cargo +stable test --manifest-path apps/desktop/src-tauri/Cargo.toml --locked --offline --test market_data
 PYTHONPATH=research/src research/.venv/bin/python -B -m unittest discover -s research/tests -p test_market_data.py
-./scripts/check-foundation.sh
+./scripts/check-foundation.sh --native
 ```

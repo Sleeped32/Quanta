@@ -1,0 +1,488 @@
+[
+  {
+    "name": "spot instrument",
+    "record": {
+      "version": 1, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00000001"
+    },
+    "structuralValid": true,
+    "valid": true
+  },
+  {
+    "name": "completed candle with matching instrument",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": true,
+    "instrument": {
+      "version": 1, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00000001"
+    }
+  },
+  {
+    "name": "incomplete candle with null availability",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": null, "complete": false,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": true
+  },
+  {
+    "name": "delayed availability and zero volume",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660001, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0"
+    },
+    "structuralValid": true,
+    "valid": true
+  },
+  {
+    "name": "exact prices and volumes beyond safe integer precision",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "9007199254740993.00000001", "high": "9007199254740993.00000002", "low": "9007199254740993", "close": "9007199254740993.00000001", "volume": "9007199254740993.00000001"
+    },
+    "structuralValid": true,
+    "valid": true
+  },
+  {
+    "name": "exact fractional prefix ordering",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100.1", "high": "100.1001", "low": "100.1", "close": "100.1001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": true
+  },
+  {
+    "name": "maximum safe whole times, opaque ID and decimal lengths",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "timeframeMs": 1, "openTimeMs": 9007199254740990, "closeTimeMs": 9007199254740991, "availableTimeMs": 9007199254740991, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.00000000000000000000000000000000000000000000000000000000000001"
+    },
+    "structuralValid": true,
+    "valid": true
+  },
+  {
+    "name": "whole JSON numbers canonicalise as integers",
+    "record": {
+      "version": 1.0, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 6e4, "openTimeMs": -0.0, "closeTimeMs": 60000.0, "availableTimeMs": 60000.0, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": true,
+    "canonical": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 0, "closeTimeMs": 60000, "availableTimeMs": 60000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    }
+  },
+  {
+    "name": "unknown version",
+    "record": {
+      "version": 2, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00000001"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "boolean version",
+    "record": {
+      "version": true, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00000001"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "unknown kind",
+    "record": {
+      "version": 1, "kind": "trade", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00000001"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "unknown market type",
+    "record": {
+      "version": 1, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "perpetual",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00000001"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "unknown field",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01",
+      "notes": "extra"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "non-record input",
+    "record": [],
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "instrument base and quote must differ",
+    "record": {
+      "version": 1, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "BTC", "priceTick": "0.01", "quantityStep": "0.00000001"
+    },
+    "structuralValid": true,
+    "valid": false
+  },
+  {
+    "name": "zero price tick",
+    "record": {
+      "version": 1, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0", "quantityStep": "0.00000001"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "zero quantity step",
+    "record": {
+      "version": 1, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "unbounded opaque identifier",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "missing source snapshot",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "timeframeMs": 60000,
+      "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true, "open": "100",
+      "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "empty source snapshot",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "non-ASCII identifier",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "marché", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "identifier with trailing line break",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "fixture\n", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "source snapshot containing a path separator",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "fixture/01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "numeric amount fails exact representation",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": 9007199254740992
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "decimal amount with trailing line break",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100\n", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "decimal amount with a trailing fractional zero",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.010", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "decimal amount with a redundant leading zero",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "0100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "scientific notation",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "1e1"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "negative volume",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "-0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "zero price",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "0", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "unbounded decimal",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "OHLC equality under float rounding must not hide invalid high",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "9007199254740993.00000001", "high": "9007199254740993.00000001", "low": "9007199254740993", "close": "9007199254740993.00000002", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": false
+  },
+  {
+    "name": "high below the candle close",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "99.98", "high": "99.99", "low": "99.9", "close": "100", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": false
+  },
+  {
+    "name": "low above the candle open",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "99.89", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": false
+  },
+  {
+    "name": "unsafe timestamp",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 9007199254740992, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "fractional timestamp",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000.5, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "negative timestamp",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": -1, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "boolean timestamp",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": false, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "zero timeframe",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 0, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "exclusive close must be one timeframe later",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689659999, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": false
+  },
+  {
+    "name": "close cannot precede open",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689599999, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": false
+  },
+  {
+    "name": "one millisecond of premature availability",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689659999, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": false
+  },
+  {
+    "name": "complete candle with null availability",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": null, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "incomplete candle with numeric availability",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": false,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "incomplete candle must include availability field",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "complete": false, "open": "100",
+      "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "complete must be a boolean",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": 1,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": false,
+    "valid": false
+  },
+  {
+    "name": "right instrument ID but wrong venue",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-btc-usdt", "venue": "other-venue", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": false,
+    "instrument": {
+      "version": 1, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00000001"
+    }
+  },
+  {
+    "name": "right venue but wrong instrument ID",
+    "record": {
+      "version": 1, "kind": "candle", "instrumentId": "fixture-spot-eth-usdt", "venue": "fixture", "provider": "public-fixture", "sourceSnapshotId": "snapshot:01",
+      "timeframeMs": 60000, "openTimeMs": 1735689600000, "closeTimeMs": 1735689660000, "availableTimeMs": 1735689660000, "complete": true,
+      "open": "100", "high": "100.01", "low": "99.9", "close": "100.001", "volume": "0.01"
+    },
+    "structuralValid": true,
+    "valid": false,
+    "instrument": {
+      "version": 1, "kind": "instrument", "instrumentId": "fixture-spot-btc-usdt", "venue": "fixture", "marketType": "spot",
+      "baseAsset": "BTC", "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00000001"
+    }
+  }
+]

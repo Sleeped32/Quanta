@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** v0.1 Foundation is complete and Phase 2 is open. Start at P2-01, the production spot instrument and market-data contract. The entry regression passed at `fb8a2fc`, which matched GitHub `main` before the kickoff. [Fresh baseline](docs/validation/PHASE-2.md#foundation-baseline) · [Foundation exit gate](docs/validation/PHASE-1.md#phase-1-exit-gate)
+**7 December 2026.** P2-01 passed across TypeScript, Rust and Python. Resume Market Explorer at P2-02, the historical data provider interface. [Contract evidence](docs/validation/PHASE-2.md#p2-01--instrument-and-market-data-contract) · [Foundation exit gate](docs/validation/PHASE-1.md#phase-1-exit-gate)
 
 ## Open the project
 
@@ -34,7 +34,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 ## Resume Market Explorer
 
 1. Confirm checkout health and use the [task tracker](TASKS.md#phase-2--market-explorer) to identify the next ready task.
-2. For P2-01, read the [market data contract](docs/RESEARCH-ENGINE.md#data-contract) and the [implementation plan](docs/superpowers/plans/2026-12-07-market-data-contract.md). Start with shared fixtures that pin instrument identity, UTC timing, exact OHLCV, completeness and provenance.
+2. For P2-02, define the provider interface and capabilities using the [production v1 market-data contract](docs/RESEARCH-ENGINE.md#production-v1-market-data-contract). P2-03 owns the first concrete public adapter.
 3. Verify the shared fixtures and Foundation regression, then record each result in [Phase 2 validation](docs/validation/PHASE-2.md). The Quanta Lab [public data and offline reopen evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) is a prototype reference for subsequent production tasks.
 
 ## Production foundation

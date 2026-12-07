@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quanta historical spot market data v1",
+  "description": "Structural rules for instrument metadata and candle records. Runtime validators also check timing, OHLC bounds and instrument relationships.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/instrument"
+    },
+    {
+      "$ref": "#/$defs/candle"
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*(?![\\s\\S])"
+    },
+    "decimal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]*[1-9])?(?![\\s\\S])"
+    },
+    "positiveDecimal": {
+      "$ref": "#/$defs/decimal",
+      "not": {
+        "const": "0"
+      }
+    },
+    "milliseconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "instrument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "instrument"
+        },
+        "instrumentId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "venue": {
+          "$ref": "#/$defs/identifier"
+        },
+        "marketType": {
+          "const": "spot"
+        },
+        "baseAsset": {
+          "$ref": "#/$defs/identifier"
+        },
+        "quoteAsset": {
+          "$ref": "#/$defs/identifier"
+        },
+        "priceTick": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "quantityStep": {
+          "$ref": "#/$defs/positiveDecimal"
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "instrumentId",
+        "venue",
+        "marketType",
+        "baseAsset",
+        "quoteAsset",
+        "priceTick",
+        "quantityStep"
+      ]
+    },
+    "candle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "candle"
+        },
+        "instrumentId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "venue": {
+          "$ref": "#/$defs/identifier"
+        },
+        "provider": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sourceSnapshotId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "timeframeMs": {
+          "$ref": "#/$defs/milliseconds",
+          "minimum": 1
+        },
+        "openTimeMs": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "closeTimeMs": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "availableTimeMs": {
+          "description": "First UTC millisecond a completed candle can enter history."
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "open": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "high": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "low": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "close": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "volume": {
+          "$ref": "#/$defs/decimal",
+          "description": "Volume in base units."
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "instrumentId",
+        "venue",
+        "provider",
+        "sourceSnapshotId",
+        "timeframeMs",
+        "openTimeMs",
+        "closeTimeMs",
+        "availableTimeMs",
+        "complete",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "if": {
+        "properties": {
+          "complete": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "availableTimeMs": {
+            "$ref": "#/$defs/milliseconds"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "availableTimeMs": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}

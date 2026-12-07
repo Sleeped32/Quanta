@@ -16,7 +16,42 @@ The run covered the current production checkout. The prior [clean-export check](
 
 ## P2-01 — Instrument and market data contract
 
-**Ready.** The [kickoff plan](../superpowers/plans/2026-12-07-market-data-contract.md) defines the expected fixtures and commands. Record the baseline, structural schema results, the accept/reject and canonical round-trip results in each language, and the Foundation regression when implementation lands.
+**Passed on 7 December 2026 · baseline `2ae863b`.** The fresh isolated checkout passed the Foundation gate before edits. The new TypeScript, Rust and Python tests initially failed because their market-data modules were absent. An intermediate run also caught that the unknown-field fixture had lost its extra property. Restoring the property made all validators reject that case.
+
+| Check | Observed result |
+|---|---|
+| Draft 2020-12 using jsonschema 4.26.0 | The schema passed its meta-schema check. Across 48 synthetic fixtures, 17 passed structural validation and 31 were rejected. The nine additional runtime rejections exercise timing, OHLC, asset and instrument relationships. |
+| TypeScript 5.9.3 on Node 26.13.1 | `pnpm --filter @quanta/contracts run typecheck` and `pnpm --filter @quanta/contracts test` passed. The market-data package export accepted and round-tripped 8 fixtures and rejected 40. |
+| Rust 1.100.0 | The locked offline `market_data` integration test passed. It accepted and round-tripped 8 fixtures and rejected 40. |
+| CPython 3.14.10 | The `test_market_data.py` fixture test passed. It accepted and round-tripped 8 fixtures and rejected 40. |
+| `./scripts/check-foundation.sh --native` | Exited 0. Frozen installs, frontend build, Rust formatting, strict Clippy and all 113 offline tests passed (75 contract, 15 desktop, 4 Python and 19 Rust). The native Sway smoke run passed workspace restore, the Python job and loopback mentor continuity. The existing 666.14 kB Vite chunk warning remained. |
+
+The fixture suite covers exact values beyond the JavaScript safe integer range, canonical integer millisecond round trips, delayed and incomplete candles, malformed prices, and venue or instrument mismatches. P2-01 verifies individual records and their instrument context. Provider acquisition, dataset sequence quality and snapshot publication are later Phase 2 tasks. [Contract](../RESEARCH-ENGINE.md#production-v1-market-data-contract) · [Shared fixtures](../../packages/contracts/fixtures/market-data-v1.json)
+
+Run the [focused runtime checks](../superpowers/plans/2026-12-07-market-data-contract.md#build-and-verify-p2-01) from the repository root. For the independent structural check, use a disposable Python environment with jsonschema 4.26.0 installed. The development host provides it through system site packages.
+
+```sh
+p2_schema_env=$(mktemp -d -t quanta-market-schema.XXXXXXXX)
+python -m venv --system-site-packages "$p2_schema_env"
+"$p2_schema_env/bin/python" -I - <<'PY'
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+contracts = Path("packages/contracts")
+schema = json.loads((contracts / "schemas/market-data-v1.schema.json").read_text())
+fixtures = json.loads((contracts / "fixtures/market-data-v1.json").read_text())
+Draft202012Validator.check_schema(schema)
+validator = Draft202012Validator(schema)
+for case in fixtures:
+    assert validator.is_valid(case["record"]) == case["structuralValid"], case["name"]
+    for field in ("instrument", "canonical"):
+        if field in case:
+            validator.validate(case[field])
+print(f"Structural validation matched all {len(fixtures)} fixture expectations.")
+PY
+```
 
 ## Phase 2 exit gate
 

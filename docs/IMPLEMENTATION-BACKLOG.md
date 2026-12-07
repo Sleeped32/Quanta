@@ -47,7 +47,7 @@ P1-02 established the production dependency policy and lockfiles. P1-03 establis
 
 | ID | Planned work |
 |---|---|
-| P2-01 | Define instrument and market data schemas ([kickoff and acceptance](#p2-01-kickoff)) |
+| P2-01 | Define instrument and market data schemas ([contract](RESEARCH-ENGINE.md#production-v1-market-data-contract) · [evidence](validation/PHASE-2.md#p2-01--instrument-and-market-data-contract)) |
 | P2-02 | Implement data-provider interface |
 | P2-03 | Implement initial cryptocurrency provider |
 | P2-04 | Implement paginated historical downloads |

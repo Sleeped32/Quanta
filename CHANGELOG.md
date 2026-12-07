@@ -1,5 +1,10 @@
 # Changelog
 
+## P2-01 market-data contract — 7 December 2026
+
+- Added a versioned spot instrument and OHLCV schema with exact decimal values, UTC availability and source snapshot provenance.
+- Verified shared fixture outcomes and canonical round trips in TypeScript, Rust and Python.
+
 ## Phase 2 Market Explorer kickoff — 7 December 2026
 
 - Opened v0.2 with task dependencies, the P2-01 spot market-data contract plan and the production exit criteria.
