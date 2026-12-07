@@ -1,0 +1,178 @@
+{
+  "trials": [
+    {
+      "lightweight": "5.3.0",
+      "echarts": "6.1.0",
+      "measurements": [
+        {
+          "input": 10000,
+          "rendered": 2000,
+          "priceMs": 8,
+          "analyticsMs": 13,
+          "generateMs": 4,
+          "readyMs": 50,
+          "bytes": 560000,
+          "fingerprint": "4af8832e",
+          "frameMedianMs": 16,
+          "frameP95Ms": 29
+        },
+        {
+          "input": 100000,
+          "rendered": 2000,
+          "priceMs": 42,
+          "analyticsMs": 15,
+          "generateMs": 29,
+          "readyMs": 122,
+          "bytes": 5600000,
+          "fingerprint": "e0b6606e",
+          "frameMedianMs": 17,
+          "frameP95Ms": 34
+        },
+        {
+          "input": 500000,
+          "rendered": 2000,
+          "priceMs": 30,
+          "analyticsMs": 10,
+          "generateMs": 117,
+          "readyMs": 92,
+          "bytes": 28000000,
+          "fingerprint": "f8fde26e",
+          "frameMedianMs": 17,
+          "frameP95Ms": 21
+        },
+        {
+          "input": 1000000,
+          "rendered": 2000,
+          "priceMs": 18,
+          "analyticsMs": 7,
+          "generateMs": 298,
+          "readyMs": 72,
+          "bytes": 56000000,
+          "fingerprint": "9457c4ee",
+          "frameMedianMs": 17,
+          "frameP95Ms": 24
+        }
+      ],
+      "processes": 3,
+      "baselinePssKiB": 349819,
+      "peakPssKiB": 498790,
+      "averagePercentOfOneCpu": 114.7632405570853
+    },
+    {
+      "lightweight": "5.3.0",
+      "echarts": "6.1.0",
+      "measurements": [
+        {
+          "input": 10000,
+          "rendered": 2000,
+          "priceMs": 21,
+          "analyticsMs": 9,
+          "generateMs": 3,
+          "readyMs": 66,
+          "bytes": 560000,
+          "fingerprint": "4af8832e",
+          "frameMedianMs": 16,
+          "frameP95Ms": 22
+        },
+        {
+          "input": 100000,
+          "rendered": 2000,
+          "priceMs": 20,
+          "analyticsMs": 7,
+          "generateMs": 18,
+          "readyMs": 94,
+          "bytes": 5600000,
+          "fingerprint": "e0b6606e",
+          "frameMedianMs": 16,
+          "frameP95Ms": 25
+        },
+        {
+          "input": 500000,
+          "rendered": 2000,
+          "priceMs": 27,
+          "analyticsMs": 12,
+          "generateMs": 114,
+          "readyMs": 72,
+          "bytes": 28000000,
+          "fingerprint": "f8fde26e",
+          "frameMedianMs": 16,
+          "frameP95Ms": 29
+        },
+        {
+          "input": 1000000,
+          "rendered": 2000,
+          "priceMs": 18,
+          "analyticsMs": 9,
+          "generateMs": 306,
+          "readyMs": 81,
+          "bytes": 56000000,
+          "fingerprint": "9457c4ee",
+          "frameMedianMs": 17,
+          "frameP95Ms": 22
+        }
+      ],
+      "processes": 3,
+      "baselinePssKiB": 492334,
+      "peakPssKiB": 539342,
+      "averagePercentOfOneCpu": 108.27150498708147
+    },
+    {
+      "lightweight": "5.3.0",
+      "echarts": "6.1.0",
+      "measurements": [
+        {
+          "input": 10000,
+          "rendered": 2000,
+          "priceMs": 19,
+          "analyticsMs": 9,
+          "generateMs": 3,
+          "readyMs": 66,
+          "bytes": 560000,
+          "fingerprint": "4af8832e",
+          "frameMedianMs": 16,
+          "frameP95Ms": 19
+        },
+        {
+          "input": 100000,
+          "rendered": 2000,
+          "priceMs": 21,
+          "analyticsMs": 7,
+          "generateMs": 28,
+          "readyMs": 76,
+          "bytes": 5600000,
+          "fingerprint": "e0b6606e",
+          "frameMedianMs": 17,
+          "frameP95Ms": 24
+        },
+        {
+          "input": 500000,
+          "rendered": 2000,
+          "priceMs": 23,
+          "analyticsMs": 7,
+          "generateMs": 115,
+          "readyMs": 88,
+          "bytes": 28000000,
+          "fingerprint": "f8fde26e",
+          "frameMedianMs": 16,
+          "frameP95Ms": 30
+        },
+        {
+          "input": 1000000,
+          "rendered": 2000,
+          "priceMs": 17,
+          "analyticsMs": 6,
+          "generateMs": 296,
+          "readyMs": 57,
+          "bytes": 56000000,
+          "fingerprint": "9457c4ee",
+          "frameMedianMs": 17,
+          "frameP95Ms": 22
+        }
+      ],
+      "processes": 3,
+      "baselinePssKiB": 525142,
+      "peakPssKiB": 630321,
+      "averagePercentOfOneCpu": 98.6720306345563
+    }
+  ]
+}

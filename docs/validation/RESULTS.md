@@ -69,6 +69,14 @@ The frozen pnpm install, type check, Vite build, Rust formatting check, locked o
 
 Both the delegated implementation and read-only review used `opencode run --agent build --model opencode-go/kimi-k3.1-pro "$TASK_PROMPT"`. The implementation exited `1` on the provider's five-hour usage limit after writing and building the prototype. The review exited `0` and flagged empty optional groups. Codex reproduced and corrected that case, then independently verified the integrated prototype.
 
+## P0-04 — Financial and analytical charts
+
+**Passed for bounded rendering, 7 December 2026.** The Quanta Lab Preview tab uses Lightweight Charts `5.3.0` for candlesticks, EMA 20, markers and a separate volume pane. ECharts `6.1.0` renders drawdown on canvas. Both receive the same 2,000-observation window from a full synthetic source. The Older and Newer controls page the source. [Scale measurements and method](BENCHMARKS.md#p0-04--chart-scale-on-sway)
+
+- Verified both renderers on the Arch/Sway target in a nested native Wayland window. Moving the pointer over either chart placed the other chart's cursor at the same timestamp. Verified paging forward and backward within the million-observation fixture and resizing both charts from a 1436×956 output to 956×796.
+- WebKitGTK reported the locale as `C`. Lightweight Charts raised `RangeError: invalid language tag: C` and drew a blank pane. An explicit chart locale restored axes and candles. Resetting autoscale when loading a window kept the full candle range visible after a scale change and paging.
+- Verified OHLC ordering, chronological windows, and the complete source and plotted counts for 10k, 100k, 500k and 1M. Recorded all three scale runs. Cold startup, sustained memory stability, full-history canvas rendering and storage-backed reads remain separate investigations.
+
 ## P0-14 — Development delegation
 
 **Live configured CLI, 7 December 2026, in progress.** OpenCode `2.4.5` was discovered and `opencode run --help` confirmed support for `--agent`. The disposable `phase-0/opencode-smoke` worktree started clean on baseline `2132650` with no remotes. The implementation prompt allowed only the Quanta Lab smoke files and prohibited commits, configuration changes and external Git operations.

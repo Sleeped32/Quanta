@@ -1,0 +1,55 @@
+.chart-lab {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  min-height: 100%;
+  padding: 0.55rem;
+  box-sizing: border-box;
+  font-size: 0.8rem;
+}
+.chart-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.chart-controls button,
+.chart-controls select {
+  background: #434c5e;
+  color: #eceff4;
+  border: 1px solid #68758d;
+  border-radius: 3px;
+  padding: 0.25rem 0.4rem;
+  font: inherit;
+}
+.chart-controls button:disabled {
+  opacity: 0.5;
+}
+.chart-controls :focus-visible {
+  outline: 2px solid #88c0d0;
+  outline-offset: 2px;
+}
+.chart-legend,
+.chart-status {
+  margin: 0;
+  color: #d8dee9;
+  font-variant-numeric: tabular-nums;
+}
+.chart-price,
+.chart-analytics {
+  min-width: 0;
+  background: #232933;
+}
+.chart-price { height: clamp(230px, 39vh, 480px); }
+.chart-analytics { height: clamp(150px, 22vh, 240px); }
+.chart-measurements {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.chart-measurements th,
+.chart-measurements td {
+  border-bottom: 1px solid #434c5e;
+  padding: 0.25rem;
+}

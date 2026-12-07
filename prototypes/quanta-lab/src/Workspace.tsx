@@ -10,6 +10,8 @@ import {
 } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useRef,
@@ -107,28 +109,15 @@ function ExplorerPanel() {
   );
 }
 
+const ChartLab = lazy(() => import("./ChartLab"));
+
 function PreviewPanel() {
-  const { snapshot } = useSelection();
-  const object = selectedObject(snapshot.selectedObjectId);
   return (
-    <section className="panel-content" aria-label="Selection preview">
-      <p className="eyebrow">RESEARCH PREVIEW · SYNTHETIC</p>
-      <h2>{object.id}</h2>
-      <dl className="detail-grid">
-        <div>
-          <dt>Fixture</dt>
-          <dd>{object.market}</dd>
-        </div>
-        <div>
-          <dt>Timeframe label</dt>
-          <dd>{object.timeframe}</dd>
-        </div>
-        <div>
-          <dt>Snapshot revision</dt>
-          <dd>{snapshot.revision}</dd>
-        </div>
-      </dl>
-    </section>
+    <div className="panel-content">
+      <Suspense fallback={<p role="status">Loading chart engines…</p>}>
+        <ChartLab />
+      </Suspense>
+    </div>
   );
 }
 

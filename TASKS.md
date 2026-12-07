@@ -7,7 +7,7 @@ Use [the validation plan](docs/validation/PLAN.md) for pass criteria. Keep the b
 | P0-01 | Inspect Arch Linux toolchain and verify a minimal launch | Workspace and local Git setup | Passed. [Launch evidence](docs/validation/RESULTS.md#p0-01--development-environment). |
 | P0-02 | Validate Tauri shell and Wayland/Sway interactions | P0-01 | Passed. [Interaction evidence](docs/validation/RESULTS.md#p0-02--tauri-and-wayland). |
 | P0-03 | Validate docking, layout restoration and detached windows | P0-02 | Passed. [Docking and detached-window evidence](docs/validation/RESULTS.md#p0-03--dockable-workspace). |
-| P0-04 | Validate financial and analytical charts | P0-02 | Ready |
+| P0-04 | Validate financial and analytical charts | P0-02 | Passed. [Chart evidence](docs/validation/RESULTS.md#p0-04--financial-and-analytical-charts). |
 | P0-05 | Validate graph, code and canvas editors | P0-02 | Ready |
 | P0-06 | Validate Python lifecycle | P0-01 | Ready |
 | P0-07 | Validate typed local IPC and artifact transfer | P0-02, P0-06 | Pending |

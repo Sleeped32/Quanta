@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 0 chart validation — 7 December 2026
+
+- Added linked Lightweight Charts and ECharts views with candles, an EMA overlay, markers, volume and drawdown.
+- Measured bounded rendering on four synthetic fixtures up to one million observations and documented frame timing and memory limits.
+
 ## Phase 0 dockable workspace — 7 December 2026
 
 - Added a Dockview workspace with the existing Diagnostics view and automatic, versioned layout saving and recovery.
