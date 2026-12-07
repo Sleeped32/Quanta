@@ -14,6 +14,12 @@ Open and exclusive close are UTC epoch milliseconds within the safe JSON integer
 
 Use `@quanta/contracts/market-data` in TypeScript, `quanta_desktop_host::market_data` in Rust and `quanta_research.market_data` in Python. Each parser validates decoded JSON. The accompanying context validator checks the parsed identity. [JSON Schema](../packages/contracts/schemas/market-data-v1.schema.json) · [Shared fixtures](../packages/contracts/fixtures/market-data-v1.json) · [Verification](validation/PHASE-2.md#p2-01--instrument-and-market-data-contract)
 
+### Historical provider interface
+
+Adapters in the research process implement `HistoricalProvider` by declaring their provider ID, supported timeframes and maximum candles per read, resolving v1 instrument metadata, and yielding candidate v1 candles. Consumers call `read_history(provider, request)`. A request identifies its venue and instrument, timeframe, UTC range and availability cutoff in milliseconds. Its span may cover at most the advertised number of timeframes.
+
+The start is inclusive. A candle closing exactly at the exclusive end qualifies. Completed candles must be fully contained and available by the cutoff. A successful result contains detached metadata and a tuple of candles in adapter order, including an empty tuple for a valid read with no observations. Invalid requests or responses raise `ValueError`. Adapter exceptions propagate and a failed read returns no partial batch. P2-07 owns sequence checks such as gaps and duplicates. [Python interface](../research/src/quanta_research/market_provider.py)
+
 ## Simulation loop
 
 For each event, advance the chronological clock, reveal eligible observations, process eligible fills, update the ledger, evaluate strategy/risk where scheduled, and record valuation and traces. Specify the exact precedence for same-time event types and a stable secondary order for instruments, strategies and order IDs. Each component reads a bounded history as of the simulation clock, including the close availability of higher-timeframe bars. Warm-up affects signal eligibility and is recorded in the manifest.

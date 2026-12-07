@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-02 historical data provider interface — 7 December 2026
+
+- Added bounded historical spot candle reads to the Python research package. Consumers can specify when a candle must have been available and receive validated v1 metadata and candles.
+
 ## P2-01 market-data contract — 7 December 2026
 
 - Added a versioned spot instrument and OHLCV schema with exact decimal values, UTC availability and source snapshot provenance.

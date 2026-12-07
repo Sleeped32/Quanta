@@ -54,7 +54,8 @@ _CANDLE_FIELDS = _IDENTITY_FIELDS | {
 }
 
 
-def _identifier(value: object) -> str:
+def market_identifier(value: object) -> str:
+    """Validate a v1 market identifier shared by records and provider requests."""
     if not isinstance(value, str) or len(value) > 128 or not _IDENTIFIER.fullmatch(value):
         raise ValueError("Invalid market-data identifier.")
     return value
@@ -87,8 +88,8 @@ def _milliseconds(value: object) -> int:
 def _parse_instrument(value: dict[str, object], identity: _RecordIdentity) -> Instrument:
     if value.keys() != _INSTRUMENT_FIELDS:
         raise ValueError("Unexpected or missing instrument fields.")
-    base_asset = _identifier(value["baseAsset"])
-    quote_asset = _identifier(value["quoteAsset"])
+    base_asset = market_identifier(value["baseAsset"])
+    quote_asset = market_identifier(value["quoteAsset"])
     if value["marketType"] != "spot" or base_asset == quote_asset:
         raise ValueError("Expected a spot instrument with distinct base and quote assets.")
     return {
@@ -131,8 +132,8 @@ def _parse_candle(value: dict[str, object], identity: _RecordIdentity) -> Candle
     return {
         **identity,
         "kind": "candle",
-        "provider": _identifier(value["provider"]),
-        "sourceSnapshotId": _identifier(value["sourceSnapshotId"]),
+        "provider": market_identifier(value["provider"]),
+        "sourceSnapshotId": market_identifier(value["sourceSnapshotId"]),
         "timeframeMs": timeframe_ms,
         "openTimeMs": open_time_ms,
         "closeTimeMs": close_time_ms,
@@ -154,8 +155,8 @@ def parse_market_record(value: object) -> MarketRecord:
         raise ValueError("Unsupported market-data version.")
     identity: _RecordIdentity = {
         "version": MARKET_DATA_VERSION,
-        "instrumentId": _identifier(value.get("instrumentId")),
-        "venue": _identifier(value.get("venue")),
+        "instrumentId": market_identifier(value.get("instrumentId")),
+        "venue": market_identifier(value.get("venue")),
     }
     match value.get("kind"):
         case "instrument":

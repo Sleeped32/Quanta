@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P2-01 passed across TypeScript, Rust and Python. Resume Market Explorer at P2-02, the historical data provider interface. [Contract evidence](docs/validation/PHASE-2.md#p2-01--instrument-and-market-data-contract) · [Foundation exit gate](docs/validation/PHASE-1.md#phase-1-exit-gate)
+**7 December 2026.** Resume Market Explorer at P2-03. The historical data provider interface passed its offline conformance tests. [Evidence](docs/validation/PHASE-2.md#p2-02--historical-data-provider-interface)
 
 ## Open the project
 
@@ -34,7 +34,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 ## Resume Market Explorer
 
 1. Confirm checkout health and use the [task tracker](TASKS.md#phase-2--market-explorer) to identify the next ready task.
-2. For P2-02, define the provider interface and capabilities using the [production v1 market-data contract](docs/RESEARCH-ENGINE.md#production-v1-market-data-contract). P2-03 owns the first concrete public adapter.
+2. For P2-03, implement a public historical spot adapter using the [provider interface](docs/RESEARCH-ENGINE.md#historical-provider-interface). Verify its data against a public source and record the observed coverage.
 3. Verify the shared fixtures and Foundation regression, then record each result in [Phase 2 validation](docs/validation/PHASE-2.md). The Quanta Lab [public data and offline reopen evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) is a prototype reference for subsequent production tasks.
 
 ## Production foundation

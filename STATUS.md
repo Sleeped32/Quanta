@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P2-01 passed. Market Explorer has a shared v1 spot instrument and market-data contract. [Evidence](docs/validation/PHASE-2.md#p2-01--instrument-and-market-data-contract)
+**7 December 2026.** P2-02 passed. The research package can validate a bounded historical candle read from a provider. [Evidence](docs/validation/PHASE-2.md#p2-02--historical-data-provider-interface)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 2 — Market Explorer (v0.2 Market workstation). v0.1 Foundation is complete. |
-| Next task | P2-02 is ready. Define the historical market data provider interface against the P2-01 records. P2-07 sequence quality validation is also ready. [Phase 2 tracker](TASKS.md#phase-2--market-explorer) |
-| Latest verification | The draft 2020-12 schema and the three production validators matched all 48 fixture expectations. The Foundation gate passed 113 offline tests and the native Sway smoke run. [Evidence](docs/validation/PHASE-2.md#p2-01--instrument-and-market-data-contract) |
+| Next task | P2-03 is ready for the first public cryptocurrency adapter. P2-07 sequence quality validation is also ready. [Phase 2 tracker](TASKS.md#phase-2--market-explorer) |
+| Latest verification | Seven offline provider conformance tests passed against the v1 contract. [Evidence](docs/validation/PHASE-2.md#p2-02--historical-data-provider-interface) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

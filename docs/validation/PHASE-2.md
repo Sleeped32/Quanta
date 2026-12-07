@@ -53,6 +53,14 @@ print(f"Structural validation matched all {len(fixtures)} fixture expectations."
 PY
 ```
 
+## P2-02 — Historical data provider interface
+
+**7 December 2026 · baseline `ba71220`.** The focused test initially failed because the provider module was absent. All seven tests subsequently passed with the in-memory adapter and P2-01 instrument and candle fixtures. They exercised valid and empty reads, detached results, capability limits, rejection before adapter I/O, invalid or missing metadata, malformed and misattributed candles, completeness, availability cutoff, range and stream limits. Live exchange verification belongs to P2-03.
+
+The Foundation gate (`./scripts/check-foundation.sh --native`) passed 120 offline tests, strict Clippy and the native Sway workspace, job and loopback mentor checks. The existing 666.14 kB Vite chunk warning persisted.
+
+Run `PYTHONPATH=research/src research/.venv/bin/python -B -m unittest discover -s research/tests -p test_market_provider.py` from the repository root. [Conformance tests](../../research/tests/test_market_provider.py)
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).
