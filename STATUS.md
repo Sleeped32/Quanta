@@ -1,6 +1,6 @@
 # Quanta status
 
-**7 December 2026.** P4-10 through P4-12 passed. Strategy Studio edits one structured definition through Rules and Graph. [Evidence](docs/validation/PHASE-4.md#p4-12--shared-rule-and-graph-definition)
+**7 December 2026.** P4-10 through P4-12 passed at `ccd28f6`. Strategy Studio edits one structured definition through Rules and Graph. [Evidence](docs/validation/PHASE-4.md#p4-12--shared-rule-and-graph-definition)
 
 | Field | Current value |
 |---|---|

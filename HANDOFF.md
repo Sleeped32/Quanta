@@ -1,13 +1,12 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Strategy Studio at P4-10. [Research Engine exit evidence](docs/validation/PHASE-3.md#phase-3-exit-gate)
+**7 December 2026.** Resume Strategy Studio at **P4-13, custom Python component interface**. P4-10 through P4-12 passed at implementation checkpoint `ccd28f6`. This handoff and the implementation are on `origin/main`. [Current status](STATUS.md) · [Strategy Studio verification](docs/validation/PHASE-4.md#editor-checkpoint-regression)
 
 ## Open the project
 
-- Use `/home/ramzi/Documents/ChatGPT/Quanta` as the primary workspace. Its local branch is named `master`. The previous Codex workspace at `/home/ramzi/.codex/worktrees/quanta-opencode-smoke/Quanta` is a linked worktree on `phase-0/p0-04`, despite the directory name. Both share Git history and remote configuration.
-- The final Phase 0 prototype checkpoint is `0986925`, which records P0-13 native authenticated streaming. The earlier local and public discovery checkpoint was `b2d5ff2`. P0-12 strategy contracts and parity were verified at `540b46e`. P0-11 was verified at `2691ac9`. P0-10 was verified at `0415713` and P0-09 at `a6e14e5`. Earlier checkpoints are `2132650` (documentation), `a0ebfc4` (P0-01), `6ffc175` (P0-02), `7a29289` (P0-03), `4f42592` (P0-04), `f5709d8` (P0-05), `96a5bc4` (P0-06), `4987c14` (P0-07) and `3a7cbc8` (P0-08). Use the handoff commit and any subsequent verified history on `origin/main` as the starting point.
-- The audit found both worktrees clean before the handoff edits, with no staged, unstaged or untracked non-ignored project changes. Keep dependencies, build artifacts, the original distribution ZIP, credentials and private research files outside Git. The local `phase-0/opencode-smoke` branch at `dd56621` retains the original P0-01 draft before its Linux icon and protocol fixes. Leave that historical branch out of integration.
-- No project OpenCode delegation was running or awaiting integration. The P0-03 implementation run ended on quota and Codex completed its task, including the read-only review findings. No delegated job needs to be resumed. P0-14 has unfinished validation cases.
+- Start the new session in `/home/ramzi/Documents/ChatGPT/Quanta`. The primary checkout uses local branch `master`, with verified checkpoints published to remote branch `main`.
+- The linked worktree at `/home/ramzi/.codex/worktrees/quanta-p2-market-data/Quanta` is clean at `a91fbee` on `codex/quanta-p2-market-data`. The earlier Quanta Lab worktree is clean at `bd9758f` on `phase-0/p0-04`. Both point to older checkpoints.
+- The handoff checks used disposable profiles. Dependencies, build outputs, the distribution ZIP, credentials, dataset files and screenshots stay outside Git.
 
 Start with [AGENTS.md](AGENTS.md), [the bootstrap](prompts/CODEX-BOOTSTRAP.md), [status](STATUS.md), [tasks](TASKS.md), [specification](docs/SPECIFICATION.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md) and the [validation plan](docs/validation/PLAN.md). The checkout carries the working specification. The original concept chat was truncated and the reconstructed parts are recorded in D-12.
 
@@ -33,7 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Strategy Studio
 
-Start with [the tracker](TASKS.md), [strategy framework](docs/STRATEGY-FRAMEWORK.md) and the Quanta Lab P0-12 reference fixture.
+1. Read [P4-13 onward in the tracker](TASKS.md#phase-4--strategy-studio), the [strategy framework](docs/STRATEGY-FRAMEWORK.md#definitions-and-execution) and the [security requirements](docs/SECURITY.md#security-acceptance). P4-13 defines the custom component interface, P4-14 adds the programmatic strategy interface, and P4-15 verifies approved-code isolation. Keep custom execution gated on source and dependency approval plus enforced OS restrictions.
+2. Extend the production [compiler and evaluator](research/src/quanta_research/structured_strategy.py) and [desktop compiler bridge](research/src/quanta_research/studio_bridge.py). The [P0-12 fixture](tests/reference/spot-strategy-v1.json) is the reference for the initial structured strategy. The [Strategy Studio editor](apps/desktop/src/research/StrategyEditor.tsx) uses one definition for Rules and Graph. It stores one editable draft in WebKit storage. Publishing immutable strategy versions and lineage begins at P4-18.
+3. To reproduce the editor check, use the [locked setup and build](README.md#build-and-launch-quanta). Open **Strategy Studio**, add an SMA in Rules, connect the sample `short` node to its input in Graph, then return to Rules to confirm the connection. Save and validate the draft. Restart and verify the input survives. **Results** offers **Saved Strategy Studio draft** for a simulation against a pinned dataset.
+4. Run `./scripts/check-foundation.sh --native` from the primary checkout. The checkpoint passed 173 automated tests, the native Sway smoke run, and desktop-feature strict Clippy. The Vite build reports a 1,107.59 kB JavaScript chunk. [Phase 4 results](docs/validation/PHASE-4.md#editor-checkpoint-regression)
+
+The [Market Explorer exit gate](docs/validation/PHASE-2.md#phase-2-exit-gate) records public data acquisition and offline reopening. The [Research Engine exit gate](docs/validation/PHASE-3.md#phase-3-exit-gate) records the pinned native simulation and independent ledger checks. The Phase 0 sections below retain the prototype history.
 
 ## Production foundation
 
@@ -41,7 +45,7 @@ Start with [the tracker](TASKS.md), [strategy framework](docs/STRATEGY-FRAMEWORK
 - The workspace includes docked panels, persisted appearance, command search and keyboard navigation. [Workspace controls](docs/UI-UX.md#workspace-shell)
 - Diagnostics shows the managed Python bridge, private catalog and local journal. The Jobs panel exercises the bounded synthetic Python queue. [Runtime](docs/PYTHON-RUNTIME.md#production-desktop) · [Jobs](docs/WORKER-LIFECYCLE.md#production-sample-queue)
 - Trading Mentor uses OpenCode Go with GLM-5.3 and restores private conversation history. The native authenticated check completed two live turns across a restart. [Model and key setup](docs/AI-INTEGRATION.md#production-trading-mentor) · [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check)
-- Keep the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) passing alongside the [Phase 2 checks](docs/validation/PHASE-2.md).
+- Keep the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) passing alongside the [Phase 4 checks](docs/validation/PHASE-4.md).
 
 ## Quanta Lab implementation map
 
