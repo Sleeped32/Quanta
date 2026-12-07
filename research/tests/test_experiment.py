@@ -44,6 +44,23 @@ class ExperimentTests(unittest.TestCase):
             passive=run_experiment(store,Experiment(key,"20",strategy="buy-hold"))
         self.assertEqual([Decimal(f["gross"]) for f in result["fills"]],[20,18])
         self.assertEqual(result["metrics"]["final_equity"],"18")
-        self.assertEqual(result["benchmark"],{"strategy":"buy-hold","equity":"36","fills":1})
+        benchmark = result["benchmark"]
+        self.assertEqual((benchmark["strategy"], benchmark["equity"], benchmark["fills"]), ("buy-hold", "36", 1))
+        self.assertEqual((benchmark["entryOutcome"], benchmark["entryMs"]), ("filled", 60000))
+        self.assertEqual(result["metrics"]["benchmark_net_return"], (4, 5))
+        self.assertEqual(result["metrics"]["benchmark_max_drawdown"], (1, 3))
+        self.assertEqual(result["metrics"]["excess_net_return"], (-9, 10))
+        self.assertEqual(result["metrics"]["excess_net_pnl"], "-18")
         self.assertEqual(passive["metrics"]["final_equity"],"36")
+        self.assertEqual(passive["metrics"]["excess_net_return"], (0, 1))
         self.assertRegex(result["engineSha256"],r"^[0-9a-f]{64}$")
+
+    def test_cash_benchmark_records_missing_entry_and_zero_return(self):
+        with TemporaryDirectory() as folder:
+            store = DatasetCatalog(Path(folder))
+            key = store.publish(normalize_history(INSTRUMENT, 60000, [candle(0)]), {})
+            result = run_experiment(store, Experiment(key, "20", strategy="buy-hold"))
+        self.assertEqual(result["benchmark"]["entryOutcome"], "cancelled")
+        self.assertEqual(result["benchmark"]["entryReason"], "end_of_data")
+        self.assertIsNone(result["benchmark"]["entryMs"])
+        self.assertEqual(result["metrics"]["benchmark_net_return"], (0, 1))

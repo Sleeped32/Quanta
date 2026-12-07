@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-16 Benchmark comparison — 7 December 2026
+
+- Added side-by-side strategy and buy-and-hold equity, P&L, return, drawdown, fills and fees, plus excess performance and the benchmark entry outcome.
+
 ## P5-15 Signal and rejection diagnostics — 7 December 2026
 
 - Added action and order outcome counts with clickable reason filters for rejected, cancelled and no-order decisions.

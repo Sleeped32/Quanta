@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
+from quanta_research.benchmark import summarize_benchmark
 from quanta_research.cost_attribution import attribute_costs
 from quanta_research.drawdown_analysis import analyze_drawdowns
 from quanta_research.exposure import ExposureTracker
@@ -117,7 +118,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     benchmark_entry = False
     first_strategy_signal = True
     windows = close_windows(events, program.lookback_bars if program else config.period)
-    decisions, marks = [], []
+    decisions, marks, benchmark_marks = [], [], []
     excursion_tracker = TradeExcursionTracker()
     exposure_tracker = ExposureTracker()
     regimes = MarketRegimes(manifest["timeframeMs"])
@@ -141,6 +142,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             benchmark.submit_at_close(MarketIntent("buy"),trigger)
             benchmark_entry = True
         mark = account.mark(latest.candle["close"])
+        benchmark_marks.append({"at_ms": event.time_ms, "equity": benchmark.mark(latest.candle["close"]).equity})
         if trigger == latest:
             regimes.observe(latest.candle["openTimeMs"], event.time_ms, latest.candle["close"])
             exposure_tracker.observe(mark.equity, mark.cash)
@@ -185,7 +187,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     account.finish(events[-1].time_ms if events else 0)
     equity = mark.equity if mark is not None else Fraction(initial)
     benchmark.finish(events[-1].time_ms if events else 0)
-    baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
+    baseline = summarize_benchmark(benchmark, benchmark_marks, Fraction(initial))
     drawdowns = analyze_drawdowns(marks, Fraction(initial))
     distribution = analyze_returns(marks, manifest["timeframeMs"])
     trades = analyze_trades(account.fills, marks[-1]["at_ms"] if marks else None)
@@ -202,15 +204,15 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         mark.realized if mark is not None else Fraction(0),
         mark.unrealized if mark is not None else Fraction(0),
         risk_statistics(marks, manifest["timeframeMs"]),
-        drawdowns.longest_duration_ms, distribution, trades, excursions, costs, exposure, concentration,
+        drawdowns.longest_duration_ms, distribution, trades, excursions, costs, exposure, concentration, baseline,
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","market_regimes","regime_performance","profit_concentration","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","market_regimes","regime_performance","profit_concentration","benchmark","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
-            "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
+            "benchmark":exact(baseline.payload()),
             "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],
             "fills":[exact(asdict(f)) for f in account.fills], "marks":marks,

@@ -21,8 +21,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P5-13 | Implement regime performance analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-13--regime-performance) |
 | P5-14 | Implement profit concentration analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-14--profit-concentration) |
 | P5-15 | Implement signal and rejection diagnostics | Passed. [Evidence](docs/validation/PHASE-5.md#p5-15--signal-and-rejection-diagnostics) |
-| P5-16 | Implement benchmark comparison | Ready |
-| P5-17 | Build interactive trade inspector | Planned |
+| P5-16 | Implement benchmark comparison | Passed. [Evidence](docs/validation/PHASE-5.md#p5-16--benchmark-comparison) |
+| P5-17 | Build interactive trade inspector | Ready |
 | P5-18 | Build analytical chart components | Planned |
 | P5-19 | Build virtualised trade tables | Planned |
 | P5-20 | Implement multi-experiment comparison | Planned |

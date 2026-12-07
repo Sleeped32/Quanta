@@ -96,6 +96,10 @@ Registry version 12 measures the share of positive closed-trade P&L from the lar
 
 Results derives diagnostics from the checksum-verified decision and order ledgers. Every decision contributes one action and one outcome. Rejection and cancellation reasons come from actual order settlement. No-order reasons come from the decision. The twelve most frequent reasons per outcome are shown in count order with code order breaking ties. Selecting a reason filters that outcome in the paginated signal journal, retaining the original decision and linked order IDs. Verified older results use the same projection.
 
+### P5-16 Benchmark comparison
+
+Registry version 13 compares the strategy with an independent account using the same starting cash, instrument, dataset, closing marks, fees and slippage. Buy and hold submits one all-in buy after the first available close and fills at the next eligible open under the same settlement policy. A rejected or cancelled entry leaves the benchmark in cash for the remainder of the replay. Both accounts use marked equity at the final available close and the benchmark carries no strategy exits. Excess P&L is the difference in final equity. Excess return is the difference of the two net returns, displayed in percentage points.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

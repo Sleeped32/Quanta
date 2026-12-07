@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from fractions import Fraction
 
+from quanta_research.benchmark import Benchmark
 from quanta_research.cost_attribution import ExecutionCosts
 from quanta_research.exposure import Exposure
 from quanta_research.profit_concentration import ProfitConcentration
@@ -13,8 +14,8 @@ from quanta_research.risk_metrics import RiskStatistics
 from quanta_research.trade_excursions import TradeExcursions
 from quanta_research.trade_statistics import TradeStatistics
 
-METRIC_REGISTRY_VERSION = 12
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 13
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -39,6 +40,7 @@ class MetricInputs:
     costs: ExecutionCosts = ExecutionCosts()
     exposure: Exposure = Exposure()
     concentration: ProfitConcentration = ProfitConcentration()
+    benchmark: Benchmark | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +72,12 @@ def _net_return(data: MetricInputs) -> tuple[int, int] | None:
 
 def _ratio(value: Fraction | None) -> tuple[int, int] | None:
     return value.as_integer_ratio() if value is not None else None
+
+
+def _excess_return(data: MetricInputs) -> tuple[int, int] | None:
+    if data.benchmark is None or data.benchmark.net_return is None or not data.starting_equity:
+        return None
+    return _ratio((data.final_equity - data.starting_equity) / data.starting_equity - data.benchmark.net_return)
 
 
 CLOSED_SAMPLING = "Settled position cycles from first buy to zero inventory."
@@ -314,6 +322,33 @@ METRICS = (
         "Sum of profits from the top tenth of winning trades, rounding the trade count up, divided by positive trade P&L.",
         "ratio", CLOSED_SAMPLING, "Sum of profitable closed trades' P&L after fees.",
         lambda data: _ratio(data.concentration.top_decile_share), undefined_when="No winning trades.",
+    ),
+    Metric(
+        "benchmark_net_pnl", "Benchmark net P&L", "Benchmark final equity minus starting equity.",
+        "quote_currency", "Final available mark.", "Independent next-open buy and hold.",
+        lambda data: data.benchmark.net_pnl if data.benchmark is not None else None,
+    ),
+    Metric(
+        "benchmark_net_return", "Benchmark net return", "Benchmark net P&L divided by starting equity.",
+        "ratio", "Final available mark.", "Independent next-open buy and hold.",
+        lambda data: _ratio(data.benchmark.net_return) if data.benchmark is not None else None,
+        undefined_when="Starting equity is zero or the benchmark is unavailable.",
+    ),
+    Metric(
+        "benchmark_max_drawdown", "Benchmark maximum drawdown", "Largest fractional decline from the benchmark's running peak.",
+        "ratio", "Available closing valuations on the strategy's replay clock.", "Independent next-open buy and hold.",
+        lambda data: _ratio(data.benchmark.drawdown) if data.benchmark is not None else None,
+        undefined_when="Starting equity is zero or the benchmark is unavailable.",
+    ),
+    Metric(
+        "excess_net_pnl", "Excess net P&L", "Strategy final equity minus benchmark final equity.",
+        "quote_currency", "Final available mark.", "Independent next-open buy and hold.",
+        lambda data: data.final_equity - data.benchmark.equity if data.benchmark is not None else None,
+    ),
+    Metric(
+        "excess_net_return", "Excess net return", "Strategy net return minus benchmark net return.",
+        "ratio", "Final available mark.", "Independent next-open buy and hold.",
+        _excess_return, undefined_when="Starting equity is zero or the benchmark is unavailable.",
     ),
 )
 

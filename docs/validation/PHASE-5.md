@@ -91,3 +91,9 @@ The locked native Foundation gate with isolation tests enabled passed 252 automa
 A pinned worker fixture reconciled three buy signals and one sell with one rejection, two fills and one cancellation. Reason filtering retained the end-of-data order ID and returned no rows for a mismatched outcome. The native zero-cash replay displayed six buy decisions, five insufficient-balance or size rejections and one end-of-data cancellation. Activating the rejection reason set the journal to the Rejected outcome and exposed the clear-reason control.
 
 The locked native Foundation gate with isolation tests enabled passed 253 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-16 — Benchmark comparison
+
+The independent whole-atom ledger reproduced a benchmark final equity of 36, net return of 4/5 and maximum drawdown of 1/3. The strategy ended at 18, producing −18 quote units of excess P&L and −9/10 excess return. Running buy and hold as the strategy returned zero excess. A one-candle replay recorded the unfilled benchmark entry as cancelled and a zero return on retained cash. Native Results displayed the 28.90% strategy return, 296.04% benchmark return and −267.14 percentage-point difference alongside benchmark costs and fills.
+
+The locked native Foundation gate with isolation tests enabled passed 254 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
