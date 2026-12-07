@@ -1,13 +1,20 @@
 use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
+use quanta_desktop_host::go::{Go, Model};
 use quanta_desktop_host::ipc::JobState;
 use quanta_desktop_host::jobs::{Job, Scheduler};
 use quanta_desktop_host::runtime::{Phase, Runtime, Snapshot};
 use std::{
+    num::NonZeroU16,
     path::PathBuf,
     sync::{Arc, Mutex},
 };
 use tauri::{Manager, State, webview::PageLoadEvent};
+
+struct GoState {
+    provider: Option<Arc<Go>>,
+    mock: bool,
+}
 
 struct JournalState(Option<Arc<Journal>>);
 struct CatalogState(Option<Arc<Catalog>>);
@@ -48,6 +55,29 @@ fn diagnostic_entries(state: State<'_, JournalState>) -> Result<Vec<Entry>, &'st
 fn catalog_version(state: State<'_, CatalogState>) -> Result<u32, &'static str> {
     state.0.as_ref().and_then(|catalog| catalog.version().ok())
         .ok_or("Quanta could not open the local catalog. Check private app data permissions or restore a verified copy.")
+}
+
+#[derive(serde::Serialize)]
+struct GoConfig {
+    configured: bool,
+    mock: bool,
+}
+
+#[tauri::command]
+fn go_config(state: State<'_, GoState>) -> GoConfig {
+    GoConfig {
+        configured: state.provider.as_ref().is_some_and(|go| go.configured()),
+        mock: state.mock,
+    }
+}
+
+#[tauri::command]
+async fn go_models(state: State<'_, GoState>) -> Result<Vec<Model>, String> {
+    let provider = state
+        .provider
+        .as_ref()
+        .ok_or("The OpenCode Go adapter is unavailable.")?;
+    provider.discover().await
 }
 
 #[tauri::command]
@@ -112,6 +142,27 @@ fn python_restart(state: State<'_, RuntimeState>) -> Result<(), &'static str> {
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
+            let key = std::env::var_os("QUANTA_GO_KEY_FILE")
+                .map(PathBuf::from)
+                .or_else(|| {
+                    app.path()
+                        .app_config_dir()
+                        .ok()
+                        .map(|folder| folder.join("opencode-go.key"))
+                });
+            let mock_setting = std::env::var_os("QUANTA_GO_MOCK_PORT");
+            let mock = mock_setting
+                .as_ref()
+                .and_then(|value| value.to_str()?.parse::<NonZeroU16>().ok());
+            let provider = if mock_setting.is_some() && mock.is_none() {
+                None
+            } else {
+                Go::new(key, mock).ok().map(Arc::new)
+            };
+            app.manage(GoState {
+                provider,
+                mock: mock_setting.is_some(),
+            });
             let data = app
                 .path()
                 .app_local_data_dir()
@@ -168,7 +219,9 @@ fn main() {
             report_ui_failure,
             list_jobs,
             enqueue_job,
-            cancel_job
+            cancel_job,
+            go_config,
+            go_models
         ])
         .on_page_load(|_, payload| {
             if payload.event() == PageLoadEvent::Finished {

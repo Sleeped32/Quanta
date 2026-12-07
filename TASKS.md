@@ -22,7 +22,7 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | P1-14 | Implement application logging and diagnostics | P1-06 | Passed. Verified bounded private diagnostics and actionable native failure messages without recording credentials or private paths. [Evidence](docs/validation/PHASE-1.md#p1-14--application-logging-and-diagnostics). |
 | P1-15 | Implement global error handling | P1-06, P1-14 | Passed. Verified recoverable UI failures show safe actions and preserve the current workspace, settings and saved state. [Evidence](docs/validation/PHASE-1.md#p1-15--global-error-recovery). |
 | P1-16 | Implement basic job scheduling | P1-12, P1-13 | Passed. Verified bounded FIFO slots, cancellation, persistent results and interruption recovery. [Evidence](docs/validation/PHASE-1.md#p1-16--basic-job-scheduling). |
-| P1-17 | Implement OpenCode Go provider adapter | P1-06 | Ready. Verify backend credential ownership, explicit requests, streaming and cancellation. |
+| P1-17 | Implement OpenCode Go provider adapter | P1-06 | Passed. Verified backend-only keys, explicit discovery, bounded text streaming and cancellation. [Evidence](docs/validation/PHASE-1.md#p1-17--opencode-go-provider-adapter). |
 | P1-18 | Build basic AI Trading Mentor | P1-07, P1-17 | Planned. Verify opt-in conversation and explicit context selection. |
 | P1-19 | Implement conversation persistence | P1-13, P1-18 | Planned. Verify private transcript storage and restore after restart. |
 | P1-20 | Establish integration and regression test infrastructure | P1-02 | Ready. Set up deterministic checks and extend coverage as the workspace, runtime, jobs and mentor land. |

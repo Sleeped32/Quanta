@@ -16,6 +16,12 @@ Use typed, allowlisted, scoped local tools. P0-13 starts with a harmless mock ca
 
 Allow stopping streaming requests. Persist partial or failed messages with status and avoid duplicate completed messages after retry. Never silently send a wider set of local context on retry. Tests cover offline use, event/stream cancellation, scoped tool calls, stale model settings, rate limits, invalid structured output and redaction. See [security](SECURITY.md).
 
+## Production OpenCode Go adapter
+
+Supply a Quanta-specific Go key at `${XDG_CONFIG_HOME:-$HOME/.config}/org.quanta.desktop/opencode-go.key`, or set `QUANTA_GO_KEY_FILE` to an absolute path to an owner-only file. The Rust host rejects links and group or other access. The application makes no automatic provider request at startup. Set `QUANTA_GO_MOCK_PORT` to a numeric loopback fixture port to use a dedicated synthetic key.
+
+The selected Trading Mentor model is **DeepSeek V4 Pro** (`deepseek-v4-pro`). OpenCode lists DeepSeek V4.1 Flash separately. Account eligibility and region settings apply to the selected model. [OpenCode Go models](https://opencode.ai/docs/console/go/#models) · [Adapter evidence](validation/PHASE-1.md#p1-17--opencode-go-provider-adapter)
+
 ## Quanta Lab P0-13
 
 Open **Diagnostics → OpenCode Go**. Discovery and sending each require a user action. The Rust adapter requests the Go model catalog, filters for advertised text inputs and outputs through Chat Completions, and uses the fixed Go OpenAI-compatible chat endpoint over TLS. View code receives only model capability metadata and conversation events. The backend persists a random per-conversation routing ID, sends it in the documented `x-opencode-session` header, and retains it across restarts and retries. The mock redirects this same transport to a numeric loopback port and uses a fixed fixture credential. The prototype exposes advertised reasoning efforts and structured output where applicable. [Go endpoints](https://opencode.ai/docs/console/go/) · [Catalog metadata](https://opencode.ai/docs/console/api/models)

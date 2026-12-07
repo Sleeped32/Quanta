@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-16 passed. Verified bounded FIFO slots, cancellation, persistent results and interruption recovery. P1-17 is ready. Implement the OpenCode Go provider adapter. [Evidence](docs/validation/PHASE-1.md#p1-16--basic-job-scheduling) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-17 passed. Verified backend-only keys, explicit discovery, bounded text streaming and cancellation. P1-18 is ready. Build Trading Mentor with DeepSeek V4 Pro. [Evidence](docs/validation/PHASE-1.md#p1-17--opencode-go-provider-adapter) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

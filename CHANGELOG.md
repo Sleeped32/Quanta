@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 opencode go provider adapter — 7 December 2026
+
+- Added the native OpenCode Go adapter with protected key files, explicit model discovery, streamed text and cancellation.
+
 ## Phase 1 basic job scheduling — 7 December 2026
 
 - Added a local sample job queue with two Python worker slots, cancellation, durable results and interrupted-state recovery.
