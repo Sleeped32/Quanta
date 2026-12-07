@@ -81,6 +81,22 @@ The raw REST kline body had SHA-256 `fef27bc948fcd29b63abb8b71bba63fee150b700d74
 The adapter clips reads to fully enclosed minutes using the request cutoff and Binance server clock. It models availability at exclusive close. Offline adapter cases cover an unaligned start, an active minute, decimal normalization and a malformed close timestamp. The current scope is BTCUSDT, one-minute candles and one page per request. P2-06 owns retries and rate limits.
 The Foundation gate (`./scripts/check-foundation.sh --native`) exited 0. All 123 offline tests passed, including the shared contract fixtures and three new adapter tests. Strict Clippy, the locked build and native Sway checks for workspace restore, Python job results and mentor continuity passed. The existing Vite chunk-size warning persisted.
 
+## P2-06 — Binance rate limits and retries
+
+**7 December 2026 · baseline `8d55a3d`.** Each public Binance GET has three total attempts. Retryable failures include timeouts, connection errors, temporary DNS failures, incomplete bodies and HTTP 408, 429, 500, 502, 503 or 504. Backoff starts at one second and doubles for the second retry. A valid Binance Retry-After in seconds can extend either wait up to 30 seconds. Longer waits end the call immediately. The process retains the cooldown deadline for 429 and 418, including after exhaustion. HTTP 418 ends the call immediately. A ban without a duration sets a two-minute fallback cooldown. Cooldowns expire on a monotonic clock and are local to one process.
+
+Run `PYTHONPATH=research/src research/.venv/bin/python -B -m unittest discover -s research/tests -p test_binance_retry.py`. The four tests inject HTTP responses and advance a virtual clock at the transport boundary.
+
+| Scenario | Observed result |
+|---|---|
+| HTTP 429 with Retry-After 4, then a short body, then success | The adapter waited four and two seconds, issued the identical kline request three times, closed the partial stream and returned the complete body. |
+| Timeout, HTTP 502, HTTP 503 | Exactly three attempts and two sleeps. The caller received the original final 503. |
+| HTTP 429 with Retry-After 120 | The first call stopped immediately. A request to another endpoint during the cooldown made zero network calls. After expiry the next request succeeded. |
+| HTTP 400, 403, 418 | Each response ended its request after one attempt with zero sleeps. |
+
+A separate live `read_history` for BTCUSDT at 00:00 UTC on 1 January 2024 returned the P2-03 reference close of 42,298.61 USDT and volume of 35.92724 BTC. Failure and rate-limit evidence comes from the deterministic fixtures. The live check covered normal acquisition.
+The Foundation gate (`./scripts/check-foundation.sh --native`) exited 0 with 127 offline tests passing and the opt-in model discovery test ignored. Strict Clippy, the locked build and native Sway checks for workspace restore, Python job results and mentor continuity passed.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

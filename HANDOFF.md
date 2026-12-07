@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Market Explorer at P2-06. The first public cryptocurrency adapter passed live verification. [Evidence](docs/validation/PHASE-2.md#p2-03--binance-public-spot-adapter)
+**7 December 2026.** Resume Market Explorer at P2-07. Binance retry recovery and exhaustion passed deterministic transport checks. [Evidence](docs/validation/PHASE-2.md#p2-06--binance-rate-limits-and-retries)
 
 ## Open the project
 
@@ -34,7 +34,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 ## Resume Market Explorer
 
 1. Confirm checkout health and use the [task tracker](TASKS.md#phase-2--market-explorer) to identify the next ready task.
-2. For P2-06, implement rate-limit and retry handling for the Binance public spot adapter.
+2. For P2-07, implement sequence quality checks for historical market data.
 3. Verify the shared fixtures and Foundation regression, then record each result in [Phase 2 validation](docs/validation/PHASE-2.md). The Quanta Lab [public data and offline reopen evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) is a prototype reference for subsequent production tasks.
 
 ## Production foundation

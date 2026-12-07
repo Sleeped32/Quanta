@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-06 Binance rate limits and retries — 7 December 2026
+
+- Bounded transient retries now cover instrument metadata, server time and candle reads. Rate-limit cooldowns apply across Binance reads in the same research process.
+
 ## P2-03 Binance public spot adapter — 7 December 2026
 
 - Added bounded BTC/USDT one-minute history reads and verified 1,000 candles against the Binance daily archive.

@@ -1,8 +1,13 @@
 """Bounded Binance public spot history through the market-data-only API."""
 
 import hashlib
+from http.client import IncompleteRead
 import json
 import re
+import socket
+import threading
+import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
@@ -12,15 +17,73 @@ _MINUTE = 60_000
 _MAX_BYTES = 1_048_576
 
 
+_MAX_ATTEMPTS = 3
+_MAX_WAIT_SECONDS = 30
+_cooldown_until = 0.0
+_cooldown_lock = threading.Lock()
+
+
+class BinanceCooldown(RuntimeError):
+    """The public host has requested a pause shared by reads in this process."""
+
+
+def _record_cooldown(seconds):
+    global _cooldown_until
+    with _cooldown_lock:
+        _cooldown_until = max(_cooldown_until, time.monotonic() + seconds)
+
+
+def _read_body(url):
+    with urlopen(url, timeout=15) as response:
+        body = response.read(_MAX_BYTES + 1)
+        length = response.headers.get("Content-Length")
+        if length is not None and len(body) <= _MAX_BYTES and len(body) < int(length):
+            raise IncompleteRead(body, int(length) - len(body))
+    if len(body) > _MAX_BYTES:
+        raise ValueError("Oversized Binance response.")
+    return body
+
+
 def _get(resource, **params):
     url = "https://data-api.binance.vision/api/v3/" + resource
     if params:
         url += "?" + urlencode(params)
-    with urlopen(url, timeout=15) as response:
-        body = response.read(_MAX_BYTES + 1)
-    if len(body) > _MAX_BYTES:
-        raise ValueError("Oversized Binance response.")
-    return body
+    for attempt in range(_MAX_ATTEMPTS):
+        with _cooldown_lock:
+            remaining = _cooldown_until - time.monotonic()
+        if remaining > 0:
+            raise BinanceCooldown(f"Binance cooldown active for {remaining:.1f} more seconds.")
+        delay = 2 ** attempt
+        try:
+            return _read_body(url)
+        except HTTPError as error:
+            error.close()
+            if error.code not in (408, 418, 429, 500, 502, 503, 504):
+                raise
+            # Binance specifies Retry-After in whole seconds.
+            header = error.headers.get("Retry-After", "").strip()
+            if header and not re.fullmatch(r"[0-9]+", header):
+                if error.code in (418, 429):
+                    _record_cooldown(120)
+                raise
+            if header:
+                delay = max(delay, float(header))
+            if error.code in (418, 429):
+                if error.code == 418 and not header:
+                    delay = max(delay, 120)
+                _record_cooldown(delay)
+            if error.code == 418 or delay > _MAX_WAIT_SECONDS or attempt + 1 == _MAX_ATTEMPTS:
+                raise
+        except URLError as error:
+            reason = error.reason
+            transient = (isinstance(reason, (TimeoutError, ConnectionError))
+                         or isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_AGAIN)
+            if not transient or attempt + 1 == _MAX_ATTEMPTS:
+                raise
+        except (TimeoutError, ConnectionError, IncompleteRead):
+            if attempt + 1 == _MAX_ATTEMPTS:
+                raise
+        time.sleep(delay)
 
 
 def _amount(value):
