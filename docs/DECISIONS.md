@@ -74,5 +74,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-68 | P2-18, 7 December 2026 | Use contiguous completed windows of 1–500 closes. Round the final SMA to 34 significant decimal digits, reset at gaps and propagate the maximum source availability. |
 | D-69 | P2-17, 7 December 2026 | Read period minus one preceding records for chart warm-up. Send exact indicator strings and convert to floating point only for plotting. |
 | D-70 | P2-19, 7 December 2026 | Use one adjustable close-price calculation at a time. Display its exact value and availability at the crosshair. |
+| D-71 | P2-20, 7 December 2026 | Verify the stored manifest digest and page up to 25 issue and gap records per request. Preserve the original source-row indexes. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

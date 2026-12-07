@@ -92,6 +92,29 @@ pub fn verify(root: &Path, id: &str) -> Result<(), String> {
     Ok(())
 }
 
+pub fn quality(root: &Path, id: &str, offset: usize) -> Result<serde_json::Value, String> {
+    let db = database(root)?.ok_or("No dataset catalog.")?;
+    let manifest: Vec<u8> = db
+        .query_row("SELECT manifest FROM datasets WHERE id=?", [id], |r| {
+            r.get(0)
+        })
+        .map_err(|_| "Dataset unavailable.")?;
+    if hex::encode(Sha256::digest(&manifest)) != id {
+        return Err("Invalid manifest.".into());
+    }
+    let record: serde_json::Value =
+        serde_json::from_slice(&manifest).map_err(|_| "Invalid manifest.")?;
+    let q = &record["quality"];
+    let issues = q["issues"].as_array().ok_or("Missing issue report.")?;
+    let gaps = q["gaps"].as_array().ok_or("Missing gap report.")?;
+    Ok(
+        serde_json::json!({"rows":q["rows"], "opens":q["unique_opens"],
+        "issues":issues.iter().skip(offset).take(25).collect::<Vec<_>>(),
+        "gaps":gaps.iter().skip(offset).take(25).collect::<Vec<_>>(),
+        "issueCount":issues.len(),"gapCount":gaps.len()}),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

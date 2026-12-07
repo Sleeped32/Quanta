@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-20 Dataset quality inspector — 7 December 2026
+
+- Market Explorer displays the pinned version’s source-row findings and UTC gap intervals.
+
 ## P2-19 Indicator playground — 7 December 2026
 
 - Market Explorer lets the user select a rolling mean or closing-price extreme and change its period.

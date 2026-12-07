@@ -33,6 +33,20 @@ enum UiFailure {
 }
 
 #[tauri::command]
+async fn dataset_quality(
+    app: tauri::AppHandle,
+    id: String,
+    offset: usize,
+) -> Result<serde_json::Value, String> {
+    let root = market_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        quanta_desktop_host::library::quality(&root, &id, offset)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 async fn chart_page(
     app: tauri::AppHandle,
     id: String,
@@ -372,6 +386,7 @@ fn main() {
             list_datasets,
             open_dataset,
             chart_page,
+            dataset_quality,
             diagnostic_entries,
             report_ui_failure,
             list_jobs,
