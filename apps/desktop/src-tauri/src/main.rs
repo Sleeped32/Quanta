@@ -1,11 +1,25 @@
 use quanta_desktop_host::catalog::Catalog;
-use quanta_desktop_host::runtime::{Runtime, Snapshot};
-use std::{path::PathBuf, sync::Mutex};
+use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
+use quanta_desktop_host::runtime::{Phase, Runtime, Snapshot};
+use std::{
+    path::PathBuf,
+    sync::{Arc, Mutex},
+};
 use tauri::{Manager, State, webview::PageLoadEvent};
 
+struct JournalState(Option<Arc<Journal>>);
 struct CatalogState(Option<Catalog>);
 
 type RuntimeState = Mutex<Option<Runtime>>;
+
+#[tauri::command]
+fn diagnostic_entries(state: State<'_, JournalState>) -> Result<Vec<Entry>, &'static str> {
+    state
+        .0
+        .as_ref()
+        .and_then(|journal| journal.recent().ok())
+        .ok_or("Recent diagnostics are unavailable. Check local app data permissions.")
+}
 
 #[tauri::command]
 fn catalog_version(state: State<'_, CatalogState>) -> Result<u32, &'static str> {
@@ -36,19 +50,53 @@ fn python_restart(state: State<'_, RuntimeState>) -> Result<(), &'static str> {
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
-            let catalog = app.path().app_local_data_dir().ok().and_then(|path| {
-                std::fs::create_dir_all(&path).ok()?;
-                Catalog::open(&path.join("private")).ok()
-            });
+            let data = app
+                .path()
+                .app_local_data_dir()
+                .ok()
+                .filter(|path| std::fs::create_dir_all(path).is_ok());
+            let journal = data
+                .as_ref()
+                .and_then(|path| Journal::open(&path.join("diagnostics")).ok())
+                .map(Arc::new);
+            if let Some(journal) = &journal {
+                let _ = journal.record(Code::DesktopOpened);
+            }
+            let catalog = data.and_then(|path| Catalog::open(&path.join("private")).ok());
+            if let Some(journal) = &journal {
+                let _ = journal.record(if catalog.is_some() {
+                    Code::CatalogReady
+                } else {
+                    Code::CatalogUnavailable
+                });
+            }
             app.manage(CatalogState(catalog));
+            app.manage(JournalState(journal.clone()));
             let path = std::env::var_os("QUANTA_PYTHON").map(PathBuf::from);
-            app.manage(Mutex::new(Runtime::start(path).ok()));
+            let runtime = Runtime::observe(path, move |snapshot| {
+                let code = match snapshot.phase {
+                    Phase::Starting => return,
+                    Phase::Ready => Code::PythonReady,
+                    Phase::Unconfigured => Code::PythonUnconfigured,
+                    Phase::Unavailable => Code::PythonUnavailable,
+                    Phase::Incompatible => Code::PythonIncompatible,
+                    Phase::StartupFailed => Code::PythonStartupFailed,
+                    Phase::TimedOut => Code::PythonTimedOut,
+                    Phase::ProtocolFailed => Code::PythonProtocolFailed,
+                    Phase::Crashed => Code::PythonCrashed,
+                };
+                if let Some(journal) = &journal {
+                    let _ = journal.record(code);
+                }
+            });
+            app.manage(Mutex::new(runtime.ok()));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             python_status,
             python_restart,
-            catalog_version
+            catalog_version,
+            diagnostic_entries
         ])
         .on_page_load(|_, payload| {
             if payload.event() == PageLoadEvent::Finished {

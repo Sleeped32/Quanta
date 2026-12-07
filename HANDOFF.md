@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-13 passed. Verified a fresh private catalog, v1 migration, failed-migration rollback and restore into a separate profile. P1-14 is ready. Implement application logging and diagnostics. [Evidence](docs/validation/PHASE-1.md#p1-13--sqlite-catalog-and-migrations) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-14 passed. Verified bounded private diagnostics and actionable native failure messages without recording credentials or private paths. P1-15 is ready. Implement global error handling. [Evidence](docs/validation/PHASE-1.md#p1-14--application-logging-and-diagnostics) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

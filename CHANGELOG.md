@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 application logging and diagnostics — 7 December 2026
+
+- Added a private application journal and Diagnostics entries with event IDs and recovery messages for catalog and Python failures.
+
 ## Phase 1 sqlite catalog and migrations — 7 December 2026
 
 - Opened a private SQLite catalog on desktop startup and added transactional migrations, verified backup copies and catalog status in Diagnostics.

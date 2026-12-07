@@ -64,6 +64,13 @@ pub struct Runtime {
 
 impl Runtime {
     pub fn start(python: Option<PathBuf>) -> io::Result<Self> {
+        Self::observe(python, |_| {})
+    }
+
+    pub fn observe(
+        python: Option<PathBuf>,
+        on_change: impl Fn(Snapshot) + Send + 'static,
+    ) -> io::Result<Self> {
         let snapshot = Arc::new(Mutex::new(Snapshot {
             phase: Phase::Starting,
             generation: 0,
@@ -76,11 +83,9 @@ impl Runtime {
             .spawn(move || {
                 let mut generation = 1;
                 let publish = |phase, generation, pid| {
-                    *status.lock().unwrap_or_else(|error| error.into_inner()) = Snapshot {
-                        phase,
-                        generation,
-                        pid,
-                    };
+                    let change = Snapshot { phase, generation, pid };
+                    *status.lock().unwrap_or_else(|error| error.into_inner()) = change;
+                    on_change(change);
                 };
                 let launch = |generation| {
                     publish(Phase::Starting, generation, None);

@@ -159,3 +159,28 @@ body {
 .appearance-fields + .quanta-status {
   margin-block-start: var(--quanta-space-3);
 }
+
+#diagnostics:not([hidden]) {
+  display: grid;
+  gap: var(--quanta-space-3);
+}
+
+.diagnostic-events {
+  display: grid;
+  gap: var(--quanta-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diagnostic-events li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--quanta-space-2);
+}
+
+.diagnostic-events time,
+.diagnostic-events code {
+  color: var(--quanta-text-muted);
+}

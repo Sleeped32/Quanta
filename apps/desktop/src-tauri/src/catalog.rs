@@ -64,25 +64,29 @@ impl Catalog {
     }
 }
 
-fn private(metadata: &fs::Metadata) -> bool {
+pub(crate) fn owner_only(metadata: &fs::Metadata) -> bool {
     // geteuid takes no pointers or arguments and reports this process's identity.
     metadata.uid() == unsafe { libc::geteuid() } && metadata.mode() & 0o077 == 0
 }
 
-fn catalog_path(directory: &Path) -> Result<PathBuf> {
+pub(crate) fn private_directory(directory: &Path) -> io::Result<()> {
     match DirBuilder::new().mode(0o700).create(directory) {
         Ok(()) => {}
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
-        Err(error) => return Err(error.into()),
+        Err(error) => return Err(error),
     }
     let metadata = fs::symlink_metadata(directory)?;
-    if !metadata.is_dir() || !private(&metadata) {
+    if !metadata.is_dir() || !owner_only(&metadata) {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
-            "The catalog directory must be private.",
-        )
-        .into());
+            "The application directory must be private.",
+        ));
     }
+    Ok(())
+}
+
+fn catalog_path(directory: &Path) -> Result<PathBuf> {
+    private_directory(directory)?;
     Ok(directory.join(NAME))
 }
 
@@ -97,7 +101,7 @@ fn create_file(path: &Path) -> io::Result<()> {
 
 fn connect(path: &Path) -> Result<Connection> {
     let metadata = fs::symlink_metadata(path)?;
-    if !metadata.is_file() || metadata.nlink() != 1 || !private(&metadata) {
+    if !metadata.is_file() || metadata.nlink() != 1 || !owner_only(&metadata) {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
             "The catalog file must be private.",
