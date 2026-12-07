@@ -72,8 +72,13 @@ class CloseMeanStrategy:
             return None
         close = Decimal(view.trigger.candle["close"])
         mean = Decimal(indicator["sma"])
-        if close > mean and view.portfolio.quantity == 0 and view.portfolio.cash > 0:
-            return MarketIntent("buy")
-        if close < mean and view.portfolio.quantity > 0:
-            return MarketIntent("sell")
-        return None
+        return close_mean_intent(close, mean, view.portfolio)
+
+
+def close_mean_intent(close: Decimal, mean: Decimal, portfolio: Portfolio) -> MarketIntent | None:
+    """Apply the reference close-mean decision to a validated portfolio."""
+    if close > mean and portfolio.quantity == 0 and portfolio.cash > 0:
+        return MarketIntent("buy")
+    if close < mean and portfolio.quantity > 0:
+        return MarketIntent("sell")
+    return None

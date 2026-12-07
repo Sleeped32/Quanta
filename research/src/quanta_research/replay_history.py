@@ -8,6 +8,10 @@ from quanta_research.simulation_clock import CloseEvent, market_events
 
 def replay_version(catalog, key):
     _, path = catalog.resolve(key)
+    return replay_path(path)
+
+
+def replay_path(path):
     with CandleFile(path) as source:
         return market_events(source.instrument, source.timeframe_ms, source.candles())
 

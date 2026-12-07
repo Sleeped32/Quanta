@@ -58,7 +58,7 @@ def summary(root,key):
             "trendCounts": regimes["trendCounts"], "volatilityCounts": regimes["volatilityCounts"],
         }
     diagnostics = signal_diagnostics(result)
-    return {"id":key,"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
+    return {"id":key,"engine":result.get("engine"),"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
             "metricRegistryVersion":version, "quoteAsset":result.get("quoteAsset"), "drawdowns":drawdowns,
             "returnDistribution":result.get("returnDistribution"), "tradeStatistics":trade_projection,
             "tradeExcursions":excursion_projection, "tradeStreaks":result.get("tradeStreaks"), "marketRegimes":regime_projection,

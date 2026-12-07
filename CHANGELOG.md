@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-01 Production fast research engine — 7 December 2026
+
+- Added selectable fast contiguous spot replay with a rolling SMA and the production ledger and analytics.
+
 ## P5-24 Research report exports — 7 December 2026
 
 - Added a versioned research manifest and portable metrics CSV with pinned inputs, registry definitions and evidence references.

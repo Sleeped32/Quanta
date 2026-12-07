@@ -11,6 +11,7 @@ from quanta_research.benchmark import summarize_benchmark
 from quanta_research.cost_attribution import attribute_costs
 from quanta_research.drawdown_analysis import analyze_drawdowns
 from quanta_research.exposure import ExposureTracker
+from quanta_research.fast_replay import FastMean, fast_events
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.python_components import is_sha256
 from quanta_research.market_regimes import MarketRegimes
@@ -18,7 +19,7 @@ from quanta_research.metric_registry import METRIC_REGISTRY_VERSION, MetricInput
 from quanta_research.profit_concentration import analyze_concentration
 from quanta_research.programmatic_strategy import compile_programmatic, decode_intent
 from quanta_research.regime_performance import analyze_regime_performance
-from quanta_research.replay_history import close_windows, replay_version
+from quanta_research.replay_history import close_windows, replay_path
 from quanta_research.return_distribution import analyze_returns
 from quanta_research.risk_metrics import risk_statistics
 from quanta_research.simulation_clock import OpenEvent
@@ -28,7 +29,7 @@ from quanta_research.structured_strategy import compile_strategy, StructuredEval
 from quanta_research.strategy_store import StrategyStore
 from quanta_research.trade_excursions import TradeExcursionTracker
 from quanta_research.trade_statistics import analyze_trades
-from quanta_research.strategy_runtime import CloseMeanStrategy, MarketIntent, Portfolio, StrategyView, decide
+from quanta_research.strategy_runtime import CloseMeanStrategy, MarketIntent, Portfolio, StrategyView, close_mean_intent, decide
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +44,7 @@ class Experiment:
     strategy: str = "close-mean"
     definition: dict | None = None
     strategy_revision_id: str | None = None
+    engine: str = "reference"
 
     def __post_init__(self):
         if not re.fullmatch("[0-9a-f]{64}",self.dataset_id):
@@ -62,6 +64,8 @@ class Experiment:
             compile_programmatic(self.definition)
         elif self.definition is not None:
             raise ValueError("Unexpected strategy definition.")
+        if self.engine not in ("reference", "fast"):
+            raise ValueError("Unsupported research engine.")
         CloseMeanStrategy(self.period)
         ExecutionPolicy(self.fee_bps,self.slippage_bps)
         ExitPolicy(self.stop_bps,self.target_bps)
@@ -85,6 +89,9 @@ def exact(value):
 def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
                    python_worker: ApprovedPython | None = None, strategy_store: StrategyStore | None = None):
     check_cancelled()
+    fast = config.engine == "fast"
+    if fast and config.strategy == "programmatic":
+        raise ValueError("Fast mode does not run Python strategies.")
     definition = config.definition
     verified_revision = None
     if config.strategy_revision_id:
@@ -104,20 +111,24 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         source = python_worker.bind(program.source_sha256, program.dependencies_sha256)
         python_worker.probe()
     elif config.strategy == "structured":
-        graph = StructuredEvaluator(compile_strategy(definition), python_worker)
+        plan = compile_strategy(definition)
+        if fast and any(node.component is not None for node in plan.nodes):
+            raise ValueError("Fast mode does not run Python components.")
+        graph = StructuredEvaluator(plan, python_worker)
     strategy_revision = graph.plan.revision if graph else program.revision if program else config.strategy
     if verified_revision is not None and strategy_revision != verified_revision:
         raise ValueError("The published strategy requires a compatible compiler.")
-    manifest,_ = catalog.resolve(config.dataset_id)
+    manifest, path = catalog.resolve(config.dataset_id)
     initial = Decimal(config.initial_cash)
     account = SpotAccount(manifest["instrument"],initial,ExecutionPolicy(config.fee_bps,config.slippage_bps))
     exits = ExitPolicy(config.stop_bps,config.target_bps)
     strategy = CloseMeanStrategy(config.period)
-    events = replay_version(catalog,config.dataset_id)
+    events = fast_events(path, check_cancelled) if fast else replay_path(path)
+    fast_mean = FastMean(config.period) if fast and config.strategy == "close-mean" else None
     benchmark = SpotAccount(manifest["instrument"],initial,account.policy)
     benchmark_entry = False
     first_strategy_signal = True
-    windows = close_windows(events, program.lookback_bars if program else config.period)
+    windows = None if fast else close_windows(events, program.lookback_bars if program else config.period)
     decisions, marks, benchmark_marks = [], [], []
     excursion_tracker = TradeExcursionTracker()
     exposure_tracker = ExposureTracker()
@@ -136,8 +147,13 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
                     position_open=bool(account.quantity),
                 )
             continue
-        trigger,history = next(windows)
-        latest = history[-1]
+        if windows is None:
+            trigger = latest = event
+            history = ()
+        else:
+            trigger, history = next(windows)
+            latest = history[-1]
+        mean_values = fast_mean.observe(latest.candle["close"]) if fast_mean is not None else None
         if not benchmark_entry:
             benchmark.submit_at_close(MarketIntent("buy"),trigger)
             benchmark_entry = True
@@ -173,6 +189,14 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             if first_strategy_signal:
                 reason,intent = "strategy_signal",MarketIntent("buy")
                 first_strategy_signal = False
+        elif mean_values is not None:
+            close, mean = mean_values
+            if mean is None:
+                reason = "warmup"
+            else:
+                intent = close_mean_intent(close, mean, balances)
+                if intent:
+                    reason = "strategy_signal"
         else:
             intent = decide(strategy,view)
             if intent:
@@ -209,9 +233,9 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","market_regimes","regime_performance","profit_concentration","benchmark","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","market_regimes","regime_performance","profit_concentration","benchmark","fast_replay","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
-    return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
+    return {"engine":"spot-fast-v1" if fast else "spot-reference-v1", "strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":exact(baseline.payload()),
             "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],

@@ -4,6 +4,7 @@ import type { TradeMetrics } from "./TradeStatisticsDetails";
 
 export type SavedComparisonResult = {
   id: string;
+  engine?: string | null;
   config: {
     dataset_id: string; initial_cash: string; strategy?: string; strategy_revision_id?: string;
     fee_bps?: number; slippage_bps?: number;
@@ -14,7 +15,7 @@ export type SavedComparisonResult = {
   fillCount: number;
 };
 
-type ComparisonConditions = Pick<SavedComparisonResult, "config" | "quoteAsset" | "metricRegistryVersion">;
+type ComparisonConditions = Pick<SavedComparisonResult, "config" | "quoteAsset" | "metricRegistryVersion" | "engine">;
 
 export function normaliseResultId(value: string): string | undefined {
   const id = value.trim().toLowerCase();
@@ -31,6 +32,7 @@ const conditions: [string, (run: ComparisonConditions) => string | number | null
   ["Starting cash", run => normaliseCash(run.config.initial_cash)],
   ["Execution fees", run => run.config.fee_bps],
   ["Slippage", run => run.config.slippage_bps],
+  ["Engine", run => run.engine ?? null],
   ["Metric registry", run => run.metricRegistryVersion ?? null],
 ];
 

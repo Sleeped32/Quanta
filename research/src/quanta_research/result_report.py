@@ -112,7 +112,7 @@ def export_report(root: Path, key: str) -> dict:
     diagnostics = signal_diagnostics(result)
     manifest = {
         "schemaVersion": REPORT_VERSION, "resultId": key, "resultSchemaVersion": result["version"],
-        "engineSha256": result.get("engineSha256"), "policy": result.get("policy"),
+        "engine": result.get("engine"), "engineSha256": result.get("engineSha256"), "policy": result.get("policy"),
         "strategyRevision": result.get("strategyRevision"),
         "dataset": _dataset_context(root, config, result),
         "config": {field: config[field] for field in CONFIG_FIELDS if field in config},

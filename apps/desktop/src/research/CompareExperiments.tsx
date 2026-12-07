@@ -22,6 +22,7 @@ const rows: [string, (run: SavedComparisonResult) => string][] = [
   ["Starting cash", run => amount(run.config.initial_cash, run.quoteAsset)],
   ["Fee policy", run => run.config.fee_bps === undefined ? unavailable : `${run.config.fee_bps} bp`],
   ["Slippage policy", run => run.config.slippage_bps === undefined ? unavailable : `${run.config.slippage_bps} bp`],
+  ["Engine", run => run.engine ?? unavailable],
   ["Metric registry", run => run.metricRegistryVersion?.toString() ?? unavailable],
   ["Net return", run => relative(run.metrics.net_return)],
   ["Maximum drawdown", run => relative(run.metrics.max_drawdown)],

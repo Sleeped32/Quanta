@@ -23,7 +23,7 @@ import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
-type Result = {id:string;observations?:Observations;metricRegistryVersion?:number|null;metricDefinitions?:MetricDefinition[];signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
+type Result = {id:string;engine?:string|null;observations?:Observations;metricRegistryVersion?:number|null;metricDefinitions?:MetricDefinition[];signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
   realized_pnl?:string; unrealized_pnl?:string;
   risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null} & TradeMetrics & CostMetrics & ExposureMetrics & ConcentrationMetrics & BenchmarkMetrics;
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string;fee?:string;slippage?:string}[]};
@@ -44,6 +44,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [strategy,setStrategy]=useState("close-mean");
   const [version, setVersion] = useState<Version>();
   const [period,setPeriod]=useState(20);
+  const [engine, setEngine] = useState<"reference" | "fast">("reference");
   const [cash,setCash]=useState("1000");
   const [fee,setFee]=useState(0);
   const [slip,setSlip]=useState(0);
@@ -125,7 +126,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         strategy: strategy === "published" ? version?.kind : strategy,
         strategy_revision_id: strategy === "published" ? version?.id : undefined,
         definition,dataset_id:id,initial_cash:cash,
-        period,fee_bps:fee,slippage_bps:slip}});
+        period,fee_bps:fee,slippage_bps:slip,engine}});
       setStatus({state:"running"});
     } catch { setMessage("Could not start the experiment. Check the strategy draft and configuration."); }
   }
@@ -140,6 +141,10 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       <option value="published">Published strategy revision</option></select></label>
     {strategy === "published" && <VersionPicker selected={version} onSelect={setVersion} />}
     <p>Long-only · next-open execution</p>
+    <label>Engine <select value={engine} onChange={event => setEngine(event.currentTarget.value as typeof engine)}>
+      <option value="reference">Event-driven reference</option>
+      <option value="fast">Fast contiguous replay</option>
+    </select></label>
     <label>Mean period <input type="number" min="1" max="500" value={period} onChange={e=>setPeriod(Number(e.target.value))}/></label>
     <label>Starting quote cash <input value={cash} onChange={e=>setCash(e.target.value)}/></label>
     <label>Fee (bps) <input type="number" min="0" max="9999" value={fee} onChange={e=>setFee(Number(e.target.value))}/></label>
@@ -150,7 +155,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>setRequested(key)}>Open result</Button>
     <CompareExperiments current={result} onOpen={id => { setKey(id); setRequested(id); }} />
-    {result&&<section><h4>Backtest results</h4><p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
+    {result&&<section><h4>Backtest results</h4>{result.engine && <p>{result.engine === "spot-fast-v1" ? "Fast contiguous replay" : "Event-driven reference"}</p>}<p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
       <p>Final equity {result.metrics.final_equity} · Fees {result.metrics.fees} · Return {percent(result.metrics.net_return)} · Max drawdown {percent(result.metrics.max_drawdown)}</p>
       <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy_revision_id ? "Revision " + result.config.strategy_revision_id.slice(0, 12)
         : result.config.strategy === "buy-hold" ? "Buy and hold"
