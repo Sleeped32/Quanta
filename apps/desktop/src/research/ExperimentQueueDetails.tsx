@@ -9,15 +9,17 @@ export type ExperimentJob = {
   engine: "reference" | "fast" | null;
   strategy: string | null;
   resultId: string | null;
-  failureReason: "wall_time" | "worker_start" | "cancelled_after_grace" | null;
+  failureReason: "wall_time" | "worker_start" | "search_planner" | "cancelled_after_grace" | null;
   wallSeconds: number;
   addressSpaceMib: number;
   retryOf: number | null;
   checkpointAvailable: boolean;
   datasetId: string | null;
   batchId: number | null;
-  batchKind: "dataset" | "grid" | "random" | null;
+  batchKind: "dataset" | "grid" | "random" | "optuna" | null;
   searchSeed: number | null;
+  searchTrials: number | null;
+  searchValue: number | null;
   trialParameters: Record<string, number> | null;
   progress: {
     phase: "preparing" | "replaying" | "analyzing" | "saving";
@@ -34,6 +36,7 @@ const strategyLabels: Record<string, string> = {
   "close-mean": "Close versus moving average", "buy-hold": "Buy and hold",
   structured: "Structured", programmatic: "Programmatic",
 };
+const batchLabels = { dataset: "Batch", grid: "Grid", random: "Random", optuna: "Optuna" };
 const phaseLabels = { preparing: "Preparing inputs", replaying: "Replaying bars",
   analyzing: "Calculating analytics", saving: "Saving result" };
 
@@ -75,16 +78,19 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel, onRetry }: {
         <thead><tr><th scope="col">Job</th><th scope="col">Strategy</th><th scope="col">Engine</th>
           <th scope="col">State</th><th scope="col">Budget</th><th scope="col">Action</th></tr></thead>
         <tbody>{jobs.map(job => <tr key={job.id}>
-          <th scope="row">{job.id}{job.batchId !== null && <div>{job.batchKind === "random" ? "Random" : job.batchKind === "grid" ? "Grid" : "Batch"} {job.batchId}</div>}
+          <th scope="row">{job.id}{job.batchId !== null && <div>{job.batchKind ? batchLabels[job.batchKind] : "Batch"} {job.batchId}</div>}
             {job.searchSeed !== null && <div>Seed {job.searchSeed}</div>}
+            {job.searchTrials !== null && <div>{job.searchTrials} trials · Maximize net return</div>}
             {job.retryOf !== null && <div>Retry of {job.retryOf}</div>}</th>
           <td>{job.strategy ? strategyLabels[job.strategy] : "Unavailable"}
             {job.datasetId && <div><code title={job.datasetId}>{job.datasetId.slice(0, 10)}</code></div>}
             {job.trialParameters && <div>{Object.entries(job.trialParameters)
-              .map(([key, value]) => `${key.replace(/_/g, " ")} ${value}`).join(" · ")}</div>}</td>
+              .map(([key, value]) => `${key.replace(/_/g, " ")} ${value}`).join(" · ")}</div>}
+            {job.searchValue !== null && <div>Net return {job.searchValue.toLocaleString(undefined, { style: "percent", maximumFractionDigits: 4 })}</div>}</td>
           <td>{job.engine === "fast" ? "Fast replay" : "Reference"}</td>
           <td>{job.failureReason === "wall_time" ? "Time limit exceeded"
-            : job.failureReason === "worker_start" ? "Could not start worker" : labels[job.state]}
+            : job.failureReason === "worker_start" ? "Could not start worker"
+            : job.failureReason === "search_planner" ? "Could not select candidate" : labels[job.state]}
             {job.checkpointAvailable && job.state !== "complete" && <div>Publication checkpoint available</div>}
             {job.progress && <div>
               <div>{phaseLabels[job.progress.phase]}</div>
@@ -103,7 +109,8 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel, onRetry }: {
           </td>
           <td>{job.wallSeconds} s · {job.addressSpaceMib} MiB</td>
           <td>{job.resultId && <Button onClick={() => job.resultId && onOpen(job.resultId)}>Open result</Button>}
-            {(["interrupted", "failed", "cancelled"] as const).some(state => state === job.state) && <Button
+            {(job.batchKind !== "optuna" || job.trialParameters)
+              && (["interrupted", "failed", "cancelled"] as const).some(state => state === job.state) && <Button
               aria-label={`Retry experiment ${job.id}`} onClick={() => onRetry(job.id)}>Retry</Button>}
             {(job.state === "queued" || job.state === "running") && <Button
               aria-label={`Cancel experiment ${job.id}`} onClick={() => onCancel(job.id)}>Cancel</Button>}</td>

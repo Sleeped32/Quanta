@@ -1,6 +1,7 @@
 """Run one historical experiment and atomically publish its verified result."""
 
 from dataclasses import asdict
+from fractions import Fraction
 from hashlib import file_digest, sha256
 import json
 import os
@@ -120,7 +121,15 @@ def run(root, control, config, checkpoint_id=None, retry_of=None):
     publish_progress(control, snapshot("saving", len(marks), len(marks), len(result["fills"]),
                                        marks[-1] if marks else None, result["quoteAsset"]))
     if checkpoint is not None:
-        return publish_artifact(checkpoint / (key + ".json"), root / "experiments", key, check)
+        result_id = publish_artifact(checkpoint / (key + ".json"), root / "experiments", key, check)
+        net_return = result["metrics"].get("net_return")
+        if net_return is not None:
+            try:
+                (control / "objective.json").write_text(json.dumps(float(Fraction(*net_return))))
+            except (OSError, OverflowError):
+                # An unavailable Optuna observation does not invalidate a published replay.
+                pass
+        return result_id
     return persist_result(root / "experiments", result, check)
 
 

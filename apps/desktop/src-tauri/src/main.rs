@@ -2,7 +2,8 @@ use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
 use quanta_desktop_host::download::ResourceBudget;
 use quanta_desktop_host::experiment_queue::{
-    ExperimentBatch, ExperimentJob, ExperimentQueue, SearchTrial,
+    ExperimentBatch, ExperimentJob, ExperimentQueue, IntelligentSearchRequest, SearchPlan,
+    plan_intelligent,
 };
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
@@ -321,13 +322,6 @@ async fn validate_experiment_search_space(input: String) -> Result<serde_json::V
     .map_err(|error| error.to_string())?
 }
 
-#[derive(serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct SearchPlan {
-    space_id: String,
-    trials: Vec<SearchTrial>,
-}
-
 #[derive(serde::Deserialize, serde::Serialize)]
 struct RandomSearchRequest {
     trials: u32,
@@ -341,6 +335,7 @@ async fn start_experiment_search(
     input: String,
     budget: ResourceBudget,
     random: Option<RandomSearchRequest>,
+    intelligent: Option<IntelligentSearchRequest>,
 ) -> Result<ExperimentBatch, String> {
     let config = config.to_string();
     if config.len() > 65536 || input.len() > 16384 {
@@ -351,6 +346,26 @@ async fn start_experiment_search(
         .filter(|path| path.is_absolute())
         .ok_or("Configure the research interpreter.")?;
     let source = input.clone();
+    if let Some(request) = intelligent {
+        if random.is_some() {
+            return Err("Choose one search method.".into());
+        }
+        let base = config.clone();
+        let plan = tauri::async_runtime::spawn_blocking(move || {
+            plan_intelligent(&python, &config, &input, request, "[]")
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .map_err(|error| error.to_string())??;
+        return state
+            .0
+            .lock()
+            .map_err(|_| "Experiment queue unavailable.")?
+            .as_ref()
+            .ok_or("Experiment queue unavailable.")?
+            .enqueue_intelligent(plan, source, base, request, budget)
+            .map_err(|error| error.to_string());
+    }
     let seed = random.as_ref().map(|request| request.seed);
     let planned = tauri::async_runtime::spawn_blocking(move || -> Result<SearchPlan, String> {
         let mut command = std::process::Command::new(python);

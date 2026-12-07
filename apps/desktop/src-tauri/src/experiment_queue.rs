@@ -11,7 +11,8 @@ use std::{
     error::Error,
     fs::File,
     io,
-    path::PathBuf,
+    path::{Path, PathBuf},
+    process::Command,
     sync::{
         Arc, Mutex, MutexGuard,
         atomic::{AtomicBool, Ordering},
@@ -76,6 +77,8 @@ pub struct ExperimentJob {
     pub batch_id: Option<u32>,
     pub batch_kind: Option<String>,
     pub search_seed: Option<u32>,
+    pub search_trials: Option<u32>,
+    pub search_value: Option<f64>,
     pub trial_parameters: Option<BTreeMap<String, i64>>,
 }
 
@@ -92,10 +95,55 @@ pub struct SearchTrial {
     pub parameters: BTreeMap<String, i64>,
 }
 
+#[derive(Clone, Copy, Deserialize, Serialize)]
+pub struct IntelligentSearchRequest {
+    pub trials: u32,
+    pub seed: u32,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchPlan {
+    pub space_id: String,
+    pub trials: Vec<SearchTrial>,
+}
+
+pub fn plan_intelligent(
+    python: &Path,
+    config: &str,
+    source: &str,
+    request: IntelligentSearchRequest,
+    history: &str,
+) -> Result<SearchPlan> {
+    let output = Command::new(python)
+        .env_clear()
+        .env("OPENBLAS_NUM_THREADS", "1")
+        .args(["-I", "-B", "-m", "quanta_research.intelligent_search"])
+        .args([config, source, &serde_json::to_string(&request)?, history])
+        .output()?;
+    if !output.status.success() || output.stdout.len() > 131072 {
+        return Err(io::Error::other("Could not run the Optuna planner.").into());
+    }
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout)?;
+    if report.get("valid").and_then(serde_json::Value::as_bool) != Some(true) {
+        let reason = report
+            .get("error")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("Could not validate the Optuna plan.");
+        return Err(io::Error::other(reason).into());
+    }
+    let plan: SearchPlan = serde_json::from_value(report)?;
+    if !valid_id(&plan.space_id) || plan.trials.len() != 1 {
+        return Err(io::Error::other("Invalid Optuna planner reply.").into());
+    }
+    Ok(plan)
+}
+
 struct SearchIdentity {
     id: String,
     source: String,
     seed: Option<u32>,
+    intelligent_trials: Option<u32>,
 }
 
 struct GroupTrial {
@@ -123,6 +171,12 @@ struct Claimed {
     config: String,
     budget: ResourceBudget,
     retry_of: Option<u32>,
+    needs_plan: bool,
+}
+
+struct Planning {
+    job: Claimed,
+    result: JoinHandle<Result<SearchTrial>>,
 }
 
 struct Queue {
@@ -130,6 +184,7 @@ struct Queue {
     python: PathBuf,
     root: PathBuf,
     active: Vec<Active>,
+    planning: Option<Planning>,
     worker_limit: usize,
 }
 
@@ -149,6 +204,7 @@ impl ExperimentQueue {
             python,
             root,
             active: Vec::new(),
+            planning: None,
             worker_limit,
         }));
         let stop = Arc::new(AtomicBool::new(false));
@@ -265,6 +321,45 @@ impl ExperimentQueue {
                 id: space_id,
                 source,
                 seed,
+                intelligent_trials: None,
+            }),
+        )
+    }
+
+    pub fn enqueue_intelligent(
+        &self,
+        plan: SearchPlan,
+        source: String,
+        config: String,
+        request: IntelligentSearchRequest,
+        budget: ResourceBudget,
+    ) -> Result<ExperimentBatch> {
+        if !valid_id(&plan.space_id)
+            || source.len() > 16384
+            || !(1..=MAX_PENDING as u32).contains(&request.trials)
+            || plan.trials.len() != 1
+        {
+            return Err(io::Error::other("Invalid Optuna search admission.").into());
+        }
+        let mut trials = Vec::with_capacity(request.trials as usize);
+        for trial in plan.trials {
+            trials.push(GroupTrial {
+                config: serde_json::to_string(&trial.config)?,
+                parameters: Some(serde_json::to_string(&trial.parameters)?),
+            });
+        }
+        trials.resize_with(request.trials as usize, || GroupTrial {
+            config: config.clone(),
+            parameters: None,
+        });
+        self.enqueue_group(
+            trials,
+            budget,
+            Some(SearchIdentity {
+                id: plan.space_id,
+                source,
+                seed: Some(request.seed),
+                intelligent_trials: Some(request.trials),
             }),
         )
     }
@@ -291,17 +386,29 @@ impl ExperimentQueue {
         ensure_capacity(&db, count)?;
         let kind = match &search {
             None => "dataset",
+            Some(identity) if identity.intelligent_trials.is_some() => "optuna",
             Some(identity) if identity.seed.is_some() => "random",
             Some(_) => "grid",
         };
+        let search_method = search
+            .as_ref()
+            .and_then(|identity| identity.intelligent_trials)
+            .map(|trials| {
+                serde_json::json!({
+                    "version": 1, "sampler": "optuna-tpe", "libraryVersion": "5.1.0",
+                    "objective": "net_return", "direction": "maximize", "trials": trials,
+                })
+                .to_string()
+            });
         db.execute(
-            "INSERT INTO experiment_batches (kind, space_id, search_source, search_seed)
-             VALUES (?1, ?2, ?3, ?4)",
+            "INSERT INTO experiment_batches (kind, space_id, search_source, search_seed, search_method)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
             params![
                 kind,
                 search.as_ref().map(|identity| &identity.id),
                 search.as_ref().map(|identity| &identity.source),
                 search.as_ref().and_then(|identity| identity.seed),
+                search_method,
             ],
         )?;
         let id = u32::try_from(db.last_insert_rowid())?;
@@ -327,7 +434,9 @@ impl ExperimentQueue {
         let copied = db.execute(
             "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib, retry_of, batch_id, trial_parameters)
              SELECT config, 'queued', wall_seconds, address_space_mib, id, batch_id, trial_parameters FROM experiment_jobs
-             WHERE id = ?1 AND state IN ('cancelled','interrupted','failed')",
+             WHERE id = ?1 AND state IN ('cancelled','interrupted','failed')
+             AND (trial_parameters IS NOT NULL OR batch_id IS NULL
+                  OR (SELECT kind FROM experiment_batches WHERE id = batch_id) != 'optuna')",
             [id],
         )?;
         if copied == 0 {
@@ -369,7 +478,9 @@ impl ExperimentQueue {
                     THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib,
                 retry_of, batch_id, CAST(json_extract(config, '$.dataset_id') AS TEXT),
                 (SELECT kind FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id), trial_parameters,
-                (SELECT search_seed FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id)
+                (SELECT search_seed FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
+                (SELECT json_extract(search_method, '$.trials') FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
+                search_value
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
@@ -387,6 +498,8 @@ impl ExperimentQueue {
                 batch_id: row.get(9)?,
                 batch_kind: row.get(11)?,
                 search_seed: row.get(13)?,
+                search_trials: row.get(14)?,
+                search_value: row.get(15)?,
                 trial_parameters: row
                     .get::<_, Option<String>>(12)?
                     .and_then(|value| serde_json::from_str(&value).ok()),
@@ -420,8 +533,14 @@ impl ExperimentQueue {
         } else {
             queue.catalog.connection()?.execute(
                 "UPDATE experiment_jobs SET state = 'cancelled', finished_at = unixepoch()
-                 WHERE id = ?1 AND state = 'queued'",
-                [id],
+                 WHERE id = ?1 AND (state = 'queued' OR (?2 AND state = 'running'))",
+                params![
+                    id,
+                    queue
+                        .planning
+                        .as_ref()
+                        .is_some_and(|plan| plan.job.id == id)
+                ],
             )?;
         }
         self.wake();
@@ -450,6 +569,9 @@ impl Drop for ExperimentQueue {
         }
         if let Ok(mut queue) = self.queue.lock() {
             queue.active.clear();
+            if let Some(planning) = queue.planning.take() {
+                let _ = planning.result.join();
+            }
             let _ = interrupt_active(&queue.catalog);
         }
     }
@@ -457,6 +579,66 @@ impl Drop for ExperimentQueue {
 
 impl Queue {
     fn tick(&mut self) -> Result<()> {
+        self.poll_active()?;
+        self.poll_planning()?;
+        while self.active.len() + usize::from(self.planning.is_some()) < self.worker_limit {
+            let Some(job) = self.claim_next()? else { break };
+            if !job.needs_plan {
+                self.launch(job);
+                continue;
+            }
+            let catalog = Arc::clone(&self.catalog);
+            let python = self.python.clone();
+            let config = job.config.clone();
+            let id = job.id;
+            match thread::Builder::new()
+                .name("quanta-optuna".into())
+                .spawn(move || prepare_trial(&catalog, &python, id, &config))
+            {
+                Ok(result) => self.planning = Some(Planning { job, result }),
+                Err(_) => self.fail_planning(id)?,
+            }
+        }
+        Ok(())
+    }
+
+    fn poll_planning(&mut self) -> Result<()> {
+        if self
+            .planning
+            .as_ref()
+            .is_none_or(|plan| !plan.result.is_finished())
+        {
+            return Ok(());
+        }
+        let Some(Planning { job, result }) = self.planning.take() else {
+            return Ok(());
+        };
+        let Ok(Ok(trial)) = result.join() else {
+            return self.fail_planning(job.id);
+        };
+        let config = serde_json::to_string(&trial.config)?;
+        if config.len() > 65536 {
+            return self.fail_planning(job.id);
+        }
+        let db = self.catalog.connection()?;
+        db.execute(
+            "UPDATE experiment_jobs SET config = ?2, trial_parameters = ?3, state = 'queued', started_at = NULL
+             WHERE id = ?1 AND state = 'running'",
+            params![job.id, config, serde_json::to_string(&trial.parameters)?],
+        )?;
+        Ok(())
+    }
+
+    fn fail_planning(&self, id: u32) -> Result<()> {
+        self.catalog.connection()?.execute(
+            "UPDATE experiment_jobs SET state = 'failed', failure_reason = 'search_planner',
+             finished_at = unixepoch() WHERE id = ?1 AND state = 'running'",
+            [id],
+        )?;
+        Ok(())
+    }
+
+    fn poll_active(&mut self) -> Result<()> {
         let mut index = 0;
         while let Some(active) = self.active.get_mut(index) {
             let state = if active.failure_reason == Some("cancelled_after_grace") {
@@ -490,34 +672,35 @@ impl Queue {
                 }
             };
             self.catalog.connection()?.execute(
-                "UPDATE experiment_jobs SET state = ?2, result_id = ?3, failure_reason = ?4, finished_at = unixepoch() WHERE id = ?1",
-                params![active.id, state, result, active.failure_reason],
+                "UPDATE experiment_jobs SET state = ?2, result_id = ?3, failure_reason = ?4,
+                 search_value = CASE WHEN (SELECT kind FROM experiment_batches WHERE id = batch_id) = 'optuna' THEN ?5 END,
+                 finished_at = unixepoch() WHERE id = ?1",
+                params![active.id, state, result, active.failure_reason, active.worker.experiment_objective()],
             )?;
             self.active.remove(index);
         }
-        while self.active.len() < self.worker_limit {
-            let Some(Claimed {
-                id,
-                config,
-                budget,
-                retry_of,
-            }) = self.claim_next()?
-            else {
-                break;
-            };
-            let mut worker = Manager::default();
-            let launch_failed = worker
-                .backtest(&self.python, &self.root, &config, budget, id, retry_of)
-                .is_err();
-            self.active.push(Active {
-                id,
-                worker,
-                failure_reason: launch_failed.then_some("worker_start"),
-                deadline: Instant::now() + Duration::from_secs(u64::from(budget.wall_seconds)),
-                cancel_deadline: None,
-            });
-        }
         Ok(())
+    }
+
+    fn launch(&mut self, job: Claimed) {
+        let mut worker = Manager::default();
+        let launch_failed = worker
+            .backtest(
+                &self.python,
+                &self.root,
+                &job.config,
+                job.budget,
+                job.id,
+                job.retry_of,
+            )
+            .is_err();
+        self.active.push(Active {
+            id: job.id,
+            worker,
+            failure_reason: launch_failed.then_some("worker_start"),
+            deadline: Instant::now() + Duration::from_secs(u64::from(job.budget.wall_seconds)),
+            cancel_deadline: None,
+        });
     }
 
     fn claim_next(&self) -> Result<Option<Claimed>> {
@@ -526,9 +709,21 @@ impl Queue {
             .connection()?
             .query_row(
                 "UPDATE experiment_jobs SET state = 'running', started_at = unixepoch()
-             WHERE id = (SELECT id FROM experiment_jobs WHERE state = 'queued' ORDER BY id LIMIT 1)
-             RETURNING id, config, wall_seconds, address_space_mib, retry_of",
-                [],
+             WHERE id = (
+                SELECT job.id FROM experiment_jobs job
+                LEFT JOIN experiment_batches batch ON job.batch_id = batch.id
+                WHERE job.state = 'queued'
+                  AND (NOT ?1 OR batch.kind IS NOT 'optuna' OR job.trial_parameters IS NOT NULL)
+                  AND (
+                    batch.kind IS NOT 'optuna' OR job.retry_of IS NOT NULL OR NOT EXISTS (
+                        SELECT 1 FROM experiment_jobs earlier
+                        WHERE earlier.batch_id = job.batch_id AND earlier.id < job.id
+                            AND earlier.retry_of IS NULL AND earlier.state IN ('queued','running','cancelling')
+                    )
+                ) ORDER BY job.id LIMIT 1)
+             RETURNING id, config, wall_seconds, address_space_mib, retry_of,
+                trial_parameters IS NULL AND COALESCE((SELECT kind FROM experiment_batches WHERE id = batch_id) = 'optuna', 0)",
+                [self.planning.is_some()],
                 |row| {
                     Ok(Claimed {
                         id: row.get(0)?,
@@ -538,11 +733,62 @@ impl Queue {
                             address_space_mib: row.get(3)?,
                         },
                         retry_of: row.get(4)?,
+                        needs_plan: row.get(5)?,
                     })
                 },
             )
             .optional()?)
     }
+}
+
+fn prepare_trial(catalog: &Catalog, python: &Path, id: u32, config: &str) -> Result<SearchTrial> {
+    let db = catalog.connection()?;
+    let study = db.query_row(
+            "SELECT batch.id, batch.space_id, batch.search_source, batch.search_seed,
+                    json_extract(batch.search_method, '$.trials'), json_extract(batch.search_method, '$.version')
+             FROM experiment_jobs job JOIN experiment_batches batch ON job.batch_id = batch.id
+             WHERE job.id = ?1 AND batch.kind = 'optuna' AND job.trial_parameters IS NULL
+            ",
+            [id],
+            |row| Ok((row.get::<_, u32>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?,
+                IntelligentSearchRequest { seed: row.get(3)?, trials: row.get(4)? }, row.get::<_, u32>(5)?)),
+        ).optional()?;
+    let (batch, space_id, source, request, version) =
+        study.ok_or_else(|| io::Error::other("Missing Optuna study."))?;
+    if version != 1 {
+        return Err(io::Error::other("Unsupported Optuna study version.").into());
+    }
+    let mut statement = db.prepare(
+        "SELECT trial_parameters, search_value FROM experiment_jobs
+             WHERE batch_id = ?1 AND id < ?2 AND retry_of IS NULL AND trial_parameters IS NOT NULL
+             ORDER BY id",
+    )?;
+    let history = statement
+        .query_map(params![batch, id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, Option<f64>>(1)?))
+        })?
+        .map(|row| -> Result<_> {
+            let (parameters, value) = row?;
+            Ok((
+                serde_json::from_str::<BTreeMap<String, i64>>(&parameters)?,
+                value,
+            ))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let plan = plan_intelligent(
+        python,
+        config,
+        &source,
+        request,
+        &serde_json::to_string(&history)?,
+    )?;
+    if plan.space_id != space_id {
+        return Err(io::Error::other("Optuna search space has changed.").into());
+    }
+    plan.trials
+        .into_iter()
+        .next()
+        .ok_or_else(|| io::Error::other("Missing Optuna candidate.").into())
 }
 
 fn valid_id(id: &str) -> bool {

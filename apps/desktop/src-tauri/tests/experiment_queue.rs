@@ -12,8 +12,12 @@ use std::{
     time::{Duration, Instant},
 };
 
-fn eventually(mut check: impl FnMut() -> bool) {
-    let deadline = Instant::now() + Duration::from_secs(6);
+fn eventually(check: impl FnMut() -> bool) {
+    eventually_within(Duration::from_secs(6), check);
+}
+
+fn eventually_within(timeout: Duration, mut check: impl FnMut() -> bool) {
+    let deadline = Instant::now() + timeout;
     while !check() {
         assert!(
             Instant::now() < deadline,
@@ -359,4 +363,128 @@ fn search_trials_keep_parameters_and_share_one_search_identity() {
     );
     assert_eq!(jobs[0].trial_parameters.as_ref().unwrap()["period"], 5);
     assert_eq!(jobs[1].trial_parameters.as_ref().unwrap()["period"], 2);
+}
+
+#[test]
+fn optuna_study_consumes_completed_replays_in_order_and_reopens_results() {
+    use quanta_desktop_host::experiment_queue::{IntelligentSearchRequest, plan_intelligent};
+    use sha2::{Digest, Sha256};
+    use std::{path::PathBuf, process::Command};
+
+    let Some(python) = std::env::var_os("QUANTA_TEST_PYTHON").map(PathBuf::from) else {
+        return;
+    };
+    let profile = tempfile::tempdir().unwrap();
+    let root = profile.path();
+    let output = Command::new(&python)
+        .args([
+            "-I",
+            "-B",
+            "-c",
+            r#"
+from pathlib import Path
+import sys
+from quanta_research.market_catalog import DatasetCatalog
+from quanta_research.market_normalize import normalize_history
+identity = {"version": 1, "instrumentId": "BTCUSDT", "venue": "binance"}
+instrument = dict(identity, kind="instrument", marketType="spot", baseAsset="BTC", quoteAsset="USDT",
+                  priceTick="0.01", quantityStep="0.00001")
+rows = [dict(identity, kind="candle", provider="fixture", sourceSnapshotId="sample", timeframeMs=60000,
+             openTimeMs=i * 60000, closeTimeMs=(i + 1) * 60000, availableTimeMs=(i + 1) * 60000,
+             complete=True, open=str(price), high=str(price), low=str(price), close=str(price), volume="100")
+        for i, price in enumerate((100, 115, 103, 140, 111, 155, 130, 160))]
+print(DatasetCatalog(Path(sys.argv[1])).publish(normalize_history(instrument, 60000, rows), {}))
+"#,
+        ])
+        .arg(root)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let dataset = String::from_utf8(output.stdout).unwrap();
+    let base = json!({"strategy":"close-mean","dataset_id":dataset.trim(),"initial_cash":"100"})
+        .to_string();
+    let source = r#"{"version":1,"parameters":{"period":{"values":[2,3,4,5]}}}"#;
+    let request = IntelligentSearchRequest {
+        trials: 4,
+        seed: 42,
+    };
+    let catalog = Arc::new(Catalog::open(&root.join("private")).unwrap());
+    let queue = ExperimentQueue::start(Arc::clone(&catalog), python.clone(), root.into()).unwrap();
+    let run = || {
+        let plan = plan_intelligent(&python, &base, source, request, "[]").unwrap();
+        let batch = queue
+            .enqueue_intelligent(
+                plan,
+                source.into(),
+                base.clone(),
+                request,
+                Default::default(),
+            )
+            .unwrap();
+        eventually_within(Duration::from_secs(30), || {
+            let rows = queue.recent().unwrap();
+            let mut saw_active = false;
+            for job in rows
+                .iter()
+                .rev()
+                .filter(|job| job.batch_id == Some(batch.id))
+            {
+                match job.state {
+                    ExperimentState::Complete => assert!(!saw_active),
+                    ExperimentState::Running => {
+                        assert!(!saw_active);
+                        saw_active = true;
+                    }
+                    ExperimentState::Queued => {}
+                    state => panic!(
+                        "unexpected Optuna job state {state:?} ({:?})",
+                        job.failure_reason
+                    ),
+                }
+            }
+            rows.iter()
+                .filter(|job| job.batch_id == Some(batch.id))
+                .all(|job| job.state == ExperimentState::Complete)
+        });
+        let mut history = Vec::new();
+        let mut results = Vec::new();
+        for job in queue
+            .recent()
+            .unwrap()
+            .into_iter()
+            .rev()
+            .filter(|job| job.batch_id == Some(batch.id))
+        {
+            let next = plan_intelligent(
+                &python,
+                &base,
+                source,
+                request,
+                &serde_json::to_string(&history).unwrap(),
+            )
+            .unwrap();
+            let parameters = job.trial_parameters.unwrap();
+            assert_eq!(next.trials[0].parameters, parameters);
+            assert_eq!(job.search_trials, Some(4));
+            assert_eq!(job.search_seed, Some(42));
+            let id = job.result_id.unwrap();
+            let body = fs::read(root.join("experiments").join(format!("{id}.json"))).unwrap();
+            assert_eq!(hex::encode(Sha256::digest(&body)), id);
+            let result: serde_json::Value = serde_json::from_slice(&body).unwrap();
+            assert_eq!(result["config"]["period"], parameters["period"]);
+            let ratio = &result["metrics"]["net_return"];
+            let expected = ratio[0].as_f64().unwrap() / ratio[1].as_f64().unwrap();
+            let observed = job.search_value.unwrap();
+            assert!((expected - observed).abs() <= f64::EPSILON);
+            history.push((parameters, observed));
+            results.push(id);
+        }
+        results
+    };
+
+    assert_eq!(run(), run());
 }

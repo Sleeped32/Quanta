@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-13 Optuna intelligent search — 7 December 2026
+
+- Added a seeded Optuna search for net return, with serial feedback, exact candidate settings and links to completed replays.
+
 ## P6-12 Seeded random search — 7 December 2026
 
 - Added bounded random sampling without replacement, with a saved seed and exact candidate provenance.

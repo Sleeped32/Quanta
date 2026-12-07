@@ -193,6 +193,12 @@ The grid planner enumerates every eligible candidate in the canonical search ord
 
 Random search samples one to sixteen eligible candidates without replacement from a validated search space. A 32-bit unsigned seed determines sampling in canonical candidate order using the pinned Python runtime. The planner submits the sample in canonical order, under the same atomic capacity limit as a grid. Catalog version 9 stores the search declaration and seed with the batch. The saved trial configurations record the exact selected values.
 
+### P6-13 Optuna intelligent search
+
+Results can run one to sixteen trials that maximize net return on the selected pinned dataset. Optuna 5.1.0 uses seeded Tree-structured Parzen Estimation after two completed startup observations. The study evaluates one candidate at a time. Candidate proposals must satisfy the declared constraints and differ from earlier candidates. After twelve rejected proposals, seeded reservoir sampling selects an unused eligible candidate.
+
+Catalog version 10 records the sampler version, direction, objective, trial count, seed and exact parameter overrides. Each completed replay contributes the net-return ratio converted to the sampler’s floating-point representation. The result ID still links to the immutable artifact with the exact ratio. Study feedback uses defined objectives from completed original trials. An explicit retry preserves the candidate and its lineage. The observations use the selected dataset and may reflect overfitting to it.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

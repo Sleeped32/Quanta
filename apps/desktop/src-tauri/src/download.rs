@@ -100,6 +100,7 @@ impl ResourceBudget {
 pub struct Manager {
     active: Option<(Child, TempDir)>,
     state: Status,
+    experiment_objective: Option<f64>,
 }
 
 impl Default for Manager {
@@ -107,6 +108,7 @@ impl Default for Manager {
         Self {
             active: None,
             state: Status::Idle,
+            experiment_objective: None,
         }
     }
 }
@@ -127,8 +129,12 @@ impl Manager {
         progress.valid().then_some(progress)
     }
 
+    pub fn experiment_objective(&self) -> Option<f64> {
+        self.experiment_objective
+    }
+
     pub fn status(&mut self) -> Result<Status, String> {
-        if let Some((child, _)) = &mut self.active
+        if let Some((child, control)) = &mut self.active
             && let Some(exit) = child.try_wait().map_err(|e| e.to_string())?
         {
             self.state = match exit.code() {
@@ -143,6 +149,13 @@ impl Manager {
                         .map_err(|e| e.to_string())?;
                     let id = output.trim();
                     if id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()) {
+                        self.experiment_objective =
+                            File::open(control.path().join("objective.json"))
+                                .ok()
+                                .and_then(|file| {
+                                    serde_json::from_reader::<_, f64>(file.take(64)).ok()
+                                })
+                                .filter(|value| value.is_finite());
                         Status::Complete { id: id.into() }
                     } else {
                         Status::Failed
@@ -254,6 +267,7 @@ impl Manager {
         let child = command
             .spawn()
             .map_err(|_| "Could not launch the configured research interpreter.")?;
+        self.experiment_objective = None;
         self.active = Some((child, control));
         self.state = Status::Running;
         Ok(())

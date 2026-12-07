@@ -18,8 +18,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-10 | Implement parameter constraints and search spaces | Passed. [Evidence](docs/validation/PHASE-6.md#p6-10--parameter-constraints-and-search-spaces) |
 | P6-11 | Implement exhaustive grid search | Passed. [Evidence](docs/validation/PHASE-6.md#p6-11--exhaustive-grid-search) |
 | P6-12 | Implement random search | Passed. [Evidence](docs/validation/PHASE-6.md#p6-12--seeded-random-search) |
-| P6-13 | Integrate Optuna-based intelligent search | Ready |
-| P6-14 | Implement multi-objective optimisation | Planned |
+| P6-13 | Integrate Optuna-based intelligent search | Passed. [Evidence](docs/validation/PHASE-6.md#p6-13--optuna-intelligent-search) |
+| P6-14 | Implement multi-objective optimisation | Ready |
 | P6-15 | Implement Pareto analysis | Planned |
 | P6-16 | Implement robustness-first objectives | Planned |
 | P6-17 | Implement chronological dataset partitions | Planned |

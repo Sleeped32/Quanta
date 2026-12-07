@@ -13,11 +13,11 @@ type Validation = {
   first: Record<string, number> | null;
 } | { valid: false; error: string };
 
-export type RandomSearchRequest = { trials: number; seed: number };
+export type SampledSearchRequest = { method: "random" | "optuna"; trials: number; seed: number };
 
 export function SearchSpaceDetails({ disabled, onSearch }: {
   disabled: boolean;
-  onSearch: (space: string, random?: RandomSearchRequest) => void;
+  onSearch: (space: string, sample?: SampledSearchRequest) => void;
 }) {
   const [input, setInput] = useState(initial);
   const [response, setResponse] = useState<{ input: string; validation: Validation }>();
@@ -26,7 +26,7 @@ export function SearchSpaceDetails({ disabled, onSearch }: {
   const [seed, setSeed] = useState(42);
   const validation = response?.input === input ? response.validation : undefined;
   const maxTrials = validation?.valid ? Math.min(validation.eligible, 16) : 0;
-  const randomValid = Number.isInteger(trials) && trials >= 1 && trials <= maxTrials
+  const sampleValid = Number.isInteger(trials) && trials >= 1 && trials <= maxTrials
     && Number.isInteger(seed) && seed >= 0 && seed <= 4294967295;
   async function validate() {
     setBusy(true);
@@ -54,14 +54,19 @@ export function SearchSpaceDetails({ disabled, onSearch }: {
         {validation.eligible > 0 && validation.eligible <= 16 && <Button disabled={disabled}
           onClick={() => onSearch(input)}>Queue exhaustive grid</Button>}
         {maxTrials > 0 && <fieldset>
-          <legend>Random search</legend>
+          <legend>Sampled search</legend>
           <label>Trials <input type="number" min={1} max={maxTrials} value={Number.isNaN(trials) ? "" : trials}
             onChange={event => setTrials(event.currentTarget.valueAsNumber)} /></label>
           <label>Seed <input type="number" min={0} max={4294967295} value={Number.isNaN(seed) ? "" : seed}
             onChange={event => setSeed(event.currentTarget.valueAsNumber)} /></label>
-          <Button disabled={disabled || !randomValid} onClick={() => onSearch(input, { trials, seed })}>
+          <Button disabled={disabled || !sampleValid} onClick={() => onSearch(input, { method: "random", trials, seed })}>
             Queue random search
           </Button>
+          <Button disabled={disabled || !sampleValid}
+            onClick={() => onSearch(input, { method: "optuna", trials, seed })}>
+            Queue Optuna search
+          </Button>
+          <p>Optuna maximizes net return on the selected dataset. Each trial can use the results of previous trials.</p>
         </fieldset>}
       </> : <p>{validation.error}</p>}
     </div>}

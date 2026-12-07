@@ -62,3 +62,5 @@ Select two to sixteen pinned dataset versions in Results to reuse the current st
 ### Parameter search submissions
 
 An exhaustive grid or a seeded random search uses the current pinned dataset and configuration. Each selected candidate becomes an independent experiment job. The catalog records the shared search-space identity and declaration, the method and the seed for random search. The submission commits as one transaction if every selected trial fits within the available queue capacity. Retry preserves the original trial configuration and search group.
+
+An Optuna submission reserves all trial slots in the same transaction. The queue dispatches one original trial per study at a time and can dispatch unrelated jobs in its other slot. Before launching a later replay, the queue records the chosen parameters and configuration. A queued slot can be cancelled before selection. The remaining slots use completed original trials in order, including after a profile reopen. Explicit retries retain their source result lineage. Only original trials contribute to study feedback. Candidate planning runs outside the queue mutex and has a ten-second process deadline.

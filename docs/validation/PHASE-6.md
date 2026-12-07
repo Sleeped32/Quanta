@@ -73,3 +73,11 @@ The locked native Foundation gate with isolation tests enabled passed 287 automa
 Tests reproduced a constrained sample using the same seed and changed the sample using a different seed. They verified distinct candidates, bounds on the trial count, and rejection of invalid seeds. Native Results queued three of six eligible candidates with seed 42. The saved search declaration and seed reconstructed the same ordered trial configurations. All three published results matched their configurations and SHA-256 identities. A native grid regression also verified all six trial configurations and result checksums through the shared search command.
 
 The locked native Foundation gate with isolation tests enabled passed 289 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-13 — Optuna intelligent search
+
+Planner tests verified that changing prior observed net returns changes subsequent proposals. The same seed and observations reproduced the trial sequence. Sparse constraints exercised distinct feasible candidates even after a failed trial. The queue integration ran two four-trial studies against the same pinned synthetic spot series. Both reproduced the ordered parameters and result IDs. Each catalog observation matched its replay’s net-return ratio, and every saved artifact passed its SHA-256 check.
+
+Native Results submitted and completed three seeded trials. The saved declaration and observations reproduced the candidates, and all three result checksums matched. The short fixture produced zero net return in each native trial. The separate planner test exercised differing observed objectives.
+
+The locked Foundation gate with isolation tests enabled passed 292 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed. Vite retained its bundle-size and module-directive warnings.

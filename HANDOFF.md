@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-13, Optuna-based intelligent search**. The verified baseline is P6-12. Results queues exhaustive grids and seeded random samples of eligible candidates. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-12--seeded-random-search)
+**7 December 2026.** Resume Experiment Lab at **P6-14, multi-objective optimisation**. P6-13 added serial Optuna trials that maximize net return from completed historical replays. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-13--optuna-intelligent-search)
 
 ## Open the project
 
@@ -32,13 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-13 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
-2. Use observed replay objectives to select subsequent feasible candidates in Optuna. Reuse the version 1 search-space constraints, pinned data, existing replay and queue budgets. Record the objective, trial budget, seed, evaluated parameters and result references. The later partition and walk-forward tasks own held-out evaluation workflows.
-3. A disposable environment resolved and imported Optuna 5.1.0 with the pinned CPython 3.14.10, and a small in-memory prototype exercised seeded TPE with objective feedback. P6-13 remains ready. The production dependency lock, desktop integration and verification belong to the next session.
+1. Read [P6-14 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
+2. Extend the Optuna study with explicit objective directions and persist the evaluated objective values with each trial. Use the existing metrics and pinned replay inputs. P6-15 owns Pareto analysis and P6-17 onward introduces held-out datasets.
 
 ## Verification baseline
 
-P6-12 passed 289 automated tests and the native Sway smoke check. The native Results panel queued three distinct candidates with seed 42, and the saved search declaration reproduced every candidate and result checksum. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P6-13 passed 292 automated tests, native Sway checks and desktop-feature strict Clippy. Two studies on a pinned fixture reproduced the candidate sequence and verified result IDs. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 
