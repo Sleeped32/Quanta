@@ -52,3 +52,21 @@ class StructuredTests(unittest.TestCase):
         self.assertEqual(len(self.spec["nodes"]),9)
         with self.assertRaises(ValueError):
             instantiate_composite(spec,instance="fast",nodes=nodes,bindings={"price":"close"},output="breakout")
+
+    def test_budget_and_risk_cap_execute_in_pinned_experiment(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from quanta_research.market_catalog import DatasetCatalog
+        from quanta_research.market_normalize import normalize_history
+        from quanta_research.experiment import Experiment,run_experiment
+        from test_market_quality import INSTRUMENT,candle
+        self.spec.update(nodes=[dict(id="price",op="close",version=1),
+            dict(id="yes",op="ge",version=1,left="price",right="price")],entry="yes",exit="yes")
+        with TemporaryDirectory() as folder:
+            store=DatasetCatalog(Path(folder))
+            key=store.publish(normalize_history(INSTRUMENT,60000,[candle(0),candle(60000)]),{})
+            for allocation,expected in [({"cash_bps":5000},"5"),({"cash_bps":5000,"cap_atoms":200000000},"2")]:
+                self.spec["allocation"]=allocation
+                result=run_experiment(store,Experiment(key,"10",strategy="structured",definition=self.spec))
+                self.assertEqual(result["fills"][0]["quantity"],expected)
+                self.assertEqual(result["strategyRevision"],compile_strategy(self.spec).revision)

@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Strategy Studio at P4-09. [Research Engine exit evidence](docs/validation/PHASE-3.md#phase-3-exit-gate)
+**7 December 2026.** Resume Strategy Studio at P4-10. [Research Engine exit evidence](docs/validation/PHASE-3.md#phase-3-exit-gate)
 
 ## Open the project
 

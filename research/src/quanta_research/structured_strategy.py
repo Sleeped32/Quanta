@@ -6,6 +6,9 @@ import re
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
+from fractions import Fraction
+from decimal import Decimal
+from quanta_research.strategy_runtime import MarketIntent
 
 ATOMS = 100_000_000
 
@@ -48,7 +51,9 @@ class Plan:
     nodes: tuple[Node, ...]
     entry: str
     exit: str
-    quantity_atoms: int
+    quantity_atoms: int | None
+    cash_bps: int | None
+    cap_atoms: int | None
 
 
 def component_catalog():
@@ -113,13 +118,14 @@ def compile_strategy(spec: object) -> Plan:
     if spec["timeframe"] != "1m":
         raise ValueError("Unsupported timeframe, expected 1m")
     allocation = spec["allocation"]
-    if (
-        not isinstance(allocation, dict)
-        or allocation.keys() != {"quantity_atoms"}
-        or type(allocation["quantity_atoms"]) is not int
-        or not 0 < allocation["quantity_atoms"] < 2**63
-    ):
-        raise ValueError("Invalid fixed allocation")
+    if not isinstance(allocation, dict) or set(allocation).difference({"quantity_atoms","cash_bps","cap_atoms"}):
+        raise ValueError("Invalid allocation fields.")
+    if ("quantity_atoms" in allocation) == ("cash_bps" in allocation):
+        raise ValueError("Declare exactly one sizing rule.")
+    for key, value in allocation.items():
+        maximum = 10000 if key == "cash_bps" else 2**63-1
+        if type(value) is not int or not 0 < value <= maximum:
+            raise ValueError("Invalid allocation limit.")
     if not isinstance(spec["nodes"], list) or not 1 <= len(spec["nodes"]) <= 64:
         raise ValueError("Expected 1–64 component nodes")
     nodes = {}
@@ -173,7 +179,7 @@ def compile_strategy(spec: object) -> Plan:
         tuple(ordered.values()),
         spec["entry"],
         spec["exit"],
-        allocation["quantity_atoms"],
+        allocation.get("quantity_atoms"), allocation.get("cash_bps"), allocation.get("cap_atoms"),
     )
 
 
@@ -325,3 +331,47 @@ def instantiate_composite(spec, *, instance, nodes, bindings, output):
     result = {**spec, "nodes": [*spec["nodes"], *expanded]}
     compile_strategy(result)
     return result, names[output]
+
+class StructuredEvaluator:
+    """Evaluate one chronological stream. Reset state across missing market intervals."""
+    def __init__(self, plan):
+        self.plan = plan
+        self.operations = {}
+        self.previous = None
+
+    def evaluate(self, view):
+        bar = view.trigger.candle
+        opened = bar["openTimeMs"]
+        if self.previous is not None and opened <= self.previous:
+            return "late_observation", None
+        if self.previous is None or opened != self.previous + 60000:
+            self.operations = {n.name:_operation(n) for n in self.plan.nodes if n.op not in ("close","constant")}
+        self.previous = opened
+        close = Fraction(bar["close"])
+        atoms = close * ATOMS
+        if atoms.denominator != 1 or bar["timeframeMs"] != 60000:
+            raise ValueError("Structured v1 requires one-minute closes at eight-decimal precision.")
+        values = {}
+        for node in self.plan.nodes:
+            if node.op == "close":
+                values[node.name] = int(atoms)
+            elif node.op == "constant":
+                values[node.name] = node.param
+            else:
+                values[node.name] = self.operations[node.name](*(values[ref] for ref in node.refs))
+        holding = view.portfolio.quantity > 0
+        signal = values[self.plan.exit if holding else self.plan.entry]
+        if signal is None:
+            return "warmup", None
+        if not signal:
+            return "hold", None
+        if holding:
+            return "strategy_signal", MarketIntent("sell")
+        size = self.plan.quantity_atoms
+        if size is None:
+            size = int(Fraction(view.portfolio.cash)*self.plan.cash_bps*ATOMS/(10000*close))
+        if self.plan.cap_atoms is not None:
+            size = min(size,self.plan.cap_atoms)
+        if size == 0:
+            return "below_base_atom", None
+        return "strategy_signal", MarketIntent("buy", Decimal(f"{size}e-8"))

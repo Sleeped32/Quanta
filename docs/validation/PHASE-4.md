@@ -31,3 +31,7 @@ A two-close rolling high and one-observation lag on [1,4,3,5] retained warm-up a
 ## P4-08 — Signal and filter components
 
 All 61 offline Python tests passed. Both breakout instances returned [unknown, unknown, false, true] against the hand fixture.
+
+## P4-09 — Structured sizing and risk
+
+All 62 network-isolated research tests passed. A pinned two-candle experiment using 50% of ten quote units bought five base units at one; applying a two-unit cap bought two. Both results recorded the compiled strategy revision.

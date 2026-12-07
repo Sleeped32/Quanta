@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-09 Structured sizing and risk — 7 December 2026
+
+- Run typed structured strategies through the production replay and settlement path. Support fixed base size or a close-priced cash budget with an optional base-size cap. Preserve next-open affordability checks.
+
 ## P4-08 Signal and filter components — 7 December 2026
 
 - Compose inclusive threshold predicates with lagged extrema and the logical component library to express breakout and filter rules.

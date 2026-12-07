@@ -14,8 +14,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-06 | Implement reusable composite components | Passed. [Evidence](docs/validation/PHASE-4.md#p4-06--reusable-composite-components) |
 | P4-07 | Expand indicator library | Passed. [Evidence](docs/validation/PHASE-4.md#p4-07--additional-rolling-indicators) |
 | P4-08 | Expand signal and filter library | Passed. [Evidence](docs/validation/PHASE-4.md#p4-08--signal-and-filter-components) |
-| P4-09 | Expand sizing and risk components | Ready |
-| P4-10 | Implement structured rule editor | Planned |
+| P4-09 | Expand sizing and risk components | Passed. [Evidence](docs/validation/PHASE-4.md#p4-09--structured-sizing-and-risk) |
+| P4-10 | Implement structured rule editor | Ready |
 | P4-11 | Implement visual node editor | Planned |
 | P4-12 | Synchronise rule and graph representations | Planned |
 | P4-13 | Implement custom Python component interface | Planned |

@@ -11,6 +11,7 @@ from quanta_research.replay_history import close_windows, replay_version
 from quanta_research.simulation_clock import OpenEvent
 from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
 from quanta_research.spot_exits import ExitPolicy
+from quanta_research.structured_strategy import compile_strategy, StructuredEvaluator
 from quanta_research.strategy_runtime import CloseMeanStrategy, MarketIntent, Portfolio, StrategyView, decide
 
 
@@ -24,14 +25,19 @@ class Experiment:
     stop_bps: int | None = None
     target_bps: int | None = None
     strategy: str = "close-mean"
+    definition: dict | None = None
 
     def __post_init__(self):
         if not re.fullmatch("[0-9a-f]{64}",self.dataset_id):
             raise ValueError("Invalid pinned version.")
         if not isinstance(self.initial_cash,str) or not re.fullmatch(r"(0|[1-9][0-9]{0,31})(\.[0-9]{1,8})?",self.initial_cash):
             raise ValueError("Invalid starting quote cash.")
-        if self.strategy not in ("close-mean","buy-hold"):
+        if self.strategy not in ("close-mean","buy-hold","structured"):
             raise ValueError("Unsupported strategy.")
+        if self.strategy == "structured":
+            compile_strategy(self.definition)
+        elif self.definition is not None:
+            raise ValueError("Unexpected structured definition.")
         CloseMeanStrategy(self.period)
         ExecutionPolicy(self.fee_bps,self.slippage_bps)
         ExitPolicy(self.stop_bps,self.target_bps)
@@ -61,6 +67,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     benchmark = SpotAccount(manifest["instrument"],initial,account.policy)
     benchmark_entry = False
     first_strategy_signal = True
+    graph = StructuredEvaluator(compile_strategy(config.definition)) if config.definition else None
     windows = close_windows(events,config.period)
     decisions, marks = [], []
     peak = Fraction(initial)
@@ -83,6 +90,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
             max_drawdown = max(max_drawdown,(peak-mark.equity)/peak)
         balances = Portfolio(Decimal(exact(account.cash)),Decimal(exact(account.quantity)))
         view = StrategyView(trigger,history,balances)
+        evaluated = graph.evaluate(view) if graph and trigger == latest else None
         reason = "hold"
         intent = None
         if trigger != latest:
@@ -91,6 +99,8 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
             reason = "pending_order"
         elif protective := exits.evaluate(account,trigger):
             reason,intent = protective
+        elif evaluated is not None:
+            reason,intent = evaluated
         elif config.strategy == "buy-hold":
             if first_strategy_signal:
                 reason,intent = "strategy_signal",MarketIntent("buy")
@@ -113,9 +123,9 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
-                 "sim_orders","spot_execution","spot_exits","market_data"):
+                 "sim_orders","structured_strategy","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
-    return {"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
+    return {"strategyRevision":graph.plan.revision if graph else config.strategy,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
             "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],
