@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Market Explorer at P2-07. Binance retry recovery and exhaustion passed deterministic transport checks. [Evidence](docs/validation/PHASE-2.md#p2-06--binance-rate-limits-and-retries)
+**7 December 2026.** Resume Market Explorer at P2-08. Sequence audits report duplicate, out-of-order, invalid and incomplete rows and internal gaps. [Evidence](docs/validation/PHASE-2.md#p2-07--sequence-quality-validation)
 
 ## Open the project
 
@@ -34,7 +34,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 ## Resume Market Explorer
 
 1. Confirm checkout health and use the [task tracker](TASKS.md#phase-2--market-explorer) to identify the next ready task.
-2. For P2-07, implement sequence quality checks for historical market data.
+2. Continue with P2-08 using the [task tracker](TASKS.md).
 3. Verify the shared fixtures and Foundation regression, then record each result in [Phase 2 validation](docs/validation/PHASE-2.md). The Quanta Lab [public data and offline reopen evidence](docs/validation/RESULTS.md#p0-10--historical-data-acquisition) is a prototype reference for subsequent production tasks.
 
 ## Production foundation

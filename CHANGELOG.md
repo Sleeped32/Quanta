@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-07 Sequence quality validation — 7 December 2026
+
+- Sequence audits report duplicate, out-of-order, invalid and incomplete rows and internal gaps.
+
 ## P2-06 Binance rate limits and retries — 7 December 2026
 
 - Bounded transient retries now cover instrument metadata, server time and candle reads. Rate-limit cooldowns apply across Binance reads in the same research process.

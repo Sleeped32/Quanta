@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P2-06 passed. Binance history reads recover from transient failures and share rate-limit cooldowns within the research process. [Evidence](docs/validation/PHASE-2.md#p2-06--binance-rate-limits-and-retries)
+**7 December 2026.** P2-07 passed. Sequence audits report duplicate, out-of-order, invalid and incomplete rows and internal gaps. [Evidence](docs/validation/PHASE-2.md#p2-07--sequence-quality-validation)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 2 — Market Explorer (v0.2 Market workstation). v0.1 Foundation is complete. |
-| Next task | P2-07 sequence quality validation is ready. [Phase 2 tracker](TASKS.md#phase-2--market-explorer) |
-| Latest verification | Four offline retry tests covered recovery, exhaustion, cooldown expiry and terminal HTTP errors. A live BTCUSDT candle matched the P2-03 reference. [Evidence](docs/validation/PHASE-2.md#p2-06--binance-rate-limits-and-retries) |
+| Next task | P2-08 is ready. [Task tracker](TASKS.md) |
+| Latest verification | Sequence audits report duplicate, out-of-order, invalid and incomplete rows and internal gaps. [Evidence](docs/validation/PHASE-2.md#p2-07--sequence-quality-validation) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

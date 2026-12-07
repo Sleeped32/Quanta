@@ -97,6 +97,10 @@ Run `PYTHONPATH=research/src research/.venv/bin/python -B -m unittest discover -
 A separate live `read_history` for BTCUSDT at 00:00 UTC on 1 January 2024 returned the P2-03 reference close of 42,298.61 USDT and volume of 35.92724 BTC. Failure and rate-limit evidence comes from the deterministic fixtures. The live check covered normal acquisition.
 The Foundation gate (`./scripts/check-foundation.sh --native`) exited 0 with 127 offline tests passing and the opt-in model discovery test ignored. Strict Clippy, the locked build and native Sway checks for workspace restore, Python job results and mentor continuity passed.
 
+## P2-07 — Sequence quality validation
+
+The mixed six-row fixture produced four distinct valid opens, a duplicate at row 3, late arrivals at rows 2 and 3, an incomplete candle at row 4, and an invalid venue at row 5. The exact gap was [120000, 240000) ms. Empty and contiguous fixtures had zero findings. Run the Python unittest discovery for test_market_quality.py. The Foundation gate with --native passed all 129 offline tests and the Sway smoke checks.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).
