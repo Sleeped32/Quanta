@@ -4,6 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { CompareExperiments } from "./CompareExperiments";
 import { ResultCharts } from "./ResultCharts";
 import { BenchmarkComparison, type Benchmark, type BenchmarkMetrics } from "./BenchmarkComparison";
 import { ProfitConcentrationDetails, type ProfitConcentration, type ConcentrationMetrics } from "./ProfitConcentrationDetails";
@@ -18,7 +19,7 @@ import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
-type Result = {id:string;signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
+type Result = {id:string;metricRegistryVersion?:number|null;signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
   realized_pnl?:string; unrealized_pnl?:string;
   risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null} & TradeMetrics & CostMetrics & ExposureMetrics & ConcentrationMetrics & BenchmarkMetrics;
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string;fee?:string;slippage?:string}[]};
@@ -134,6 +135,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     <p role="status">{message||("Worker · "+status.state)}</p>
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>setRequested(key)}>Open result</Button>
+    <CompareExperiments current={result} onOpen={id => { setKey(id); setRequested(id); }} />
     {result&&<section><h4>Backtest results</h4><p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
       <p>Final equity {result.metrics.final_equity} · Fees {result.metrics.fees} · Return {percent(result.metrics.net_return)} · Max drawdown {percent(result.metrics.max_drawdown)}</p>
       <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy_revision_id ? "Revision " + result.config.strategy_revision_id.slice(0, 12)

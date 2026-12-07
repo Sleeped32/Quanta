@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-20 Multi-experiment comparison — 7 December 2026
+
+- Added side-by-side comparison of up to four checksum-verified saved results, including differences in their input conditions.
+
 ## P5-19 Virtualised trade tables — 7 December 2026
 
 - Added a scrollable closed-trade table that renders a bounded window and restores its position after inspecting fills.

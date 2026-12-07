@@ -25,8 +25,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P5-17 | Build interactive trade inspector | Passed. [Evidence](docs/validation/PHASE-5.md#p5-17--interactive-trade-inspector) |
 | P5-18 | Build analytical chart components | Passed. [Evidence](docs/validation/PHASE-5.md#p5-18--analytical-charts) |
 | P5-19 | Build virtualised trade tables | Passed. [Evidence](docs/validation/PHASE-5.md#p5-19--virtualised-trade-tables) |
-| P5-20 | Implement multi-experiment comparison | Ready |
-| P5-21 | Implement deterministic research observations | Planned |
+| P5-20 | Implement multi-experiment comparison | Passed. [Evidence](docs/validation/PHASE-5.md#p5-20--multi-experiment-comparison) |
+| P5-21 | Implement deterministic research observations | Ready |
 | P5-22 | Implement metric definitions and contextual help | Planned |
 | P5-23 | Link trades and drawdowns to historical charts | Planned |
 | P5-24 | Implement basic research report exports | Planned |

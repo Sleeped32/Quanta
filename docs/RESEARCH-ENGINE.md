@@ -112,6 +112,10 @@ Results renders marked equity and peak-relative drawdown on the same time axis. 
 
 The closed-trade list uses overlapping windows of up to 24 records and models the full scroll range with spacer rows. Row numbers and selections retain their original position in the verified result. A short scroll debounce avoids repeated reads while moving through the list. Returning from a trade's linked fills restores the previous list position.
 
+### P5-20 Multi-experiment comparison
+
+Compare up to four saved results by adding the open result or pasting a saved result ID. Each column retains its original dataset, strategy revision, starting cash, costs, quote asset and metric registry. Differences in those comparison conditions are displayed alongside the loaded results. Older artifacts retain their original metrics and missing values remain unavailable. Opening a compared result uses its full saved ID.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

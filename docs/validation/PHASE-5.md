@@ -115,3 +115,9 @@ The locked native Foundation gate with isolation tests enabled passed 256 automa
 The window calculation covered edge offsets and overlapping ranges for a 125,000-row logical table. The pinned 150-candle native replay opened a 74-trade table, jumped to the final rows using the keyboard, selected trade 74 and showed its original fill IDs 147 and 148. Returning to the list restored the scroll position at the final trade. The native timestamps remained readable within the fixed row height.
 
 The locked native Foundation gate with isolation tests enabled passed 257 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-20 — Multi-experiment comparison
+
+Input tests verified canonical result IDs and exact starting-cash comparisons without floating-point conversion. The pinned native workflow added two saved results by ID. It displayed the same dataset and 10 USDT starting cash, identified the 100 versus 200 basis-point fee difference, and showed 28.90% versus 292.16% net returns with the original quote units and drawdowns.
+
+The locked native Foundation gate with isolation tests enabled passed 259 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
