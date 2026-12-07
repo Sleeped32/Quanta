@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-05 enabled two independent production research workers. [Evidence](docs/validation/PHASE-6.md#p6-05--parallel-research-workers)
+**7 December 2026.** P6-06 added explicit worker resource budgets and a saved slot limit. [Evidence](docs/validation/PHASE-6.md#p6-06--resource-budgets-and-concurrency-limits)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-06 resource budgets and concurrency limits. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked native Foundation gate passed 275 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and the native overlap and FIFO refill walkthrough and worker isolation checks passed. [Evidence](docs/validation/PHASE-6.md#p6-05--parallel-research-workers) |
+| Next task | P6-07 progress and intermediate results. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
+| Latest verification | The locked native Foundation gate passed 276 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and native time-budget enforcement and worker limit checks passed. [Evidence](docs/validation/PHASE-6.md#p6-06--resource-budgets-and-concurrency-limits) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

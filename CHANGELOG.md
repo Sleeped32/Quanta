@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-06 Resource budgets and concurrency limits — 7 December 2026
+
+- Added persistent worker slots and per-request wall-time and Linux address-space budgets.
+
 ## P6-05 Parallel research workers — 7 December 2026
 
 - Enabled two independent experiment workers with FIFO dispatch, individual cancellation and isolated outcomes.

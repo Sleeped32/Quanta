@@ -31,3 +31,9 @@ The locked native Foundation gate with isolation tests enabled passed 275 automa
 Queue integration tests held two worker processes active, cancelled one without stopping its peer, refilled its slot and recorded independent failed and successful outcomes. Returning to the same profile preserved pending jobs and marked both previously active requests interrupted. In native Results, the 18,000-candle fixture showed two running jobs and a third waiting. SQLite timestamps confirmed overlap and FIFO refill. All three submitted configurations produced the same checksum-verified result.
 
 The locked native Foundation gate with isolation tests enabled passed 275 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-06 — Resource budgets and concurrency limits
+
+A production queue integration fixture persisted a one-worker limit, rejected a three-worker limit and held the second request until the first exceeded its one-second wall budget. The second worker verified that the operating system applied its 256 MiB address-space ceiling. In native Results, an 18,000-candle reference replay saved a one-second budget, displayed Time limit exceeded and left no result artifact.
+
+The locked native Foundation gate with isolation tests enabled passed 276 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-06, resource budgets and concurrency limits**. The durable FIFO experiment queue runs two independent workers. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-05--parallel-research-workers)
+**7 December 2026.** Resume Experiment Lab at **P6-07, progress and intermediate results**. The experiment queue enforces saved worker limits and per-job budgets. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-06--resource-budgets-and-concurrency-limits)
 
 ## Open the project
 
@@ -32,8 +32,8 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-06 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
-2. Keep the event-driven replay and its artifacts as the verification reference. Add explicit resource budgets and enforce the configured concurrency limits for research workers. Record unsupported strategies and settings explicitly.
+1. Read [P6-07 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [P0-12 fast-engine evidence](docs/validation/RESULTS.md#p0-12--strategy-contract-and-fast-engine-feasibility).
+2. Keep the event-driven replay and its artifacts as the verification reference. Publish bounded progress snapshots from active workers and preserve the final artifact format. Record unsupported strategies and settings explicitly.
 3. Run `QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native` from the primary checkout and verify desktop-feature strict Clippy before publishing. [Analytics Studio closeout](docs/validation/PHASE-5.md#phase-5-exit-gate)
 
 ## Production foundation

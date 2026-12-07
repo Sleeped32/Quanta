@@ -2,7 +2,7 @@
 
 use crate::{
     catalog::{Catalog, lock_private_file},
-    download::{Manager, Status},
+    download::{Manager, ResourceBudget, Status},
 };
 use rusqlite::{OptionalExtension, TransactionBehavior, params, types::Type};
 use serde::Serialize;
@@ -16,7 +16,7 @@ use std::{
         atomic::{AtomicBool, Ordering},
     },
     thread::{self, JoinHandle},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
@@ -64,6 +64,9 @@ pub struct ExperimentJob {
     pub engine: Option<String>,
     pub strategy: Option<String>,
     pub result_id: Option<String>,
+    pub failure_reason: Option<String>,
+    pub wall_seconds: u32,
+    pub address_space_mib: u32,
 }
 
 pub struct ExperimentQueue {
@@ -76,7 +79,8 @@ pub struct ExperimentQueue {
 struct Active {
     id: u32,
     worker: Manager,
-    launch_failed: bool,
+    failure_reason: Option<&'static str>,
+    deadline: Instant,
 }
 
 struct Queue {
@@ -84,6 +88,7 @@ struct Queue {
     python: PathBuf,
     root: PathBuf,
     active: Vec<Active>,
+    worker_limit: usize,
 }
 
 impl ExperimentQueue {
@@ -93,11 +98,16 @@ impl ExperimentQueue {
         }
         let profile_lock = lock_private_file(&catalog.directory().join("experiment-jobs.lock"))?;
         interrupt_active(&catalog)?;
+        let worker_limit = catalog.connection()?.query_row(
+            "SELECT CAST(value AS INTEGER) FROM catalog_metadata WHERE key = 'experiment_worker_limit'",
+            [], |row| row.get::<_, u16>(0),
+        ).optional()?.map(usize::from).filter(|value| (1..=WORKER_SLOTS).contains(value)).unwrap_or(WORKER_SLOTS);
         let queue = Arc::new(Mutex::new(Queue {
             catalog,
             python,
             root,
             active: Vec::new(),
+            worker_limit,
         }));
         let stop = Arc::new(AtomicBool::new(false));
         let state = Arc::clone(&queue);
@@ -121,6 +131,11 @@ impl ExperimentQueue {
     }
 
     pub fn enqueue(&self, config: String) -> Result<u32> {
+        self.enqueue_with_budget(config, ResourceBudget::default())
+    }
+
+    pub fn enqueue_with_budget(&self, config: String, budget: ResourceBudget) -> Result<u32> {
+        let budget = budget.validate().map_err(io::Error::other)?;
         if config.len() > 65536 || !serde_json::from_str::<serde_json::Value>(&config)?.is_object()
         {
             return Err(io::Error::other("Invalid experiment configuration.").into());
@@ -137,13 +152,32 @@ impl ExperimentQueue {
             return Err(io::Error::other("The experiment queue is full.").into());
         }
         db.execute(
-            "INSERT INTO experiment_jobs (config, state) VALUES (?1, 'queued')",
-            [config],
+            "INSERT INTO experiment_jobs (config, state, wall_seconds, address_space_mib) VALUES (?1, 'queued', ?2, ?3)",
+            params![config, budget.wall_seconds, budget.address_space_mib],
         )?;
         let id = u32::try_from(db.last_insert_rowid())?;
         db.commit()?;
         self.wake();
         Ok(id)
+    }
+
+    pub fn worker_limit(&self) -> Result<usize> {
+        Ok(self.lock()?.worker_limit)
+    }
+
+    pub fn set_worker_limit(&self, limit: usize) -> Result<()> {
+        if !(1..=WORKER_SLOTS).contains(&limit) {
+            return Err(io::Error::other("Use one or two worker slots.").into());
+        }
+        let mut queue = self.lock()?;
+        queue.catalog.connection()?.execute(
+            "INSERT INTO catalog_metadata (key, value) VALUES ('experiment_worker_limit', ?1)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            [limit.to_string()],
+        )?;
+        queue.worker_limit = limit;
+        self.wake();
+        Ok(())
     }
 
     pub fn recent(&self) -> Result<Vec<ExperimentJob>> {
@@ -154,7 +188,7 @@ impl ExperimentQueue {
                 CASE WHEN json_extract(config, '$.engine') IN ('reference','fast')
                     THEN json_extract(config, '$.engine') END,
                 CASE WHEN json_extract(config, '$.strategy') IN ('close-mean','buy-hold','structured','programmatic')
-                    THEN json_extract(config, '$.strategy') END, result_id
+                    THEN json_extract(config, '$.strategy') END, result_id, failure_reason, wall_seconds, address_space_mib
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
@@ -164,6 +198,9 @@ impl ExperimentQueue {
                 engine: row.get(2)?,
                 strategy: row.get(3)?,
                 result_id: row.get(4)?,
+                failure_reason: row.get(5)?,
+                wall_seconds: row.get(6)?,
+                address_space_mib: row.get(7)?,
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -218,7 +255,7 @@ impl Queue {
     fn tick(&mut self) -> Result<()> {
         let mut index = 0;
         while let Some(active) = self.active.get_mut(index) {
-            let state = if active.launch_failed {
+            let state = if active.failure_reason.is_some() {
                 Status::Failed
             } else {
                 active.worker.status().unwrap_or(Status::Failed)
@@ -228,41 +265,58 @@ impl Queue {
                 Status::Cancelled => ("cancelled", None),
                 Status::Failed | Status::Idle => ("failed", None),
                 Status::Running | Status::Cancelling => {
-                    index += 1;
-                    continue;
+                    if Instant::now() < active.deadline {
+                        index += 1;
+                        continue;
+                    }
+                    active.failure_reason = Some("wall_time");
+                    active.worker = Manager::default();
+                    ("failed", None)
                 }
             };
             self.catalog.connection()?.execute(
-                "UPDATE experiment_jobs SET state = ?2, result_id = ?3, finished_at = unixepoch() WHERE id = ?1",
-                params![active.id, state, result],
+                "UPDATE experiment_jobs SET state = ?2, result_id = ?3, failure_reason = ?4, finished_at = unixepoch() WHERE id = ?1",
+                params![active.id, state, result, active.failure_reason],
             )?;
             self.active.remove(index);
         }
-        while self.active.len() < WORKER_SLOTS {
-            let Some((id, config)) = self.claim_next()? else {
+        while self.active.len() < self.worker_limit {
+            let Some((id, config, budget)) = self.claim_next()? else {
                 break;
             };
             let mut worker = Manager::default();
-            let launch_failed = worker.backtest(&self.python, &self.root, &config).is_err();
+            let launch_failed = worker
+                .backtest(&self.python, &self.root, &config, budget)
+                .is_err();
             self.active.push(Active {
                 id,
                 worker,
-                launch_failed,
+                failure_reason: launch_failed.then_some("worker_start"),
+                deadline: Instant::now() + Duration::from_secs(u64::from(budget.wall_seconds)),
             });
         }
         Ok(())
     }
 
-    fn claim_next(&self) -> Result<Option<(u32, String)>> {
+    fn claim_next(&self) -> Result<Option<(u32, String, ResourceBudget)>> {
         Ok(self
             .catalog
             .connection()?
             .query_row(
                 "UPDATE experiment_jobs SET state = 'running', started_at = unixepoch()
              WHERE id = (SELECT id FROM experiment_jobs WHERE state = 'queued' ORDER BY id LIMIT 1)
-             RETURNING id, config",
+             RETURNING id, config, wall_seconds, address_space_mib",
                 [],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        ResourceBudget {
+                            wall_seconds: row.get(2)?,
+                            address_space_mib: row.get(3)?,
+                        },
+                    ))
+                },
             )
             .optional()?)
     }

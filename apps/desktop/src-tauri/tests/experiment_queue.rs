@@ -28,6 +28,12 @@ fn interpreter(root: &Path) -> std::path::PathBuf {
     fs::write(
         &script,
         r#"#!/bin/sh
+case "$7" in
+    *memory-fixture*)
+        [ "$(ulimit -v)" = "262144" ] || exit 1
+        echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        exit 0 ;;
+esac
 while [ ! -f "$5/release" ]; do
     if [ -f "$6/cancel" ]; then exit 2; fi
     sleep 0.02
@@ -160,4 +166,55 @@ fn keeps_waiting_jobs_on_shutdown_and_enforces_the_queue_bound() {
                 .iter()
                 .any(|row| row.id == ids[4] && row.state == ExperimentState::Queued)
     });
+}
+
+#[test]
+fn worker_budgets_limit_parallelism_address_space_and_wall_time() {
+    use quanta_desktop_host::download::ResourceBudget;
+    let profile = tempfile::tempdir().unwrap();
+    let catalog = Arc::new(Catalog::open(&profile.path().join("private")).unwrap());
+    let worker = interpreter(profile.path());
+    let queue = ExperimentQueue::start(Arc::clone(&catalog), worker.clone(), profile.path().into())
+        .unwrap();
+    queue.set_worker_limit(1).unwrap();
+    assert!(queue.set_worker_limit(3).is_err());
+    let first = queue
+        .enqueue_with_budget(
+            r#"{"strategy":"buy-hold"}"#.into(),
+            ResourceBudget {
+                wall_seconds: 1,
+                address_space_mib: 256,
+            },
+        )
+        .unwrap();
+    let second = queue
+        .enqueue_with_budget(
+            r#"{"strategy":"memory-fixture"}"#.into(),
+            ResourceBudget {
+                wall_seconds: 8,
+                address_space_mib: 256,
+            },
+        )
+        .unwrap();
+    eventually(|| {
+        let jobs = queue.recent().unwrap();
+        jobs.iter()
+            .any(|job| job.id == first && job.state == ExperimentState::Running)
+            && jobs
+                .iter()
+                .any(|job| job.id == second && job.state == ExperimentState::Queued)
+    });
+    eventually(|| {
+        let jobs = queue.recent().unwrap();
+        jobs.iter().any(|job| {
+            job.id == first
+                && job.state == ExperimentState::Failed
+                && job.failure_reason.as_deref() == Some("wall_time")
+        }) && jobs
+            .iter()
+            .any(|job| job.id == second && job.state == ExperimentState::Complete)
+    });
+    drop(queue);
+    let reopened = ExperimentQueue::start(catalog, worker, profile.path().into()).unwrap();
+    assert_eq!(reopened.worker_limit().unwrap(), 1);
 }

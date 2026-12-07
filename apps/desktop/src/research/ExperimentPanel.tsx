@@ -51,6 +51,8 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [cash,setCash]=useState("1000");
   const [fee,setFee]=useState(0);
   const [slip,setSlip]=useState(0);
+  const [wallSeconds, setWallSeconds] = useState("900");
+  const [addressSpaceMib, setAddressSpaceMib] = useState("4096");
   const [jobs, setJobs] = useState<ExperimentJob[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [pendingJob, setPendingJob] = useState<number>();
@@ -132,7 +134,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     return ()=>{active=false;};
   },[requested]);
   const canExplain = (key: string) => result?.metricDefinitions?.some(definition => definition.key === key);
-  const configuration = JSON.stringify([id, strategy, version?.id, engine, period, cash, fee, slip]);
+  const configuration = JSON.stringify([id, strategy, version?.id, engine, period, cash, fee, slip, wallSeconds, addressSpaceMib]);
   const configurationRef = useRef(configuration);
   configurationRef.current = configuration;
   const currentCompatibility = compatibility?.signature === configuration ? compatibility.result : undefined;
@@ -162,7 +164,9 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
           return;
         }
       }
-      const jobId = await invoke<number>("start_experiment", { config });
+      const jobId = await invoke<number>("start_experiment", { config, budget: {
+        wallSeconds: Number(wallSeconds), addressSpaceMib: Number(addressSpaceMib),
+      } });
       setPendingJob(jobId);
       setMessage(`Experiment ${jobId} queued.`);
     } catch (error) {
@@ -196,6 +200,13 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     <label>Starting quote cash <input value={cash} onChange={e=>setCash(e.target.value)}/></label>
     <label>Fee (bps) <input type="number" min="0" max="9999" value={fee} onChange={e=>setFee(Number(e.target.value))}/></label>
     <label>Slippage (bps) <input type="number" min="0" max="9999" value={slip} onChange={e=>setSlip(Number(e.target.value))}/></label>
+    <details>
+      <summary>Worker budget</summary>
+      <label>Wall time (seconds) <input type="number" min={1} max={3600} value={wallSeconds}
+        onChange={event => setWallSeconds(event.currentTarget.value)}/></label>
+      <label>Address space (MiB) <input type="number" min={256} max={16384} value={addressSpaceMib}
+        onChange={event => setAddressSpaceMib(event.currentTarget.value)}/></label>
+    </details>
     <Button disabled={cannotStart} onClick={()=>void prepareBacktest(true)}>Queue backtest</Button>
     {engine === "fast" && <Button disabled={cannotStart} onClick={() => void prepareBacktest(false)}>Check fast compatibility</Button>}
     {currentCompatibility?.compatible === false && currentCompatibility.referenceAllowed && <Button onClick={() => {

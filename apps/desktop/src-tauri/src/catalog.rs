@@ -17,7 +17,7 @@ use std::{
     time::Duration,
 };
 
-pub const VERSION: u32 = 4;
+pub const VERSION: u32 = 5;
 const NAME: &str = "catalog.sqlite3";
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -201,6 +201,13 @@ fn migrate(connection: &mut Connection) -> Result<()> {
                 result_id TEXT
             );
             CREATE INDEX experiment_jobs_by_state ON experiment_jobs (state, id);",
+        )?;
+    }
+    if version < 5 {
+        transaction.execute_batch(
+            "ALTER TABLE experiment_jobs ADD COLUMN wall_seconds INTEGER NOT NULL DEFAULT 900;
+             ALTER TABLE experiment_jobs ADD COLUMN address_space_mib INTEGER NOT NULL DEFAULT 4096;
+             ALTER TABLE experiment_jobs ADD COLUMN failure_reason TEXT;",
         )?;
     }
     transaction.pragma_update(None, "user_version", VERSION)?;

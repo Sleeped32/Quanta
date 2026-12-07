@@ -1,5 +1,6 @@
 use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
+use quanta_desktop_host::download::ResourceBudget;
 use quanta_desktop_host::experiment_queue::{ExperimentJob, ExperimentQueue};
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
@@ -243,15 +244,36 @@ async fn experiment_compatibility(
 fn start_experiment(
     state: State<'_, ExperimentQueueState>,
     config: serde_json::Value,
+    budget: Option<ResourceBudget>,
 ) -> Result<u32, String> {
-    state
+    let queue = state
         .0
         .lock()
-        .map_err(|_| "Experiment queue unavailable.")?
-        .as_ref()
-        .ok_or("Experiment queue unavailable.")?
-        .enqueue(config.to_string())
-        .map_err(|error| error.to_string())
+        .map_err(|_| "Experiment queue unavailable.")?;
+    let queue = queue.as_ref().ok_or("Experiment queue unavailable.")?;
+    match budget {
+        Some(budget) => queue.enqueue_with_budget(config.to_string(), budget),
+        None => queue.enqueue(config.to_string()),
+    }
+    .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn experiment_worker_limit(
+    state: State<'_, ExperimentQueueState>,
+    limit: Option<usize>,
+) -> Result<usize, String> {
+    let queue = state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?;
+    let queue = queue.as_ref().ok_or("Experiment queue unavailable.")?;
+    if let Some(limit) = limit {
+        queue
+            .set_worker_limit(limit)
+            .map_err(|error| error.to_string())?;
+    }
+    queue.worker_limit().map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -676,6 +698,7 @@ fn main() {
             start_experiment,
             experiment_compatibility,
             experiment_status,
+            experiment_worker_limit,
             cancel_experiment,
             experiment_result,
             experiment_decisions,

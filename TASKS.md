@@ -11,8 +11,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-03 | Establish cross-engine equivalence tests | Passed. [Evidence](docs/validation/PHASE-6.md#p6-03--cross-engine-equivalence) |
 | P6-04 | Implement experiment queue | Passed. [Evidence](docs/validation/PHASE-6.md#p6-04--experiment-queue) |
 | P6-05 | Implement parallel research workers | Passed. [Evidence](docs/validation/PHASE-6.md#p6-05--parallel-research-workers) |
-| P6-06 | Implement resource budgets and concurrency limits | Ready |
-| P6-07 | Implement progress and intermediate results | Planned |
+| P6-06 | Implement resource budgets and concurrency limits | Passed. [Evidence](docs/validation/PHASE-6.md#p6-06--resource-budgets-and-concurrency-limits) |
+| P6-07 | Implement progress and intermediate results | Ready |
 | P6-08 | Implement cancellation and checkpointing | Planned |
 | P6-09 | Implement batch backtesting | Planned |
 | P6-10 | Implement parameter constraints and search spaces | Planned |

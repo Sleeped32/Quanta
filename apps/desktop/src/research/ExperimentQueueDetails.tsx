@@ -1,4 +1,6 @@
 import { Button } from "@quanta/desktop/ui";
+import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
 import "./decisionInspector.css";
 
 export type ExperimentJob = {
@@ -7,6 +9,9 @@ export type ExperimentJob = {
   engine: "reference" | "fast" | null;
   strategy: string | null;
   resultId: string | null;
+  failureReason: "wall_time" | "worker_start" | null;
+  wallSeconds: number;
+  addressSpaceMib: number;
 };
 
 const labels: Record<ExperimentJob["state"], string> = {
@@ -23,17 +28,45 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel }: {
 }) {
   const pending = jobs.filter(job => job.state === "queued").length;
   const active = jobs.filter(job => job.state === "running" || job.state === "cancelling").length;
+  const [limit, setLimit] = useState<number>();
+  const [limitStatus, setLimitStatus] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    let current = true;
+    void invoke<number>("experiment_worker_limit").then(value => {
+      if (current) setLimit(value);
+    }, () => { if (current) setLimitStatus("Worker limit unavailable."); });
+    return () => { current = false; };
+  }, []);
+  async function save(newLimit: number) {
+    setSaving(true);
+    setLimitStatus("");
+    try {
+      setLimit(await invoke<number>("experiment_worker_limit", { limit: newLimit }));
+    } catch {
+      setLimitStatus("Could not save the worker limit.");
+    } finally {
+      setSaving(false);
+    }
+  }
   return <details className="decision-inspector">
     <summary>Experiment queue{active ? ` · ${active} active` : ""}{pending ? ` · ${pending} queued` : ""}</summary>
+    {limit !== undefined && <label>Worker slots <select value={limit} disabled={saving}
+      onChange={event => void save(Number(event.currentTarget.value))}>
+      <option value={1}>1</option><option value={2}>2</option>
+    </select></label>}
+    {limitStatus && <p role="status">{limitStatus}</p>}
     {jobs.length === 0 ? <p>No queued or recent experiments.</p> : <div className="decision-inspector__table">
       <table aria-label="Experiment jobs">
         <thead><tr><th scope="col">Job</th><th scope="col">Strategy</th><th scope="col">Engine</th>
-          <th scope="col">State</th><th scope="col">Action</th></tr></thead>
+          <th scope="col">State</th><th scope="col">Budget</th><th scope="col">Action</th></tr></thead>
         <tbody>{jobs.map(job => <tr key={job.id}>
           <th scope="row">{job.id}</th>
           <td>{job.strategy ? strategyLabels[job.strategy] : "Unavailable"}</td>
           <td>{job.engine === "fast" ? "Fast replay" : "Reference"}</td>
-          <td>{labels[job.state]}</td>
+          <td>{job.failureReason === "wall_time" ? "Time limit exceeded"
+            : job.failureReason === "worker_start" ? "Could not start worker" : labels[job.state]}</td>
+          <td>{job.wallSeconds} s · {job.addressSpaceMib} MiB</td>
           <td>{job.resultId && <Button onClick={() => job.resultId && onOpen(job.resultId)}>Open result</Button>}
             {(job.state === "queued" || job.state === "running") && <Button
               aria-label={`Cancel experiment ${job.id}`} onClick={() => onCancel(job.id)}>Cancel</Button>}</td>
