@@ -24,7 +24,7 @@ The selected Trading Mentor model is **GLM-5.3** (`glm-5.3`). Account eligibilit
 
 ## Production Trading Mentor
 
-Open **Mentor**, choose **Load models**, and submit a research coding question when GLM-5.3 is available and a key is configured. Each Send includes the question and up to four completed exchanges. The checkbox adds the displayed, fixed synthetic sample job description to that request. Stop cancels the active text stream. The conversation renders as plain text. Quanta restores the 24 latest turns and the routing ID from the owner-only SQLite catalog without contacting the provider. An unfinished stream reopens as Interrupted with its last saved text. Live and loopback conversations use separate scopes. [Persistence verification](validation/PHASE-1.md#p1-19--conversation-persistence) · [Native checkpoint](validation/PHASE-1.md#p1-18--trading-mentor)
+Open **Mentor**, choose **Load models**, and submit a research coding question when GLM-5.3 is available and a key is configured. Each Send includes the question and up to four completed exchanges. The checkbox adds the displayed, fixed synthetic sample job description to that request. Stop cancels the active text stream. The conversation renders as plain text. Quanta restores the 24 latest turns and the routing ID from the owner-only SQLite catalog without contacting the provider. An unfinished stream reopens as Interrupted with its last saved text. Live and loopback conversations use separate scopes. [Persistence verification](validation/PHASE-1.md#p1-19--conversation-persistence) · [Native checkpoint](validation/PHASE-1.md#p1-18--trading-mentor) · [Authenticated native check](validation/PHASE-1.md#authenticated-trading-mentor-check)
 
 ## Quanta Lab P0-13
 

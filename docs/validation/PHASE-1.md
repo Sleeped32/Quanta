@@ -162,4 +162,11 @@ Strict TypeScript, Vite and the locked offline native build passed. The Sway lau
 | Use the basic conversational AI mentor | Native loopback verified explicit send, GLM-5.3 selection, context boundaries, completed follow-ups and history after restart. Adapter tests verified cancellation, bounded text and credential handling. Separate public-catalog discovery confirmed the live GLM-5.3 model ID. |
 | Repeat the regression gate | The frozen offline suite passed in the workspace and a clean export with warmed caches. Strict Clippy for the native feature and the Arch/Sway regression passed. |
 
-Authenticated production GLM-5.3 streaming remains unverified. Native conversation and restart evidence uses the loopback provider. Phase 2 starts with the [market-data schema backlog](../IMPLEMENTATION-BACKLOG.md#phase-2--market-explorer).
+The regression gate uses the loopback provider. A separate [authenticated production check](#authenticated-trading-mentor-check) also passed. Phase 2 starts with the [market-data schema backlog](../IMPLEMENTATION-BACKLOG.md#phase-2--market-explorer).
+
+
+## Authenticated Trading Mentor check
+
+**7 December 2026 · baseline `f49615f`.** Built the locked production desktop and opened it twice using a disposable native Sway profile on Arch. The app loaded OpenCode Go models with the authorised Quanta credential and sent two synthetic coding questions through `glm-5.3`. The first streamed reply included a Python assertion for the expected sum of squares. After a full application exit and restart, the second streamed reply correctly recalled the synthetic fixture identifier from the first message.
+
+The separate SQLite catalog recorded exactly two complete live turns with model `glm-5.3` and the synthetic context checkbox off. A read-only integrity check returned `ok`. The test sent synthetic content, used the existing owner-only key file through the Rust adapter, and kept output and captures outside Git. Cancellation coverage is recorded in the [loopback adapter check](#p1-17--opencode-go-provider-adapter).

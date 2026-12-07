@@ -36,7 +36,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 - Build and launch the current Quanta desktop from the [README](README.md#build-and-launch-quanta).
 - The workspace includes docked panels, persisted appearance, command search and keyboard navigation. [Workspace controls](docs/UI-UX.md#workspace-shell)
 - Diagnostics shows the managed Python bridge, private catalog and local journal. The Jobs panel exercises the bounded synthetic Python queue. [Runtime](docs/PYTHON-RUNTIME.md#production-desktop) · [Jobs](docs/WORKER-LIFECYCLE.md#production-sample-queue)
-- Trading Mentor uses OpenCode Go with GLM-5.3 and restores private conversation history. [Model and key setup](docs/AI-INTEGRATION.md#production-trading-mentor)
+- Trading Mentor uses OpenCode Go with GLM-5.3 and restores private conversation history. The native authenticated check completed two live turns across a restart. [Model and key setup](docs/AI-INTEGRATION.md#production-trading-mentor) · [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check)
 - Run the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) before advancing to the [Phase 2 backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-2--market-explorer).
 
 ## Quanta Lab implementation map

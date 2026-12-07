@@ -4,6 +4,7 @@
 
 - Added a frozen offline foundation regression command and an optional headless Sway integration run for workspace, Python jobs and GLM-5.3 mentor restore.
 - Completed the persistent workspace, managed Python bridge, local job queue, private catalog and optional GLM-5.3 mentor.
+- Verified authenticated GLM-5.3 streaming and follow-up recall across a native desktop restart.
 
 ## Phase 1 conversation persistence — 7 December 2026
 
