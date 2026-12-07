@@ -17,7 +17,8 @@ def next_trial(
     raw: object,
     trials: int,
     seed: int,
-    history: list[tuple[dict[str, int], float | None]],
+    history: list[tuple[dict[str, int], float | tuple[float | None, ...] | None]],
+    mode: str = "net_return",
 ) -> dict:
     """Reconstruct the study and select a unique eligible parameter assignment."""
     import optuna
@@ -27,6 +28,9 @@ def next_trial(
 
     if optuna.__version__ != "5.1.0":
         raise ValueError("Intelligent search requires the locked Optuna 5.1.0 runtime.")
+    directions = {"net_return": ["maximize"], "return_drawdown": ["maximize", "minimize"]}
+    if mode not in directions:
+        raise ValueError("Unsupported intelligent search objectives.")
     space = _validated_space(config, raw)
     if type(trials) is not int or not 1 <= trials <= MAX_TRIALS:
         raise ValueError(f"Choose between 1 and {MAX_TRIALS} intelligent search trials.")
@@ -41,7 +45,7 @@ def next_trial(
     random_stream = random.Random(seed * MAX_TRIALS + len(history))
     sampler = optuna.samplers.TPESampler(seed=random_stream.getrandbits(32), n_startup_trials=2)
     optuna.logging.set_verbosity(optuna.logging.WARNING)
-    study = optuna.create_study(sampler=sampler, direction="maximize")
+    study = optuna.create_study(sampler=sampler, directions=directions[mode])
     distributions = {
         name: optuna.distributions.CategoricalDistribution(domain)
         for name, domain in space.parameters
@@ -51,8 +55,11 @@ def next_trial(
         if parameters.keys() != distributions.keys():
             raise ValueError("Saved trial has a different parameter space.")
         used.add(tuple(parameters[name] for name in distributions))
-        if value is not None and math.isfinite(value):
-            study.add_trial(create_trial(params=parameters, distributions=distributions, value=value))
+        values = value if isinstance(value, (list, tuple)) else (value,)
+        if len(values) != len(directions[mode]):
+            raise ValueError("Saved trial has a different objective vector.")
+        if all(item is not None and math.isfinite(item) for item in values):
+            study.add_trial(create_trial(params=parameters, distributions=distributions, values=values))
 
     for _ in range(12):
         trial = study.ask(distributions)

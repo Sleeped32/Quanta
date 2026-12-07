@@ -367,7 +367,9 @@ fn search_trials_keep_parameters_and_share_one_search_identity() {
 
 #[test]
 fn optuna_study_consumes_completed_replays_in_order_and_reopens_results() {
-    use quanta_desktop_host::experiment_queue::{IntelligentSearchRequest, plan_intelligent};
+    use quanta_desktop_host::experiment_queue::{
+        IntelligentSearchRequest, SearchMode, plan_intelligent,
+    };
     use sha2::{Digest, Sha256};
     use std::{path::PathBuf, process::Command};
 
@@ -411,10 +413,24 @@ print(DatasetCatalog(Path(sys.argv[1])).publish(normalize_history(instrument, 60
     let request = IntelligentSearchRequest {
         trials: 4,
         seed: 42,
+        mode: SearchMode::NetReturn,
     };
     let catalog = Arc::new(Catalog::open(&root.join("private")).unwrap());
     let queue = ExperimentQueue::start(Arc::clone(&catalog), python.clone(), root.into()).unwrap();
-    let run = || {
+    let db = rusqlite::Connection::open(root.join("private/catalog.sqlite3")).unwrap();
+    db.execute_batch(
+        r#"INSERT INTO experiment_batches (kind, search_seed, search_method)
+         VALUES ('optuna', 42, '{"version":1,"objective":"net_return","direction":"maximize","trials":3}');
+         INSERT INTO experiment_jobs (config, state, batch_id, search_value)
+         VALUES ('{}', 'complete', last_insert_rowid(), 0.25);"#,
+    )
+    .unwrap();
+    let legacy = queue.recent().unwrap().pop().unwrap();
+    assert!(legacy.search_mode == Some(SearchMode::NetReturn));
+    assert_eq!(legacy.search_value, Some(0.25));
+    assert_eq!(legacy.search_drawdown, None);
+
+    let run = |request: IntelligentSearchRequest| {
         let plan = plan_intelligent(&python, &base, source, request, "[]").unwrap();
         let batch = queue
             .enqueue_intelligent(
@@ -471,6 +487,7 @@ print(DatasetCatalog(Path(sys.argv[1])).publish(normalize_history(instrument, 60
             assert_eq!(next.trials[0].parameters, parameters);
             assert_eq!(job.search_trials, Some(4));
             assert_eq!(job.search_seed, Some(42));
+            assert!(job.search_mode == Some(request.mode));
             let id = job.result_id.unwrap();
             let body = fs::read(root.join("experiments").join(format!("{id}.json"))).unwrap();
             assert_eq!(hex::encode(Sha256::digest(&body)), id);
@@ -480,11 +497,29 @@ print(DatasetCatalog(Path(sys.argv[1])).publish(normalize_history(instrument, 60
             let expected = ratio[0].as_f64().unwrap() / ratio[1].as_f64().unwrap();
             let observed = job.search_value.unwrap();
             assert!((expected - observed).abs() <= f64::EPSILON);
-            history.push((parameters, observed));
+            let objective = match request.mode {
+                SearchMode::NetReturn => {
+                    assert_eq!(job.search_drawdown, None);
+                    json!(observed)
+                }
+                SearchMode::ReturnDrawdown => {
+                    let ratio = &result["metrics"]["max_drawdown"];
+                    let expected = ratio[0].as_f64().unwrap() / ratio[1].as_f64().unwrap();
+                    let drawdown = job.search_drawdown.unwrap();
+                    assert!((expected - drawdown).abs() <= f64::EPSILON);
+                    json!([observed, drawdown])
+                }
+            };
+            history.push((parameters, objective));
             results.push(id);
         }
         results
     };
 
-    assert_eq!(run(), run());
+    assert_eq!(run(request), run(request));
+    let multi = IntelligentSearchRequest {
+        mode: SearchMode::ReturnDrawdown,
+        ..request
+    };
+    assert_eq!(run(multi).len(), 4);
 }

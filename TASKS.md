@@ -19,8 +19,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-11 | Implement exhaustive grid search | Passed. [Evidence](docs/validation/PHASE-6.md#p6-11--exhaustive-grid-search) |
 | P6-12 | Implement random search | Passed. [Evidence](docs/validation/PHASE-6.md#p6-12--seeded-random-search) |
 | P6-13 | Integrate Optuna-based intelligent search | Passed. [Evidence](docs/validation/PHASE-6.md#p6-13--optuna-intelligent-search) |
-| P6-14 | Implement multi-objective optimisation | Ready |
-| P6-15 | Implement Pareto analysis | Planned |
+| P6-14 | Implement multi-objective optimisation | Passed. [Evidence](docs/validation/PHASE-6.md#p6-14--multi-objective-optimisation) |
+| P6-15 | Implement Pareto analysis | Ready |
 | P6-16 | Implement robustness-first objectives | Planned |
 | P6-17 | Implement chronological dataset partitions | Planned |
 | P6-18 | Implement walk-forward validation | Planned |

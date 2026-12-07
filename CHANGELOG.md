@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-14 Multi-objective optimisation — 7 December 2026
+
+- Added an Optuna study mode that maximizes net return and minimizes maximum drawdown on the pinned dataset. Results shows both observed metrics beside the corresponding trial.
+
 ## P6-13 Optuna intelligent search — 7 December 2026
 
 - Added a seeded Optuna search for net return, with serial feedback, exact candidate settings and links to completed replays.

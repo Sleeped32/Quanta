@@ -97,10 +97,16 @@ impl ResourceBudget {
     }
 }
 
+#[derive(Clone, Copy, Default, Deserialize)]
+pub struct ExperimentObjectives {
+    pub net_return: Option<f64>,
+    pub max_drawdown: Option<f64>,
+}
+
 pub struct Manager {
     active: Option<(Child, TempDir)>,
     state: Status,
-    experiment_objective: Option<f64>,
+    experiment_objectives: ExperimentObjectives,
 }
 
 impl Default for Manager {
@@ -108,7 +114,7 @@ impl Default for Manager {
         Self {
             active: None,
             state: Status::Idle,
-            experiment_objective: None,
+            experiment_objectives: ExperimentObjectives::default(),
         }
     }
 }
@@ -129,8 +135,8 @@ impl Manager {
         progress.valid().then_some(progress)
     }
 
-    pub fn experiment_objective(&self) -> Option<f64> {
-        self.experiment_objective
+    pub fn experiment_objectives(&self) -> ExperimentObjectives {
+        self.experiment_objectives
     }
 
     pub fn status(&mut self) -> Result<Status, String> {
@@ -149,13 +155,11 @@ impl Manager {
                         .map_err(|e| e.to_string())?;
                     let id = output.trim();
                     if id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()) {
-                        self.experiment_objective =
-                            File::open(control.path().join("objective.json"))
+                        self.experiment_objectives =
+                            File::open(control.path().join("objectives.json"))
                                 .ok()
-                                .and_then(|file| {
-                                    serde_json::from_reader::<_, f64>(file.take(64)).ok()
-                                })
-                                .filter(|value| value.is_finite());
+                                .and_then(|file| serde_json::from_reader(file.take(256)).ok())
+                                .unwrap_or_default();
                         Status::Complete { id: id.into() }
                     } else {
                         Status::Failed
@@ -267,7 +271,7 @@ impl Manager {
         let child = command
             .spawn()
             .map_err(|_| "Could not launch the configured research interpreter.")?;
-        self.experiment_objective = None;
+        self.experiment_objectives = ExperimentObjectives::default();
         self.active = Some((child, control));
         self.state = Status::Running;
         Ok(())

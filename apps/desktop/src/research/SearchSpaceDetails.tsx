@@ -13,7 +13,9 @@ type Validation = {
   first: Record<string, number> | null;
 } | { valid: false; error: string };
 
-export type SampledSearchRequest = { method: "random" | "optuna"; trials: number; seed: number };
+export type SearchMode = "net_return" | "return_drawdown";
+export type SampledSearchRequest = { trials: number; seed: number } &
+  ({ method: "random" } | { method: "optuna"; mode: SearchMode });
 
 export function SearchSpaceDetails({ disabled, onSearch }: {
   disabled: boolean;
@@ -24,6 +26,7 @@ export function SearchSpaceDetails({ disabled, onSearch }: {
   const [busy, setBusy] = useState(false);
   const [trials, setTrials] = useState(3);
   const [seed, setSeed] = useState(42);
+  const [mode, setMode] = useState<SearchMode>("net_return");
   const validation = response?.input === input ? response.validation : undefined;
   const maxTrials = validation?.valid ? Math.min(validation.eligible, 16) : 0;
   const sampleValid = Number.isInteger(trials) && trials >= 1 && trials <= maxTrials
@@ -62,11 +65,16 @@ export function SearchSpaceDetails({ disabled, onSearch }: {
           <Button disabled={disabled || !sampleValid} onClick={() => onSearch(input, { method: "random", trials, seed })}>
             Queue random search
           </Button>
+          <label>Optuna objectives <select value={mode}
+            onChange={event => setMode(event.currentTarget.value as SearchMode)}>
+            <option value="net_return">Maximize net return</option>
+            <option value="return_drawdown">Maximize return and minimize drawdown</option>
+          </select></label>
           <Button disabled={disabled || !sampleValid}
-            onClick={() => onSearch(input, { method: "optuna", trials, seed })}>
+            onClick={() => onSearch(input, { method: "optuna", mode, trials, seed })}>
             Queue Optuna search
           </Button>
-          <p>Optuna maximizes net return on the selected dataset. Each trial can use the results of previous trials.</p>
+          <p>Optuna uses completed trials as feedback on the selected dataset.</p>
         </fieldset>}
       </> : <p>{validation.error}</p>}
     </div>}

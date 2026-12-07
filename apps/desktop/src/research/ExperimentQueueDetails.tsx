@@ -1,6 +1,7 @@
 import { Button } from "@quanta/desktop/ui";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import type { SearchMode } from "./SearchSpaceDetails";
 import "./decisionInspector.css";
 
 export type ExperimentJob = {
@@ -20,6 +21,8 @@ export type ExperimentJob = {
   searchSeed: number | null;
   searchTrials: number | null;
   searchValue: number | null;
+  searchDrawdown: number | null;
+  searchMode: SearchMode | null;
   trialParameters: Record<string, number> | null;
   progress: {
     phase: "preparing" | "replaying" | "analyzing" | "saving";
@@ -37,6 +40,11 @@ const strategyLabels: Record<string, string> = {
   structured: "Structured", programmatic: "Programmatic",
 };
 const batchLabels = { dataset: "Batch", grid: "Grid", random: "Random", optuna: "Optuna" };
+const objectiveLabels: Record<SearchMode, string> = {
+  net_return: "Maximize net return",
+  return_drawdown: "Maximize return · Minimize drawdown",
+};
+const percent = (value: number) => value.toLocaleString(undefined, { style: "percent", maximumFractionDigits: 4 });
 const phaseLabels = { preparing: "Preparing inputs", replaying: "Replaying bars",
   analyzing: "Calculating analytics", saving: "Saving result" };
 
@@ -80,13 +88,14 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel, onRetry }: {
         <tbody>{jobs.map(job => <tr key={job.id}>
           <th scope="row">{job.id}{job.batchId !== null && <div>{job.batchKind ? batchLabels[job.batchKind] : "Batch"} {job.batchId}</div>}
             {job.searchSeed !== null && <div>Seed {job.searchSeed}</div>}
-            {job.searchTrials !== null && <div>{job.searchTrials} trials · Maximize net return</div>}
+            {job.searchTrials !== null && <div>{job.searchTrials} trials{job.searchMode && <div>{objectiveLabels[job.searchMode]}</div>}</div>}
             {job.retryOf !== null && <div>Retry of {job.retryOf}</div>}</th>
           <td>{job.strategy ? strategyLabels[job.strategy] : "Unavailable"}
             {job.datasetId && <div><code title={job.datasetId}>{job.datasetId.slice(0, 10)}</code></div>}
             {job.trialParameters && <div>{Object.entries(job.trialParameters)
               .map(([key, value]) => `${key.replace(/_/g, " ")} ${value}`).join(" · ")}</div>}
-            {job.searchValue !== null && <div>Net return {job.searchValue.toLocaleString(undefined, { style: "percent", maximumFractionDigits: 4 })}</div>}</td>
+            {job.searchValue !== null && <div>Net return {percent(job.searchValue)}</div>}
+            {job.searchDrawdown !== null && <div>Maximum drawdown {percent(job.searchDrawdown)}</div>}</td>
           <td>{job.engine === "fast" ? "Fast replay" : "Reference"}</td>
           <td>{job.failureReason === "wall_time" ? "Time limit exceeded"
             : job.failureReason === "worker_start" ? "Could not start worker"

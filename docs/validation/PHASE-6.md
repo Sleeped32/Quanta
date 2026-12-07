@@ -81,3 +81,13 @@ Planner tests verified that changing prior observed net returns changes subseque
 Native Results submitted and completed three seeded trials. The saved declaration and observations reproduced the candidates, and all three result checksums matched. The short fixture produced zero net return in each native trial. The separate planner test exercised differing observed objectives.
 
 The locked Foundation gate with isolation tests enabled passed 292 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed. Vite retained its bundle-size and module-directive warnings.
+
+## P6-14 — Multi-objective optimisation
+
+Planner tests changed the drawdown observations while holding net return fixed and observed different proposals. The same seed and observations reproduced the proposals. A trial with an undefined objective consumed its candidate and supplied no feedback vector.
+
+The production queue ran a four-trial return-and-drawdown study and reconstructed every candidate in order from the saved feedback. Each objective pair matched the metrics in its verified result artifact. The same queue reproduced single-objective search and reopened a legacy P6-13 declaration using its saved return.
+
+Native Results selected both objectives and completed three seeded trials on 48 synthetic candles. Each objective pair matched its exact replay metric at floating-point precision, and the saved declaration reproduced the candidate sequence and all three SHA-256 result IDs.
+
+The locked native Foundation gate with isolation tests enabled passed 294 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.

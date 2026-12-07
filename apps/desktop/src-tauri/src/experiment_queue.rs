@@ -79,6 +79,8 @@ pub struct ExperimentJob {
     pub search_seed: Option<u32>,
     pub search_trials: Option<u32>,
     pub search_value: Option<f64>,
+    pub search_drawdown: Option<f64>,
+    pub search_mode: Option<SearchMode>,
     pub trial_parameters: Option<BTreeMap<String, i64>>,
 }
 
@@ -95,10 +97,20 @@ pub struct SearchTrial {
     pub parameters: BTreeMap<String, i64>,
 }
 
+#[derive(Clone, Copy, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SearchMode {
+    #[default]
+    NetReturn,
+    ReturnDrawdown,
+}
+
 #[derive(Clone, Copy, Deserialize, Serialize)]
 pub struct IntelligentSearchRequest {
     pub trials: u32,
     pub seed: u32,
+    #[serde(default)]
+    pub mode: SearchMode,
 }
 
 #[derive(Deserialize)]
@@ -143,7 +155,7 @@ struct SearchIdentity {
     id: String,
     source: String,
     seed: Option<u32>,
-    intelligent_trials: Option<u32>,
+    intelligent: Option<IntelligentSearchRequest>,
 }
 
 struct GroupTrial {
@@ -321,7 +333,7 @@ impl ExperimentQueue {
                 id: space_id,
                 source,
                 seed,
-                intelligent_trials: None,
+                intelligent: None,
             }),
         )
     }
@@ -359,7 +371,7 @@ impl ExperimentQueue {
                 id: plan.space_id,
                 source,
                 seed: Some(request.seed),
-                intelligent_trials: Some(request.trials),
+                intelligent: Some(request),
             }),
         )
     }
@@ -386,17 +398,23 @@ impl ExperimentQueue {
         ensure_capacity(&db, count)?;
         let kind = match &search {
             None => "dataset",
-            Some(identity) if identity.intelligent_trials.is_some() => "optuna",
+            Some(identity) if identity.intelligent.is_some() => "optuna",
             Some(identity) if identity.seed.is_some() => "random",
             Some(_) => "grid",
         };
         let search_method = search
             .as_ref()
-            .and_then(|identity| identity.intelligent_trials)
-            .map(|trials| {
+            .and_then(|identity| identity.intelligent)
+            .map(|request| {
+                let objectives = match request.mode {
+                    SearchMode::NetReturn => serde_json::json!({"net_return": "maximize"}),
+                    SearchMode::ReturnDrawdown => serde_json::json!({
+                        "net_return": "maximize", "max_drawdown": "minimize",
+                    }),
+                };
                 serde_json::json!({
                     "version": 1, "sampler": "optuna-tpe", "libraryVersion": "5.1.0",
-                    "objective": "net_return", "direction": "maximize", "trials": trials,
+                    "mode": request.mode, "objectives": objectives, "trials": request.trials,
                 })
                 .to_string()
             });
@@ -480,11 +498,18 @@ impl ExperimentQueue {
                 (SELECT kind FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id), trial_parameters,
                 (SELECT search_seed FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
                 (SELECT json_extract(search_method, '$.trials') FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id),
-                search_value
+                search_value, search_drawdown,
+                (SELECT search_method -> '$.mode' FROM experiment_batches WHERE experiment_batches.id = experiment_jobs.batch_id)
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
             let id = row.get(0)?;
+            let batch_kind: Option<String> = row.get(11)?;
+            let search_mode = if batch_kind.as_deref() == Some("optuna") {
+                Some(decode_search_mode(row, 17)?)
+            } else {
+                None
+            };
             Ok(ExperimentJob {
                 id,
                 state: ExperimentState::parse(&row.get::<_, String>(1)?)?,
@@ -496,10 +521,12 @@ impl ExperimentQueue {
                 address_space_mib: row.get(7)?,
                 retry_of: row.get(8)?,
                 batch_id: row.get(9)?,
-                batch_kind: row.get(11)?,
+                batch_kind,
                 search_seed: row.get(13)?,
                 search_trials: row.get(14)?,
                 search_value: row.get(15)?,
+                search_drawdown: row.get(16)?,
+                search_mode,
                 trial_parameters: row
                     .get::<_, Option<String>>(12)?
                     .and_then(|value| serde_json::from_str(&value).ok()),
@@ -671,11 +698,14 @@ impl Queue {
                     }
                 }
             };
+            let objectives = active.worker.experiment_objectives();
             self.catalog.connection()?.execute(
                 "UPDATE experiment_jobs SET state = ?2, result_id = ?3, failure_reason = ?4,
                  search_value = CASE WHEN (SELECT kind FROM experiment_batches WHERE id = batch_id) = 'optuna' THEN ?5 END,
+                 search_drawdown = CASE WHEN (SELECT json_extract(search_method, '$.mode') FROM experiment_batches WHERE id = batch_id)
+                   = 'return_drawdown' THEN ?6 END,
                  finished_at = unixepoch() WHERE id = ?1",
-                params![active.id, state, result, active.failure_reason, active.worker.experiment_objective()],
+                params![active.id, state, result, active.failure_reason, objectives.net_return, objectives.max_drawdown],
             )?;
             self.active.remove(index);
         }
@@ -745,13 +775,14 @@ fn prepare_trial(catalog: &Catalog, python: &Path, id: u32, config: &str) -> Res
     let db = catalog.connection()?;
     let study = db.query_row(
             "SELECT batch.id, batch.space_id, batch.search_source, batch.search_seed,
-                    json_extract(batch.search_method, '$.trials'), json_extract(batch.search_method, '$.version')
+                    json_extract(batch.search_method, '$.trials'), json_extract(batch.search_method, '$.version'),
+                    batch.search_method -> '$.mode'
              FROM experiment_jobs job JOIN experiment_batches batch ON job.batch_id = batch.id
              WHERE job.id = ?1 AND batch.kind = 'optuna' AND job.trial_parameters IS NULL
             ",
             [id],
             |row| Ok((row.get::<_, u32>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?,
-                IntelligentSearchRequest { seed: row.get(3)?, trials: row.get(4)? }, row.get::<_, u32>(5)?)),
+                IntelligentSearchRequest { seed: row.get(3)?, trials: row.get(4)?, mode: decode_search_mode(row, 6)? }, row.get::<_, u32>(5)?)),
         ).optional()?;
     let (batch, space_id, source, request, version) =
         study.ok_or_else(|| io::Error::other("Missing Optuna study."))?;
@@ -759,19 +790,27 @@ fn prepare_trial(catalog: &Catalog, python: &Path, id: u32, config: &str) -> Res
         return Err(io::Error::other("Unsupported Optuna study version.").into());
     }
     let mut statement = db.prepare(
-        "SELECT trial_parameters, search_value FROM experiment_jobs
+        "SELECT trial_parameters, search_value, search_drawdown FROM experiment_jobs
              WHERE batch_id = ?1 AND id < ?2 AND retry_of IS NULL AND trial_parameters IS NOT NULL
              ORDER BY id",
     )?;
     let history = statement
         .query_map(params![batch, id], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, Option<f64>>(1)?))
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, Option<f64>>(1)?,
+                row.get::<_, Option<f64>>(2)?,
+            ))
         })?
         .map(|row| -> Result<_> {
-            let (parameters, value) = row?;
+            let (parameters, gain, drawdown) = row?;
+            let observation = match request.mode {
+                SearchMode::NetReturn => serde_json::json!(gain),
+                SearchMode::ReturnDrawdown => serde_json::json!([gain, drawdown]),
+            };
             Ok((
                 serde_json::from_str::<BTreeMap<String, i64>>(&parameters)?,
-                value,
+                observation,
             ))
         })
         .collect::<Result<Vec<_>>>()?;
@@ -789,6 +828,17 @@ fn prepare_trial(catalog: &Catalog, python: &Path, id: u32, config: &str) -> Res
         .into_iter()
         .next()
         .ok_or_else(|| io::Error::other("Missing Optuna candidate.").into())
+}
+
+fn decode_search_mode(row: &rusqlite::Row<'_>, column: usize) -> rusqlite::Result<SearchMode> {
+    row.get::<_, Option<String>>(column)?
+        .map(|encoded| {
+            serde_json::from_str(&encoded).map_err(|error| {
+                rusqlite::Error::FromSqlConversionFailure(column, Type::Text, Box::new(error))
+            })
+        })
+        .transpose()
+        .map(Option::unwrap_or_default)
 }
 
 fn valid_id(id: &str) -> bool {

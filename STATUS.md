@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P6-13 added Optuna search using net return from completed replays. [Evidence](docs/validation/PHASE-6.md#p6-13--optuna-intelligent-search)
+**7 December 2026.** P6-14 added Optuna studies that maximize net return and minimize maximum drawdown. [Evidence](docs/validation/PHASE-6.md#p6-14--multi-objective-optimisation)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 6 — Experiment Lab. |
-| Next task | P6-14 Multi-objective optimisation. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
-| Latest verification | The locked Foundation gate passed 292 automated tests with sandbox integration enabled. Native Sway submission and desktop-feature strict Clippy passed. Two production queue studies reproduced all candidates, objective values and SHA-256 result IDs. [Evidence](docs/validation/PHASE-6.md#p6-13--optuna-intelligent-search) |
+| Next task | P6-15 Pareto analysis. [Experiment Lab tracker](TASKS.md#phase-6--experiment-lab) |
+| Latest verification | The locked native Foundation gate passed 294 automated tests and Sway smoke. Desktop-feature strict Clippy passed. Integration and native Results verified both metrics against the saved replay artifacts. Legacy study values were preserved. [Evidence](docs/validation/PHASE-6.md#p6-14--multi-objective-optimisation) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

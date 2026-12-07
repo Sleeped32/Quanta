@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Experiment Lab at **P6-14, multi-objective optimisation**. P6-13 added serial Optuna trials that maximize net return from completed historical replays. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-13--optuna-intelligent-search)
+**7 December 2026.** Resume Experiment Lab at **P6-15, Pareto analysis**. Results can run seeded Optuna studies for net return alone or for net return and maximum drawdown together. [Current status](STATUS.md) · [Experiment Lab verification](docs/validation/PHASE-6.md#p6-14--multi-objective-optimisation)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Experiment Lab
 
-1. Read [P6-14 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
-2. Extend the Optuna study with explicit objective directions and persist the evaluated objective values with each trial. Use the existing metrics and pinned replay inputs. P6-15 owns Pareto analysis and P6-17 onward introduces held-out datasets.
+1. Read [P6-15 onward in the tracker](TASKS.md#phase-6--experiment-lab), the [research engine contract](docs/RESEARCH-ENGINE.md#fast-mode-and-experiment-lifecycle) and the [production experiment queue](docs/WORKER-LIFECYCLE.md#production-experiment-queue).
+2. Show the nondominated candidates from one multi-objective study using its recorded return and drawdown directions. Preserve tied candidates, result links and all original completed trials in the selected study. P6-16 introduces robustness-first objectives.
 
 ## Verification baseline
 
-P6-13 passed 292 automated tests, native Sway checks and desktop-feature strict Clippy. Two studies on a pinned fixture reproduced the candidate sequence and verified result IDs. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P6-14 passed 294 automated tests, native Sway smoke and desktop-feature strict Clippy. The queue integration replayed three seeded studies and checked the recorded observations against the saved results. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

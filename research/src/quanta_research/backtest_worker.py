@@ -122,13 +122,19 @@ def run(root, control, config, checkpoint_id=None, retry_of=None):
                                        marks[-1] if marks else None, result["quoteAsset"]))
     if checkpoint is not None:
         result_id = publish_artifact(checkpoint / (key + ".json"), root / "experiments", key, check)
-        net_return = result["metrics"].get("net_return")
-        if net_return is not None:
-            try:
-                (control / "objective.json").write_text(json.dumps(float(Fraction(*net_return))))
-            except (OSError, OverflowError):
-                # An unavailable Optuna observation does not invalidate a published replay.
-                pass
+        observations = {}
+        for metric in ("net_return", "max_drawdown"):
+            ratio = result["metrics"].get(metric)
+            if ratio is not None:
+                try:
+                    observations[metric] = float(Fraction(*ratio))
+                except OverflowError:
+                    continue
+        try:
+            (control / "objectives.json").write_text(json.dumps(observations))
+        except OSError:
+            # Published replays remain usable even if their planner observations are unavailable.
+            pass
         return result_id
     return persist_result(root / "experiments", result, check)
 
