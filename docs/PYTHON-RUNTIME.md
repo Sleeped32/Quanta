@@ -2,6 +2,12 @@
 
 P0-06 uses a small trusted coordinator fixture to establish how Quanta Lab launches Python, detects failures and shuts down. The fixture checks CPython 3.14.10 and the locked `packaging==25.0` dependency before reporting readiness. The host supplies the fixture source and an absolute interpreter path. It starts the interpreter in isolated mode with a cleared environment and fixed arguments. A failure leaves the desktop available, with the status and a restart control under **Diagnostics → Python runtime**. [Native checks](validation/RESULTS.md#p0-06--python-runtime-lifecycle)
 
+## Production desktop
+
+Run the [locked production setup](../README.md#production-dependency-setup) and pass the absolute `research/.venv/bin/python` path via `QUANTA_PYTHON` when launching [Quanta](../README.md#build-and-launch-quanta). Open **Diagnostics → Python runtime** to view readiness and restart the coordinator. A wrong or missing interpreter leaves the rest of the workspace usable. Relaunch Quanta to change the configured path.
+
+The Rust host runs its embedded coordinator under pinned CPython in isolated mode with a cleared environment. It closes stdin on normal app exit or restart, and kills and reaps the child if it exceeds the shutdown grace period. [Production validation](validation/PHASE-1.md#p1-11--python-process-management)
+
 ## Development
 
 From the repository root, build Quanta Lab as described in the [handoff](../HANDOFF.md). Provision the environment with uv and give the application the virtual environment’s interpreter path.

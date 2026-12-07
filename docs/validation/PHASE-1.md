@@ -107,3 +107,7 @@ A Chromium browser check verified all three panel IDs through Research and Revie
 ## P1-10 — Command palette and shortcuts
 
 **7 December 2026 · baseline `a82110c`.** The command tests initially failed because the command catalog was missing. All 14 desktop cases, strict TypeScript, Vite and the locked offline native build passed. On headless Sway, the focused native Quanta window opened the palette via Ctrl+K, selected Results after a typed search, switched to Review, reopened and dismissed the palette with Escape, and closed cleanly. The first input attempt occurred before native focus and webview input were ready. Chromium independently verified focus restoration, wrapping arrows, empty search, Enter, pointer activation and the 380 px viewport. Vite retained its large-chunk warning.
+
+## P1-11 — Python process management
+
+**7 December 2026 · baseline `bff094a`.** The runtime tests initially failed because the supervisor module was absent. Locked uv sync, Rust formatting, three Rust tests, 14 desktop cases, strict TypeScript and the locked native build passed. In an isolated Sway session the production app showed Ready in Diagnostics, showed an actionable failure after the owned child was killed, and returned to Ready after keyboard activation of Restart Python. The replacement PID differed and was gone after normal window close. A separate launch with a missing interpreter displayed a safe location and permissions message while the workspace remained available. No interpreter download or provider access was used.

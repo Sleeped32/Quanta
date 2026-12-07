@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-10 passed. Verified command discovery, keyboard selection, workspace navigation and Escape dismissal. P1-11 is ready. Establish Python process management. [Evidence](docs/validation/PHASE-1.md#p1-10--command-palette-and-shortcuts) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-11 passed. Verified production coordinator startup, visible failure, manual restart and child reaping. P1-12 is ready. Implement typed local communication. [Evidence](docs/validation/PHASE-1.md#p1-11--python-process-management) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

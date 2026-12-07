@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 python process management — 7 December 2026
+
+- Added a managed Python coordinator and a desktop Diagnostics panel for readiness, startup failures and manual restart.
+
 ## Phase 1 command palette and shortcuts — 7 December 2026
 
 - Added a searchable command palette with Ctrl+K, arrow keys, Enter and Escape for workspace, document and settings actions.

@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { Button, Panel, StatusMessage } from "@quanta/desktop/ui";
+import { PythonPanel } from "./runtime/PythonPanel";
 import { AppearancePanel } from "./appearance/AppearancePanel";
 import { applyAppearance, writeAppearance, type Appearance } from "./appearance/settings";
 import { CommandPalette } from "./workspace/CommandPalette";
@@ -8,7 +9,7 @@ import { WorkspaceDock } from "./workspace/WorkspaceDock";
 import { isWorkspaceId, navigate, NAVIGATION_KEY, readNavigation, workspaces } from "./workspace/navigation";
 
 export function App({ initialAppearance }: { initialAppearance: Appearance }) {
-  const [disclosure, setDisclosure] = useState<"settings" | "about" | null>(null);
+  const [disclosure, setDisclosure] = useState<"settings" | "about" | "diagnostics" | null>(null);
   const [appearance, setAppearance] = useState(initialAppearance);
   const [appearanceSaveFailed, setAppearanceSaveFailed] = useState(false);
   const [state, dispatch] = useReducer(navigate, undefined, readNavigation);
@@ -67,6 +68,10 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
             onClick={() => setDisclosure((open) => open === "settings" ? null : "settings")}>
             Settings
           </Button>
+          <Button aria-controls="diagnostics" aria-expanded={disclosure === "diagnostics"}
+            onClick={() => setDisclosure((open) => open === "diagnostics" ? null : "diagnostics")}>
+            Diagnostics
+          </Button>
           <Button aria-controls="about-quanta" aria-expanded={disclosure === "about"}
             onClick={() => setDisclosure((open) => open === "about" ? null : "about")}>
             About Quanta
@@ -79,6 +84,9 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
         {storageFailed && <StatusMessage tone="warning">Workspace navigation could not be saved locally.</StatusMessage>}
         <AppearancePanel hidden={disclosure !== "settings"} appearance={appearance}
           saveFailed={appearanceSaveFailed} onChange={changeAppearance} />
+        <div id="diagnostics" hidden={disclosure !== "diagnostics"}>
+          {disclosure === "diagnostics" && <PythonPanel />}
+        </div>
         <Panel heading="About Quanta" id="about-quanta" tabIndex={-1} hidden={disclosure !== "about"}>
           <p>Quanta is a local workstation for historical spot market research and simulated orders.</p>
         </Panel>

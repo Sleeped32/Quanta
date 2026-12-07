@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-10 passed. Verified command discovery, keyboard selection, workspace navigation and Escape dismissal. [Evidence](docs/validation/PHASE-1.md#p1-10--command-palette-and-shortcuts)
+**7 December 2026.** P1-11 passed. Verified production coordinator startup, visible failure, manual restart and child reaping. [Evidence](docs/validation/PHASE-1.md#p1-11--python-process-management)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-11 is ready. Establish Python process management. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | 14 desktop tests, the embedded native build, and browser and Sway command-palette checks passed. |
+| Next task | P1-12 is ready. Implement typed local communication. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | Three Rust tests, 14 desktop tests, the locked native build and native runtime recovery checks passed. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |

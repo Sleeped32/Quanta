@@ -49,10 +49,12 @@ From the repository root, run the [production dependency setup](#production-depe
 
 ```sh
 pnpm --filter @quanta/desktop run build:native
-./apps/desktop/src-tauri/target/debug/quanta
+QUANTA_PYTHON="$PWD/research/.venv/bin/python" ./apps/desktop/src-tauri/target/debug/quanta
 ```
 
 The production build embeds the assets in `apps/desktop/dist/`. Use `pnpm --filter @quanta/desktop run build` for the frontend alone. Cargo's `desktop` feature enables the native window and its asset build. [Shell design](docs/UI-UX.md#production-desktop-shell)
+
+Open **Diagnostics** to check or restart the local Python process. The workspace is available when the interpreter is unconfigured or fails. [Runtime setup](docs/PYTHON-RUNTIME.md#production-desktop)
 
 Use **Settings** in the desktop header to change the theme or density. Run `pnpm --filter @quanta/desktop test` for appearance, navigation and layout persistence checks. [Appearance settings](docs/UI-UX.md#appearance-settings) · [Workspace navigation](docs/UI-UX.md#workspace-and-document-navigation) · [Dockable panels](docs/UI-UX.md#dockable-panels)
 
