@@ -45,7 +45,12 @@ class MarketRegimeTests(unittest.TestCase):
             dataset = DatasetCatalog(root).publish(normalize_history(INSTRUMENT, 60000, rows), {})
             result_id = run(root, root, Experiment(dataset, "100", strategy="buy-hold"))
             artifact = reopen_result(root / "experiments", result_id)["marketRegimes"]
-            projected = summary(root, result_id)["marketRegimes"]
+            view = summary(root, result_id)
+            projected = view["marketRegimes"]
+            self.assertEqual(view["regimePerformance"]["rows"][0]["bars"], 20)
+            self.assertEqual(view["regimePerformance"]["rows"][1]["bars"], 1)
+            self.assertEqual(sum(row["bars"] for row in view["regimePerformance"]["rows"]),
+                             view["metrics"]["risk_return_count"])
         self.assertEqual(artifact["samples"][20]["at_ms"], 1260000)
         self.assertEqual(projected["latest"], artifact["samples"][-1])
         self.assertEqual(projected["trendCounts"], {"unclassified": 20, "up": 2})

@@ -73,3 +73,9 @@ The locked native Foundation gate with isolation tests enabled passed 245 automa
 A deterministic price sequence classified its first twenty closes as warming up and its twenty-first as uptrend with low volatility. A later drop changed only the subsequent label to downtrend with high volatility. A flat sequence, missing candle and stale late close verified range, warm-up reset and unchanged previously published labels. The pinned native replay displayed two uptrend and low-volatility samples, twenty unclassified closes and the configured thresholds.
 
 The locked native Foundation gate with isolation tests enabled passed 248 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-13 — Regime performance
+
+An independent equity and trade ledger attributed a positive interval to its unclassified starting close and a negative interval and completed loss to the earlier uptrend entry. It skipped an interval with a source gap and verified zero-equity handling. The pinned native replay showed twenty unclassified intervals and one uptrend/low-volatility interval. Their counts sum to the 21 eligible return samples, and their marked P&L sums to 198.0198 USDT.
+
+The locked native Foundation gate with isolation tests enabled passed 250 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

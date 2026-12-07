@@ -18,8 +18,8 @@ class RiskStatistics:
     sortino: Decimal | None = None
 
 
-def period_returns(marks: Iterable[Mapping], timeframe_ms: int) -> Iterator[Decimal]:
-    """Yield simple returns for contiguous candles at matching availability intervals."""
+def contiguous_mark_pairs(marks: Iterable[Mapping], timeframe_ms: int) -> Iterator[tuple[Mapping, Mapping]]:
+    """Yield consecutive marks with matching source and availability intervals."""
     if type(timeframe_ms) is not int or timeframe_ms <= 0:
         raise ValueError("Invalid return sampling interval.")
     previous = None
@@ -30,10 +30,16 @@ def period_returns(marks: Iterable[Mapping], timeframe_ms: int) -> Iterator[Deci
                 continue
             elapsed_availability = mark["at_ms"] - previous["at_ms"]
             if elapsed_source == elapsed_availability == timeframe_ms:
-                before = Decimal(previous["equity"])
-                if before > 0:
-                    yield Decimal(mark["equity"]) / before - 1
+                yield previous, mark
         previous = mark
+
+
+def period_returns(marks: Iterable[Mapping], timeframe_ms: int) -> Iterator[Decimal]:
+    """Yield simple returns over eligible equity baselines."""
+    for previous, mark in contiguous_mark_pairs(marks, timeframe_ms):
+        before = Decimal(previous["equity"])
+        if before > 0:
+            yield Decimal(mark["equity"]) / before - 1
 
 
 def risk_statistics(marks: Iterable[Mapping], timeframe_ms: int) -> RiskStatistics:

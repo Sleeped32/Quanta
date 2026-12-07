@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-13 Performance by regime — 7 December 2026
+
+- Added bar returns and closed-trade results by the trend and volatility known at the start of the interval or trade.
+
 ## P5-12 Market regime classification — 7 December 2026
 
 - Added causal trend and volatility classifications, warm-up coverage and a saved classification trace for each fresh market close.

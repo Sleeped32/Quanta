@@ -84,6 +84,10 @@ Registry version 11 reports invested milliseconds and their fraction of the firs
 
 The replay pins regime policy version 1 and writes labels with source and availability timestamps for each fresh market close. Twenty returns are required at the pinned timeframe, with matching source and availability intervals. A gap restarts warm-up and an older late close leaves the current regime unchanged. Trend is up at a trailing cumulative simple return of at least 100 basis points and down at at most −100 basis points. Values in between are range. Volatility is high when mean absolute one-bar return reaches 100 basis points and low below that threshold. These are fixed per-timeframe thresholds. The policy and per-dimension counts accompany the saved classification trace.
 
+### P5-13 Regime performance
+
+Performance schema version 1 groups by trend and volatility known at the interval's starting mark or the trade's first fill. The shared risk sampling rule selects contiguous positive-baseline bar returns. The table reports observations, arithmetic mean return and summed marked P&L over those bars. Closed trades use net P&L and are counted independently of the returns. An unclassified group includes outcomes whose starting regime was unknown, including during warm-up. The two P&L columns describe overlapping views of the same run.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.
