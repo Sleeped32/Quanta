@@ -616,3 +616,31 @@ fn pareto_frontier_keeps_ties_and_tradeoffs_across_a_complete_saved_study() {
     assert_eq!(study.trials[5].state, ExperimentState::Cancelled);
     assert_eq!(study.trials[1].result_id, Some(format!("{:064x}", 2)));
 }
+
+#[test]
+fn sensitivity_source_exposes_only_completed_original_search_trials() {
+    let profile = tempfile::tempdir().unwrap();
+    let private = profile.path().join("private");
+    let catalog = Arc::new(Catalog::open(&private).unwrap());
+    let db = rusqlite::Connection::open(private.join("catalog.sqlite3")).unwrap();
+    db.execute_batch(
+        r#"INSERT INTO experiment_batches (id, kind) VALUES (1, 'grid'), (2, 'dataset');
+           INSERT INTO experiment_jobs
+               (id, batch_id, config, state, trial_parameters, retry_of, result_id)
+           VALUES (1, 1, '{}', 'complete', '{"period":3}', NULL, printf('%064x',1)),
+                  (2, 1, '{}', 'cancelled', '{"period":4}', NULL, NULL),
+                  (3, 1, '{}', 'complete', '{"period":4}', 2, printf('%064x',3));"#,
+    )
+    .unwrap();
+    let queue = ExperimentQueue::start(catalog, interpreter(profile.path()), profile.path().into())
+        .unwrap();
+    assert!(queue.sensitivity_source(2).is_err());
+    let source = serde_json::to_value(queue.sensitivity_source(1).unwrap()).unwrap();
+    assert_eq!(
+        source,
+        json!({
+            "id": 1, "kind": "grid", "trialCount": 2,
+            "trials": [{"parameters": {"period": 3}, "resultId": format!("{:064x}", 1)}],
+        })
+    );
+}

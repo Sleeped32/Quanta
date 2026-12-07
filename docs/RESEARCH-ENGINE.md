@@ -239,6 +239,12 @@ Open **Statistical uncertainty** under Monte Carlo resampling and analyze the sa
 
 The loss rate counts simulated terminal returns strictly below zero. Its 95% Wilson score interval describes finite Monte Carlo sampling error conditional on the selected replay and resampling model. Real-world outcomes and model uncertainty require additional evidence. The analysis saves the replay and resampling IDs, outcome count, percentile method and loss-rate interval. [Wilson’s score interval paper](https://doi.org/10.1080/01621459.1927.10502953)
 
+### P6-21 Parameter sensitivity analysis
+
+Open **Parameter sensitivity** in Results and select a saved grid, random or Optuna search. The analysis uses original completed trials with defined net returns. For each parameter it groups trials with identical values of every other parameter and compares neighboring observed settings in each group. Return differences use the exact signed net-return ratios and are displayed in percentage points.
+
+The report groups repeated comparisons by parameter and step, showing the median, observed range, matching controls and source result links. The input checks require the same pinned data and replay assumptions. Sparse searches can yield few or no comparable pairs. Each report preserves the search ID and its match counts and can be reproduced from the same saved results.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

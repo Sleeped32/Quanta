@@ -513,6 +513,7 @@ async fn resample_experiment(
     id: String,
     settings: ResamplingRequest,
 ) -> Result<serde_json::Value, String> {
+    require_analysis_id(&id)?;
     let request = serde_json::to_string(&settings).map_err(|error| error.to_string())?;
     run_saved_analysis(app, id, "quanta_research.resampling", Some(request)).await
 }
@@ -522,7 +523,39 @@ async fn analyze_resampling(
     app: tauri::AppHandle,
     id: String,
 ) -> Result<serde_json::Value, String> {
+    require_analysis_id(&id)?;
     run_saved_analysis(app, id, "quanta_research.uncertainty", None).await
+}
+
+#[tauri::command]
+async fn parameter_sensitivity(
+    app: tauri::AppHandle,
+    state: State<'_, ExperimentQueueState>,
+    batch_id: u32,
+) -> Result<serde_json::Value, String> {
+    let source = state
+        .0
+        .lock()
+        .map_err(|_| "Experiment queue unavailable.")?
+        .as_ref()
+        .ok_or("Experiment queue unavailable.")?
+        .sensitivity_source(batch_id)
+        .map_err(|error| error.to_string())?;
+    let request = serde_json::to_string(&source).map_err(|error| error.to_string())?;
+    run_saved_analysis(
+        app,
+        batch_id.to_string(),
+        "quanta_research.parameter_sensitivity",
+        Some(request),
+    )
+    .await
+}
+
+fn require_analysis_id(id: &str) -> Result<(), String> {
+    if id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("Invalid analysis source ID.".into());
+    }
+    Ok(())
 }
 
 async fn run_saved_analysis(
@@ -531,9 +564,6 @@ async fn run_saved_analysis(
     module: &'static str,
     request: Option<String>,
 ) -> Result<serde_json::Value, String> {
-    if id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Err("Invalid analysis source ID.".into());
-    }
     let root = market_root(&app)?;
     let python = std::env::var_os("QUANTA_PYTHON")
         .map(PathBuf::from)
@@ -1018,6 +1048,7 @@ fn main() {
             walk_forward_result,
             resample_experiment,
             analyze_resampling,
+            parameter_sensitivity,
             experiment_decisions,
             experiment_trades,
             experiment_chart,

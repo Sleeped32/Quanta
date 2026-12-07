@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-21 Parameter sensitivity analysis — 7 December 2026
+
+- Added matched comparisons of neighboring observed parameter values, with return changes and links to each contributing replay.
+
 ## P6-20 Statistical uncertainty analysis — 7 December 2026
 
 - Added empirical return and drawdown percentiles and a Wilson interval for Monte Carlo error in the simulated loss rate.

@@ -139,3 +139,11 @@ A five-path fixture verified linearly interpolated 5th, median and 95th percenti
 Native Results analyzed the 128-path report from P6-19. It counted 56 simulated losses and recorded a 43.75% loss rate with Wilson bounds of about 35.46% and 52.40%. Independent percentile and Wilson calculations matched the stored values, and a rerun reproduced the report checksum.
 
 The locked native Foundation gate with isolation tests enabled passed 309 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-21 — Parameter sensitivity analysis
+
+A matched fixture reproduced a +10 percentage-point change for period across two fee levels and a −5 point change for fee across two periods. An isolated candidate with unmatched controls did not contribute a pair. Tests rejected mixed pinned datasets, skipped undefined returns and verified a reproducible stored report. The queue supplied original completed trials while preserving the total trial count and excluding manual retries.
+
+Native Results analyzed the saved three-trial Optuna study. It found one matched comparison at a 10-basis-point fee. Changing period from 10 to 20 raised net return by about 24.5753 percentage points. The original exact return ratios and the saved report checksum verified the displayed comparison.
+
+The locked native Foundation gate with isolation tests enabled passed 312 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.

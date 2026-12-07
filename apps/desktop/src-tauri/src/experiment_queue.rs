@@ -122,6 +122,22 @@ impl ParetoTrial {
     }
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SensitivitySource {
+    id: u32,
+    kind: String,
+    trial_count: u32,
+    trials: Vec<SensitivityTrial>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SensitivityTrial {
+    parameters: BTreeMap<String, i64>,
+    result_id: String,
+}
+
 #[derive(Deserialize)]
 pub struct SearchTrial {
     pub config: serde_json::Value,
@@ -592,6 +608,53 @@ impl ExperimentQueue {
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn sensitivity_source(&self, id: u32) -> Result<SensitivitySource> {
+        let queue = self.lock()?;
+        let db = queue.catalog.connection()?;
+        let kind = db.query_row(
+            "SELECT kind FROM experiment_batches WHERE id = ?1 AND kind IN ('grid','random','optuna')",
+            [id],
+            |row| row.get(0),
+        ).optional()?.ok_or_else(|| io::Error::other("Choose a saved parameter search."))?;
+        let trial_count: u32 = db.query_row(
+            "SELECT count(*) FROM experiment_jobs WHERE batch_id = ?1 AND retry_of IS NULL",
+            [id],
+            |row| row.get(0),
+        )?;
+        if !(1..=MAX_PENDING as u32).contains(&trial_count) {
+            return Err(
+                io::Error::other("This parameter search has an invalid trial count.").into(),
+            );
+        }
+        let mut statement = db.prepare(
+            "SELECT trial_parameters, result_id FROM experiment_jobs
+             WHERE batch_id = ?1 AND retry_of IS NULL AND state = 'complete' ORDER BY id",
+        )?;
+        let trials = statement
+            .query_map([id], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })?
+            .map(|pair| -> Result<SensitivityTrial> {
+                let (parameters, result_id) = pair?;
+                if !valid_id(&result_id) {
+                    return Err(
+                        io::Error::other("A completed trial has an invalid result ID.").into(),
+                    );
+                }
+                Ok(SensitivityTrial {
+                    parameters: serde_json::from_str(&parameters)?,
+                    result_id,
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(SensitivitySource {
+            id,
+            kind,
+            trial_count,
+            trials,
+        })
     }
 
     pub fn pareto_study(&self, id: u32) -> Result<ParetoStudy> {

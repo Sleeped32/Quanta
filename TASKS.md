@@ -26,8 +26,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-18 | Implement walk-forward validation | Passed. [Evidence](docs/validation/PHASE-6.md#p6-18--walk-forward-validation) |
 | P6-19 | Implement appropriate Monte Carlo and resampling methods | Passed. [Evidence](docs/validation/PHASE-6.md#p6-19--monte-carlo-resampling) |
 | P6-20 | Implement statistical uncertainty analysis | Passed. [Evidence](docs/validation/PHASE-6.md#p6-20--statistical-uncertainty-analysis) |
-| P6-21 | Implement parameter sensitivity analysis | Ready |
-| P6-22 | Implement component ablation studies | Planned |
+| P6-21 | Implement parameter sensitivity analysis | Passed. [Evidence](docs/validation/PHASE-6.md#p6-21--parameter-sensitivity-analysis) |
+| P6-22 | Implement component ablation studies | Ready |
 | P6-23 | Implement execution-cost sensitivity | Planned |
 | P6-24 | Implement experiment lineage | Planned |
 | P6-25 | Implement reusable experiment templates | Planned |
