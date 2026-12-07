@@ -145,3 +145,21 @@ Strict TypeScript, Vite and the locked offline native build passed. The Sway lau
 ## P1-19 — Conversation persistence
 
 **7 December 2026 · baseline `cb0759c`.** The new test initially failed because a persistent mentor could not be opened. All 18 offline Rust tests passed. Strict Clippy, TypeScript, Vite and the locked native build passed. A synthetic in-flight row with partial response reopened as Interrupted. Separate live and loopback scopes had different routing IDs and records. A second writer for the same scope was rejected. In a disposable Sway profile, two GLM-5.3 loopback turns survived a full exit and appeared before any provider request on restart. A third turn reused the routing ID and included the two completed exchanges. The fixture confirmed default-off synthetic context on the third request. Read-only SQLite inspection confirmed three complete loopback rows, model ID, file mode 0600 and integrity_check ok. No live key was configured.
+
+## P1-20 — Integration and regression checks
+
+**7 December 2026 · baseline `433eebd`.** The regression entry point was absent at baseline. The new default suite passed 27 TypeScript contract, 15 desktop, three Python and 18 Rust cases. Strict Clippy passed for both headless and native targets. The first clean export reported a missing pnpm tarball in the export's store. Warming that store with the frozen lock and rerunning from a new export passed offline. The native command built locked assets and the desktop host and passed on Arch with Sway 1.12 and WebKitGTK 2.54.4. It opened Review and Results through the palette, ran the Python fixture to 85,344, reopened the same workspace and SQLite profile, and continued a GLM-5.3 loopback conversation with the same routing ID. Only the second of three requests included the selected synthetic context. SQLite integrity returned ok. Vite retains its 666 kB chunk warning.
+
+## Phase 1 exit gate
+
+**Met on 7 December 2026.** All 20 [Phase 1 tasks](../../TASKS.md#phase-1--application-foundation) passed within their recorded scope.
+
+| Milestone criterion | Verification |
+|---|---|
+| Launch and restore a persistent workspace | The native app opened and closed cleanly. Workspace and document IDs, Dockview layout, theme and density survived restart in the owning checks. The final smoke run independently verified Review and Results across native processes. |
+| Use settings and keyboard controls | The command palette opened with Ctrl+K and handled search, selection and dismissal. Appearance changes and restart restore passed on Sway. |
+| Exercise the Python bridge and job stack | The native bridge negotiated, recovered after a crash and exposed actionable diagnostics. Tests verified FIFO limits, cancellation, interrupted rows and catalog backup and restore. The final native job result was 85,344 with a passing SQLite integrity check. |
+| Use the basic conversational AI mentor | Native loopback verified explicit send, GLM-5.3 selection, context boundaries, completed follow-ups and history after restart. Adapter tests verified cancellation, bounded text and credential handling. Separate public-catalog discovery confirmed the live GLM-5.3 model ID. |
+| Repeat the regression gate | The frozen offline suite passed in the workspace and a clean export with warmed caches. Strict Clippy for the native feature and the Arch/Sway regression passed. |
+
+Authenticated production GLM-5.3 streaming remains unverified. Native conversation and restart evidence uses the loopback provider. Phase 2 starts with the [market-data schema backlog](../IMPLEMENTATION-BACKLOG.md#phase-2--market-explorer).

@@ -17,6 +17,19 @@ Run the [cross-language contract checks](../README.md#shared-contract-checks) af
 | Security | Resource limits, path handling, custom-code approval, scoped AI context, redaction and safe imported content |
 | Performance | Cold start, UI latency, charts, worker queue, cancellation and memory on actual target hardware |
 
+## Foundation regression gate
+
+Run from a Quanta checkout with the pinned toolchains and warm caches.
+
+```sh
+./scripts/check-foundation.sh
+./scripts/check-foundation.sh --native
+```
+
+The default run installs the frozen production dependencies offline and checks the TypeScript contract and desktop tests, Python framing tests, Rust formatting, strict Clippy, catalog migrations, worker jobs, and mentor transport and history. With empty caches, perform the [locked dependency setup](../README.md#production-dependency-setup) with network access first. The default suite excludes the opt-in public model catalog check.
+
+The native run adds the embedded desktop build and a disposable headless Sway profile. Install Sway, wtype, grim, jq, and the SQLite CLI for this run. It drives the production keyboard path, verifies a Python job and SQLite integrity, and checks Review and Results restoration and GLM-5.3 conversation continuity across two native processes. It uses a numeric loopback provider and a synthetic key. The command prints the temporary evidence directory containing the native logs, screenshots and request metadata. [Milestone evidence](validation/PHASE-1.md#phase-1-exit-gate)
+
 ## Production catalog checks
 
 Run `cargo +stable test --locked --offline --manifest-path apps/desktop/src-tauri/Cargo.toml --test catalog` to create a fresh schema, migrate from v1, force a rollback and restore a verified SQLite backup into a separate disposable profile. The desktop stores the catalog under its app-local data directory in `private/catalog.sqlite3`. Diagnostics reports the current schema or a safe recovery message. [Catalog validation](validation/PHASE-1.md#p1-13--sqlite-catalog-and-migrations)

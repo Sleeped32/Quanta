@@ -2,7 +2,7 @@
 
 Quanta is a personal quantitative research workstation for Arch Linux and Sway. It brings historical cryptocurrency data, strategy authoring, reproducible simulation, optimisation, analysis and optional AI assistance into a local-first Linux desktop application.
 
-Phase 1 has started the application foundation. Phase 0 validated the architecture on the target machine using **Quanta Lab**, an integrated Arch/Sway prototype with a restorable Dockview layout, a native Inspector window and linked financial and analytical charts. [Current status](STATUS.md) · [Build and launch commands](HANDOFF.md#build-and-test) · [Validation results](docs/validation/RESULTS.md)
+The v0.1 Foundation milestone is complete. Phase 0 validated the architecture on the target machine using **Quanta Lab**, an integrated Arch/Sway prototype with a restorable Dockview layout, a native Inspector window and linked financial and analytical charts. [Current status](STATUS.md) · [Build and launch](#build-and-launch-quanta) · [Foundation exit gate](docs/validation/PHASE-1.md#phase-1-exit-gate) · [Quanta Lab results](docs/validation/RESULTS.md)
 
 ## Production monorepo
 
@@ -56,7 +56,13 @@ The production build embeds the assets in `apps/desktop/dist/`. Use `pnpm --filt
 
 Open **Diagnostics** to check or restart the local Python process. The workspace is available when the interpreter is unconfigured or fails. [Runtime setup](docs/PYTHON-RUNTIME.md#production-desktop)
 
+Use **Jobs** for the synthetic Python sample and **Mentor** for optional OpenCode Go assistance with GLM-5.3. [Job lifecycle](docs/WORKER-LIFECYCLE.md#production-sample-queue) · [Mentor setup](docs/AI-INTEGRATION.md#production-trading-mentor)
+
 Use **Settings** in the desktop header to change the theme or density. Run `pnpm --filter @quanta/desktop test` for appearance, navigation and layout persistence checks. [Appearance settings](docs/UI-UX.md#appearance-settings) · [Workspace navigation](docs/UI-UX.md#workspace-and-document-navigation) · [Dockable panels](docs/UI-UX.md#dockable-panels)
+
+## Verify the foundation
+
+Run `./scripts/check-foundation.sh` for the offline regression suite. Add `--native` for a disposable Sway profile that checks the workspace, job queue and loopback mentor across a full restart. [Tools and evidence](docs/TESTING.md#foundation-regression-gate)
 
 ## Start in ChatGPT Desktop
 

@@ -4,6 +4,8 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 
 ## Phase 1 — Application foundation
 
+Closed on 7 December 2026 with all 20 tasks verified. [v0.1 Foundation exit gate](docs/validation/PHASE-1.md#phase-1-exit-gate)
+
 | ID | Task | Depends on | State |
 |---|---|---|---|
 | P1-01 | Initialise the production monorepo | Phase 0 exit gate met | Passed. Verified production workspace discovery, Rust and Python entry points and Quanta Lab from a clean export. [Evidence](docs/validation/PHASE-1.md#p1-01--production-monorepo). |
@@ -25,7 +27,7 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | P1-17 | Implement OpenCode Go provider adapter | P1-06 | Passed. Verified backend-only keys, explicit discovery, bounded text streaming and cancellation. [Evidence](docs/validation/PHASE-1.md#p1-17--opencode-go-provider-adapter). |
 | P1-18 | Build basic AI Trading Mentor | P1-07, P1-17 | Passed. Verified native opt-in GLM-5.3 requests, streamed replies and explicit synthetic context selection. [Evidence](docs/validation/PHASE-1.md#p1-18--trading-mentor). |
 | P1-19 | Implement conversation persistence | P1-13, P1-18 | Passed. Verified private GLM-5.3 history, partial-response recovery and continuity after a full native restart. [Evidence](docs/validation/PHASE-1.md#p1-19--conversation-persistence). |
-| P1-20 | Establish integration and regression test infrastructure | P1-02 | Ready. Set up deterministic checks and extend coverage as the workspace, runtime, jobs and mentor land. |
+| P1-20 | Establish integration and regression test infrastructure | P1-02 | Passed. Passed the repeatable clean-export and native Sway regression gate for v0.1 Foundation. [Evidence](docs/validation/PHASE-1.md#p1-20--integration-and-regression-checks). |
 
 ## Phase 0 — Architecture validation
 

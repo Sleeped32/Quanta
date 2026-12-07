@@ -13,7 +13,7 @@ The [JSON Schema](../packages/contracts/schemas/ipc-v1.schema.json) defines the 
 | `error` | A stable `code` and a nonempty human-readable `message`. |
 | `event` | `event.type` is `progress`, with `job`, `sequence` and `state`. |
 
-Every envelope uses version 1 and a positive unsigned 32-bit correlation ID. Job IDs and sequence numbers use the same numeric bounds. Validators reject unknown fields and tags at each level. Whole JSON numbers round-trip as integers. Parse and validate each message at the boundary. The production receiver enforces handshake state, correlates IDs, and controls frame size and deadlines. P1-16 owns job state transitions and progress delivery.
+Every envelope uses version 1 and a positive unsigned 32-bit correlation ID. Job IDs and sequence numbers use the same numeric bounds. Validators reject unknown fields and tags at each level. Whole JSON numbers round-trip as integers. Parse and validate each message at the boundary. The production receiver enforces handshake state, correlates IDs, and controls frame size and deadlines. The production app records job state in the native catalog. The shared progress envelope remains available for later coordinator-driven jobs.
 
 TypeScript imports `@quanta/contracts/ipc`. Rust uses `quanta_desktop_host::ipc::Message` with Serde. Python uses `quanta_research.ipc.parse_message`.
 
