@@ -12,7 +12,7 @@ Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validati
 | P2-02 | Implement data-provider interface | P2-01 | Passed. Verified bounded reads and v1 record validation with a fixture provider. [Evidence](docs/validation/PHASE-2.md#p2-02--historical-data-provider-interface) |
 | P2-03 | Implement initial cryptocurrency provider | P2-02 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-03--binance-public-spot-adapter) |
 | P2-04 | Implement paginated historical downloads | P2-06, P2-11 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-04--paginated-historical-downloads) |
-| P2-05 | Implement incremental dataset updates | P2-04 | Ready |
+| P2-05 | Implement incremental dataset updates | P2-04 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-05--incremental-dataset-updates) |
 | P2-06 | Implement rate-limit and retry handling | P2-03 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-06--binance-rate-limits-and-retries) |
 | P2-07 | Implement market data validation | P2-01 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-07--sequence-quality-validation) |
 | P2-08 | Implement timestamp and candle normalisation | P2-07 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-08--timestamp-and-candle-normalisation) |

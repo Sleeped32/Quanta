@@ -1,3 +1,4 @@
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -46,5 +47,5 @@ class DownloadTests(unittest.TestCase):
         provider.candles = Mock(side_effect=[[candle(60000)], OSError("page failed")])
         with self.assertRaises(OSError):
             download_history(self.store, provider, self.request)
-        with sqlite3.connect(self.store.database) as db:
+        with closing(sqlite3.connect(self.store.database)) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM datasets").fetchone(), (0,))

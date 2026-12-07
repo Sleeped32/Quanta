@@ -65,5 +65,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-59 | P2-10, 7 December 2026 | Stage owner-only Zstandard Parquet files, fsync and link create-only in the destination directory. Store exact amounts as strings and epoch milliseconds as int64. Read in validated batches of 4,096 rows. |
 | D-60 | P2-11, 7 December 2026 | Hash canonical newline-delimited candle JSON and include it in a sorted versioned manifest. Identify datasets by manifest SHA-256. Verify separate Parquet byte checksums and commit catalog references after artifact publication. |
 | D-61 | P2-04, 7 December 2026 | Page by UTC time intervals up to the advertised provider bound, advancing through empty pages. Cap each in-memory acquisition at 250,000 source intervals. Store request, page count and provider identity with the published version. |
+| D-62 | P2-05, 7 December 2026 | Extend public versions from the last stored close, retain parent quality and lineage and return the original ID when no completed candles are added. Store the delta and cumulative requests. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

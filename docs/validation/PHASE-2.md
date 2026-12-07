@@ -121,6 +121,10 @@ Two concurrent publications returned the same ID. A child version reopened with 
 
 Two live Binance pages covered all 1,440 minutes on 1 January 2024. Every reopened UTC interval and exact OHLCV matched the separately downloaded Binance daily archive identified in P2-03. Version cabf5731ba8615aba10d725991cd55f700fc869b19a03b2b7085edb91154ba32 had zero gaps or row findings. Offline tests covered an unaligned start, an empty middle page, clipping to the cutoff, cancellation and a later page failure with zero catalog entries. The Foundation gate with --native passed 141 offline tests and native Sway checks.
 
+## P2-05 — Incremental dataset updates
+
+Live Binance verification extended a 1,000-minute parent (d57d7effa350bb45da0886a7d5d05e678f7cdfab2115bc80b2abf0e016ff8774) to the full 1,440-minute UTC day (7815e193c02fb16ac27d463d68a57ecfe952be5ca4d185e77e99726fcb96cfef). Both reopened locally, all 1,000 prefix records matched and the child had zero quality findings. Offline fixtures verified the delta start, inter-version gap, identical replay ID, empty-update reuse and parent survival after failure and cancellation. The Foundation gate with --native passed 143 offline tests and native Sway checks. All 34 Python tests also passed after tightening timestamp validation and closing a test database connection.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).

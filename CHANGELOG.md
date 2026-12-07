@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-05 Incremental dataset updates — 7 December 2026
+
+- Public history extensions fetch the suffix and publish a child version with the parent prefix intact.
+
 ## P2-04 Paginated historical downloads — 7 December 2026
 
 - Paginated downloads publish one validated immutable version after all requested pages complete.
