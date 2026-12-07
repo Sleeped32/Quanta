@@ -29,8 +29,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-21 | Implement parameter sensitivity analysis | Passed. [Evidence](docs/validation/PHASE-6.md#p6-21--parameter-sensitivity-analysis) |
 | P6-22 | Implement component ablation studies | Passed. [Evidence](docs/validation/PHASE-6.md#p6-22--component-ablation-studies) |
 | P6-23 | Implement execution-cost sensitivity | Passed. [Evidence](docs/validation/PHASE-6.md#p6-23--execution-cost-sensitivity) |
-| P6-24 | Implement experiment lineage | Ready |
-| P6-25 | Implement reusable experiment templates | Planned |
+| P6-24 | Implement experiment lineage | Passed. [Evidence](docs/validation/PHASE-6.md#p6-24--experiment-lineage) |
+| P6-25 | Implement reusable experiment templates | Ready |
 | P6-26 | Build research command centre | Planned |
 | P6-27 | Build optimisation visualisations | Planned |
 | P6-28 | Implement interrupted-job recovery | Planned |

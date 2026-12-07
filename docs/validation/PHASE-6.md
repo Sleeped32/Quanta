@@ -163,3 +163,11 @@ Scenario tests verified additive fee and slippage settings, unchanged pinned inp
 Native Results added 10 basis points of fee and 10 basis points of slippage on a 48-candle fixture. The baseline, fee, slippage and combined cases all used the same dataset. Independent checks verified each cost configuration, replay checksum and exact return delta. Combined net return fell by about 0.8159 percentage points against baseline.
 
 The locked Foundation suite with isolation tests enabled passed 316 automated tests. The initial Sway smoke run persisted Research as the active workspace, although it had opened Results. The same binary passed the native Sway smoke check on rerun. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-24 — Experiment lineage
+
+A saved-job fixture reopened a child dataset and its parent, followed the retry link in both directions, and recovered the original trial group, seed and parameters. The result check recovered the stored engine fingerprint. After its artifact bytes were corrupted, the view retained the dataset and queue links and marked the artifact unavailable.
+
+Native Results inspected the saved execution-cost job by ID. The view recovered its pinned source dataset with the candle and Parquet checksums, its 900-second and 4096-MiB budget, and the verified study artifact with four replay links.
+
+The locked native Foundation gate with isolation tests enabled passed 317 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.

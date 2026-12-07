@@ -78,3 +78,5 @@ A walk-forward submission occupies one experiment job and uses the saved wall an
 A component-ablation study runs both replays within one experiment job’s wall and memory budgets. It publishes each replay using the standard contract, then saves a checksum-addressed report with both result IDs and the fixed component output.
 
 An execution-cost study runs its baseline and stress scenarios under one experiment job’s saved resource budget. It saves each replay and publishes the scenario report after the replays complete.
+
+Lineage reads saved job IDs independently of the latest-fifty queue view. It records retry ancestors and direct retries from a single catalog snapshot, with bounded result lists. Artifact checks run separately from queue scheduling.

@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-24 Experiment lineage — 7 December 2026
+
+- Added a saved-job view of retry relationships, study context, pinned dataset and strategy provenance, and result artifact links.
+
 ## P6-23 Execution-cost sensitivity — 7 December 2026
 
 - Added controlled fee and slippage shocks with standalone and combined settings, execution-cost attribution and linked replay outcomes.

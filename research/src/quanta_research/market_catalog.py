@@ -88,7 +88,8 @@ class DatasetCatalog:
                                ((key, manifest, artifact, parent) for _, key, manifest, artifact in staged))
             return [key for _, key, _, _ in staged]
 
-    def resolve(self, key: str) -> tuple[dict, Path]:
+    def describe(self, key: str) -> tuple[dict, str]:
+        """Verify the catalog manifest and return its recorded Parquet checksum."""
         with closing(sqlite3.connect(self.database)) as db:
             row = db.execute("SELECT manifest,artifact FROM datasets WHERE id=?", (key,)).fetchone()
         if row is None:
@@ -96,7 +97,11 @@ class DatasetCatalog:
         manifest, artifact = row
         if sha256(manifest).hexdigest() != key or not re.fullmatch("[0-9a-f]{64}", artifact):
             raise ValueError("Invalid dataset catalog record.")
+        return json.loads(manifest), artifact
+
+    def resolve(self, key: str) -> tuple[dict, Path]:
+        manifest, artifact = self.describe(key)
         path = self.objects / (artifact + ".parquet")
         if _checksum(path) != artifact:
             raise ValueError("Dataset artifact checksum mismatch.")
-        return json.loads(manifest), path
+        return manifest, path

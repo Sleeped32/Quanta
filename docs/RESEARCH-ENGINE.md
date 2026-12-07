@@ -257,6 +257,12 @@ In Results, open **Execution-cost sensitivity** and enter fee and slippage incre
 
 Every scenario replays the same pinned data, strategy, initial cash and risk configuration. Changes in execution cost can change fill quantities, balances and subsequent signals. The report shows settled fees, slippage, total cost, fill count, maximum drawdown and net-return change from baseline. Each scenario links to its own verified replay.
 
+### P6-24 Experiment lineage
+
+Open **Experiment lineage** in Results and inspect a saved job ID. The view shows settings, resource budget, UTC timestamps, retry relationships, original batch trials and stored search parameters. It follows dataset parents and published strategy revisions through their saved manifests. Dataset manifest checks verify recorded identities, while replay opening verifies the underlying market artifact.
+
+The result section verifies the saved artifact checksum and exposes the replay engine build, compiled strategy revision and metric registry where available. Completed study reports link the source replay for each work item. A missing or damaged artifact is labeled unavailable, and the queue and input metadata remain inspectable.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

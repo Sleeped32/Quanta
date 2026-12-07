@@ -11,6 +11,7 @@ import { AblationControls, AblationReport, type AblationRequest } from "./Compon
 import { WalkForwardReport } from "./WalkForwardReport";
 import { SearchSpaceDetails, type SampledSearchRequest, type WalkForwardRequest } from "./SearchSpaceDetails";
 import { BatchBacktests } from "./BatchBacktests";
+import { ExperimentLineageDetails } from "./ExperimentLineageDetails";
 import { ExperimentQueueDetails, type ExperimentJob, type StudyKind } from "./ExperimentQueueDetails";
 import { ResamplingDetails } from "./ResamplingDetails";
 import { ReportExport } from "./ReportExport";
@@ -307,6 +308,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         setPendingJob(newId);
         setMessage(`Experiment ${newId} queued.`);
       }, error => setMessage(typeof error === "string" ? error : "Could not retry the experiment."))} />
+    <ExperimentLineageDetails jobs={jobs} onOpen={openSavedResult} onOpenStudy={openStudy} />
     {walkForwardId && <WalkForwardReport key={walkForwardId} id={walkForwardId} onOpen={openSavedResult} />}
     {ablationId && <AblationReport key={ablationId} id={ablationId} onOpen={openSavedResult} />}
     {costStudyId && <CostSensitivityReport key={costStudyId} id={costStudyId} onOpen={openSavedResult} />}

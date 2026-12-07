@@ -575,6 +575,17 @@ async fn parameter_sensitivity(
     .await
 }
 
+#[tauri::command]
+async fn experiment_lineage(app: tauri::AppHandle, id: u32) -> Result<serde_json::Value, String> {
+    run_saved_analysis(
+        app,
+        id.to_string(),
+        "quanta_research.experiment_lineage",
+        None,
+    )
+    .await
+}
+
 fn require_analysis_id(id: &str) -> Result<(), String> {
     if id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return Err("Invalid analysis source ID.".into());
@@ -1075,6 +1086,7 @@ fn main() {
             resample_experiment,
             analyze_resampling,
             parameter_sensitivity,
+            experiment_lineage,
             experiment_decisions,
             experiment_trades,
             experiment_chart,
