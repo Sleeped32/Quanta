@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-14 Profit concentration — 7 December 2026
+
+- Added the share of positive closed-trade P&L from the largest winner, top five winners and top tenth, with the five leading trades and their exit order IDs.
+
 ## P5-13 Performance by regime — 7 December 2026
 
 - Added bar returns and closed-trade results by the trend and volatility known at the start of the interval or trade.

@@ -19,8 +19,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P5-11 | Implement exposure analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-11--exposure-analysis) |
 | P5-12 | Implement market regime classification | Passed. [Evidence](docs/validation/PHASE-5.md#p5-12--market-regime-classification) |
 | P5-13 | Implement regime performance analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-13--regime-performance) |
-| P5-14 | Implement profit concentration analysis | Ready |
-| P5-15 | Implement signal and rejection diagnostics | Planned |
+| P5-14 | Implement profit concentration analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-14--profit-concentration) |
+| P5-15 | Implement signal and rejection diagnostics | Ready |
 | P5-16 | Implement benchmark comparison | Planned |
 | P5-17 | Build interactive trade inspector | Planned |
 | P5-18 | Build analytical chart components | Planned |

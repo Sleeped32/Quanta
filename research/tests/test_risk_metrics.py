@@ -53,7 +53,7 @@ class RiskMetricsTests(unittest.TestCase):
                 candle(0), candle(60000), candle(120000),
             ]), {})
             result = reopen_result(root / "experiments", run(root, root, Experiment(dataset, "10", strategy="buy-hold")))
-        self.assertEqual(result["metricRegistryVersion"], 11)
+        self.assertEqual(result["metricRegistryVersion"], 12)
         self.assertEqual(result["metrics"]["risk_return_count"], 2)
         self.assertEqual(Decimal(result["metrics"]["annualized_volatility"]), 0)
         self.assertIsNone(result["metrics"]["sharpe"])

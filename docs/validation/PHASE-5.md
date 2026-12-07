@@ -34,7 +34,7 @@ In native Results, a five-candle buy-and-hold fixture showed four returns, inclu
 
 ## P5-06 — Trade expectancy and statistics
 
-Independent fill ledgers verified scaling, partial exits, fee-inclusive breakeven trades and separate open inventory. A six-candle replay saved two winning round trips of 0.96 USDT each and one open position. Native Results showed two completed trades, 100% win rate and 0.96 USDT expectancy. A fixture with losses verified exact win-rate and profit-factor ratios.
+Independent fill ledgers verified scaling, partial exits, fee-inclusive breakeven trades and separate open inventory. A six-candle replay saved two winning round trips averaging 0.96 USDT and one open position. Native Results showed two completed trades, 100% win rate and 0.96 USDT expectancy. A fixture with losses verified exact win-rate and profit-factor ratios.
 
 The locked native Foundation gate with isolation tests enabled passed 239 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
 
@@ -79,3 +79,9 @@ The locked native Foundation gate with isolation tests enabled passed 248 automa
 An independent equity and trade ledger attributed a positive interval to its unclassified starting close and a negative interval and completed loss to the earlier uptrend entry. It skipped an interval with a source gap and verified zero-equity handling. The pinned native replay showed twenty unclassified intervals and one uptrend/low-volatility interval. Their counts sum to the 21 eligible return samples, and their marked P&L sums to 198.0198 USDT.
 
 The locked native Foundation gate with isolation tests enabled passed 250 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-14 — Profit concentration
+
+An independent ledger with 11 winning trades verified a largest-winner share of 10/37, top-five share of 31/37 and top-tenth share of 20/37. A large losing trade and an unfinished position contributed nothing to positive closed-trade P&L. Tied winners kept the earlier exit order. Native Results showed 1.92 USDT of positive P&L, a largest trade share of 50.52%, the combined 100% share, and individually ranked 0.97 and 0.95 USDT trades.
+
+The locked native Foundation gate with isolation tests enabled passed 252 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

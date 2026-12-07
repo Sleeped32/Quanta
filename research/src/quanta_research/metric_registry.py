@@ -7,13 +7,14 @@ from fractions import Fraction
 
 from quanta_research.cost_attribution import ExecutionCosts
 from quanta_research.exposure import Exposure
+from quanta_research.profit_concentration import ProfitConcentration
 from quanta_research.return_distribution import ReturnDistribution
 from quanta_research.risk_metrics import RiskStatistics
 from quanta_research.trade_excursions import TradeExcursions
 from quanta_research.trade_statistics import TradeStatistics
 
-METRIC_REGISTRY_VERSION = 11
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 12
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -37,6 +38,7 @@ class MetricInputs:
     excursions: TradeExcursions = TradeExcursions()
     costs: ExecutionCosts = ExecutionCosts()
     exposure: Exposure = Exposure()
+    concentration: ProfitConcentration = ProfitConcentration()
 
 
 @dataclass(frozen=True, slots=True)
@@ -296,6 +298,22 @@ METRICS = (
         "exposure_mark_count", "Exposure samples", "Count fresh available close marks with positive total equity.",
         "count", "Fresh available close marks with positive total equity.",
         "The saved replay's closing valuations.", lambda data: data.exposure.mark_count,
+    ),
+    Metric(
+        "largest_winning_trade_share", "Largest winner share", "Largest closed trade profit divided by positive trade P&L.",
+        "ratio", CLOSED_SAMPLING, "Sum of profitable closed trades' P&L after fees.",
+        lambda data: _ratio(data.concentration.largest_share), undefined_when="No winning trades.",
+    ),
+    Metric(
+        "top_five_winning_trades_share", "Top five winners share", "Sum of up to five largest closed trade profits divided by positive trade P&L.",
+        "ratio", CLOSED_SAMPLING, "Sum of profitable closed trades' P&L after fees.",
+        lambda data: _ratio(data.concentration.top_five_share), undefined_when="No winning trades.",
+    ),
+    Metric(
+        "top_decile_winning_trades_share", "Top tenth of winners share",
+        "Sum of profits from the top tenth of winning trades, rounding the trade count up, divided by positive trade P&L.",
+        "ratio", CLOSED_SAMPLING, "Sum of profitable closed trades' P&L after fees.",
+        lambda data: _ratio(data.concentration.top_decile_share), undefined_when="No winning trades.",
     ),
 )
 

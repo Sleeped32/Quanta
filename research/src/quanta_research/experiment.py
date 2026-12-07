@@ -14,6 +14,7 @@ from quanta_research.isolated_python import ApprovedPython
 from quanta_research.python_components import is_sha256
 from quanta_research.market_regimes import MarketRegimes
 from quanta_research.metric_registry import METRIC_REGISTRY_VERSION, MetricInputs, calculate_metrics
+from quanta_research.profit_concentration import analyze_concentration
 from quanta_research.programmatic_strategy import compile_programmatic, decode_intent
 from quanta_research.regime_performance import analyze_regime_performance
 from quanta_research.replay_history import close_windows, replay_version
@@ -191,6 +192,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     excursions = excursion_tracker.summarize()
     performance = analyze_regime_performance(marks, regimes.samples, trades.closed, manifest["timeframeMs"])
     costs = attribute_costs(account.fills)
+    concentration = analyze_concentration(trades)
     exposure = exposure_tracker.summarize(trades, events[0].time_ms if events else 0,
                                           marks[-1]["at_ms"] if marks else 0)
     metrics = calculate_metrics(MetricInputs(
@@ -200,12 +202,12 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         mark.realized if mark is not None else Fraction(0),
         mark.unrealized if mark is not None else Fraction(0),
         risk_statistics(marks, manifest["timeframeMs"]),
-        drawdowns.longest_duration_ms, distribution, trades, excursions, costs, exposure,
+        drawdowns.longest_duration_ms, distribution, trades, excursions, costs, exposure, concentration,
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","market_regimes","regime_performance","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","market_regimes","regime_performance","profit_concentration","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
@@ -216,4 +218,5 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             "metrics": exact(metrics), "drawdownAnalysis": exact(drawdowns.payload()),
             "returnDistribution": exact(distribution.payload()), "tradeStatistics": exact(trades.payload()),
             "tradeExcursions": exact(excursions.payload()), "tradeStreaks": trades.streak_payload(),
-            "marketRegimes": regimes.payload(), "regimePerformance": exact(performance)}
+            "marketRegimes": regimes.payload(), "regimePerformance": exact(performance),
+            "profitConcentration": exact(concentration.payload())}

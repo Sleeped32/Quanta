@@ -42,6 +42,7 @@ def summary(root,key):
             "returnDistribution":result.get("returnDistribution"), "tradeStatistics":trade_projection,
             "tradeExcursions":excursion_projection, "tradeStreaks":result.get("tradeStreaks"), "marketRegimes":regime_projection,
             "regimePerformance":result.get("regimePerformance"),
+            "profitConcentration":result.get("profitConcentration"),
             "metricDefinitions": definitions if version in COMPATIBLE_METRIC_REGISTRIES else [],
             "decisions":len(result["decisions"]),"orders":len(result["orders"]),
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}

@@ -88,6 +88,10 @@ The replay pins regime policy version 1 and writes labels with source and availa
 
 Performance schema version 1 groups by trend and volatility known at the interval's starting mark or the trade's first fill. The shared risk sampling rule selects contiguous positive-baseline bar returns. The table reports observations, arithmetic mean return and summed marked P&L over those bars. Closed trades use net P&L and are counted independently of the returns. An unclassified group includes outcomes whose starting regime was unknown, including during warm-up. The two P&L columns describe overlapping views of the same run.
 
+### P5-14 Profit concentration
+
+Registry version 12 measures the share of positive closed-trade P&L from the largest winner, up to five leading winners and the top tenth of winners. The tenth uses the ceiling of the winning-trade count divided by ten. Tied profits retain settlement order. Ratios preserve exact integer pairs and are undefined with no profitable closes. The contribution list retains up to five exit order IDs, close timestamps and net quote P&L.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

@@ -116,3 +116,7 @@ class TradeStatisticsTests(unittest.TestCase):
         self.assertEqual(view["metrics"]["invested_duration_ms"], 180000)
         self.assertEqual(view["metrics"]["time_in_market"], [1, 2])
         self.assertEqual(view["metrics"]["exposure_mark_count"], 6)
+        self.assertEqual(view["metrics"]["largest_winning_trade_share"], [97, 192])
+        self.assertEqual(view["metrics"]["top_five_winning_trades_share"], [1, 1])
+        self.assertEqual(view["profitConcentration"]["positivePnl"], "1.92")
+        self.assertEqual([trade["exit_order_id"] for trade in view["profitConcentration"]["largest"]], [2, 4])

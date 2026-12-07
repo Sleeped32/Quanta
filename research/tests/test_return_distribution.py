@@ -51,6 +51,6 @@ class ReturnDistributionTests(unittest.TestCase):
             result_id = run(root, root, Experiment(dataset, "10", strategy="buy-hold"))
             result = reopen_result(root / "experiments", result_id)
             projection = summary(root, result_id)
-        self.assertEqual(result["metricRegistryVersion"], 11)
+        self.assertEqual(result["metricRegistryVersion"], 12)
         self.assertEqual(result["returnDistribution"]["count"], result["metrics"]["risk_return_count"])
         self.assertEqual(projection["returnDistribution"], result["returnDistribution"])
