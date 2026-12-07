@@ -75,6 +75,7 @@ class SpotAccount:
             self.orders.resolve(order.id, "cancelled", trigger.time_ms, "missed_eligible_open")
         else:
             self._expected_ms = expected
+        return order.id
 
     def consume_open(self, event):
         if self.orders.pending is not None:

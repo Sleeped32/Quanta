@@ -1,5 +1,21 @@
 # Changelog
 
+## P3-19 Experiment configurations — 7 December 2026
+
+- Save explicit simulation inputs in a frozen configuration and carry them in each versioned replay result.
+
+## P3-18 Performance metrics — 7 December 2026
+
+- Report exact rational net return and peak-to-trough drawdown from close valuations including initial capital; ratios are undefined for zero starting capital.
+
+## P3-17 Trade history — 7 December 2026
+
+- Retain chronological fill records with side, quantity, reference price, execution price, gross, fee, slippage and realized contribution.
+
+## P3-16 Decision tracing — 7 December 2026
+
+- Record the trigger open, availability, reason, action and related order for each replay decision.
+
 ## P3-15 Protective exit policies — 7 December 2026
 
 - Optional stop and target thresholds use average cost basis, evaluate available OHLC and submit for next-open execution. Give the stop priority on ambiguous bars.

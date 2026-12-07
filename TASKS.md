@@ -21,11 +21,11 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P3-13 | Implement basic risk management | Passed. [Evidence](docs/validation/PHASE-3.md#p3-13--basic-risk-management) |
 | P3-14 | Implement equity tracking | Passed. [Evidence](docs/validation/PHASE-3.md#p3-14--equity-tracking) |
 | P3-15 | Implement stop-loss and take-profit policies | Passed. [Evidence](docs/validation/PHASE-3.md#p3-15--protective-exit-policies) |
-| P3-16 | Implement decision tracing | Ready |
-| P3-17 | Implement trade history | Planned |
-| P3-18 | Implement core performance metrics | Planned |
-| P3-19 | Implement experiment configurations | Planned |
-| P3-20 | Implement backtesting worker | Planned |
+| P3-16 | Implement decision tracing | Passed. [Evidence](docs/validation/PHASE-3.md#p3-16--decision-tracing) |
+| P3-17 | Implement trade history | Passed. [Evidence](docs/validation/PHASE-3.md#p3-17--trade-history) |
+| P3-18 | Implement core performance metrics | Passed. [Evidence](docs/validation/PHASE-3.md#p3-18--performance-metrics) |
+| P3-19 | Implement experiment configurations | Passed. [Evidence](docs/validation/PHASE-3.md#p3-19--experiment-configurations) |
+| P3-20 | Implement backtesting worker | Ready |
 | P3-21 | Implement result artifact persistence | Planned |
 | P3-22 | Build basic strategy configuration interface | Planned |
 | P3-23 | Build backtest configuration interface | Planned |

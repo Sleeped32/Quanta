@@ -91,5 +91,9 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-85 | P3-13, 7 December 2026 | Reject simulated purchases exceeding the configured maximum base position before settlement. |
 | D-86 | P3-14, 7 December 2026 | Mark spot inventory conservatively in quote atoms and expose realized and unrealized components separately. |
 | D-87 | P3-15, 7 December 2026 | Optional stop and target thresholds use average cost basis, evaluate available OHLC and submit for next-open execution. Give the stop priority on ambiguous bars. |
+| D-88 | P3-16, 7 December 2026 | Record the trigger open, availability, reason, action and related order for each replay decision. |
+| D-89 | P3-17, 7 December 2026 | Retain chronological fill records with side, quantity, reference price, execution price, gross, fee, slippage and realized contribution. |
+| D-90 | P3-18, 7 December 2026 | Report exact rational net return and peak-to-trough drawdown from close valuations including initial capital; ratios are undefined for zero starting capital. |
+| D-91 | P3-19, 7 December 2026 | Save explicit simulation inputs in a frozen configuration and carry them in each versioned replay result. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

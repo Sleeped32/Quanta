@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P3-15 passed. Protective exit policies. [Evidence](docs/validation/PHASE-3.md#p3-15--protective-exit-policies)
+**7 December 2026.** P3-19 passed. Experiment configurations. [Evidence](docs/validation/PHASE-3.md#p3-19--experiment-configurations)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 3 — Research Engine (v0.3 Research workstation). |
-| Next task | P3-16. [Research Engine tracker](TASKS.md#phase-3--research-engine) |
-| Latest verification | All 53 offline research tests passed. Independent threshold fixtures covered flat inventory, stop only, target only, neither level and both levels in one bar. A close-confirmed signal left the account unfilled until a subsequent eligible open. [Evidence](docs/validation/PHASE-3.md#p3-15--protective-exit-policies) |
+| Next task | P3-20. [Research Engine tracker](TASKS.md#phase-3--research-engine) |
+| Latest verification | All 55 offline Python tests passed. The configuration pinned a version, capital, indicator period, costs and optional exits. Invalid periods, costs and thresholds failed before replay. [Evidence](docs/validation/PHASE-3.md#p3-19--experiment-configurations) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

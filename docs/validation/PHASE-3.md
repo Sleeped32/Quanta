@@ -59,3 +59,19 @@ Following the two-unit buy, a mark of 11 produced equity 101.59; liquidation rec
 ## P3-15 — Protective exit policies
 
 All 53 offline research tests passed. Independent threshold fixtures covered flat inventory, stop only, target only, neither level and both levels in one bar. A close-confirmed signal left the account unfilled until a subsequent eligible open.
+
+## P3-16 — Decision tracing
+
+A four-candle run recorded warm-up and three signals with stable order IDs. The final signal was cancelled as end of data. Delayed closes use the latest known market bar for valuation.
+
+## P3-17 — Trade history
+
+The fixture produced two fills linked to orders 1 and 2 and preserved the unfilled final order. The full result reproduced on a second run.
+
+## P3-18 — Performance metrics
+
+Independent equity checkpoints 100, 100, 80, 90 produced final equity 90, two fills, zero fees, net return -1/10 and maximum drawdown 1/5.
+
+## P3-19 — Experiment configurations
+
+All 55 offline Python tests passed. The configuration pinned a version, capital, indicator period, costs and optional exits. Invalid periods, costs and thresholds failed before replay.
