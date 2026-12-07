@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-03 Risk-adjusted performance — 7 December 2026
+
+- Added annualized volatility, Sharpe, Sortino and eligible return counts to the registry and Results.
+
 ## P5-02 Profitability analysis — 7 December 2026
 
 - Added exact net, realized and unrealized P&L and the quote asset to newly replayed Results.

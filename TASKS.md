@@ -8,8 +8,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 |---|---|---|
 | P5-01 | Establish metric calculation registry | Passed. [Evidence](docs/validation/PHASE-5.md#p5-01--metric-calculation-registry) |
 | P5-02 | Implement return and profitability analysis | Passed. [Evidence](docs/validation/PHASE-5.md#p5-02--return-and-profitability-analysis) |
-| P5-03 | Implement risk-adjusted performance metrics | Ready |
-| P5-04 | Implement drawdown analysis | Planned |
+| P5-03 | Implement risk-adjusted performance metrics | Passed. [Evidence](docs/validation/PHASE-5.md#p5-03--risk-adjusted-performance-metrics) |
+| P5-04 | Implement drawdown analysis | Ready |
 | P5-05 | Implement return distributions | Planned |
 | P5-06 | Implement trade expectancy and statistics | Planned |
 | P5-07 | Implement holding-period analysis | Planned |

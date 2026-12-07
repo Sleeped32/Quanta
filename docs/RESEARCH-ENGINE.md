@@ -42,6 +42,12 @@ Registry version 1 defines final equity, fill count, execution fees, net return 
 
 Registry version 2 adds exact net, realized and unrealized P&L. Net P&L is final equity less starting equity. Realized P&L deducts allocated cost basis from net sale proceeds. Unrealized P&L marks the remaining inventory at the final available close and deducts its remaining basis. The replay's quote asset accompanies these monetary values. Relative return still uses starting equity as the denominator. Earlier saved results retain their original metric sets.
 
+### P5-03 Risk-adjusted performance
+
+Registry version 3 adds annualised volatility, Sharpe, Sortino and the eligible return count. Returns are simple equity ratios over one pinned timeframe. Both the source candle and availability timestamps must be contiguous. Skip duplicate source marks, intervals across gaps and returns from a zero equity baseline.
+
+Annualisation scales by the square root of the number of pinned bar intervals in 365 days. Volatility uses sample standard deviation. Sharpe uses a zero risk-free return. Sortino uses a zero target and the root mean square of negative returns across all eligible bars. At least two returns are required. A zero denominator leaves the corresponding ratio undefined. The result stores decimal values rounded half-even to twelve fractional places.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

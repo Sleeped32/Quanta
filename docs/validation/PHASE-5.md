@@ -13,3 +13,9 @@ The locked native Foundation gate with isolation tests enabled passed 225 automa
 The six-candle reference fixture settled five fills with 1% fees and ended with an open position. An independent quote ledger expected 1.92 realized P&L, 0.97 unrealized P&L, 2.89 net P&L and 0.11 fees. The saved result matched exactly, including final equity 12.89 and return 289/1000. Native Results displayed the same P&L values in USDT. A version 1 result retained its original recorded metrics and definitions.
 
 The locked native Foundation gate with isolation tests enabled passed 227 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-03 — Risk-adjusted performance metrics
+
+An independent calculation for +1%, −1% and +2% returns matched the annualised volatility, Sharpe and Sortino to nine decimal places. Flat marks produced zero volatility and unavailable ratios. A duplicate mark and a gap were excluded from sampling. A standard worker replay recorded registry version 3, observation count and undefined ratios. Native Results showed all three measures and the eligible return count for the six-candle profitability fixture.
+
+The locked native Foundation gate with isolation tests enabled passed 230 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

@@ -2,11 +2,16 @@
 
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from decimal import Decimal
 from fractions import Fraction
 
-METRIC_REGISTRY_VERSION = 2
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, METRIC_REGISTRY_VERSION)
-MetricValue = Fraction | int | tuple[int, int] | None
+from quanta_research.risk_metrics import RiskStatistics
+
+METRIC_REGISTRY_VERSION = 3
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, METRIC_REGISTRY_VERSION)
+RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
+RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
+MetricValue = Decimal | Fraction | int | tuple[int, int] | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,6 +25,7 @@ class MetricInputs:
     max_drawdown: Fraction | None
     realized_pnl: Fraction
     unrealized_pnl: Fraction
+    risk: RiskStatistics = RiskStatistics()
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +95,27 @@ METRICS = (
         "unrealized_pnl", "Unrealized P&L", "Final marked inventory value minus its remaining cost basis.",
         "quote_currency", "Inventory valued at the final available close.",
         "Remaining basis includes paid acquisition fees.", lambda data: data.unrealized_pnl,
+    ),
+    Metric(
+        "risk_return_count", "Risk return samples", "Count contiguous positive-baseline equity returns.",
+        "count", RISK_SAMPLING, "The saved close equity series.", lambda data: data.risk.count,
+    ),
+    Metric(
+        "annualized_volatility", "Annualized volatility", "Sample standard deviation of simple equity returns.",
+        "ratio", RISK_SAMPLING, "The selected run's mean simple equity return.",
+        lambda data: data.risk.annualized_volatility, annualization=RISK_ANNUALIZATION,
+        undefined_when="Fewer than two eligible returns.",
+    ),
+    Metric(
+        "sharpe", "Sharpe ratio", "Mean simple equity return divided by sample standard deviation.",
+        "ratio", RISK_SAMPLING, "Zero risk-free return.", lambda data: data.risk.sharpe,
+        annualization=RISK_ANNUALIZATION, undefined_when="Fewer than two eligible returns or zero volatility.",
+    ),
+    Metric(
+        "sortino", "Sortino ratio", "Mean simple equity return divided by the root mean square of negative returns.",
+        "ratio", RISK_SAMPLING, "Zero minimum acceptable return. The downside mean includes every eligible bar.",
+        lambda data: data.risk.sortino, annualization=RISK_ANNUALIZATION,
+        undefined_when="Fewer than two eligible returns or zero downside deviation.",
     ),
 )
 

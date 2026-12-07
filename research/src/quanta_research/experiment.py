@@ -12,6 +12,7 @@ from quanta_research.python_components import is_sha256
 from quanta_research.metric_registry import METRIC_REGISTRY_VERSION, MetricInputs, calculate_metrics
 from quanta_research.programmatic_strategy import compile_programmatic, decode_intent
 from quanta_research.replay_history import close_windows, replay_version
+from quanta_research.risk_metrics import risk_statistics
 from quanta_research.simulation_clock import OpenEvent
 from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
 from quanta_research.spot_exits import ExitPolicy
@@ -171,11 +172,12 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         max_drawdown if initial else None,
         mark.realized if mark is not None else Fraction(0),
         mark.unrealized if mark is not None else Fraction(0),
+        risk_statistics(marks, manifest["timeframeMs"]),
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},

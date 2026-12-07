@@ -9,10 +9,17 @@ import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
 type Result = {id:string;quoteAsset?:string|null;benchmark?:{equity:string}|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
-  final_equity:string; fees:string; net_pnl?:string; realized_pnl?:string; unrealized_pnl?:string; net_return:[number,number]|null; max_drawdown:[number,number]|null};
+  final_equity:string; fees:string; net_pnl?:string; realized_pnl?:string; unrealized_pnl?:string; net_return:[number,number]|null; max_drawdown:[number,number]|null;
+  risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null};
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string}[]};
 const lastKey = "quanta.experiment.last";
 const percent = (ratio:[number,number]|null) => ratio ? (100*ratio[0]/ratio[1]).toFixed(2)+"%" : "Undefined";
+
+function riskValue(value: string | null | undefined, percentage = false): string {
+  if (value === null || value === undefined) return "Unavailable";
+  const number = Number(value);
+  return percentage ? (number * 100).toFixed(2) + "%" : number.toFixed(2);
+}
 
 export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [datasets,setDatasets]=useState<Dataset[]>([]);
@@ -122,6 +129,16 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
         {result.metrics.realized_pnl !== undefined && <> · Realized {result.metrics.realized_pnl}</>}
         {result.metrics.unrealized_pnl !== undefined && <> · Unrealized {result.metrics.unrealized_pnl}</>}
       </p>}
+      {result.metrics.risk_return_count !== undefined && <details>
+        <summary>Risk-adjusted performance</summary>
+        <p>Annualized over 365 days with a zero risk-free return.</p>
+        <dl className="workspace-inspector">
+          <dt>Annualized volatility</dt><dd>{riskValue(result.metrics.annualized_volatility, true)}</dd>
+          <dt>Sharpe</dt><dd>{riskValue(result.metrics.sharpe)}</dd>
+          <dt>Sortino</dt><dd>{riskValue(result.metrics.sortino)}</dd>
+          <dt>Eligible bar returns</dt><dd>{result.metrics.risk_return_count.toLocaleString()}</dd>
+        </dl>
+      </details>}
       {result.benchmark && <p>Buy-and-hold final equity {result.benchmark.equity}</p>}
       <DecisionInspector key={result.id} id={result.id}
         onSelect={row => setSelectedDecision(row ? { id: result.id, row } : undefined)} />
