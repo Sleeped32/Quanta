@@ -13,9 +13,15 @@ The [JSON Schema](../packages/contracts/schemas/ipc-v1.schema.json) defines the 
 | `error` | A stable `code` and a nonempty human-readable `message`. |
 | `event` | `event.type` is `progress`, with `job`, `sequence` and `state`. |
 
-Every envelope uses version 1 and a positive unsigned 32-bit correlation ID. Job IDs and sequence numbers use the same numeric bounds. Validators reject unknown fields and tags at each level. Whole JSON numbers round-trip as integers. Parse and validate each message at the boundary. The receiver enforces handshake state, correlates IDs, checks progress ordering and controls frame size and deadlines in P1-12. P1-16 owns cancellation and job state transitions.
+Every envelope uses version 1 and a positive unsigned 32-bit correlation ID. Job IDs and sequence numbers use the same numeric bounds. Validators reject unknown fields and tags at each level. Whole JSON numbers round-trip as integers. Parse and validate each message at the boundary. The production receiver enforces handshake state, correlates IDs, and controls frame size and deadlines. P1-16 owns job state transitions and progress delivery.
 
 TypeScript imports `@quanta/contracts/ipc`. Rust uses `quanta_desktop_host::ipc::Message` with Serde. Python uses `quanta_research.ipc.parse_message`.
+
+## Production pipes
+
+The desktop and its owned coordinator exchange a four-byte unsigned big-endian length and 1–65,536 bytes of UTF-8 JSON per frame. After its interpreter check the child emits one readiness marker. The Rust supervisor then negotiates v1 and the required capability over the framed connection. Diagnostics reports Ready only after negotiation.
+
+The Rust host uses one in-flight request and one one-second deadline covering both transmit and receive. Request IDs increase within the connection. The host checks the version, ID and expected reply operation. Both sides reject malformed payloads and invalid lengths. Python also rejects ambiguous duplicate fields and replayed IDs. Transport failure ends the current session. Restart Python reconnects with a fresh negotiation. [Verification](validation/PHASE-1.md#p1-12--typed-local-communication)
 
 ## Quanta Lab wire contract
 

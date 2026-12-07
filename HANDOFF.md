@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-11 passed. Verified production coordinator startup, visible failure, manual restart and child reaping. P1-12 is ready. Implement typed local communication. [Evidence](docs/validation/PHASE-1.md#p1-11--python-process-management) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-12 passed. Verified the production framed Python bridge, negotiation, correlated replies and bounded malformed-input handling. P1-13 is ready. Establish SQLite persistence and migrations. [Evidence](docs/validation/PHASE-1.md#p1-12--typed-local-communication) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

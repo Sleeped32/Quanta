@@ -4,12 +4,13 @@ import { Button, Panel, StatusMessage } from "@quanta/desktop/ui";
 
 const messages = {
   starting: "Starting the local research runtime…",
-  ready: "The local research runtime is ready.",
+  ready: "The local research runtime is ready. Local bridge v1 connected.",
   unconfigured: "Set QUANTA_PYTHON to the absolute path of the provisioned Python interpreter and relaunch Quanta.",
   unavailable: "Quanta could not open the configured interpreter. Check its location and executable permissions.",
   incompatible: "The configured interpreter must be CPython 3.14.10.",
   startupFailed: "The research runtime failed during startup. Check the pinned interpreter and try restarting.",
   timedOut: "The research runtime did not become ready in time. Restart it to try again.",
+  protocolFailed: "The local bridge lost its session. Restart Python to reconnect.",
   crashed: "The research runtime stopped unexpectedly. Restart it to resume.",
 } as const;
 

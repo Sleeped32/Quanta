@@ -1,5 +1,6 @@
 //! Owns the production research coordinator and publishes its lifecycle.
 
+use crate::ipc::{Command as Request, Message, PositiveInteger, session::Session};
 use serde::Serialize;
 use std::{
     io::{self, Read},
@@ -14,6 +15,15 @@ use std::{
     time::{Duration, Instant},
 };
 
+const CONTRACT: &str = include_str!("../../../../research/src/quanta_research/ipc.py");
+const BOOTSTRAP: &str = r#"
+import sys
+import types
+module = types.ModuleType('quanta_research.ipc')
+sys.modules[module.__name__] = module
+exec(compile(sys.argv[1], '<quanta ipc>', 'exec'), module.__dict__)
+exec(compile(sys.argv[2], '<quanta coordinator>', 'exec'))
+"#;
 const SOURCE: &str = include_str!("../../../../research/src/quanta_research/coordinator.py");
 const TICK: Duration = Duration::from_millis(30);
 const STARTUP: Duration = Duration::from_secs(2);
@@ -29,6 +39,7 @@ pub enum Phase {
     Incompatible,
     StartupFailed,
     TimedOut,
+    ProtocolFailed,
     Crashed,
 }
 
@@ -40,9 +51,14 @@ pub struct Snapshot {
     pub pid: Option<u32>,
 }
 
+enum Instruction {
+    Restart,
+    Cancel(PositiveInteger, SyncSender<Result<Message, &'static str>>),
+}
+
 pub struct Runtime {
     snapshot: Arc<Mutex<Snapshot>>,
-    requests: Option<SyncSender<()>>,
+    requests: Option<SyncSender<Instruction>>,
     supervisor: Option<JoinHandle<()>>,
 }
 
@@ -79,12 +95,28 @@ impl Runtime {
                 let mut process = launch(generation);
                 loop {
                     match receive.recv_timeout(TICK) {
-                        Ok(()) => {
+                        Ok(Instruction::Restart) => {
                             drop(process.take());
                             generation += 1;
                             process = launch(generation);
                         }
-                        Err(RecvTimeoutError::Disconnected) => break,
+                        Ok(Instruction::Cancel(job, reply)) => {
+                        let result = match process.as_mut().and_then(|child| child.session.as_mut()) {
+                            Some(session) => session.exchange(Request::Cancel { job }).map_err(|_| {
+                                "The local bridge lost its session. Restart Python to try again."
+                            }),
+                            None => {
+                                let _ = reply.send(Err("The local research runtime is not ready."));
+                                continue;
+                            }
+                        };
+                        if result.is_err() {
+                            drop(process.take());
+                            publish(Phase::ProtocolFailed, generation, None);
+                        }
+                        let _ = reply.send(result);
+                    }
+                    Err(RecvTimeoutError::Disconnected) => break,
                         Err(RecvTimeoutError::Timeout) => {
                             if let Some(child) = process.as_mut()
                                 && let Some(phase) = child.check()
@@ -113,14 +145,29 @@ impl Runtime {
             .unwrap_or_else(|error| error.into_inner())
     }
 
+    pub fn cancel(&self, job: PositiveInteger) -> Result<Message, &'static str> {
+        let requests = self
+            .requests
+            .as_ref()
+            .ok_or("The Python supervisor has stopped.")?;
+        let (send, receive) = mpsc::sync_channel(1);
+        requests
+            .try_send(Instruction::Cancel(job, send))
+            .map_err(|_| "The Python supervisor is busy or has stopped.")?;
+        receive
+            .recv_timeout(Duration::from_secs(3))
+            .map_err(|_| "The local bridge did not reply in time.")?
+    }
+
     pub fn restart(&self) -> Result<(), &'static str> {
         let sender = self
             .requests
             .as_ref()
             .ok_or("The Python supervisor has stopped.")?;
-        match sender.try_send(()) {
-            Ok(()) | Err(TrySendError::Full(())) => Ok(()),
-            Err(TrySendError::Disconnected(())) => Err("The Python supervisor has stopped."),
+        match sender.try_send(Instruction::Restart) {
+            Ok(()) => Ok(()),
+            Err(TrySendError::Full(_)) => Err("The Python supervisor is busy. Try again shortly."),
+            Err(TrySendError::Disconnected(_)) => Err("The Python supervisor has stopped."),
         }
     }
 }
@@ -137,7 +184,7 @@ impl Drop for Runtime {
 struct Coordinator {
     process: Child,
     started: Instant,
-    ready: bool,
+    session: Option<Session>,
 }
 
 impl Coordinator {
@@ -147,7 +194,7 @@ impl Coordinator {
             return Err(Phase::Unavailable);
         }
         let process = Command::new(path)
-            .args(["-I", "-B", "-u", "-c", SOURCE])
+            .args(["-I", "-B", "-u", "-c", BOOTSTRAP, CONTRACT, SOURCE])
             .env_clear()
             .current_dir("/")
             .stdin(Stdio::piped())
@@ -158,7 +205,7 @@ impl Coordinator {
         let child = Self {
             process,
             started: Instant::now(),
-            ready: false,
+            session: None,
         };
         let fd = child
             .process
@@ -173,18 +220,24 @@ impl Coordinator {
     fn check(&mut self) -> Option<Phase> {
         match self.process.try_wait() {
             Ok(None) => {}
-            Ok(Some(_)) if self.ready => return Some(Phase::Crashed),
+            Ok(Some(_)) if self.session.is_some() => return Some(Phase::Crashed),
             Ok(Some(status)) if status.code() == Some(42) => return Some(Phase::Incompatible),
             _ => return Some(Phase::StartupFailed),
         }
-        if self.ready {
+        if self.session.is_some() {
             return None;
         }
         let mut marker = [0];
         match self.process.stdout.as_mut()?.read(&mut marker) {
             Ok(1) if marker == *b"Q" => {
-                self.ready = true;
-                return Some(Phase::Ready);
+                return Some(match Session::negotiate(&mut self.process) {
+                    Ok(session) => {
+                        self.session = Some(session);
+                        Phase::Ready
+                    }
+                    Err(error) if error.kind() == io::ErrorKind::TimedOut => Phase::TimedOut,
+                    Err(_) => Phase::ProtocolFailed,
+                });
             }
             Ok(1) => return Some(Phase::StartupFailed),
             Ok(_) => {}
@@ -201,6 +254,7 @@ impl Coordinator {
 
 impl Drop for Coordinator {
     fn drop(&mut self) {
+        drop(self.session.take());
         drop(self.process.stdin.take());
         let deadline = Instant::now() + SHUTDOWN;
         loop {
@@ -215,7 +269,7 @@ impl Drop for Coordinator {
     }
 }
 
-fn nonblocking(fd: std::os::fd::RawFd) -> io::Result<()> {
+pub(crate) fn nonblocking(fd: std::os::fd::RawFd) -> io::Result<()> {
     // The caller owns the descriptor for both calls.
     let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
     if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0 {

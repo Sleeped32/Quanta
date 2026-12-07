@@ -1,5 +1,8 @@
 //! Typed version 1 messages for Quanta's local IPC boundary.
 
+pub(crate) mod session;
+pub(crate) mod wire;
+
 use serde::{Deserialize, Serialize, de};
 use std::num::NonZeroU32;
 

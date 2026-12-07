@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 typed local communication — 7 December 2026
+
+- Connected the supervised Python coordinator over framed, versioned pipes and displayed v1 negotiation status in Diagnostics.
+
 ## Phase 1 python process management — 7 December 2026
 
 - Added a managed Python coordinator and a desktop Diagnostics panel for readiness, startup failures and manual restart.

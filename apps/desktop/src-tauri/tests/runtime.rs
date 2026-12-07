@@ -1,3 +1,4 @@
+use quanta_desktop_host::ipc::{ErrorCode, Message, PositiveInteger};
 use quanta_desktop_host::runtime::{Phase, Runtime};
 use std::{
     path::{Path, PathBuf},
@@ -42,6 +43,13 @@ fn runtime_reports_crash_restarts_and_reaps_owned_children() {
     );
     let runtime = Runtime::start(Some(python)).unwrap();
     let first = await_phase(&runtime, Phase::Ready, 1).unwrap();
+    let job = PositiveInteger::new(std::num::NonZeroU32::MIN);
+    for request_id in [2, 3] {
+        assert!(matches!(
+            runtime.cancel(job).unwrap(),
+            Message::Error { id, code: ErrorCode::UnknownJob, .. } if id.get() == request_id
+        ));
+    }
     assert_eq!(unsafe { libc::kill(first as i32, libc::SIGKILL) }, 0);
     await_phase(&runtime, Phase::Crashed, 1);
     assert!(!Path::new(&format!("/proc/{first}")).exists());
