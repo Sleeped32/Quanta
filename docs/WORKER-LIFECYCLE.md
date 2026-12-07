@@ -23,6 +23,10 @@ Workers stage and rename each checkpoint in their own directory. The coordinator
 
 The store holds up to 64 synthetic jobs. This checkpoint covers process interruption and local recovery of the fixture. P0-09 owns the storage stack, migration testing and production artifact formats. Physical power-loss recovery remains untested. The resource ceilings and parent-death signal provide process controls for trusted fixtures. Running user-authored code still requires the [security design’s isolation controls](SECURITY.md).
 
+## Production sample queue
+
+Open **Jobs**, then choose **Run sample job** after the Python bridge connects. The native scheduler admits up to 16 outstanding jobs and gives the oldest two available slots. Each isolated Python process computes a fixed sum of squares, with a five-second wall deadline, a memory and CPU limit, and Linux parent-death handling. The catalog records the checked result or an explicit terminal state. Use **Cancel** on an outstanding row. On shutdown or reopen Quanta marks unfinished rows Interrupted and keeps completed results. Arbitrary Python, research artifacts and checkpoint resume are outside this sample workload. [Production evidence](validation/PHASE-1.md#p1-16--basic-job-scheduling)
+
 ## Reproduce
 
 Provision the [Python environment](PYTHON-RUNTIME.md#development) and start Quanta Lab. Under **Diagnostics → Worker queue**, submit two normal jobs and a third to observe the FIFO limit. The crash, memory and time fixtures exercise failure with other work present. Cancel either a running or queued job. When closing with active work, reopen using the same profile to inspect interrupted jobs and resume a normal one with saved progress.

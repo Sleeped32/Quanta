@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-15 passed. Verified recoverable UI failures show safe actions and preserve the current workspace, settings and saved state. [Evidence](docs/validation/PHASE-1.md#p1-15--global-error-recovery)
+**7 December 2026.** P1-16 passed. Verified bounded FIFO slots, cancellation, persistent results and interruption recovery. [Evidence](docs/validation/PHASE-1.md#p1-16--basic-job-scheduling)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-16 is ready. Implement basic job scheduling. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | 15 desktop cases, ten Rust tests, Chromium failure injection and the locked native build passed. |
+| Next task | P1-17 is ready. Implement the OpenCode Go provider adapter. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | 12 Rust cases, 15 desktop cases, the locked native build and a native sample job with independent SQLite verification passed. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |

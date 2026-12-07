@@ -18,7 +18,7 @@ pub const VERSION: u32 = 2;
 const NAME: &str = "catalog.sqlite3";
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
-pub struct Catalog(Mutex<Connection>);
+pub struct Catalog(Mutex<Connection>, PathBuf);
 
 impl Catalog {
     pub fn open(directory: &Path) -> Result<Self> {
@@ -31,7 +31,11 @@ impl Catalog {
         let mut connection = connect(&path)?;
         connection.pragma_update(None, "foreign_keys", true)?;
         migrate(&mut connection)?;
-        Ok(Self(Mutex::new(connection)))
+        Ok(Self(Mutex::new(connection), directory.into()))
+    }
+
+    pub(crate) fn directory(&self) -> &Path {
+        &self.1
     }
 
     pub fn version(&self) -> Result<u32> {

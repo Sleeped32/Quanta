@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-15 passed. Verified recoverable UI failures show safe actions and preserve the current workspace, settings and saved state. P1-16 is ready. Implement basic job scheduling. [Evidence](docs/validation/PHASE-1.md#p1-15--global-error-recovery) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-16 passed. Verified bounded FIFO slots, cancellation, persistent results and interruption recovery. P1-17 is ready. Implement the OpenCode Go provider adapter. [Evidence](docs/validation/PHASE-1.md#p1-16--basic-job-scheduling) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

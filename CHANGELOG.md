@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 basic job scheduling — 7 December 2026
+
+- Added a local sample job queue with two Python worker slots, cancellation, durable results and interrupted-state recovery.
+
 ## Phase 1 global error recovery — 7 December 2026
 
 - Added a dismissible global failure notice, a workspace recovery boundary and optional safe diagnostic IDs.

@@ -1,5 +1,7 @@
 use quanta_desktop_host::catalog::Catalog;
 use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
+use quanta_desktop_host::ipc::JobState;
+use quanta_desktop_host::jobs::{Job, Scheduler};
 use quanta_desktop_host::runtime::{Phase, Runtime, Snapshot};
 use std::{
     path::PathBuf,
@@ -8,7 +10,8 @@ use std::{
 use tauri::{Manager, State, webview::PageLoadEvent};
 
 struct JournalState(Option<Arc<Journal>>);
-struct CatalogState(Option<Catalog>);
+struct CatalogState(Option<Arc<Catalog>>);
+struct JobStateStore(Mutex<Option<Scheduler>>);
 
 type RuntimeState = Mutex<Option<Runtime>>;
 
@@ -48,6 +51,45 @@ fn catalog_version(state: State<'_, CatalogState>) -> Result<u32, &'static str> 
 }
 
 #[tauri::command]
+fn list_jobs(catalog: State<'_, CatalogState>) -> Result<Vec<Job>, &'static str> {
+    catalog
+        .0
+        .as_deref()
+        .and_then(|catalog| Scheduler::recent(catalog).ok())
+        .ok_or("The job history is unavailable. Check the local catalog in Diagnostics.")
+}
+
+#[tauri::command]
+fn enqueue_job(
+    jobs: State<'_, JobStateStore>,
+    runtime: State<'_, RuntimeState>,
+) -> Result<u32, &'static str> {
+    if python_status(runtime)?.phase != Phase::Ready {
+        return Err("Start Python in Diagnostics before submitting a local job.");
+    }
+    jobs.0
+        .lock()
+        .map_err(|_| "The job queue is unavailable.")?
+        .as_ref()
+        .ok_or(
+            "The job queue is unavailable. Check the catalog or close the other Quanta instance.",
+        )?
+        .enqueue()
+        .map_err(|_| "Could not queue a job. Check the catalog or free a queue slot.")
+}
+
+#[tauri::command]
+fn cancel_job(jobs: State<'_, JobStateStore>, id: u32) -> Result<JobState, &'static str> {
+    jobs.0
+        .lock()
+        .map_err(|_| "The job queue is unavailable.")?
+        .as_ref()
+        .ok_or("The job queue is unavailable.")?
+        .cancel(id)
+        .map_err(|_| "The job could not be cancelled. Refresh the queue and try again.")
+}
+
+#[tauri::command]
 fn python_status(state: State<'_, RuntimeState>) -> Result<Snapshot, &'static str> {
     state
         .lock()
@@ -82,7 +124,8 @@ fn main() {
             if let Some(journal) = &journal {
                 let _ = journal.record(Code::DesktopOpened);
             }
-            let catalog = data.and_then(|path| Catalog::open(&path.join("private")).ok());
+            let catalog =
+                data.and_then(|path| Catalog::open(&path.join("private")).ok().map(Arc::new));
             if let Some(journal) = &journal {
                 let _ = journal.record(if catalog.is_some() {
                     Code::CatalogReady
@@ -90,9 +133,14 @@ fn main() {
                     Code::CatalogUnavailable
                 });
             }
-            app.manage(CatalogState(catalog));
             app.manage(JournalState(journal.clone()));
             let path = std::env::var_os("QUANTA_PYTHON").map(PathBuf::from);
+            let scheduler = catalog
+                .as_ref()
+                .zip(path.clone())
+                .and_then(|(catalog, path)| Scheduler::start(Arc::clone(catalog), path).ok());
+            app.manage(CatalogState(catalog));
+            app.manage(JobStateStore(Mutex::new(scheduler)));
             let runtime = Runtime::observe(path, move |snapshot| {
                 let code = match snapshot.phase {
                     Phase::Starting => return,
@@ -117,7 +165,10 @@ fn main() {
             python_restart,
             catalog_version,
             diagnostic_entries,
-            report_ui_failure
+            report_ui_failure,
+            list_jobs,
+            enqueue_job,
+            cancel_job
         ])
         .on_page_load(|_, payload| {
             if payload.event() == PageLoadEvent::Finished {
@@ -128,6 +179,13 @@ fn main() {
         .expect("failed to build the Quanta desktop shell")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
+                let jobs = app.state::<JobStateStore>();
+                let scheduler = jobs
+                    .0
+                    .lock()
+                    .unwrap_or_else(|error| error.into_inner())
+                    .take();
+                drop(scheduler);
                 let state = app.state::<RuntimeState>();
                 let runtime = state
                     .lock()
