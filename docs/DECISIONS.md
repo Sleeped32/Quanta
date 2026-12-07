@@ -1,0 +1,22 @@
+# Quanta decisions
+
+Each entry records its source and status. Add dates, evidence links and consequences when changing a decision. User instructions and verified decisions take priority over candidate defaults.
+
+| ID | Status | Decision and consequence |
+|---|---|---|
+| D-01 | Product direction from source | Personal, Linux-exclusive, local-first desktop research. Arch/Sway is the target. Cryptocurrency and simulation come first. |
+| D-02 | User instruction | Git is local only. Preserve existing work and use local checkpoints. A project remote or push requires a subsequent user request. |
+| D-03 | User instruction | Development delegation uses exactly `opencode run --agent build "$TASK_PROMPT"`. The user's OpenCode configuration controls provider, model and reasoning. Any earlier proposed overrides or routing profiles are superseded. |
+| D-04 | Product direction from source | Quanta uses direct OpenCode Go access for its optional runtime AI. CLI delegation and application provider settings have independent boundaries. |
+| D-05 | Candidate from source | Tauri/Rust and React/TypeScript, Dockview, Lightweight Charts, ECharts, React Flow and Monaco. Confirm together on real WebKitGTK/Wayland. |
+| D-06 | Candidate from source | Python research runtime and isolated workers. SQLite catalog, Parquet artifacts and DuckDB reads. Choose local transport and packaging after the spikes. |
+| D-07 | Product direction from source | Event-driven engine is the correctness reference. Ship it ahead of the production fast engine. Fast support needs explicit compatibility and parity evidence. |
+| D-08 | Product direction from source | Rules and graphs share one versioned representation, with optional Python components and a programmatic path. |
+| D-09 | Product direction from source | Nord Research is the default theme. The mentor ships early and assistance remains opt-in. |
+| D-10 | Plan from source | Phase 0 is an integrated Quanta Lab prototype with fourteen investigations. Production follows the validation gate. |
+| D-11 | Proposed handoff defaults | Suggested paths, bounded IPC envelope and publication sequence, concrete simulation fixture/timing policies, and example UI shortcuts give the prototype a starting point. Validate or amend during the owning task. |
+| D-12 | Reconstructed plan | The available chat truncates the long specification and Phase 0 ending, and the roadmap during Phase 9. P9-06 onward, P10/P11 details and the completed exit gate consolidate visible milestones with proposed detail. |
+| D-13 | Implementation choices pending | Select the initial public spot exchange by coverage, rate behavior and verified availability. Decide the transport, Python distribution, detached-window approach, and supported provider capabilities using P0 evidence. |
+| D-14 | Implementation choices pending | Set precision, cross-engine tolerance, final cost and intrabar conventions, and deployment distributions using independent fixtures and measured target-machine evidence. |
+
+The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

@@ -1,0 +1,27 @@
+# Quanta testing
+
+Keep standard automated checks deterministic and runnable without network access. Separate opt-in live market and provider tests, installed desktop checks on Arch/Sway, and performance measurements. Record what ran, test inputs, environment, exit status and evidence. Carry failed cases and known limitations forward.
+
+| Layer | Coverage |
+|---|---|
+| Unit and domain | UTC availability, gap handling and resampling, component calculations and warm-up, order states, ledger arithmetic, precision, metric edge cases and schema validation |
+| Independent financial reference | Hand calculations or independent implementation for fills, fees, balance, equity and later allocation, funding and liquidation |
+| Contract | React/Rust/Python payloads, version negotiation, progress, cancellation, timeouts, malformed messages, artifact ownership and typed provider messages |
+| Integration | Data ingest through run and reopen, SQLite migrations, publisher interruption, worker crash/restart, provider streams, stale models and backup restore |
+| Parity | Compatible strategies in fast and event-driven engines with same inputs and explicit tolerances, plus unsupported-capability rejection |
+| Interface | Docking, restored state, keyboard, narrow tile, scaling, clipboard/dialogs, offline and error recovery, replay masks and cross-panel evidence |
+| Security | Resource limits, path handling, custom-code approval, scoped AI context, redaction and safe imported content |
+| Performance | Cold start, UI latency, charts, worker queue, cancellation and memory on actual target hardware |
+
+## Independent reference cases
+
+Use small auditable fixtures and precise assertions that cover the following.
+
+- No trades preserves balances. A constant price with fees yields a loss equal to applicable costs. Rising and falling prices reconcile realised outcomes and remaining cash.
+- A full-capital trade with fees charged in quote currency starts at 1,000, buys at 100, sells at 120 and pays 0.1% at each fill. Before any exchange rounding or slippage, quantity is `1,000 / (100 × 1.001)` and ending quote is `quantity × 120 × 0.999 ≈ 1,197.6023976`. Check quantity, both fees and the ledger as well as the final amount.
+- Invalid quantity and insufficient cash reject cleanly. The same event identifier cannot fill twice. Test mark-to-market for open positions and any separately supported forced-close configuration.
+- A close signal cannot fill at an already consumed price under the next-open policy. A strategy cannot view future bars, including later higher-timeframe closes. Alter a future-only suffix and verify preceding decisions and fills are unchanged.
+- Deliberate data gaps and ambiguous same-candle stop/target triggers follow the declared policy. Verify cost model, rounding, calendar and period boundaries, event ordering and repeatability.
+- Test empty performance series, zero volatility, missing returns, and undefined ratios. Metric output includes explicit unavailable reasons. Match benchmarks to the intended period and assumptions.
+
+Set decimal rounding and parity tolerance per documented contract. Track fixture provenance and check independent computations before treating a golden result as authoritative. Capture return codes and artifact hashes for reproducibility. See the [Phase 0 validation plan](validation/PLAN.md) for evidence requirements.
