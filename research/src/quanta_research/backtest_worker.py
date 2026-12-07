@@ -9,6 +9,7 @@ import sys
 from tempfile import NamedTemporaryFile
 
 from quanta_research.experiment import Experiment, run_experiment
+from quanta_research.experiment_progress import publish_progress, snapshot
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.strategy_store import StrategyStore
@@ -57,7 +58,10 @@ def run(root, control, config):
             raise InterruptedError()
     strategy_store = StrategyStore(root) if config.strategy_revision_id else None
     result = run_experiment(DatasetCatalog(root), config, check, python_worker=ApprovedPython(root),
-                            strategy_store=strategy_store)
+                            strategy_store=strategy_store, report_progress=lambda value: publish_progress(control, value))
+    marks = result["marks"]
+    publish_progress(control, snapshot("saving", len(marks), len(marks), len(result["fills"]),
+                                       marks[-1] if marks else None, result["quoteAsset"]))
     return persist_result(root/"experiments",result,check)
 
 

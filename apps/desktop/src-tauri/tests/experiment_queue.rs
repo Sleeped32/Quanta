@@ -34,6 +34,7 @@ case "$7" in
         echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         exit 0 ;;
 esac
+echo '{"version":1,"phase":"replaying","total":20,"processed":10,"fills":3,"mark_ms":600000,"equity":"1.25","quote_asset":"USDT"}' > "$6/progress.json"
 while [ ! -f "$5/release" ]; do
     if [ -f "$6/cancel" ]; then exit 2; fi
     sleep 0.02
@@ -72,6 +73,7 @@ fn starts_two_fifo_workers_and_keeps_independent_terminal_records() {
             .map(|row| row.id)
             .collect();
         active == [failed, first]
+            && rows.iter().filter(|row| row.progress.is_some()).count() == 2
             && rows
                 .iter()
                 .any(|row| row.id == cancelled && row.state == ExperimentState::Queued)

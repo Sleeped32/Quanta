@@ -46,3 +46,7 @@ Results stores each submitted configuration in the private catalog before dispat
 ### Resource budgets
 
 The profile stores one or two worker slots. Reducing slots lets already running jobs finish and prevents new dispatch until capacity is available. Each queued request retains its wall-time budget of 1–3600 seconds and its Linux address-space limit of 256–16384 MiB. Defaults are 900 seconds and 4096 MiB. The address-space limit applies before exec and is inherited by subprocesses. The supervisor polls deadlines every 60 milliseconds and kills and reaps a worker still running after its deadline, recording the reason in the queue. A parent-death signal also protects shutdown of orphaned experiment workers.
+
+### Progress and intermediate results
+
+A running worker updates its private progress snapshot when it prepares input, replays bars, calculates analytics and saves the result. Replay reports processed and total candle counts every 256 marks and at the end of the run, along with settled fills, the last marked equity and its UTC timestamp. The host reads bounded snapshots separately for each active worker. The progress strip reflects the current phase and uses processed candles for replay completion. The final result continues to publish through the verified artifact store.

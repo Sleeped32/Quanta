@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::{
+    fs::File,
     io::{self, Read},
     os::unix::process::CommandExt,
     path::Path,
@@ -25,6 +26,55 @@ pub enum Status {
 pub struct ResourceBudget {
     pub wall_seconds: u32,
     pub address_space_mib: u32,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ExperimentPhase {
+    Preparing,
+    Replaying,
+    Analyzing,
+    Saving,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExperimentProgress {
+    version: u8,
+    phase: ExperimentPhase,
+    total: u32,
+    processed: u32,
+    fills: u32,
+    #[serde(rename(deserialize = "mark_ms"))]
+    mark_ms: Option<u64>,
+    equity: Option<String>,
+    #[serde(rename(deserialize = "quote_asset"))]
+    quote_asset: Option<String>,
+}
+
+impl ExperimentProgress {
+    fn valid(&self) -> bool {
+        self.version == 1
+            && self.processed <= self.total
+            && self.fills <= self.processed
+            && self
+                .mark_ms
+                .is_none_or(|mark| mark <= 9_007_199_254_740_991)
+            && self.equity.as_ref().is_none_or(|value| {
+                !value.is_empty()
+                    && value.len() <= 160
+                    && value
+                        .bytes()
+                        .all(|c| c.is_ascii_digit() || c == b'.' || c == b'-')
+            })
+            && self.quote_asset.as_ref().is_none_or(|value| {
+                !value.is_empty()
+                    && value.len() <= 32
+                    && value
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b'_'))
+            })
+    }
 }
 
 impl Default for ResourceBudget {
@@ -62,6 +112,21 @@ impl Default for Manager {
 }
 
 impl Manager {
+    pub fn experiment_progress(&self) -> Option<ExperimentProgress> {
+        let (_, control) = self.active.as_ref()?;
+        let mut bytes = Vec::new();
+        File::open(control.path().join("progress.json"))
+            .ok()?
+            .take(1025)
+            .read_to_end(&mut bytes)
+            .ok()?;
+        if bytes.len() > 1024 {
+            return None;
+        }
+        let progress: ExperimentProgress = serde_json::from_slice(&bytes).ok()?;
+        progress.valid().then_some(progress)
+    }
+
     pub fn status(&mut self) -> Result<Status, String> {
         if let Some((child, _)) = &mut self.active
             && let Some(exit) = child.try_wait().map_err(|e| e.to_string())?

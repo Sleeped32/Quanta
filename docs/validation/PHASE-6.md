@@ -37,3 +37,9 @@ The locked native Foundation gate with isolation tests enabled passed 275 automa
 A production queue integration fixture persisted a one-worker limit, rejected a three-worker limit and held the second request until the first exceeded its one-second wall budget. The second worker verified that the operating system applied its 256 MiB address-space ceiling. In native Results, an 18,000-candle reference replay saved a one-second budget, displayed Time limit exceeded and left no result artifact.
 
 The locked native Foundation gate with isolation tests enabled passed 276 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-07 — Progress and intermediate results
+
+A 540-candle production fixture reported the preparing, replaying, analyzing and saving phases. Replay snapshots advanced at 256, 512 and 540 completed marks with the expected intermediate equity, fill count and final UTC mark. Enabling the callback preserved the complete result. A Rust integration fixture checked that two active worker snapshots were returned independently. Native Results showed 15,104 of 18,000 bars, 1,000 USDT of intermediate equity and zero settled fills during a real replay. The job then opened its completed artifact.
+
+The locked native Foundation gate with isolation tests enabled passed 277 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

@@ -2,7 +2,7 @@
 
 use crate::{
     catalog::{Catalog, lock_private_file},
-    download::{Manager, ResourceBudget, Status},
+    download::{ExperimentProgress, Manager, ResourceBudget, Status},
 };
 use rusqlite::{OptionalExtension, TransactionBehavior, params, types::Type};
 use serde::Serialize;
@@ -56,7 +56,7 @@ impl ExperimentState {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExperimentJob {
     pub id: u32,
@@ -67,6 +67,7 @@ pub struct ExperimentJob {
     pub failure_reason: Option<String>,
     pub wall_seconds: u32,
     pub address_space_mib: u32,
+    pub progress: Option<ExperimentProgress>,
 }
 
 pub struct ExperimentQueue {
@@ -192,8 +193,9 @@ impl ExperimentQueue {
              FROM experiment_jobs ORDER BY id DESC LIMIT 50",
         )?;
         let rows = statement.query_map([], |row| {
+            let id = row.get(0)?;
             Ok(ExperimentJob {
-                id: row.get(0)?,
+                id,
                 state: ExperimentState::parse(&row.get::<_, String>(1)?)?,
                 engine: row.get(2)?,
                 strategy: row.get(3)?,
@@ -201,6 +203,11 @@ impl ExperimentQueue {
                 failure_reason: row.get(5)?,
                 wall_seconds: row.get(6)?,
                 address_space_mib: row.get(7)?,
+                progress: queue
+                    .active
+                    .iter()
+                    .find(|worker| worker.id == id)
+                    .and_then(|worker| worker.worker.experiment_progress()),
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)

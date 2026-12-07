@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-07 Progress and intermediate results — 7 December 2026
+
+- Added per-worker phase, replay progress, settled fill count and intermediate marked equity in the experiment queue.
+
 ## P6-06 Resource budgets and concurrency limits — 7 December 2026
 
 - Added persistent worker slots and per-request wall-time and Linux address-space budgets.

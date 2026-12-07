@@ -12,6 +12,11 @@ export type ExperimentJob = {
   failureReason: "wall_time" | "worker_start" | null;
   wallSeconds: number;
   addressSpaceMib: number;
+  progress: {
+    phase: "preparing" | "replaying" | "analyzing" | "saving";
+    total: number; processed: number; fills: number;
+    markMs: number | null; equity: string | null; quoteAsset: string | null;
+  } | null;
 };
 
 const labels: Record<ExperimentJob["state"], string> = {
@@ -22,6 +27,8 @@ const strategyLabels: Record<string, string> = {
   "close-mean": "Close versus moving average", "buy-hold": "Buy and hold",
   structured: "Structured", programmatic: "Programmatic",
 };
+const phaseLabels = { preparing: "Preparing inputs", replaying: "Replaying bars",
+  analyzing: "Calculating analytics", saving: "Saving result" };
 
 export function ExperimentQueueDetails({ jobs, onOpen, onCancel }: {
   jobs: ExperimentJob[]; onOpen: (id: string) => void; onCancel: (id: number) => void;
@@ -65,7 +72,22 @@ export function ExperimentQueueDetails({ jobs, onOpen, onCancel }: {
           <td>{job.strategy ? strategyLabels[job.strategy] : "Unavailable"}</td>
           <td>{job.engine === "fast" ? "Fast replay" : "Reference"}</td>
           <td>{job.failureReason === "wall_time" ? "Time limit exceeded"
-            : job.failureReason === "worker_start" ? "Could not start worker" : labels[job.state]}</td>
+            : job.failureReason === "worker_start" ? "Could not start worker" : labels[job.state]}
+            {job.progress && <div>
+              <div>{phaseLabels[job.progress.phase]}</div>
+              {job.progress.total > 0 && <>
+                <progress aria-label={`Replay progress for experiment ${job.id}`}
+                  max={job.progress.total} value={job.progress.processed} style={{ width: "8rem", maxWidth: "100%" }} />
+                <div>{job.progress.processed.toLocaleString()} / {job.progress.total.toLocaleString()} bars</div>
+              </>}
+              {job.progress.equity !== null && <div>
+                {job.progress.fills.toLocaleString()} fills · Equity {job.progress.equity} {job.progress.quoteAsset}
+              </div>}
+              {job.progress.markMs !== null && <time dateTime={new Date(job.progress.markMs).toISOString()}>
+                {new Date(job.progress.markMs).toISOString()}
+              </time>}
+            </div>}
+          </td>
           <td>{job.wallSeconds} s · {job.addressSpaceMib} MiB</td>
           <td>{job.resultId && <Button onClick={() => job.resultId && onOpen(job.resultId)}>Open result</Button>}
             {(job.state === "queued" || job.state === "running") && <Button

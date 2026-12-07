@@ -10,6 +10,7 @@ import re
 from quanta_research.benchmark import summarize_benchmark
 from quanta_research.cost_attribution import attribute_costs
 from quanta_research.drawdown_analysis import analyze_drawdowns
+from quanta_research.experiment_progress import snapshot
 from quanta_research.exposure import ExposureTracker
 from quanta_research.fast_replay import FastMean, fast_events, fast_price_fields
 from quanta_research.isolated_python import ApprovedPython
@@ -101,8 +102,11 @@ def resolve_experiment_definition(config: Experiment, strategy_store: StrategySt
 
 
 def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
-                   python_worker: ApprovedPython | None = None, strategy_store: StrategyStore | None = None):
+                   python_worker: ApprovedPython | None = None, strategy_store: StrategyStore | None = None,
+                   report_progress=None):
     check_cancelled()
+    if report_progress is not None:
+        report_progress(snapshot("preparing"))
     fast = config.engine == "fast"
     price_fields = fast_price_fields(config.strategy) if fast else frozenset()
     definition, verified_revision = resolve_experiment_definition(config, strategy_store)
@@ -138,6 +142,9 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     exposure_tracker = ExposureTracker()
     regimes = MarketRegimes(manifest["timeframeMs"])
     mark = None
+    total, quote_asset = manifest["rowCount"], manifest["instrument"]["quoteAsset"]
+    if report_progress is not None:
+        report_progress(snapshot("replaying", total=total, quote_asset=quote_asset))
     for event in events:
         check_cancelled()
         if isinstance(event,OpenEvent):
@@ -212,6 +219,11 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             order_id = account.submit_at_close(intent,trigger)
         decisions.append(dict(at_ms=event.time_ms,source_open_ms=event.candle["openTimeMs"],
                               action=intent.side if intent else "hold",reason=reason,order_id=order_id))
+        if report_progress is not None and (len(marks) % 256 == 0 or len(marks) == total):
+            report_progress(snapshot("replaying", total, len(marks), len(account.fills), marks[-1], quote_asset))
+    if report_progress is not None:
+        report_progress(snapshot("analyzing", total, len(marks), len(account.fills), marks[-1] if marks else None,
+                                 quote_asset))
     account.finish(events[-1].time_ms if events else 0)
     equity = mark.equity if mark is not None else Fraction(initial)
     benchmark.finish(events[-1].time_ms if events else 0)
