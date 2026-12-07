@@ -24,7 +24,10 @@ class MetricRegistryTests(unittest.TestCase):
                                    "max_drawdown_duration_ms": None, "period_return_p25": None,
                                    "period_return_median": None, "period_return_p75": None, "closed_trade_count": 0,
                                    "trade_win_rate": None, "trade_expectancy": None, "average_trade_win": None,
-                                   "average_trade_loss": None, "profit_factor": None})
+                                   "average_trade_loss": None, "profit_factor": None,
+                                   "mean_holding_period_ms": None, "median_holding_period_ms": None,
+                                   "shortest_holding_period_ms": None, "longest_holding_period_ms": None,
+                                   "open_position_age_ms": None})
         catalog = metric_catalog()
         self.assertEqual({metric["key"] for metric in catalog}, set(metrics))
         for metric in catalog:
@@ -49,6 +52,6 @@ class MetricRegistryTests(unittest.TestCase):
             result_id = run(root, root, Experiment(dataset, "10", strategy="buy-hold"))
             result = reopen_result(root / "experiments", result_id)
             projection = summary(root, result_id)
-        self.assertEqual(result["metricRegistryVersion"], 6)
-        self.assertEqual(projection["metricRegistryVersion"], 6)
+        self.assertEqual(result["metricRegistryVersion"], 7)
+        self.assertEqual(projection["metricRegistryVersion"], 7)
         self.assertEqual({metric["key"] for metric in projection["metricDefinitions"]}, set(result["metrics"]))

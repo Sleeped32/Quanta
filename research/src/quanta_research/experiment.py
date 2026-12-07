@@ -168,7 +168,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
     drawdowns = analyze_drawdowns(marks, Fraction(initial))
     distribution = analyze_returns(marks, manifest["timeframeMs"])
-    trades = analyze_trades(account.fills)
+    trades = analyze_trades(account.fills, marks[-1]["at_ms"] if marks else None)
     metrics = calculate_metrics(MetricInputs(
         Fraction(initial), equity, len(account.fills),
         sum((fill.fee for fill in account.fills), Fraction(0)),

@@ -9,8 +9,8 @@ from quanta_research.return_distribution import ReturnDistribution
 from quanta_research.risk_metrics import RiskStatistics
 from quanta_research.trade_statistics import TradeStatistics
 
-METRIC_REGISTRY_VERSION = 6
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 7
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -65,6 +65,7 @@ def _ratio(value: Fraction | None) -> tuple[int, int] | None:
 
 
 CLOSED_SAMPLING = "Settled position cycles from first buy to zero inventory."
+HOLDING_BASELINE = "Elapsed time between first buy fill and final sell fill for each closed trade."
 METRICS = (
     Metric(
         "final_equity", "Final equity", "Quote cash plus inventory marked at the final available close.",
@@ -176,6 +177,32 @@ METRICS = (
         "profit_factor", "Profit factor", "Total winning P&L divided by the magnitude of total losing P&L.",
         "ratio", CLOSED_SAMPLING, "Closed trade profits and losses after fees.",
         lambda data: _ratio(data.trades.profit_factor), undefined_when="No loss-making closed trades.",
+    ),
+    Metric(
+        "mean_holding_period_ms", "Mean holding period", "Arithmetic mean of completed position durations.",
+        "milliseconds", CLOSED_SAMPLING, HOLDING_BASELINE, lambda data: _ratio(data.trades.holding_periods.mean_ms),
+        undefined_when="No closed trades.",
+    ),
+    Metric(
+        "median_holding_period_ms", "Median holding period", "Median of completed position durations.",
+        "milliseconds", CLOSED_SAMPLING, HOLDING_BASELINE, lambda data: _ratio(data.trades.holding_periods.median_ms),
+        undefined_when="No closed trades.",
+    ),
+    Metric(
+        "shortest_holding_period_ms", "Shortest holding period", "Minimum completed position duration.",
+        "milliseconds", CLOSED_SAMPLING, HOLDING_BASELINE, lambda data: data.trades.holding_periods.shortest_ms,
+        undefined_when="No closed trades.",
+    ),
+    Metric(
+        "longest_holding_period_ms", "Longest holding period", "Maximum completed position duration.",
+        "milliseconds", CLOSED_SAMPLING, HOLDING_BASELINE, lambda data: data.trades.holding_periods.longest_ms,
+        undefined_when="No closed trades.",
+    ),
+    Metric(
+        "open_position_age_ms", "Open position age", "Final equity mark time minus the first buy fill time.",
+        "milliseconds", "Position remaining open at the end of replay.", "First buy fill of the open position.",
+        lambda data: data.trades.holding_periods.open_age_ms,
+        undefined_when="No open position or no equity mark at or after entry.",
     ),
 )
 

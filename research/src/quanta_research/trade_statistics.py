@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 from fractions import Fraction
+from statistics import median
 
 from quanta_research.spot_execution import Fill
 
@@ -19,6 +20,10 @@ class ClosedTrade:
     order_ids: tuple[int, ...]
     net_pnl: Fraction
 
+    @property
+    def duration_ms(self) -> int:
+        return self.exit_ms - self.entry_ms
+
 
 def _average(amount: Fraction, count: int) -> Decimal | None:
     if count == 0:
@@ -28,6 +33,17 @@ def _average(amount: Fraction, count: int) -> Decimal | None:
         context.rounding = ROUND_HALF_EVEN
         mean = amount / count
         return (Decimal(mean.numerator) / mean.denominator).quantize(AVERAGE_PRECISION)
+
+
+@dataclass(frozen=True, slots=True)
+class HoldingPeriods:
+    """Elapsed time for completed positions and the last observed open position."""
+
+    mean_ms: Fraction | None = None
+    median_ms: Fraction | None = None
+    shortest_ms: int | None = None
+    longest_ms: int | None = None
+    open_age_ms: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +57,7 @@ class TradeStatistics:
     total_wins: Fraction = Fraction(0)
     total_losses: Fraction = Fraction(0)
     open_position: bool = False
+    holding_periods: HoldingPeriods = HoldingPeriods()
 
     @property
     def win_rate(self) -> Fraction | None:
@@ -65,7 +82,7 @@ class TradeStatistics:
     def payload(self) -> dict:
         """Serialize the trade references and their classification."""
         return {
-            "closed": [asdict(trade) for trade in self.closed],
+            "closed": [{**asdict(trade), "duration_ms": trade.duration_ms} for trade in self.closed],
             "wins": self.wins,
             "losses": self.losses,
             "flat": self.flat,
@@ -73,7 +90,7 @@ class TradeStatistics:
         }
 
 
-def analyze_trades(fills: Iterable[Fill]) -> TradeStatistics:
+def analyze_trades(fills: Iterable[Fill], final_mark_ms: int | None = None) -> TradeStatistics:
     """Group settled orders into flat-to-flat cycles and sum realized P&L."""
     inventory = Fraction(0)
     net = Fraction(0)
@@ -100,7 +117,18 @@ def analyze_trades(fills: Iterable[Fill]) -> TradeStatistics:
             order_ids.clear()
     wins = [trade.net_pnl for trade in closed if trade.net_pnl > 0]
     losses = [trade.net_pnl for trade in closed if trade.net_pnl < 0]
+    durations = [trade.duration_ms for trade in closed]
+    open_age = final_mark_ms - entry_ms if (
+        entry_ms is not None and final_mark_ms is not None and final_mark_ms >= entry_ms
+    ) else None
+    holding_periods = HoldingPeriods(
+        mean_ms=Fraction(sum(durations), len(durations)) if durations else None,
+        median_ms=median(map(Fraction, durations)) if durations else None,
+        shortest_ms=min(durations, default=None),
+        longest_ms=max(durations, default=None),
+        open_age_ms=open_age,
+    )
     return TradeStatistics(
         tuple(closed), len(wins), len(losses), len(closed) - len(wins) - len(losses),
-        sum(wins, Fraction(0)), sum(losses, Fraction(0)), inventory > 0,
+        sum(wins, Fraction(0)), sum(losses, Fraction(0)), inventory > 0, holding_periods,
     )

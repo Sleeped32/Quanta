@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-07 Holding-period analysis — 7 December 2026
+
+- Added mean, median and range for completed holding periods plus the observed age of an open position.
+
 ## P5-06 Trade expectancy and statistics — 7 December 2026
 
 - Added fee-inclusive statistics for completed positions, with underlying order IDs and an open-position indicator.

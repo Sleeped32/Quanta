@@ -60,6 +60,10 @@ Registry version 5 adds the 25th, 50th and 75th percentiles over the same eligib
 
 Registry version 6 groups fills from the first buy until inventory returns to zero. A cycle may contain several buys and partial sales. Its net P&L is the sum of the sale realizations after fees. Win rate includes flat trades in its denominator. Expectancy includes all closed trades, and profit factor divides winning P&L by the magnitude of losing P&L. A position that remains open is excluded from completed-trade metrics. Mean quote amounts use half-even rounding to twelve fractional places.
 
+### P5-07 Holding-period analysis
+
+Registry version 7 stores elapsed milliseconds for every completed position cycle, including time across gaps in candle coverage. Its mean and median use exact integer ratios. Shortest and longest durations use integer milliseconds. Open position age is measured separately from the first entry fill through the last available equity mark and is unavailable if no mark exists at or after that entry.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

@@ -37,3 +37,9 @@ In native Results, a five-candle buy-and-hold fixture showed four returns, inclu
 Independent fill ledgers verified scaling, partial exits, fee-inclusive breakeven trades and separate open inventory. A six-candle replay saved two winning round trips of 0.96 USDT each and one open position. Native Results showed two completed trades, 100% win rate and 0.96 USDT expectancy. A fixture with losses verified exact win-rate and profit-factor ratios.
 
 The locked native Foundation gate with isolation tests enabled passed 239 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-07 — Holding-period analysis
+
+An independent scaled-position ledger verified completed durations of 9 and 4 ms, exact mean and median of 13/2 ms, and a separate open age of 11 ms. The replay fixture saved two one-minute completed positions, one minute of open position age and the per-trade durations. Native Results displayed the one-minute mean, median, shortest and longest values.
+
+The locked native Foundation gate with isolation tests enabled passed 240 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

@@ -8,6 +8,11 @@ export type TradeMetrics = {
   average_trade_win?: string | null;
   average_trade_loss?: string | null;
   profit_factor?: Ratio | null;
+  mean_holding_period_ms?: Ratio | null;
+  median_holding_period_ms?: Ratio | null;
+  shortest_holding_period_ms?: number | null;
+  longest_holding_period_ms?: number | null;
+  open_position_age_ms?: number | null;
 };
 
 function ratio(value: Ratio | null | undefined, percent = false): string {
@@ -20,6 +25,19 @@ function amount(value: string | null | undefined, unit?: string | null): string 
   if (value === null || value === undefined) return "Unavailable";
   const display = value.includes(".") ? value.replace(/0+$/, "").replace(/\.$/, "") : value;
   return unit ? `${display} ${unit}` : display;
+}
+
+function duration(value: Ratio | number | null | undefined): string {
+  if (value === null || value === undefined) return "Unavailable";
+  const milliseconds = typeof value === "number" ? value : value[0] / value[1];
+  if (milliseconds < 1000) return `${milliseconds.toLocaleString()} ms`;
+  const seconds = milliseconds / 1000;
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor(seconds % 86400 / 3600);
+  const minutes = Math.floor(seconds % 3600 / 60);
+  const remainder = seconds % 60;
+  return [days && `${days}d`, hours && `${hours}h`, minutes && `${minutes}m`,
+    remainder && `${remainder.toLocaleString()}s`].filter(Boolean).join(" ");
 }
 
 export function TradeStatisticsDetails({ summary, metrics, quoteAsset }: {
@@ -37,5 +55,15 @@ export function TradeStatisticsDetails({ summary, metrics, quoteAsset }: {
       <dt>Profit factor</dt><dd>{ratio(metrics.profit_factor)}</dd>
     </dl>
     {summary.open_position && <p>One position remains open at the final mark.</p>}
+    {metrics.mean_holding_period_ms !== undefined && <details>
+      <summary>Holding periods</summary>
+      <dl className="workspace-inspector">
+        <dt>Mean</dt><dd>{duration(metrics.mean_holding_period_ms)}</dd>
+        <dt>Median</dt><dd>{duration(metrics.median_holding_period_ms)}</dd>
+        <dt>Shortest</dt><dd>{duration(metrics.shortest_holding_period_ms)}</dd>
+        <dt>Longest</dt><dd>{duration(metrics.longest_holding_period_ms)}</dd>
+        {summary.open_position && <><dt>Open position age</dt><dd>{duration(metrics.open_position_age_ms)}</dd></>}
+      </dl>
+    </details>}
   </details>;
 }

@@ -1,3 +1,4 @@
+from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -39,6 +40,22 @@ class TradeStatisticsTests(unittest.TestCase):
         self.assertEqual(stats.expectancy, Decimal("1.333333333333"))
         self.assertTrue(stats.open_position)
 
+    def test_holding_period_counts_elapsed_time_and_keeps_open_age_separate(self):
+        rows = fills([
+            ("buy", 2, 0), ("sell", 1, 1), ("sell", 1, 1),
+            ("buy", 1, 0), ("sell", 1, -1), ("buy", 1, 0),
+        ])
+        times = (0, 2, 9, 12, 16, 20)
+        stats = analyze_trades([replace(fill, at_ms=at) for fill, at in zip(rows, times, strict=True)], 31)
+        self.assertEqual([trade.duration_ms for trade in stats.closed], [9, 4])
+        periods = stats.holding_periods
+        self.assertEqual(periods.mean_ms, Fraction(13, 2))
+        self.assertEqual(periods.median_ms, Fraction(13, 2))
+        self.assertEqual((periods.shortest_ms, periods.longest_ms), (4, 9))
+        self.assertEqual(periods.open_age_ms, 11)
+        self.assertIsNone(analyze_trades(rows[-1:]).holding_periods.open_age_ms)
+        self.assertIsNone(analyze_trades([]).holding_periods.mean_ms)
+
     def test_empty_and_one_sided_statistics(self):
         empty = analyze_trades([])
         self.assertIsNone(empty.expectancy)
@@ -68,3 +85,7 @@ class TradeStatisticsTests(unittest.TestCase):
         self.assertEqual(result["metrics"]["trade_win_rate"], [1, 1])
         self.assertEqual(view["tradeStatistics"]["wins"], 2)
         self.assertTrue(view["tradeStatistics"]["open_position"])
+        self.assertEqual(result["metrics"]["mean_holding_period_ms"], [60000, 1])
+        self.assertEqual(result["metrics"]["open_position_age_ms"], 60000)
+        self.assertEqual(result["tradeStatistics"]["closed"][0]["duration_ms"], 60000)
+        self.assertEqual(view["metrics"]["median_holding_period_ms"], [60000, 1])
