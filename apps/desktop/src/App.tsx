@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { Button, Panel, StatusMessage } from "@quanta/desktop/ui";
+import { CatalogPanel } from "./runtime/CatalogPanel";
 import { PythonPanel } from "./runtime/PythonPanel";
 import { AppearancePanel } from "./appearance/AppearancePanel";
 import { applyAppearance, writeAppearance, type Appearance } from "./appearance/settings";
@@ -85,7 +86,7 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
         <AppearancePanel hidden={disclosure !== "settings"} appearance={appearance}
           saveFailed={appearanceSaveFailed} onChange={changeAppearance} />
         <div id="diagnostics" hidden={disclosure !== "diagnostics"}>
-          {disclosure === "diagnostics" && <PythonPanel />}
+          {disclosure === "diagnostics" && <><PythonPanel /><CatalogPanel /></>}
         </div>
         <Panel heading="About Quanta" id="about-quanta" tabIndex={-1} hidden={disclosure !== "about"}>
           <p>Quanta is a local workstation for historical spot market research and simulated orders.</p>

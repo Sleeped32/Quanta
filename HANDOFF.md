@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-12 passed. Verified the production framed Python bridge, negotiation, correlated replies and bounded malformed-input handling. P1-13 is ready. Establish SQLite persistence and migrations. [Evidence](docs/validation/PHASE-1.md#p1-12--typed-local-communication) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-13 passed. Verified a fresh private catalog, v1 migration, failed-migration rollback and restore into a separate profile. P1-14 is ready. Implement application logging and diagnostics. [Evidence](docs/validation/PHASE-1.md#p1-13--sqlite-catalog-and-migrations) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

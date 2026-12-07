@@ -115,3 +115,9 @@ A Chromium browser check verified all three panel IDs through Research and Revie
 ## P1-12 — Typed local communication
 
 **7 December 2026 · baseline `a2a97ce`.** The coordinator transport tests began with an import failure for the absent codec. The locked Rust, Python and TypeScript checks passed with 5, 3 and 27 cases respectively. The real child negotiated v1 and answered successive typed cancellation requests with correlated unknown-job errors. Python rejected truncated, oversized, malformed and replayed frames. Rust rejected invalid lengths and envelopes and enforced one deadline across incomplete frame reads. Strict TypeScript, Vite and the locked native build passed. Headless Sway displayed the connected v1 bridge before and after a coordinator crash and manual restart. This session supports bounded request/reply operations. Job lifecycle and progress delivery are P1-16 work.
+
+## P1-13 — SQLite catalog and migrations
+
+**7 December 2026 · baseline `42e0673`.** The catalog tests initially failed because the production catalog and SQLite dependency were absent. Eight locked Rust tests passed. A fresh catalog reached schema 2. A v1 fixture preserved its metadata on upgrade. A conflicting schema rolled back its partial DDL and retained v1 data. A newer schema and symlinked catalog directory were rejected. An online SQLite backup was restored into a separate owner-only profile, retained the earlier fixture and refused to overwrite an existing backup. The SQLite bindings and bundled library use the versions available in the locked offline toolchain.
+
+Strict TypeScript, Vite and the locked offline native build passed. The Sway launch displayed schema 2 in Diagnostics. Its separate local file had mode 0600, reported schema 2 to the read-only SQLite CLI, and returned `ok` from `integrity_check`.

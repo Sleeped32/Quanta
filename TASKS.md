@@ -18,7 +18,7 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | P1-10 | Implement command palette and keyboard shortcuts | P1-07 | Passed. Verified command discovery, keyboard selection, workspace navigation and Escape dismissal. [Evidence](docs/validation/PHASE-1.md#p1-10--command-palette-and-shortcuts). |
 | P1-11 | Establish Python process management | P1-02, P1-06 | Passed. Verified production coordinator startup, visible failure, manual restart and child reaping. [Evidence](docs/validation/PHASE-1.md#p1-11--python-process-management). |
 | P1-12 | Implement typed local communication | P1-03, P1-11 | Passed. Verified the production framed Python bridge, negotiation, correlated replies and bounded malformed-input handling. [Evidence](docs/validation/PHASE-1.md#p1-12--typed-local-communication). |
-| P1-13 | Establish SQLite persistence and migrations | P1-02 | Ready. Verify a fresh catalog, migration from supported versions and separate backup restore. |
+| P1-13 | Establish SQLite persistence and migrations | P1-02 | Passed. Verified a fresh private catalog, v1 migration, failed-migration rollback and restore into a separate profile. [Evidence](docs/validation/PHASE-1.md#p1-13--sqlite-catalog-and-migrations). |
 | P1-14 | Implement application logging and diagnostics | P1-06 | Ready. Verify actionable local diagnostics and credential redaction. |
 | P1-15 | Implement global error handling | P1-06, P1-14 | Planned. Verify recoverable failures surface with an actionable message and preserve existing state. |
 | P1-16 | Implement basic job scheduling | P1-12, P1-13 | Planned. Verify bounded execution, cancellation, persisted job state and interruption recovery. |

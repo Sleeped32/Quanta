@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 sqlite catalog and migrations — 7 December 2026
+
+- Opened a private SQLite catalog on desktop startup and added transactional migrations, verified backup copies and catalog status in Diagnostics.
+
 ## Phase 1 typed local communication — 7 December 2026
 
 - Connected the supervised Python coordinator over framed, versioned pipes and displayed v1 negotiation status in Diagnostics.

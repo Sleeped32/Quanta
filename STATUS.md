@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-12 passed. Verified the production framed Python bridge, negotiation, correlated replies and bounded malformed-input handling. [Evidence](docs/validation/PHASE-1.md#p1-12--typed-local-communication)
+**7 December 2026.** P1-13 passed. Verified a fresh private catalog, v1 migration, failed-migration rollback and restore into a separate profile. [Evidence](docs/validation/PHASE-1.md#p1-13--sqlite-catalog-and-migrations)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-13 is ready. Establish SQLite persistence and migrations. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | Five Rust tests, three Python tests, 27 TypeScript contract cases, the locked native build and native bridge reconnection passed. |
+| Next task | P1-14 is ready. Implement application logging and diagnostics. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | Eight Rust tests, the locked native build and the native SQLite schema and integrity check passed. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |

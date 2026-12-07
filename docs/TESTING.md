@@ -17,6 +17,10 @@ Run the [cross-language contract checks](../README.md#shared-contract-checks) af
 | Security | Resource limits, path handling, custom-code approval, scoped AI context, redaction and safe imported content |
 | Performance | Cold start, UI latency, charts, worker queue, cancellation and memory on actual target hardware |
 
+## Production catalog checks
+
+Run `cargo +stable test --locked --offline --manifest-path apps/desktop/src-tauri/Cargo.toml --test catalog` to create a fresh schema, migrate from v1, force a rollback and restore a verified SQLite backup into a separate disposable profile. The desktop stores the catalog under its app-local data directory in `private/catalog.sqlite3`. Diagnostics reports the current schema or a safe recovery message. [Catalog validation](validation/PHASE-1.md#p1-13--sqlite-catalog-and-migrations)
+
 ## Independent reference cases
 
 Use small auditable fixtures and precise assertions that cover the following.
