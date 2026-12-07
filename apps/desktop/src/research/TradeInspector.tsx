@@ -1,7 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import type { Inspection } from "../workspace/inspectorSelection";
+import { VirtualTradeTable } from "./VirtualTradeTable";
 import { formatDuration } from "./formatDuration";
 import "./decisionInspector.css";
 
@@ -11,7 +12,6 @@ export type SavedTrade = {
   excursion: { favorable: string; adverse: string } | null;
 };
 
-type TradePage = { offset: number; total: number; limit: number; rows: SavedTrade[] };
 type TradeDetail = {
   trade: SavedTrade; offset: number; limit: number; fillCount: number;
   fills: { order_id: number; at_ms: number; side: string; quantity: string; price: string; fee: string; slippage: string }[];
@@ -39,38 +39,37 @@ export function describeTrade(id: string, row: SavedTrade, quoteAsset?: string |
   };
 }
 
-export function TradeInspector({ id, quoteAsset, onSelect }: {
-  id: string; quoteAsset?: string | null; onSelect: (row?: SavedTrade) => void;
+export function TradeInspector({ id, count, quoteAsset, onSelect }: {
+  id: string; count: number; quoteAsset?: string | null; onSelect: (row?: SavedTrade) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [offset, setOffset] = useState(0);
+  const position = useRef(0);
   const [index, setIndex] = useState<number>();
   const [fillOffset, setFillOffset] = useState(0);
-  const [view, setView] = useState<TradePage | TradeDetail>();
+  const [detail, setDetail] = useState<TradeDetail>();
   const [status, setStatus] = useState("");
-  const requestOffset = index === undefined ? offset : fillOffset;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || index === undefined) return;
     let active = true;
-    setView(undefined);
-    setStatus(index === undefined ? "Loading closed trades…" : "Loading settled fills…");
-    void invoke<TradePage | TradeDetail>("experiment_trades", { id, offset: requestOffset, index }).then(response => {
+    setDetail(undefined);
+    setStatus("Loading settled fills…");
+    void invoke<TradeDetail>("experiment_trades", { id, offset: fillOffset, index }).then(response => {
       if (!active) return;
-      setView(response);
+      setDetail(response);
       setStatus("");
-    }, () => { if (active) setStatus("Could not read trades from the saved result."); });
+    }, () => { if (active) setStatus("Could not read fills from the saved result."); });
     return () => { active = false; };
-  }, [id, index, open, requestOffset]);
+  }, [id, index, open, fillOffset]);
 
   function backToTrades() {
     setIndex(undefined);
     setFillOffset(0);
+    setStatus("");
+    setDetail(undefined);
     onSelect(undefined);
   }
 
-  const page = view && "rows" in view ? view : undefined;
-  const detail = view && "trade" in view ? view : undefined;
   const currency = quoteAsset ? ` (${quoteAsset})` : "";
 
   return <details className="decision-inspector" onToggle={event => {
@@ -81,25 +80,11 @@ export function TradeInspector({ id, quoteAsset, onSelect }: {
     <summary>Closed trade inspector</summary>
     {index !== undefined && <Button onClick={backToTrades}>Back to closed trades</Button>}
     {status && <p role="status">{status}</p>}
-    {page && page.total === 0 && <p>No completed trades.</p>}
-    {page && page.rows.length > 0 && <>
-      <div className="decision-inspector__table">
-        <table aria-label="Closed trades">
-          <thead><tr><th scope="col">Trade</th><th scope="col">Entry UTC</th><th scope="col">Exit UTC</th>
-            <th scope="col">Net P&L{currency}</th></tr></thead>
-          <tbody>{page.rows.map(trade => <tr key={trade.index}>
-            <th scope="row"><Button onClick={() => {
-              setIndex(trade.index);
-              onSelect(trade);
-            }}>Trade {trade.index + 1}</Button></th>
-            <td>{utc(trade.entry_ms)}</td><td>{utc(trade.exit_ms)}</td><td>{trade.net_pnl}</td>
-          </tr>)}</tbody>
-        </table>
-      </div>
-      <p>{page.offset + 1}–{page.offset + page.rows.length} of {page.total} closed trades</p>
-      {page.offset > 0 && <Button onClick={() => setOffset(Math.max(0, page.offset - page.limit))}>Previous trades</Button>}
-      {page.offset + page.rows.length < page.total && <Button onClick={() => setOffset(page.offset + page.limit)}>More trades</Button>}
-    </>}
+    {open && index === undefined && <VirtualTradeTable id={id} count={count} currency={currency} position={position}
+      onSelect={trade => {
+        setIndex(trade.index);
+        onSelect(trade);
+      }} />}
     {detail && <>
       <p>Trade {detail.trade.index + 1} · {formatDuration(detail.trade.duration_ms)} · Net P&L {detail.trade.net_pnl} {quoteAsset}</p>
       <div className="decision-inspector__table">

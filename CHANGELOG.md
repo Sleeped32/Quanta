@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-19 Virtualised trade tables — 7 December 2026
+
+- Added a scrollable closed-trade table that renders a bounded window and restores its position after inspecting fills.
+
 ## P5-18 Analytical charts — 7 December 2026
 
 - Added linked equity and drawdown panes with zoom, crosshair inspection and a keyboard-operable mark selector.

@@ -108,6 +108,10 @@ Results pages completed trades in settlement order and fetches the selected trad
 
 Results renders marked equity and peak-relative drawdown on the same time axis. The verified projection calculates drawdown over the full available mark sequence before sampling. Equal availability timestamps use their last valuation for display. Large runs preserve endpoints, each bucket's low and high equity, and its deepest drawdown in a maximum of 194 display marks. The chart identifies its display and source counts. Exact saved metrics continue to use the full sequence.
 
+### P5-19 Virtualised trade tables
+
+The closed-trade list uses overlapping windows of up to 24 records and models the full scroll range with spacer rows. Row numbers and selections retain their original position in the verified result. A short scroll debounce avoids repeated reads while moving through the list. Returning from a trade's linked fills restores the previous list position.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

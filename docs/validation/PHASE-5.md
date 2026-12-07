@@ -109,3 +109,9 @@ The locked native Foundation gate with isolation tests enabled passed 254 automa
 A 1,000-mark artifact retained both endpoints, a transient equity peak and the exact 1/2 drawdown trough within the 194-mark display bound. A same-timestamp fixture retained the last valuation and left drawdown undefined with zero starting cash. Native Results rendered both linked panes and the keyboard selector moved the crosshair to the 00:04 UTC mark, showing 10.95 USDT of equity and 0.18% drawdown.
 
 The locked native Foundation gate with isolation tests enabled passed 256 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-19 — Virtualised trade tables
+
+The window calculation covered edge offsets and overlapping ranges for a 125,000-row logical table. The pinned 150-candle native replay opened a 74-trade table, jumped to the final rows using the keyboard, selected trade 74 and showed its original fill IDs 147 and 148. Returning to the list restored the scroll position at the final trade. The native timestamps remained readable within the fixed row height.
+
+The locked native Foundation gate with isolation tests enabled passed 257 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

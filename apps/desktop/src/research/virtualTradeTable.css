@@ -1,0 +1,44 @@
+.trade-table {
+  max-height: 340px;
+  overflow: auto;
+  overflow-anchor: none;
+}
+
+.trade-table table {
+  table-layout: fixed;
+  min-width: 34rem;
+}
+
+.trade-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--quanta-surface-panel);
+}
+
+.trade-table thead th:first-child,
+.trade-table thead th:last-child {
+  width: 19%;
+}
+
+.trade-table tbody tr:not(.trade-table__spacer) {
+  height: var(--trade-row-height);
+}
+
+.trade-table tbody th,
+.trade-table tbody td {
+  padding-block: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trade-table .trade-table__spacer td {
+  padding: 0;
+  border: 0;
+}
+
+.trade-table time span {
+  display: block;
+  line-height: 1.2;
+}

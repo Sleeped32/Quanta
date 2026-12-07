@@ -166,7 +166,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       {result.profitConcentration && <ProfitConcentrationDetails summary={result.profitConcentration} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
       {result.benchmark && <BenchmarkComparison benchmark={result.benchmark} metrics={result.metrics}
         quoteAsset={result.quoteAsset} strategyFills={result.fillCount} strategyFees={result.metrics.fees} />}
-      {result.tradeStatistics && <TradeInspector key={result.id} id={result.id} quoteAsset={result.quoteAsset}
+      {result.tradeStatistics && <TradeInspector key={result.id} id={result.id} count={result.metrics.closed_trade_count ?? 0} quoteAsset={result.quoteAsset}
         onSelect={row => setSelection(current => row ? { id: result.id, row, kind: "trade" }
           : current?.kind === "trade" ? undefined : current)} />}
       <DecisionInspector key={result.id + "-decisions"} id={result.id} diagnostics={result.signalDiagnostics}
