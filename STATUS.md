@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P4-26 added preflight reports for graph warm-up, dependency coverage and Python approval. [Evidence](docs/validation/PHASE-4.md#p4-26--strategy-verification-tools)
+**7 December 2026.** Phase 4 passed its Strategy Studio exit gate. [Evidence](docs/validation/PHASE-4.md#phase-4-exit-gate)
 
 | Field | Current value |
 |---|---|
-| Active phase | Phase 4 — Strategy Studio. |
-| Next task | P4-27 strategy templates and cloning. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
-| Latest verification | The locked native Foundation gate passed 218 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and native preflight reports for both strategy kinds passed. [Evidence](docs/validation/PHASE-4.md#p4-26--strategy-verification-tools) |
+| Active phase | Phase 5 — Analytics Studio. |
+| Next task | P5-01 metric calculation registry. [Analytics Studio tracker](TASKS.md#phase-5--analytics-studio) |
+| Latest verification | The locked native Foundation gate passed 222 automated tests with the sandbox integration enabled and its Sway smoke check. Desktop-feature strict Clippy and native template cloning and Graph/Rules checks passed. [Evidence](docs/validation/PHASE-4.md#phase-4-exit-gate) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |
@@ -14,4 +14,4 @@
 | Phase 0 baseline | `0986925`. The closeout recheck and the original evidence are recorded in [validation results](docs/validation/RESULTS.md#phase-0-closeout). |
 | Known evidence gap | The accessible concept chat cuts off several long drafts. Reconstructed details are recorded in the decision log. |
 
-Update this page after each checkpoint with the date, current task, local commit if any, confirmed commands and results, blockers, and the next actionable task. Record new evidence in [Phase 4 validation](docs/validation/PHASE-4.md). The [Phase 1 exit gate](docs/validation/PHASE-1.md#phase-1-exit-gate), [Phase 0 results](docs/validation/RESULTS.md) and [prototype benchmarks](docs/validation/BENCHMARKS.md) preserve earlier evidence.
+Update this page after each checkpoint with the date, current task, local commit if any, confirmed commands and results, blockers, and the next actionable task. Record new evidence in [Phase 5 validation](docs/validation/PHASE-5.md). The [Phase 1 exit gate](docs/validation/PHASE-1.md#phase-1-exit-gate), [Phase 0 results](docs/validation/RESULTS.md) and [prototype benchmarks](docs/validation/BENCHMARKS.md) preserve earlier evidence.

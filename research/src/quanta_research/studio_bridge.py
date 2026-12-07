@@ -9,6 +9,7 @@ from quanta_research.isolated_python import ApprovedPython
 from quanta_research.programmatic_strategy import compile_programmatic
 from quanta_research.source_validation import validate_source
 from quanta_research.strategy_store import StrategyStore
+from quanta_research.strategy_templates import clone_template, template_catalog
 from quanta_research.strategy_verification import verify_programmatic, verify_structured
 from quanta_research.structured_strategy import compile_strategy, component_catalog
 
@@ -20,6 +21,10 @@ def respond(request: object, root: Path | None = None) -> object:
     try:
         if request.keys() == {"op", "source"} and request["op"] == "validate_source":
             return validate_source(request["source"])
+        if request == {"op": "strategy_templates"}:
+            return {"templates": template_catalog()}
+        if request.keys() == {"op", "template_id", "strategy_id"} and request["op"] == "clone_strategy_template":
+            return {"draft": clone_template(request["template_id"], request["strategy_id"])}
         if request == {"op": "catalog"}:
             return component_catalog()
         if request.keys() == {"op", "python_components"} and request["op"] == "catalog":

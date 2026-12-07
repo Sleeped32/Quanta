@@ -6,6 +6,7 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from fractions import Fraction
+from math import isqrt
 from decimal import Decimal
 from quanta_research.component_metadata import BUILTIN_METADATA
 from quanta_research.isolated_python import ApprovedPython, ApprovedSource
@@ -14,10 +15,16 @@ from quanta_research.simulation_clock import CloseEvent
 from quanta_research.strategy_runtime import MarketIntent
 
 ATOMS = 100_000_000
+CANDLE_PRICES = {"close", "high", "low"}
 
 Scalar = int | bool | None
 FIELDS = {
     "close": (),
+    "high": (),
+    "low": (),
+    "difference": ("left", "right"),
+    "bollinger_upper": ("input", "period"),
+    "bollinger_lower": ("input", "period"),
     "constant": ("value",),
     "sma": ("input", "period"),
     "ema": ("input", "period"),
@@ -280,6 +287,32 @@ def _rsi(period: int) -> Callable[[Scalar], Scalar]:
     return update
 
 
+def _bollinger(period: int, upper: bool) -> Callable[[Scalar], Scalar]:
+    window: deque[int] = deque()
+    total = squares = 0
+
+    def update(value: Scalar) -> Scalar:
+        nonlocal total, squares
+        if value is None:
+            window.clear()
+            total = squares = 0
+            return None
+        if len(window) == period:
+            oldest = window.popleft()
+            total -= oldest
+            squares -= oldest * oldest
+        window.append(value)
+        total += value
+        squares += value * value
+        if len(window) < period:
+            return None
+        mean = total // period
+        deviations = 2 * (isqrt(period * squares - total * total) // period)
+        return mean + deviations if upper else mean - deviations
+
+    return update
+
+
 def _crossover(above: bool) -> Callable[[Scalar, Scalar], Scalar]:
     prior_left = prior_right = None
 
@@ -313,6 +346,10 @@ def _operation(node: Node) -> Callable[..., Scalar]:
         return update
     if node.op in {"ge", "le"}:
         return lambda a,b: None if a is None or b is None else (a >= b if node.op == "ge" else a <= b)
+    if node.op == "difference":
+        return lambda left, right: None if left is None or right is None else left - right
+    if node.op in {"bollinger_upper", "bollinger_lower"}:
+        return _bollinger(node.param, node.op == "bollinger_upper")
     if node.op in {"sma", "ema"}:
         return _average(node.op, node.param)
     if node.op == "rsi":
@@ -342,6 +379,8 @@ def batch_columns(plan: Plan, closes: tuple[int, ...]) -> dict[str, tuple[Scalar
     """Evaluate each column forward in time, with separate state for each node."""
     if any(node.component for node in plan.nodes):
         raise ValueError("Python components require the reference evaluator.")
+    if any(node.op in {"high", "low"} for node in plan.nodes):
+        raise ValueError("Candle high and low components require the reference evaluator.")
     columns = {}
     for node in plan.nodes:
         if node.op == "close":
@@ -435,13 +474,16 @@ class StructuredEvaluator:
             self.operations = {
                 node.name: _python_operation(node, self.python_worker, self.sources[node.component])
                 if node.component else _operation(node)
-                for node in self.plan.nodes if node.op not in ("close", "constant")
+                for node in self.plan.nodes if node.op not in CANDLE_PRICES and node.op != "constant"
             }
         self.previous = opened
         values = {}
         for node in self.plan.nodes:
-            if node.op == "close":
-                values[node.name] = int(atoms)
+            if node.op in CANDLE_PRICES:
+                price = atoms if node.op == "close" else Fraction(bar[node.op]) * ATOMS
+                if price.denominator != 1:
+                    raise ValueError("Structured v1 requires candle prices at eight-decimal precision.")
+                values[node.name] = int(price)
             elif node.op == "constant":
                 values[node.name] = node.param
             else:

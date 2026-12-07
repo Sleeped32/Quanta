@@ -42,6 +42,12 @@ def _draft_bytes(kind: str, draft: object) -> bytes:
         raise ValueError("Invalid parent strategy revision.")
     fields = draft.keys() - {"parent_id"}
     if kind == "structured":
+        if "template_origin" in fields:
+            origin = draft["template_origin"]
+            if (not isinstance(origin, dict) or origin.keys() != {"id", "version"} or not is_identifier(origin["id"])
+                    or type(origin["version"]) is not int or not 1 <= origin["version"] <= MAX_VERSION):
+                raise ValueError("Invalid strategy template origin.")
+            fields -= {"template_origin"}
         if fields != {"definition"} or not isinstance(draft["definition"], dict):
             raise ValueError("Expected an editable structured definition.")
     elif (
@@ -121,6 +127,8 @@ class StrategyStore:
             if components:
                 definition["python_components"] = sorted(components, key=lambda component: (component["id"], component["version"]))
             content = {"definition": definition}
+            if "template_origin" in draft:
+                content["template_origin"] = draft["template_origin"]
         else:
             definition, plan = compile_programmatic_draft(draft)
             content = {"definition": definition, "source": draft["source"]}
@@ -164,7 +172,10 @@ class StrategyStore:
             raise ValueError("Choose a new strategy ID for the branch.")
         definition = {**record["definition"], "id": strategy_id}
         if record["kind"] == "structured":
-            return {"definition": definition, "parent_id": key}
+            draft = {"definition": definition, "parent_id": key}
+            if "template_origin" in record:
+                draft["template_origin"] = record["template_origin"]
+            return draft
         definition.pop("source_sha256")
         definition.pop("dependencies_sha256")
         return {

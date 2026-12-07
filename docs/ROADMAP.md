@@ -1,6 +1,6 @@
 # Quanta roadmap
 
-Phases 0–3 are complete. Version numbers describe usable milestones. The mentor ships early, and the event-driven engine precedes the production fast engine.
+Phases 0–4 are complete. Version numbers describe usable milestones. The mentor ships early, and the event-driven engine precedes the production fast engine.
 
 | Phase | Usable milestone | Scope and exit gate |
 |---|---|---|
@@ -8,7 +8,7 @@ Phases 0–3 are complete. Version numbers describe usable milestones. The mento
 | 1 — Application foundation | v0.1 Foundation | [Exit gate met](validation/PHASE-1.md#phase-1-exit-gate). Launch and restore a persistent workspace, use settings and keyboard controls, exercise the Python bridge and job stack, and use the basic conversational AI mentor. |
 | 2 — Market Explorer | v0.2 Market workstation | [Exit gate met](validation/PHASE-2.md#phase-2-exit-gate). Acquire or import, validate and version real public cryptocurrency data. Reopen offline and explore with interactive financial charts and independently verified indicators. |
 | 3 — Research Engine | v0.3 Research workstation | [Exit gate met](validation/PHASE-3.md#phase-3-exit-gate). Select historical data and strategy, configure execution, run in a worker, inspect and save results, reopen the experiment and reproduce it. Pass chronological and independent ledger checks. |
-| 4 — Strategy Studio | v0.4 Strategy workstation | Build and verify a new strategy through rules and graphs, extend it with approved Python, inspect its signals and reproduce runs on saved revisions. Preserve structured logic in editor round-trips. |
+| 4 — Strategy Studio | v0.4 Strategy workstation | [Exit gate met](validation/PHASE-4.md#phase-4-exit-gate). Build and verify a new strategy through rules and graphs, extend it with approved Python, inspect its signals and reproduce runs on saved revisions. Preserve structured logic in editor round-trips. |
 | 5 — Analytics Studio | Expands v0.4 research inspection | Explain backtest outcomes down to market, decision and fill evidence. Verify metrics independently and export traceable results. |
 | 6 — Experiment Lab | v0.5 Quantitative laboratory | Repeat optimisation, retain partial trials, compare candidates and demonstrate chronological validation. Verify fast/event-driven parity for supported cases and surface incompatibility. |
 | 7 — Interactive laboratories | v0.6 Market sandbox | Move between replay, debugging, indicators, scratchpads and synthetic scenarios. Verify chronology and use the reference ledger in both auto and manual simulation. |

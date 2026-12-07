@@ -143,3 +143,17 @@ Python tests confirmed the outcomes and decision-to-order joins from the immutab
 In native Studio, preflight reported the structured example's compiler revision, nine validated nodes and a seven-bar minimum for both conditions. The Python starter reported its one-bar lookback and that source approval was required.
 
 The Python checks covered an unused graph node, invalid root references, callback signature validation, and approval before and after revocation. A real sandbox probe confirmed runtime setup without executing a fixture whose authored top-level code would raise. The locked native Foundation gate with isolation tests enabled passed 218 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P4-27 — Strategy templates and cloning
+
+A native Studio walkthrough selected the Bollinger Bands reversion template, cloned it into an editable strategy, compiled and published the clone, and opened the same definition in Rules and Graph. The stored snapshot retained the template ID and version.
+
+The five starter graphs compiled with minimum contiguous warm-ups of 7, 15, 20, 21 and 35 bars for SMA crossover, RSI reversion, Bollinger reversion, Donchian breakout and MACD momentum respectively. A 40-candle flat fixture produced no entry or exit after warm-up. Independent checks verified integer Bollinger bands for [3, 7] and the Donchian comparison against the previous completed high.
+
+The locked native Foundation gate with isolation tests enabled passed 222 automated tests, native Sway smoke and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## Phase 4 exit gate
+
+Strategy Studio passed the exit gate on 7 December 2026. The native checks verified shared Rules and Graph editing and restart, immutable publication and branching, template cloning, signal previews and outcome inspection. A pinned five-candle fixture cloned a Donchian template, used an independently versioned and explicitly approved Python component, published the strategy and replayed that immutable revision twice. Both worker runs produced the same saved artifact ID and the expected next-open fill at 4.
+
+The Python execution evidence covers the verified Arch x86-64 CPython 3.14.10 standard-library profile. Interactive signal previews cover built-in graphs over a bounded historical prefix. Analytics Studio begins at P5-01.

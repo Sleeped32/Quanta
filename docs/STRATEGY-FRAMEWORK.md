@@ -81,7 +81,9 @@ Preflight verifies the draft with the production compiler and reports the earlie
 
 ## Initial strategy templates
 
-Provide moving average crossover, RSI mean reversion, Bollinger Bands reversion, Donchian breakout and MACD momentum. Include parameters, valid data range, expected warm-up, examples and a small known-behaviour fixture. Present these as research templates.
+Studio provides moving-average crossover, RSI mean reversion, Bollinger Bands reversion, Donchian breakout and MACD momentum. Each template targets one-minute spot candles and shows the minimum contiguous warm-up from the internal compiler. Use **Templates → Clone template** to open an editable copy. The published revision retains the original template ID and version.
+
+The Bollinger components use two population standard deviations with integer rounding. The Donchian template compares the current close with the preceding completed candles' highs and lows. These are research starters for simulated replay. [Template fixtures](validation/PHASE-4.md#p4-27--strategy-templates-and-cloning)
 
 ## P0-12 strategy contract and batch boundary
 

@@ -4,7 +4,8 @@ import { Button } from "@quanta/desktop/ui";
 
 export type StrategyKind = "structured" | "programmatic";
 export type Version = { id: string; kind: StrategyKind; strategy_id: string; compiled_revision: string };
-type VersionDocument = Version & { definition: Record<string, unknown>; source?: string };
+export type TemplateOrigin = { id: string; version: number };
+type VersionDocument = Version & { definition: Record<string, unknown>; source?: string; template_origin?: TemplateOrigin };
 const pageSize = 16;
 
 export async function library<T>(request: Record<string, unknown>): Promise<T> {

@@ -2,6 +2,35 @@
 
 Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) for production milestones and the [validation plan](docs/validation/PLAN.md) for Phase 0. Keep IDs stable so evidence and handoffs can reference them.
 
+## Phase 5 — Analytics Studio
+
+| ID | Task | State |
+|---|---|---|
+| P5-01 | Establish metric calculation registry  Ready |
+| P5-02 | Implement return and profitability analysis  Planned |
+| P5-03 | Implement risk-adjusted performance metrics  Planned |
+| P5-04 | Implement drawdown analysis  Planned |
+| P5-05 | Implement return distributions  Planned |
+| P5-06 | Implement trade expectancy and statistics  Planned |
+| P5-07 | Implement holding-period analysis  Planned |
+| P5-08 | Implement maximum favourable and adverse excursion  Planned |
+| P5-09 | Implement losing and winning streak analysis  Planned |
+| P5-10 | Implement cost attribution  Planned |
+| P5-11 | Implement exposure analysis  Planned |
+| P5-12 | Implement market regime classification  Planned |
+| P5-13 | Implement regime performance analysis  Planned |
+| P5-14 | Implement profit concentration analysis  Planned |
+| P5-15 | Implement signal and rejection diagnostics  Planned |
+| P5-16 | Implement benchmark comparison  Planned |
+| P5-17 | Build interactive trade inspector  Planned |
+| P5-18 | Build analytical chart components  Planned |
+| P5-19 | Build virtualised trade tables  Planned |
+| P5-20 | Implement multi-experiment comparison  Planned |
+| P5-21 | Implement deterministic research observations  Planned |
+| P5-22 | Implement metric definitions and contextual help  Planned |
+| P5-23 | Link trades and drawdowns to historical charts  Planned |
+| P5-24 | Implement basic research report exports  Planned |
+
 ## Phase 4 — Strategy Studio
 
 | ID | Task | State |
@@ -32,7 +61,7 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-24 | Implement interactive signal previews | Passed. [Evidence](docs/validation/PHASE-4.md#p4-24--interactive-signal-previews) |
 | P4-25 | Implement accepted and rejected signal inspection | Passed. [Evidence](docs/validation/PHASE-4.md#p4-25--accepted-and-rejected-signal-inspection) |
 | P4-26 | Implement strategy verification tools | Passed. [Evidence](docs/validation/PHASE-4.md#p4-26--strategy-verification-tools) |
-| P4-27 | Implement strategy templates and cloning | Ready |
+| P4-27 | Implement strategy templates and cloning | Passed. [Evidence](docs/validation/PHASE-4.md#p4-27--strategy-templates-and-cloning) |
 
 ## Phase 3 — Research Engine
 

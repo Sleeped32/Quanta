@@ -9,15 +9,16 @@ import { ComponentExplanation, type ComponentMetadata } from "./ComponentExplana
 import { componentVersions, type ComponentDeclaration, type Parameter } from "./ComponentVersions";
 import { PythonSource } from "./PythonSource";
 import { SignalPreview } from "./SignalPreview";
+import { StrategyTemplates, type TemplateDraft } from "./StrategyTemplates";
 import { StrategyVerification } from "./StrategyVerification";
 import { StrategyWizard } from "./StrategyWizard";
 import type { PythonDraft, WizardDraft } from "./strategyWizard";
-import { BranchControls, libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
+import { BranchControls, libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type TemplateOrigin, type Version } from "./StrategyVersions";
 import example from "../../../../tests/reference/spot-strategy-v1.json";
 
 type Rule = {id:string; op:string; version:number; [field:string]:string|number|undefined};
 type Definition = {schema:number;id:string;timeframe:string;allocation:Record<string,number>;nodes:Rule[];entry:string;exit:string;python_components?:ComponentDeclaration[]};
-type StructuredDraft = { definition: unknown; parent_id?: string };
+type StructuredDraft = { definition: unknown; parent_id?: string; template_origin?: TemplateOrigin };
 type Component = {
   id: string; version: number; inputs: Record<string, string>; output: string;
   parameters: Record<string, Parameter>; definition?: ComponentDeclaration; metadata?: ComponentMetadata;
@@ -54,13 +55,14 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
   const [selected,setSelected]=useState(spec.nodes[0]?.id??"");
   const [view, setView] = useState<"rules" | "graph" | "python">("rules");
   const [pythonOpened, setPythonOpened] = useState(false);
-  const [wizardOpen, setWizardOpen] = useState(false);
+  const [creation, setCreation] = useState<"wizard" | "templates" | null>(null);
   const [pythonDraft, setPythonDraft] = useState<PythonDraft>();
   const [pythonDraftKey, setPythonDraftKey] = useState(0);
   const [operation,setOperation]=useState("sma@1");
   const [status,setStatus]=useState("");
   const [published, setPublished] = useState("");
   const [parentId, setParentId] = useState<string>();
+  const [templateOrigin, setTemplateOrigin] = useState<TemplateOrigin>();
   const [saving, setSaving] = useState(false);
   const [version, setVersion] = useState<Version>();
   const [layout, setLayout] = useState<Record<string, Partial<Pick<VisualNode, "position" | "measured">>>>({});
@@ -91,6 +93,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
       if (definition) {
         setSpec(definition);
         setParentId(draft.parent_id);
+        setTemplateOrigin(draft.template_origin);
         setSelected(definition.nodes[0]?.id ?? "");
       }
     }, () => { if (active) setStatus("Saved strategy draft unavailable."); });
@@ -124,7 +127,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
   const rule=spec.nodes.find(n=>n.id===selected);
   const component=rule&&schema(rule);
   const inspection = useMemo<Inspection | undefined>(() => {
-    if (!rule || wizardOpen || view === "python") return undefined;
+    if (!rule || creation || view === "python") return undefined;
     const inputs = Object.keys(component?.inputs ?? {});
     const parameters = Object.keys(component?.parameters ?? {});
     return {
@@ -137,7 +140,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
         ...parameters.map(name => ({ label: `Parameter · ${name}`, value: String(rule[name] ?? "Unset") })),
       ],
     };
-  }, [component, rule, view, wizardOpen]);
+  }, [component, rule, view, creation]);
   useInspection(inspect, inspection);
   function change(d:Definition){generation.current++;setSpec(d);setStatus("Draft changed.");}
   function edit(id:string,field:string,value:string|number){change({...spec,nodes:spec.nodes.map(n=>n.id===id?{...n,[field]:value}:n)});}
@@ -174,7 +177,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
     const token = generation.current;
     setSaving(true);
     try {
-      if (isTauri()) await writeDraft("structured", { definition: spec, parent_id: parentId });
+      if (isTauri()) await writeDraft("structured", { definition: spec, parent_id: parentId, template_origin: templateOrigin });
       else localStorage.setItem(draftKey, JSON.stringify(spec));
       if (token === generation.current) setStatus("Draft saved.");
     } catch (error) {
@@ -186,7 +189,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
   async function publish() {
     const token = generation.current;
     try {
-      const result = await publishVersion("structured", { definition: spec, parent_id: parentId });
+      const result = await publishVersion("structured", { definition: spec, parent_id: parentId, template_origin: templateOrigin });
       setPublished(result.id);
       if (generation.current === token) {
         setParentId(result.id);
@@ -200,7 +203,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
     try {
       const record = await loadVersion(version.id);
       if (generation.current !== token) return;
-      applyDraft({ definition: record.definition, parent_id: record.id });
+      applyDraft({ definition: record.definition, parent_id: record.id, template_origin: record.template_origin });
       setStatus("Revision loaded into the editor.");
     } catch (error) { setStatus(libraryError(error, "Could not load the revision.")); }
   }
@@ -209,6 +212,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
     if (!definition) throw new Error("Invalid stored strategy definition.");
     change(definition);
     setParentId(draft.parent_id);
+    setTemplateOrigin(draft.template_origin);
     setSelected(definition.nodes[0]?.id ?? "");
     setLayout({});
   }
@@ -223,7 +227,13 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
       setPythonOpened(true);
       setView("python");
     }
-    setWizardOpen(false);
+    setCreation(null);
+  }
+  function cloneDraft(draft: TemplateDraft) {
+    applyDraft(draft);
+    setStatus("Template cloned into a working draft.");
+    setView("rules");
+    setCreation(null);
   }
   const graphNodes = useMemo<VisualNode[]>(() => spec.nodes.map((node, index) => ({
     id: node.id,
@@ -239,16 +249,18 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
     }))), [spec.nodes, catalog]);
   const predicates=spec.nodes.filter(n=>schema(n)?.output==="boolean");
   return <section aria-label="Strategy Studio editor">
-    <Button onClick={() => { setWizardOpen(false); setView("rules"); }} aria-pressed={!wizardOpen && view === "rules"}>Rules</Button>
-    <Button onClick={() => { setWizardOpen(false); setView("graph"); }} aria-pressed={!wizardOpen && view === "graph"}>Graph</Button>
-    <Button onClick={() => { setWizardOpen(false); setPythonOpened(true); setView("python"); }} aria-pressed={!wizardOpen && view === "python"}>Python</Button>
-    <Button onClick={() => setWizardOpen(true)} aria-pressed={wizardOpen}>New strategy</Button>
-    {wizardOpen && <StrategyWizard example={example} onCancel={() => setWizardOpen(false)} onCreate={createDraft} />}
-    {pythonOpened && <PythonSource key={pythonDraftKey} initialDraft={pythonDraft} hidden={wizardOpen || view !== "python"} onComponentPublished={id => {
+    <Button onClick={() => { setCreation(null); setView("rules"); }} aria-pressed={!creation && view === "rules"}>Rules</Button>
+    <Button onClick={() => { setCreation(null); setView("graph"); }} aria-pressed={!creation && view === "graph"}>Graph</Button>
+    <Button onClick={() => { setCreation(null); setPythonOpened(true); setView("python"); }} aria-pressed={!creation && view === "python"}>Python</Button>
+    <Button onClick={() => setCreation("wizard")} aria-pressed={creation === "wizard"}>New strategy</Button>
+    <Button onClick={() => setCreation("templates")} aria-pressed={creation === "templates"}>Templates</Button>
+    {creation === "wizard" && <StrategyWizard example={example} onCancel={() => setCreation(null)} onCreate={createDraft} />}
+    {creation === "templates" && <StrategyTemplates onCancel={() => setCreation(null)} onClone={cloneDraft} />}
+    {pythonOpened && <PythonSource key={pythonDraftKey} initialDraft={pythonDraft} hidden={creation !== null || view !== "python"} onComponentPublished={id => {
       setComponentOffset(0);
       setComponentRefresh(id);
     }} />}
-    {!wizardOpen && view !== "python" && <div>
+    {!creation && view !== "python" && <div>
     <label>Strategy ID <input value={spec.id} onChange={e=>change({...spec,id:e.target.value})}/></label>
     <Button disabled={saving} onClick={() => void save()}>Save draft</Button>
     <Button onClick={() => void validate()}>Validate</Button>
@@ -257,6 +269,7 @@ export function StrategyEditor({ inspect }: { inspect?: ReportInspection }){
     <Button disabled={!version} onClick={() => void restore()}>Load into editor</Button>
     {version && <BranchControls<StructuredDraft> key={version.id} version={version} onBranch={applyDraft} />}
     {parentId && <p>Based on revision <code title={parentId}>{parentId.slice(0, 12)}</code></p>}
+    {templateOrigin && <p>Template <code>{templateOrigin.id} v{templateOrigin.version}</code></p>}
     <p role="status" style={{overflowWrap:"anywhere"}}>{status}</p>
     {view === "graph"?<div style={{height:320,background:"#2e3440"}}><ReactFlow<VisualNode> fitView nodeTypes={types}
       nodes={graphNodes} edges={graphEdges} deleteKeyCode={null}

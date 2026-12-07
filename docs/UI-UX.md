@@ -126,3 +126,5 @@ Open **Signal preview** for the selected component, choose a historical dataset 
 After opening a verified result, expand **Signal decisions** and filter by order outcome. Select an observation time to inspect its candle, decision and settlement details in the docked Inspector.
 
 Expand **Strategy verification** in Rules, Graph or Python and choose **Run preflight** to see the compiler revision, minimum contiguous history and runtime approval status. The graph report also identifies components outside the entry and exit paths.
+
+Open **Templates** to review a starter's rules and warm-up, choose a strategy ID and clone the definition into Studio. Publishing the copy retains the original template and version.

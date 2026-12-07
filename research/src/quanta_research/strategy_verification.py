@@ -10,7 +10,7 @@ from quanta_research.structured_strategy import Node, compile_strategy
 def _minimum_history(node: Node, prior: int) -> int:
     if node.component:
         return prior + node.component.warmup_bars - 1
-    if node.op in ("sma", "ema", "rolling_high", "rolling_low"):
+    if node.op in ("sma", "ema", "rolling_high", "rolling_low", "bollinger_upper", "bollinger_lower"):
         return prior + node.param - 1
     if node.op in ("lag", "rsi"):
         return prior + node.param

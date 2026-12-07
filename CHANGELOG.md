@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4 Strategy workstation — 7 December 2026
+
+- Added five versioned templates and editing from detached copies, with template origin retained through publishing. Verified the Phase 4 Strategy Studio workflow and reproducible replay.
+
 ## P4-26 Strategy verification — 7 December 2026
 
 - Run a Studio preflight for graph dependencies and warm-up or Python callback, source approval and isolation readiness.

@@ -41,6 +41,36 @@ BUILTIN_METADATA = {
         "A close of 12.5 is 1,250,000,000 atoms.",
         "The close becomes available only when the candle is complete and revealed by replay.",
     ),
+    "high": ComponentMetadata(
+        "Candle high", "Read the highest traded price in the completed candle.",
+        "Expose the high as integer atoms when the candle becomes available.",
+        "A candle high of 12.5 is 1,250,000,000 atoms.",
+        "Requires the full candle in chronological replay or preview.",
+    ),
+    "low": ComponentMetadata(
+        "Candle low", "Read the lowest traded price in the completed candle.",
+        "Expose the low as integer atoms when the candle becomes available.",
+        "A candle low of 10.25 is 1,025,000,000 atoms.",
+        "Requires the full candle in chronological replay or preview.",
+    ),
+    "difference": ComponentMetadata(
+        "Difference", "Subtract one numeric series from another.",
+        "Return left minus right using integer values.",
+        "A value of 9 minus 2 gives 7.",
+        "An unavailable input gives an unavailable result. Compare series in the same units.",
+    ),
+    "bollinger_upper": ComponentMetadata(
+        "Upper Bollinger band", "Track a rolling mean plus two population standard deviations.",
+        "Round the mean and the population standard deviation down to integers before summing.",
+        "For a two-value window of 3 and 7, the upper band is 9.",
+        "Uses a fixed multiplier of two and requires a full contiguous window.",
+    ),
+    "bollinger_lower": ComponentMetadata(
+        "Lower Bollinger band", "Track a rolling mean minus two population standard deviations.",
+        "Round the mean and the population standard deviation down to integers before subtracting.",
+        "For a two-value window of 3 and 7, the lower band is 1.",
+        "Uses a fixed multiplier of two and requires a full contiguous window.",
+    ),
     "constant": ComponentMetadata(
         "Constant", "Supply a fixed number to another component.",
         "Emit the configured integer on every bar.",
