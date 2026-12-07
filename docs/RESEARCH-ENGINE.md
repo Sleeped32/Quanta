@@ -227,6 +227,12 @@ Each fold replays the eligible training grid and chooses the highest defined net
 
 The saved report lists UTC boundaries, gaps and exclusions, the training trial results, the selected parameters and the held-out return and result ID. Review the held-out returns by fold. Each fold has its own starting cash and no positions carry between folds.
 
+### P6-19 Monte Carlo resampling
+
+Open **Monte Carlo resampling** in a completed replay. Set the number of paths, steps per path, returns per block and seed. Each path concatenates randomly sampled overlapping blocks of consecutive equity returns. Blocks preserve the original order and cadence within each block, while joins between sampled blocks are simulated. A block cannot cross a missing return or a nonpositive equity baseline. The final block is truncated at the requested horizon. [Künsch’s moving-block bootstrap paper](https://doi.org/10.1214/aos/1176347265)
+
+Resampling starts equity at one and reports compounded return and peak-to-trough drawdown. Outcomes describe simulations drawn from the selected replay under the assumption that its blocks are representative. The method reuses the fitted strategy’s return history and does not run new trades or model structural changes. The checksum-addressed report records the source result and dataset IDs, settings, usable returns, eligible blocks and every path outcome. Limits are 512 paths, a block of 2–256 returns, a horizon of up to 100,000 steps and two million simulated steps per request.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

@@ -9,6 +9,7 @@ import { WalkForwardReport } from "./WalkForwardReport";
 import { SearchSpaceDetails, type SampledSearchRequest, type WalkForwardRequest } from "./SearchSpaceDetails";
 import { BatchBacktests } from "./BatchBacktests";
 import { ExperimentQueueDetails, type ExperimentJob } from "./ExperimentQueueDetails";
+import { ResamplingDetails } from "./ResamplingDetails";
 import { ReportExport } from "./ReportExport";
 import { MetricDefinitions, type MetricDefinition } from "./MetricDefinitions";
 import { partitionLabels, type PartitionRole } from "../market/DatasetPartitions";
@@ -278,6 +279,7 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>openSavedResult(key)}>Open result</Button>
     <CompareExperiments current={result} onOpen={openSavedResult} />
     {result&&<section><h4>Backtest results</h4>{result.engine && <p>{result.engine === "spot-fast-v1" ? "Fast contiguous replay" : "Event-driven reference"}</p>}<p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
+      <ResamplingDetails key={result.id} id={result.id} markCount={result.decisions} />
       <p>Final equity {result.metrics.final_equity} · Fees {result.metrics.fees} · Return {percent(result.metrics.net_return)} · Max drawdown {percent(result.metrics.max_drawdown)}</p>
       <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy_revision_id ? "Revision " + result.config.strategy_revision_id.slice(0, 12)
         : result.config.strategy === "buy-hold" ? "Buy and hold"

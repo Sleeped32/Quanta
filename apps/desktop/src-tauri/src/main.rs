@@ -499,6 +499,55 @@ async fn walk_forward_result(
     .map_err(|error| error.to_string())?
 }
 
+#[derive(serde::Deserialize, serde::Serialize)]
+struct ResamplingRequest {
+    paths: u32,
+    steps: u32,
+    block: u32,
+    seed: u32,
+}
+
+#[tauri::command]
+async fn resample_experiment(
+    app: tauri::AppHandle,
+    id: String,
+    settings: ResamplingRequest,
+) -> Result<serde_json::Value, String> {
+    if id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("Invalid experiment result ID.".into());
+    }
+    let root = market_root(&app)?;
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.resampling"])
+            .arg(root)
+            .arg(id)
+            .arg(serde_json::to_string(&settings).map_err(|error| error.to_string())?)
+            .output()
+            .map_err(|_| "Could not start resampling.")?;
+        if !output.status.success() || output.stdout.len() > 131072 {
+            return Err("Could not complete resampling.".into());
+        }
+        let report: serde_json::Value =
+            serde_json::from_slice(&output.stdout).map_err(|_| "Invalid resampling report.")?;
+        if report.get("valid").and_then(serde_json::Value::as_bool) != Some(true) {
+            return Err(report
+                .get("error")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("Could not resample this replay.")
+                .to_owned());
+        }
+        Ok(report)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
 async fn experiment_result(app: tauri::AppHandle, id: String) -> Result<serde_json::Value, String> {
     read_result_projection(app, id, Vec::new()).await
@@ -949,6 +998,7 @@ fn main() {
             retry_experiment,
             experiment_result,
             walk_forward_result,
+            resample_experiment,
             experiment_decisions,
             experiment_trades,
             experiment_chart,

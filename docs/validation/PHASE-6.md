@@ -123,3 +123,11 @@ Test instrumentation observed two training candidates followed by one held-out r
 Native Results completed 14 replays across two folds on 48 synthetic candles. Both selected period 20 with a zero basis-point fee, and both 12-candle held-out runs returned zero during indicator warm-up. Their selected parameters, pinned dataset IDs and SHA-256 references matched the report. A separate real worker run with periods 2, 3 and 5 produced held-out returns of about 1.59% and 3.52% and reproduced the full report hash on rerun.
 
 The locked native Foundation gate with isolation tests enabled passed 303 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-19 — Monte Carlo resampling
+
+Hand-calculated fixtures verified that each sampled block stayed on one side of a missing interval and preserved consecutive returns. The same seed reproduced every path outcome and another seed changed the draws. A three-step path truncated its final block and matched the expected compounded return and maximum drawdown. A zero opening baseline broke block continuity. The persistence check verified the pinned replay and dataset IDs, reproduced the report checksum and rejected a request above the step budget.
+
+Native Results generated 128 paths of 47 steps from blocks of eight returns with seed 42. The pinned replay supplied 40 eligible blocks. A repeat run reconstructed the same paths and SHA-256 report ID.
+
+The locked native Foundation gate with isolation tests enabled passed 305 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed. The subsequent Python suite and focused resampling tests passed with the added persistence fixture.

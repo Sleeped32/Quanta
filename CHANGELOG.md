@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-19 Monte Carlo resampling — 7 December 2026
+
+- Added reproducible simulations that compound sampled blocks of historical equity returns and save each path’s return and maximum drawdown.
+
 ## P6-18 Walk-forward validation — 7 December 2026
 
 - Added rolling training searches with later held-out replays and a saved fold report linking to each run.
