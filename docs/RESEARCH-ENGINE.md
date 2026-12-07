@@ -64,6 +64,10 @@ Registry version 6 groups fills from the first buy until inventory returns to ze
 
 Registry version 7 stores elapsed milliseconds for every completed position cycle, including time across gaps in candle coverage. Its mean and median use exact integer ratios. Shortest and longest durations use integer milliseconds. Open position age is measured separately from the first entry fill through the last available equity mark and is unavailable if no mark exists at or after that entry.
 
+### P5-08 Trade excursions
+
+Registry version 8 measures marked equity against cash immediately before entry. This includes settled fees, slippage, and partial realizations within the same position cycle. It samples post-fill equity at the observed open and uses fresh closes after entry in availability order. The zero starting excursion bounds the favourable value from below and the signed adverse value from above. Recorded extrema carry observation timestamps and settled order IDs. Candle highs and lows supply no inferred intrabar execution or marks. The run-level extrema use completed trades, and Results lists open-position values separately.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

@@ -7,10 +7,11 @@ from fractions import Fraction
 
 from quanta_research.return_distribution import ReturnDistribution
 from quanta_research.risk_metrics import RiskStatistics
+from quanta_research.trade_excursions import TradeExcursions
 from quanta_research.trade_statistics import TradeStatistics
 
-METRIC_REGISTRY_VERSION = 7
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 8
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -31,6 +32,7 @@ class MetricInputs:
     max_drawdown_duration_ms: int | None = None
     distribution: ReturnDistribution = ReturnDistribution()
     trades: TradeStatistics = TradeStatistics()
+    excursions: TradeExcursions = TradeExcursions()
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +68,8 @@ def _ratio(value: Fraction | None) -> tuple[int, int] | None:
 
 CLOSED_SAMPLING = "Settled position cycles from first buy to zero inventory."
 HOLDING_BASELINE = "Elapsed time between first buy fill and final sell fill for each closed trade."
+EXCURSION_SAMPLING = "Settled fills and fresh, available close marks during completed positions."
+EXCURSION_BASELINE = "Cash immediately before entry, when inventory is zero."
 METRICS = (
     Metric(
         "final_equity", "Final equity", "Quote cash plus inventory marked at the final available close.",
@@ -203,6 +207,18 @@ METRICS = (
         "milliseconds", "Position remaining open at the end of replay.", "First buy fill of the open position.",
         lambda data: data.trades.holding_periods.open_age_ms,
         undefined_when="No open position or no equity mark at or after entry.",
+    ),
+    Metric(
+        "maximum_favorable_excursion", "Maximum favourable excursion",
+        "Largest positive equity change from entry cash, floored at zero.",
+        "quote_currency", EXCURSION_SAMPLING, EXCURSION_BASELINE,
+        lambda data: data.excursions.maximum_favorable, undefined_when="No closed trades.",
+    ),
+    Metric(
+        "maximum_adverse_excursion", "Maximum adverse excursion",
+        "Lowest equity change from entry cash, capped at zero.",
+        "quote_currency", EXCURSION_SAMPLING, EXCURSION_BASELINE,
+        lambda data: data.excursions.maximum_adverse, undefined_when="No closed trades.",
     ),
 )
 

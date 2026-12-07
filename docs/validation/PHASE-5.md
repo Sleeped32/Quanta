@@ -43,3 +43,9 @@ The locked native Foundation gate with isolation tests enabled passed 239 automa
 An independent scaled-position ledger verified completed durations of 9 and 4 ms, exact mean and median of 13/2 ms, and a separate open age of 11 ms. The replay fixture saved two one-minute completed positions, one minute of open position age and the per-trade durations. Native Results displayed the one-minute mean, median, shortest and longest values.
 
 The locked native Foundation gate with isolation tests enabled passed 240 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-08 — Trade excursions
+
+An independent scaled-position ledger reproduced +6 and −4 quote units, including the extrema timestamps, sample count and a separate open excursion. A ledger with one winning trade verified that an unobserved adverse move remains zero. The pinned replay verified fill and close sampling, with deliberately wide candle highs and lows leaving the recorded extrema unchanged. Native Results displayed +0.97 and −0.02 USDT for completed trades and +0.97 and −0.03 USDT for the open position.
+
+The locked native Foundation gate with isolation tests enabled passed 242 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

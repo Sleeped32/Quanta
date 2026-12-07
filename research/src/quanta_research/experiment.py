@@ -20,6 +20,7 @@ from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
 from quanta_research.spot_exits import ExitPolicy
 from quanta_research.structured_strategy import compile_strategy, StructuredEvaluator
 from quanta_research.strategy_store import StrategyStore
+from quanta_research.trade_excursions import TradeExcursionTracker
 from quanta_research.trade_statistics import analyze_trades
 from quanta_research.strategy_runtime import CloseMeanStrategy, MarketIntent, Portfolio, StrategyView, decide
 
@@ -112,12 +113,20 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     first_strategy_signal = True
     windows = close_windows(events, program.lookback_bars if program else config.period)
     decisions, marks = [], []
+    excursion_tracker = TradeExcursionTracker()
     mark = None
     for event in events:
         check_cancelled()
         if isinstance(event,OpenEvent):
             benchmark.consume_open(event)
+            fill_count = len(account.fills)
+            cash_before = account.cash
             account.consume_open(event)
+            if len(account.fills) != fill_count:
+                excursion_tracker.settle(
+                    account.fills[-1].order_id, event.time_ms, cash_before, account.mark(event.price).equity,
+                    position_open=bool(account.quantity),
+                )
             continue
         trigger,history = next(windows)
         latest = history[-1]
@@ -125,6 +134,8 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             benchmark.submit_at_close(MarketIntent("buy"),trigger)
             benchmark_entry = True
         mark = account.mark(latest.candle["close"])
+        if trigger == latest:
+            excursion_tracker.observe_close(event.time_ms, latest.candle["closeTimeMs"], mark.equity)
         marks.append(dict(at_ms=event.time_ms, source_open_ms=latest.candle["openTimeMs"], **exact(asdict(mark))))
         balances = Portfolio(Decimal(exact(account.cash)),Decimal(exact(account.quantity)))
         view = StrategyView(trigger,history,balances)
@@ -169,6 +180,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     drawdowns = analyze_drawdowns(marks, Fraction(initial))
     distribution = analyze_returns(marks, manifest["timeframeMs"])
     trades = analyze_trades(account.fills, marks[-1]["at_ms"] if marks else None)
+    excursions = excursion_tracker.summarize()
     metrics = calculate_metrics(MetricInputs(
         Fraction(initial), equity, len(account.fills),
         sum((fill.fee for fill in account.fills), Fraction(0)),
@@ -176,12 +188,12 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         mark.realized if mark is not None else Fraction(0),
         mark.unrealized if mark is not None else Fraction(0),
         risk_statistics(marks, manifest["timeframeMs"]),
-        drawdowns.longest_duration_ms, distribution, trades,
+        drawdowns.longest_duration_ms, distribution, trades, excursions,
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
@@ -190,4 +202,5 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             "fills":[exact(asdict(f)) for f in account.fills], "marks":marks,
             "metricRegistryVersion": METRIC_REGISTRY_VERSION, "quoteAsset": manifest["instrument"]["quoteAsset"],
             "metrics": exact(metrics), "drawdownAnalysis": exact(drawdowns.payload()),
-            "returnDistribution": exact(distribution.payload()), "tradeStatistics": exact(trades.payload())}
+            "returnDistribution": exact(distribution.payload()), "tradeStatistics": exact(trades.payload()),
+            "tradeExcursions": exact(excursions.payload())}

@@ -27,9 +27,12 @@ def summary(root,key):
     trade_statistics = result.get("tradeStatistics")
     trade_projection = ({key: trade_statistics[key] for key in ("wins", "losses", "flat", "open_position")}
                         if trade_statistics is not None else None)
+    excursions = result.get("tradeExcursions")
+    excursion_projection = {"open": excursions["open"]} if excursions is not None else None
     return {"id":key,"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
             "metricRegistryVersion":version, "quoteAsset":result.get("quoteAsset"), "drawdowns":drawdowns,
             "returnDistribution":result.get("returnDistribution"), "tradeStatistics":trade_projection,
+            "tradeExcursions":excursion_projection,
             "metricDefinitions": definitions if version in COMPATIBLE_METRIC_REGISTRIES else [],
             "decisions":len(result["decisions"]),"orders":len(result["orders"]),
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}

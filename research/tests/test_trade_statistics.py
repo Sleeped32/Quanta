@@ -68,7 +68,7 @@ class TradeStatisticsTests(unittest.TestCase):
 
     def test_replay_projects_closed_trade_counts_without_counting_open_inventory(self):
         prices = ("1", "1", "2", "2", "3", "4")
-        rows = [dict(candle(i * 60000), open=p, high=p, low=p, close=p) for i, p in enumerate(prices)]
+        rows = [dict(candle(i * 60000), open=p, high="20", low="0.50", close=p) for i, p in enumerate(prices)]
         definition = {"schema": 1, "id": "trade-stats", "timeframe": "1m", "entry": "yes", "exit": "yes",
                       "allocation": {"quantity_atoms": 100000000}, "nodes": [
                           {"id": "price", "op": "close", "version": 1},
@@ -89,3 +89,10 @@ class TradeStatisticsTests(unittest.TestCase):
         self.assertEqual(result["metrics"]["open_position_age_ms"], 60000)
         self.assertEqual(result["tradeStatistics"]["closed"][0]["duration_ms"], 60000)
         self.assertEqual(view["metrics"]["median_holding_period_ms"], [60000, 1])
+        self.assertEqual(result["metrics"]["maximum_favorable_excursion"], "0.97")
+        self.assertEqual(result["metrics"]["maximum_adverse_excursion"], "-0.02")
+        first_excursion = result["tradeExcursions"]["closed"][0]
+        self.assertEqual((first_excursion["entry_order_id"], first_excursion["exit_order_id"]), (1, 2))
+        self.assertEqual((first_excursion["favorable_ms"], first_excursion["adverse_ms"]), (120000, 60000))
+        self.assertEqual(first_excursion["samples"], 3)
+        self.assertEqual(view["tradeExcursions"]["open"]["adverse"], "-0.04")

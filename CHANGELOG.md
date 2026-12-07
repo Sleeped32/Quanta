@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-08 Trade excursions — 7 December 2026
+
+- Added maximum favourable and adverse excursions from settled fills and available close marks, with a separate open-position observation.
+
 ## P5-07 Holding-period analysis — 7 December 2026
 
 - Added mean, median and range for completed holding periods plus the observed age of an open position.

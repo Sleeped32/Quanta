@@ -1,6 +1,7 @@
 type Ratio = [number, number];
 
 export type TradeStatisticsSummary = { wins: number; losses: number; flat: number; open_position: boolean };
+export type ExcursionSummary = { open: { favorable: string; adverse: string } | null };
 export type TradeMetrics = {
   closed_trade_count?: number;
   trade_win_rate?: Ratio | null;
@@ -13,6 +14,8 @@ export type TradeMetrics = {
   shortest_holding_period_ms?: number | null;
   longest_holding_period_ms?: number | null;
   open_position_age_ms?: number | null;
+  maximum_favorable_excursion?: string | null;
+  maximum_adverse_excursion?: string | null;
 };
 
 function ratio(value: Ratio | null | undefined, percent = false): string {
@@ -65,5 +68,22 @@ export function TradeStatisticsDetails({ summary, metrics, quoteAsset }: {
         {summary.open_position && <><dt>Open position age</dt><dd>{duration(metrics.open_position_age_ms)}</dd></>}
       </dl>
     </details>}
+  </details>;
+}
+
+export function TradeExcursionDetails({ summary, metrics, quoteAsset }: {
+  summary: ExcursionSummary; metrics: TradeMetrics; quoteAsset?: string | null;
+}) {
+  return <details>
+    <summary>Trade excursions</summary>
+    <dl className="workspace-inspector">
+      <dt>Maximum favourable excursion</dt><dd>{amount(metrics.maximum_favorable_excursion, quoteAsset)}</dd>
+      <dt>Maximum adverse excursion</dt><dd>{amount(metrics.maximum_adverse_excursion, quoteAsset)}</dd>
+      {summary.open && <>
+        <dt>Open position favourable excursion</dt><dd>{amount(summary.open.favorable, quoteAsset)}</dd>
+        <dt>Open position adverse excursion</dt><dd>{amount(summary.open.adverse, quoteAsset)}</dd>
+      </>}
+    </dl>
+    <p>Observed at settled fills and available closes.</p>
   </details>;
 }
