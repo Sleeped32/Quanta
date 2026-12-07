@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-03 Cross-engine equivalence — 7 December 2026
+
+- Added exact fast and event-driven parity checks for graph strategies, sizing, protective exits, terminal orders and saved artifacts.
+
 ## P6-02 Engine compatibility detection — 7 December 2026
 
 - Added fast-engine preflight with specific compatibility reasons and an explicit reference-engine choice.

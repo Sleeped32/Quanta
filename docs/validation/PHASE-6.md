@@ -13,3 +13,9 @@ In native Results, selecting Fast contiguous replay launched the worker and reop
 Preflight and execution produced matching decisions for contiguous candles, a market gap and delayed availability. Both rejected custom Python strategies or components before loading a runtime. Native Results rejected fast replay for a gapped pinned dataset before worker launch. Choosing the reference engine and running again completed and reopened the result as an event-driven replay.
 
 The locked native Foundation gate with isolation tests enabled passed 268 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-03 — Cross-engine equivalence
+
+Five production tests compared complete result artifacts after normalising only their two engine identity fields. Fixtures covered EMA/SMA/RSI graphs with fixed and capped cash sizing, execution rounding and fees, protective exits, zero starting equity and rejected orders, end-of-data cancellation, and earlier decisions, fills and marks after a future suffix changed. Separate worker runs produced distinct engine-specific artifact IDs, and repeating fast replay returned the original verified ID. All nine fast and compatibility tests passed in a network-isolated process.
+
+The locked native Foundation gate with isolation tests enabled passed 273 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

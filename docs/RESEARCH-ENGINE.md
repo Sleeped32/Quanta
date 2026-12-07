@@ -177,6 +177,10 @@ Select fast contiguous replay in Results or pass `engine: "fast"` in the worker 
 
 Results can check a proposed fast replay independently or immediately before launching it. Preflight resolves the pinned strategy revision and verified dataset, reads the same eligibility rules as the worker, and returns a reason for gaps, delayed availability, row limits, Python execution or incompatible structured candle precision and timeframe. A user can switch to the reference engine for inputs it supports. The preflight performs no simulated trades or strategy execution.
 
+### P6-03 Cross-engine equivalence
+
+The production regression gate compares full fast and event-driven results for eligible pinned fixtures, preserving exact order outcomes, fills, marks, metrics and analytical traces. Only engine selection in the configuration and engine identity in the result differ. The worker checks also verify distinct result IDs and repeatable fast artifact bytes. A changed future suffix exercises chronological decision and settlement independence.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.
