@@ -1,5 +1,13 @@
 # Changelog
 
+## P3-21 Result artifact persistence — 7 December 2026
+
+- Serialize results deterministically into private staged files, fsync, publish create-only under the content hash and verify bytes at reopen.
+
+## P3-20 Backtesting worker — 7 December 2026
+
+- Run trusted configured experiments in a dedicated Python process and inspect cancellation before replay events and publication.
+
 ## P3-19 Experiment configurations — 7 December 2026
 
 - Save explicit simulation inputs in a frozen configuration and carry them in each versioned replay result.

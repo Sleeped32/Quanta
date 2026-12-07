@@ -25,9 +25,9 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P3-17 | Implement trade history | Passed. [Evidence](docs/validation/PHASE-3.md#p3-17--trade-history) |
 | P3-18 | Implement core performance metrics | Passed. [Evidence](docs/validation/PHASE-3.md#p3-18--performance-metrics) |
 | P3-19 | Implement experiment configurations | Passed. [Evidence](docs/validation/PHASE-3.md#p3-19--experiment-configurations) |
-| P3-20 | Implement backtesting worker | Ready |
-| P3-21 | Implement result artifact persistence | Planned |
-| P3-22 | Build basic strategy configuration interface | Planned |
+| P3-20 | Implement backtesting worker | Passed. [Evidence](docs/validation/PHASE-3.md#p3-20--backtesting-worker) |
+| P3-21 | Implement result artifact persistence | Passed. [Evidence](docs/validation/PHASE-3.md#p3-21--result-artifact-persistence) |
+| P3-22 | Build basic strategy configuration interface | Ready |
 | P3-23 | Build backtest configuration interface | Planned |
 | P3-24 | Build initial results dashboard | Planned |
 | P3-25 | Implement buy-and-hold benchmark | Planned |

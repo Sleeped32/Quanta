@@ -75,3 +75,11 @@ Independent equity checkpoints 100, 100, 80, 90 produced final equity 90, two fi
 ## P3-19 — Experiment configurations
 
 All 55 offline Python tests passed. The configuration pinned a version, capital, indicator period, costs and optional exits. Invalid periods, costs and thresholds failed before replay.
+
+## P3-20 — Backtesting worker
+
+A fresh isolated interpreter replayed a pinned version offline, returned its result ID and exited. A cancellation marker caused exit code 2 and preserved the existing artifact.
+
+## P3-21 — Result artifact persistence
+
+All 56 network-isolated research tests passed. Two fresh processes produced the identical SHA-256 result ID, reopening returned the same metrics and byte corruption failed checksum validation.

@@ -95,5 +95,7 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-89 | P3-17, 7 December 2026 | Retain chronological fill records with side, quantity, reference price, execution price, gross, fee, slippage and realized contribution. |
 | D-90 | P3-18, 7 December 2026 | Report exact rational net return and peak-to-trough drawdown from close valuations including initial capital; ratios are undefined for zero starting capital. |
 | D-91 | P3-19, 7 December 2026 | Save explicit simulation inputs in a frozen configuration and carry them in each versioned replay result. |
+| D-92 | P3-20, 7 December 2026 | Run trusted configured experiments in a dedicated Python process and inspect cancellation before replay events and publication. |
+| D-93 | P3-21, 7 December 2026 | Serialize results deterministically into private staged files, fsync, publish create-only under the content hash and verify bytes at reopen. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.
