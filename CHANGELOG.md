@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-26 Research Command Centre — 7 December 2026
+
+- Added a Review document with live experiment counts, queue controls, templates, lineage and links that open the selected replay in Results.
+
 ## P6-25 Reusable experiment templates — 7 December 2026
 
 - Added named templates for saved backtests and studies, preserving original settings and budgets and linking new jobs to their template.

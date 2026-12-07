@@ -6,7 +6,7 @@ import {
 
 test("workspace, document and panel IDs are stable and unique", () => {
   assert.deepEqual(Object.keys(workspaces), ["research", "review"]);
-  assert.deepEqual(Object.keys(documents), ["market-explorer", "strategy-studio", "results"]);
+  assert.deepEqual(Object.keys(documents), ["market-explorer", "strategy-studio", "results", "research-command-centre"]);
   assert.deepEqual(Object.values(panels), ["workspace-explorer", "workspace-document", "workspace-inspector"]);
 });
 
@@ -48,4 +48,17 @@ test("saved navigation can reject foreign, repeated and missing active IDs", () 
   }
   assert.equal(parseNavigation("invalid"), null);
   assert.equal(parseNavigation(JSON.stringify({ ...initialNavigation(), version: 2 })), null);
+});
+
+test("review opens the research command centre alongside Results and reopens either tab", () => {
+  let state = navigate(initialNavigation(), { type: "switch", workspace: "review" });
+  assert.equal(state.workspaces.review.active, "results");
+  state = navigate(state, { type: "open", id: "research-command-centre" });
+  assert.deepEqual(state.workspaces.review, {
+    open: ["results", "research-command-centre"], active: "research-command-centre",
+  });
+  assert.deepEqual(parseNavigation(JSON.stringify(state)), state);
+  state = navigate(state, { type: "open", id: "results" });
+  assert.deepEqual(state.workspaces.review.open, ["results", "research-command-centre"]);
+  assert.equal(state.workspaces.review.active, "results");
 });

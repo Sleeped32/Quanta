@@ -48,7 +48,14 @@ function riskValue(value: string | null | undefined, percentage = false): string
   return percentage ? (number * 100).toFixed(2) + "%" : number.toFixed(2);
 }
 
-export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
+export type ResultSelection = { id: string; workflow?: StudyKind };
+
+export function ExperimentPanel({ inspect, jobs, queueError, selectionRequest }: {
+  inspect?: ReportInspection;
+  jobs: ExperimentJob[];
+  queueError: string;
+  selectionRequest?: ResultSelection;
+}) {
   const evidencePrefix = useId();
   const [datasets,setDatasets]=useState<Dataset[]>([]);
   const [offset,setOffset]=useState(0);
@@ -64,13 +71,11 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
   const [slip,setSlip]=useState(0);
   const [wallSeconds, setWallSeconds] = useState("900");
   const [addressSpaceMib, setAddressSpaceMib] = useState("4096");
-  const [jobs, setJobs] = useState<ExperimentJob[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [pendingJob, setPendingJob] = useState<number>();
   const [walkForwardId, setWalkForwardId] = useState<string>();
   const [ablationId, setAblationId] = useState<string>();
   const [costStudyId, setCostStudyId] = useState<string>();
-  const [queueError, setQueueError] = useState("");
   const [message,setMessage]=useState("");
   const [result,setResult]=useState<Result>();
   const [metricHelp, setMetricHelp] = useState<{ key: string }>();
@@ -111,18 +116,11 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       setDatasets(rows);setId(rows[0]?.id ?? "");}},()=>{if(active)setMessage("Dataset catalog unavailable.");});
     return ()=>{active=false;};
   },[offset]);
-  useEffect(()=>{
-    if(!isTauri())return;
-    let active=true;
-    async function poll(){
-      try {
-        const latest = await invoke<ExperimentJob[]>("experiment_status");
-        if (active) { setJobs(latest); setQueueError(""); }
-      } catch { if (active) setQueueError("Experiment queue unavailable."); }
-    }
-    void poll();const timer=setInterval(()=>void poll(),750);
-    return ()=>{active=false;clearInterval(timer);};
-  },[]);
+  useEffect(() => {
+    if (!selectionRequest) return;
+    if (selectionRequest.workflow) openStudy(selectionRequest.workflow, selectionRequest.id);
+    else openSavedResult(selectionRequest.id);
+  }, [selectionRequest]);
   const awaited = jobs.find(job => job.id === pendingJob);
   useEffect(() => {
     if (awaited?.resultId) {

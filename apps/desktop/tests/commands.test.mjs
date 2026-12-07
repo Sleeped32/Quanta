@@ -5,6 +5,7 @@ import { commands, matchCommands, isPaletteShortcut } from "../src/workspace/com
 test("commands have unique IDs and can be found by name or context", () => {
   assert.equal(new Set(commands.map(({ id }) => id)).size, commands.length);
   assert.deepEqual(matchCommands("  REVIEW results ").map(({ id }) => id), ["document:results"]);
+  assert.deepEqual(matchCommands("command centre").map(({ id }) => id), ["document:research-command-centre"]);
   assert.deepEqual(matchCommands("preferences").map(({ id }) => id), ["settings"]);
   assert.deepEqual(matchCommands("no matching command"), []);
   assert.equal(matchCommands("").length, commands.length);

@@ -179,3 +179,11 @@ A queue fixture saved a named replay, rejected blank and duplicate names, and re
 Native Results saved the completed four-scenario execution-cost study as a named template. The rerun retained its exact configuration and reproduced the original study report checksum. Experiment lineage identified the template and original source job.
 
 The locked native Foundation gate with isolation tests enabled passed 318 automated tests and the Sway smoke check. Desktop-feature strict Clippy and the Markdown link audit passed.
+
+## P6-26 — Research command centre
+
+Navigation tests verified command-palette discovery, opening the centre alongside Results, persisting both tabs and restoring their selected view. Existing saved workspace snapshots still open Results by default. The shared Review queue hook avoids overlapping polls and supplies the same experiment rows to both documents.
+
+Native Sway opened Research Command Centre through the palette and displayed five completed jobs. Selecting a cost study opened the specific saved report in Results. Both Review tabs persisted and the selected Results tab was restored on a native restart.
+
+The locked native Foundation gate with isolation tests enabled passed 319 automated tests and the Sway smoke check. The Markdown link audit passed.

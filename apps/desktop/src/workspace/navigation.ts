@@ -4,13 +4,14 @@ export const documents = {
   "market-explorer": { title: "Market Explorer", empty: "No historical dataset is open." },
   "strategy-studio": { title: "Strategy Studio", empty: "No strategy is open." },
   results: { title: "Results", empty: "No simulation results are open." },
+  "research-command-centre": { title: "Research Command Centre", empty: "No experiment jobs are open." },
 } as const;
 
 export type DocumentId = keyof typeof documents;
 
 export const workspaces = {
   research: { title: "Research", documents: ["market-explorer", "strategy-studio"] },
-  review: { title: "Review", documents: ["results"] },
+  review: { title: "Review", documents: ["results", "research-command-centre"] },
 } as const satisfies Record<string, { title: string; documents: readonly DocumentId[] }>;
 
 export const panels = {

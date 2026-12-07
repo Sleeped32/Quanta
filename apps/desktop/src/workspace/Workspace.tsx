@@ -1,7 +1,9 @@
 import { StrategyEditor } from "../research/StrategyEditor";
-import { ExperimentPanel } from "../research/ExperimentPanel";
+import { ResearchCommandCentre } from "../research/ResearchCommandCentre";
+import { useExperimentJobs } from "../research/useExperimentJobs";
+import { ExperimentPanel, type ResultSelection } from "../research/ExperimentPanel";
 import { DatasetLibrary } from "../market/DatasetLibrary";
-import { useCallback, useLayoutEffect, useRef, type Dispatch, type KeyboardEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type Dispatch, type KeyboardEvent } from "react";
 import { Button, Panel } from "@quanta/desktop/ui";
 import type { Inspection } from "./inspectorSelection";
 import {
@@ -37,6 +39,12 @@ export function DocumentPanel({ state, dispatch, inspect }: WorkspaceProps & {
   const inspectStrategy = useCallback((selection?: Inspection) => inspect("strategy-studio", selection), [inspect]);
   const inspectResult = useCallback((selection?: Inspection) => inspect("results", selection), [inspect]);
   const { active, open } = state.workspaces[state.workspace];
+  const { jobs, error: queueError } = useExperimentJobs(state.workspace === "review" && open.length > 0);
+  const [resultSelection, setResultSelection] = useState<ResultSelection>();
+  function openResult(selection?: ResultSelection) {
+    if (selection) setResultSelection(selection);
+    dispatch({ type: "open", id: "results" });
+  }
   const focusAfterClose = useRef(false);
   const empty = useRef<HTMLParagraphElement>(null);
 
@@ -93,7 +101,12 @@ export function DocumentPanel({ state, dispatch, inspect }: WorkspaceProps & {
               role="tabpanel" aria-labelledby={tabId(id)} hidden={id !== active} tabIndex={0}>
               <h3>{documents[id].title}</h3>
               {id === "market-explorer" ? <DatasetLibrary inspect={inspectDataset} /> :
-                id === "results" ? <ExperimentPanel inspect={inspectResult} /> : <StrategyEditor inspect={inspectStrategy} />}
+                id === "results" ? <ExperimentPanel inspect={inspectResult} jobs={jobs} queueError={queueError}
+                  selectionRequest={resultSelection} /> :
+                  id === "research-command-centre" ? <ResearchCommandCentre jobs={jobs} error={queueError}
+                    onConfigure={() => openResult()} onOpen={resultId => openResult({ id: resultId })}
+                    onOpenStudy={(workflow, resultId) => openResult({ id: resultId, workflow })} /> :
+                    <StrategyEditor inspect={inspectStrategy} />}
             </article>
           ))}
         </div>

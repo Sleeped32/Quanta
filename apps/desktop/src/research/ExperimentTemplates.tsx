@@ -16,7 +16,7 @@ const labels: Record<StudyKind, string> = {
 export function ExperimentTemplates({ jobs, datasetId, onQueued }: {
   jobs: ExperimentJob[];
   datasetId: string;
-  onQueued: (id: number) => void;
+  onQueued?: (id: number) => void;
 }) {
   const [jobInput, setJobInput] = useState<string>();
   const [name, setName] = useState("");
@@ -62,7 +62,7 @@ export function ExperimentTemplates({ jobs, datasetId, onQueued }: {
     setMessage("");
     try {
       const queued = await invoke<number>("run_experiment_template", { id, dataset: useCurrent ? datasetId : undefined });
-      onQueued(queued);
+      onQueued?.(queued);
       setMessage(`Experiment ${queued} queued from template.`);
     } catch (reason) {
       setMessage(typeof reason === "string" ? reason : "Could not queue the experiment template.");
@@ -82,8 +82,8 @@ export function ExperimentTemplates({ jobs, datasetId, onQueued }: {
     </form>
     <p role="status">{message}</p>
     {templates.length > 0 && <>
-      <label><input type="checkbox" checked={useCurrent} disabled={!datasetId || busy}
-        onChange={event => setUseCurrent(event.currentTarget.checked)} /> Use the current dataset when running a template</label>
+      {datasetId && <label><input type="checkbox" checked={useCurrent} disabled={busy}
+        onChange={event => setUseCurrent(event.currentTarget.checked)} /> Use the current dataset when running a template</label>}
       <ul>{templates.map(template => <li key={template.id}>
         <strong>{template.name}</strong> · {template.workflow ? labels[template.workflow] : "Backtest"} · Job {template.sourceJob}
         <div>{template.wallSeconds} seconds · {template.addressSpaceMib} MiB

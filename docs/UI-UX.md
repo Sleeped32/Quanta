@@ -16,6 +16,10 @@ Import `@quanta/desktop/tokens.css` from the desktop entry point. The [styleshee
 
 Open the [browser fixture](../apps/desktop/tests/tokens.html) in a local browser. It checks computed styles and reports the minimum contrast across the tested pairs. The [P1-04 results](validation/PHASE-1.md#p1-04--nord-research-tokens) record the browser and compositor checks.
 
+## Research Command Centre
+
+Open **Research Command Centre** from Review’s Explorer or the command palette. It shows recent job counts, worker controls, reusable templates, and lineage. **Configure experiment** opens Results. Selecting a replay or study from the centre opens its saved result in the Results document. Both documents use one queue poll while Review is open.
+
 ## Appearance settings
 
 Open **Settings** in the desktop header to change **Theme** or **Density**. A fresh profile uses **Nord Research** with **Comfortable** density. **Nord Research Light** uses light Snow Storm surfaces. **Compact** reduces control and dock tab heights to 28 px at the default root size, from 32 px in Comfortable. Both themes follow the system reduced-motion preference.

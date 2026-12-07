@@ -58,7 +58,8 @@ const percent = (value: number) => value.toLocaleString(undefined, { style: "per
 const phaseLabels = { preparing: "Preparing inputs", replaying: "Replaying bars",
   analyzing: "Calculating analytics", saving: "Saving result" };
 
-export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, onRetry }: {
+export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, onRetry, initiallyOpen }: {
+  initiallyOpen?: boolean;
   jobs: ExperimentJob[]; onOpen: (id: string) => void; onOpenStudy: (kind: StudyKind, id: string) => void; onCancel: (id: number) => void; onRetry: (id: number) => void;
 }) {
   const pending = jobs.filter(job => job.state === "queued").length;
@@ -84,7 +85,7 @@ export function ExperimentQueueDetails({ jobs, onOpen, onOpenStudy, onCancel, on
       setSaving(false);
     }
   }
-  return <details className="decision-inspector">
+  return <details className="decision-inspector" open={initiallyOpen}>
     <summary>Experiment queue{active ? ` · ${active} active` : ""}{pending ? ` · ${pending} queued` : ""}</summary>
     {limit !== undefined && <label>Worker slots <select value={limit} disabled={saving}
       onChange={event => void save(Number(event.currentTarget.value))}>
