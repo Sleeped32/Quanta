@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { Button, Panel, StatusMessage } from "@quanta/desktop/ui";
-import { Workspace } from "./workspace/Workspace";
+import { WorkspaceDock } from "./workspace/WorkspaceDock";
 import { isWorkspaceId, navigate, NAVIGATION_KEY, readNavigation, workspaces } from "./workspace/navigation";
 
 export function App() {
@@ -47,7 +47,7 @@ export function App() {
         <Panel heading="About Quanta" id="about-quanta" hidden={!aboutOpen}>
           <p>Quanta is a local workstation for historical spot market research and simulated orders.</p>
         </Panel>
-        <Workspace state={state} dispatch={dispatch} />
+        <WorkspaceDock key={state.workspace} state={state} dispatch={dispatch} />
       </main>
     </div>
   );

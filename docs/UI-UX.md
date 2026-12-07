@@ -44,6 +44,14 @@ Use Tab to enter the document tab list. Left and Right select adjacent tabs, Hom
 
 Workspace IDs, document IDs and the three panel IDs are defined in the [navigation model](../apps/desktop/src/workspace/navigation.ts). They belong to the view definitions and remain stable across switching, closing, reopening and restart. The app stores IDs in a versioned local snapshot. An invalid snapshot restores default navigation.
 
+## Dockable panels
+
+Drag Explorer, Documents or Inspector by its pane tab. Drop onto another tab strip to join or reorder tabs, or drop near a pane edge to make a split. Drag the splitter to resize neighbours. The Active pane selector, Maximise pane and Restore pane controls are keyboard accessible.
+
+Each workspace remembers its own pane order, split sizes and active pane. Reset layout restores the default for the current window width and preserves open document tabs and the selected document. A narrow default uses a single tab group. Maximisation is temporary. An invalid snapshot falls back to the default and displays a notice. Native detached windows are outside this checkpoint.
+
+Pane layout snapshots are separate from navigation, and restored tabs use the [fixed pane catalog](../apps/desktop/src/workspace/layout.ts) for identity and presentation. [Docking verification](validation/PHASE-1.md#p1-08--dockable-panels)
+
 ## Workspace shell
 
 ```text

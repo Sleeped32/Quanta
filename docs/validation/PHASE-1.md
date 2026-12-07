@@ -82,3 +82,13 @@ The shared contract checks still passed in TypeScript, Python and in the default
 **7 December 2026 · baseline `983d93a`.** The navigation test initially failed because the model was missing. Four model tests passed after implementation, covering fixed IDs, duplicate opens, independent workspace selections, close and fallback behavior, snapshot round trips and malformed saves. Strict TypeScript, Vite and the locked offline native Cargo build passed.
 
 A Chromium browser check verified all three panel IDs through Research and Review switches and reload. It opened Strategy Studio, used Arrow Left and End to select tabs and checked visible focus, restored the selected document after reload, and used Delete to close both tabs and focus the empty state. Reopening a document reused its ID with one rendered instance. Invalid local storage recovered the default Research navigation.
+
+## P1-08 — Dockable panels
+
+**7 December 2026 · baseline `6e4f080`.** Dockview 8.11.1 installed offline. The dock tests initially failed because the layout codec was missing. The seven workspace tests passed after implementation, including bounded snapshot validation, trusted pane identities and independent keys. Strict TypeScript, Vite and the locked offline native build passed. Vite reported a 644 kB JavaScript chunk after adding Dockview. Quanta Lab and its lockfiles were unchanged.
+
+| Check | Observed result |
+|---|---|
+| Chromium pointer and layout checks | Resized the Explorer splitter, joined Inspector to Documents, reordered the pane tabs, and dragged Inspector into a new vertical split. The reordered tabs and the new split both restored after reload. |
+| Workspace and recovery | The Review layout stayed independent. Maximise and restore preserved the normal split. A malformed snapshot fell back to defaults with a notice. At 380 px, Reset layout produced a single tab group without horizontal page overflow, and Explorer still opened a document. |
+| Native restart | On Arch with WebKitGTK 2.54.4 and disposable headless Sway, Wayland virtual pointer input moved the Explorer splitter from x=226 px to x=286 px. After exiting the production process and relaunching against the same isolated WebKit profile, the splitter rendered at x=286 px. Both launches rendered the embedded workspace and closed cleanly. [Virtual pointer protocol](https://github.com/swaywm/wlr-protocols/blob/master/unstable/wlr-virtual-pointer-unstable-v1.xml) |

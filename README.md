@@ -54,7 +54,7 @@ pnpm --filter @quanta/desktop run build:native
 
 The production build embeds the assets in `apps/desktop/dist/`. Use `pnpm --filter @quanta/desktop run build` for the frontend alone. Cargo's `desktop` feature enables the native window and its asset build. [Shell design](docs/UI-UX.md#production-desktop-shell)
 
-Use `pnpm --filter @quanta/desktop test` for the workspace model checks. [Workspace navigation](docs/UI-UX.md#workspace-and-document-navigation)
+Use `pnpm --filter @quanta/desktop test` for navigation and layout persistence checks. [Workspace navigation](docs/UI-UX.md#workspace-and-document-navigation) · [Dockable panels](docs/UI-UX.md#dockable-panels)
 
 ## Start in ChatGPT Desktop
 

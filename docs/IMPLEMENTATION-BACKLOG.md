@@ -13,7 +13,7 @@ The root [task tracker](../TASKS.md) records active work and Phase 0 acceptance.
 | P1-05 | Develop shared UI components ([controls and interaction](UI-UX.md#shared-controls)) |
 | P1-06 | Build desktop application shell ([build and launch](../README.md#build-and-launch-quanta)) |
 | P1-07 | Implement workspace and document navigation ([navigation and IDs](UI-UX.md#workspace-and-document-navigation)) |
-| P1-08 | Integrate dockable panels |
+| P1-08 | Integrate dockable panels ([docking and layout restore](UI-UX.md#dockable-panels)) |
 | P1-09 | Implement settings and theme management |
 | P1-10 | Implement command palette and keyboard shortcuts |
 | P1-11 | Establish Python process management |

@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 dockable panels — 7 December 2026
+
+- Integrated Dockview for the Explorer, Documents and Inspector panes. Workspaces remember independent layouts.
+- Added keyboard-accessible pane selection, maximise, restore and reset actions. Invalid layouts recover to a default and report the fallback.
+
 ## Phase 1 workspace navigation — 7 December 2026
 
 - Added the Research and Review workspace selector, Explorer, document tabs and Inspector.

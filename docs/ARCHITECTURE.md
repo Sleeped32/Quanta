@@ -6,7 +6,7 @@
 |---|---|
 | Desktop and operating system | Tauri with Rust host, Arch Linux, Wayland and Sway |
 | Desktop application view | React and TypeScript with Nord Research tokens |
-| Docking and editors | Dockview, React Flow, Monaco; native Tauri windows for detached panels if required |
+| Docking and editors | Dockview panels in the production desktop. React Flow, Monaco and native detached windows were exercised in Quanta Lab. [Docking and restore](UI-UX.md#dockable-panels) |
 | Charts | Lightweight Charts for financial time series, ECharts for analytical views |
 | Research runtime | Managed Python with uv for development, isolated process workers, vectorised numerical routines and Optuna in the later optimisation phase |
 | Storage | SQLite for durable metadata, Parquet for market series and large immutable artifacts, DuckDB for analytical reads. [P0-09 evidence](validation/RESULTS.md#p0-09--storage-and-reproducibility) |

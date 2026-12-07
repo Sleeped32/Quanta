@@ -6,6 +6,12 @@ body {
   font: var(--quanta-font-body)/var(--quanta-line-height-body) var(--quanta-font-ui);
 }
 
+.shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+}
+
 .shell__header {
   display: flex;
   flex-wrap: wrap;
@@ -24,11 +30,16 @@ body {
 }
 
 .shell__workspace {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--quanta-space-4);
-  max-inline-size: 56rem;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 0;
+  max-inline-size: 90rem;
   margin-inline: auto;
   padding: clamp(1rem, 4vw, 2.5rem);
+  overflow: auto;
 }
 
 .shell__workspace h1 {
@@ -79,13 +90,6 @@ body {
 
 .shell__picker select {
   inline-size: auto;
-}
-
-.workspace-panels {
-  display: grid;
-  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr) minmax(9rem, 1fr);
-  align-items: start;
-  gap: var(--quanta-space-3);
 }
 
 .workspace-explorer,
@@ -139,10 +143,4 @@ body {
 .workspace-inspector dd {
   margin: 0 0 var(--quanta-space-2);
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 48rem) {
-  .workspace-panels {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

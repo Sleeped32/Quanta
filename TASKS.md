@@ -13,7 +13,7 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | P1-05 | Develop shared UI components | P1-04 | Passed. Verified native keyboard navigation, visible focus, disabled and busy controls, field errors and checkbox state in WebKitGTK. [Evidence](docs/validation/PHASE-1.md#p1-05--shared-ui-components). |
 | P1-06 | Build desktop application shell | P1-02, P1-05 | Passed. The production binary opened, resized and closed on headless Sway with its embedded UI. [Evidence](docs/validation/PHASE-1.md#p1-06--desktop-shell). |
 | P1-07 | Implement workspace and document navigation | P1-06 | Passed. Verified workspace switching, tab keyboard navigation, stable document and panel IDs, and local restore. [Evidence](docs/validation/PHASE-1.md#p1-07--workspace-and-document-navigation). |
-| P1-08 | Integrate dockable panels | P1-07 | Ready. Verify docking and recovery of a saved layout after restart. |
+| P1-08 | Integrate dockable panels | P1-07 | Passed. Verified joins, tab order, splits, resize, maximisation, reset, fallback and native restart restore. [Evidence](docs/validation/PHASE-1.md#p1-08--dockable-panels). |
 | P1-09 | Implement settings and theme management | P1-04, P1-06 | Ready. Verify the Nord Research default, saved preferences and theme restore. |
 | P1-10 | Implement command palette and keyboard shortcuts | P1-07 | Ready. Verify command discovery and keyboard navigation in the workspace. |
 | P1-11 | Establish Python process management | P1-02, P1-06 | Ready. Verify startup, visible failure, restart and child shutdown. |

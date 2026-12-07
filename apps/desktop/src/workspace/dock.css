@@ -1,0 +1,63 @@
+.workspace-dock-shell {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--quanta-space-2);
+  min-inline-size: 0;
+}
+
+.workspace-dock-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--quanta-space-2);
+}
+
+.workspace-dock {
+  flex: 1 0 auto;
+  min-inline-size: 0;
+  min-block-size: 20rem;
+}
+
+.quanta-dock-theme {
+  --dv-group-view-background-color: var(--quanta-surface-panel);
+  --dv-tabs-and-actions-container-background-color: var(--quanta-surface-raised);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--quanta-surface-panel);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--quanta-surface-panel);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--quanta-surface-raised);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--quanta-surface-raised);
+  --dv-activegroup-visiblepanel-tab-color: var(--quanta-text);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--quanta-text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--quanta-text-muted);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--quanta-text-muted);
+  --dv-tab-divider-color: var(--quanta-border-subtle);
+  --dv-separator-border: var(--quanta-border-control);
+  --dv-sash-color: var(--quanta-border-control);
+  --dv-active-sash-color: var(--quanta-accent);
+  --dv-drag-over-background-color: color-mix(in srgb, var(--quanta-accent) 24%, transparent);
+  --dv-drag-over-border-color: var(--quanta-accent);
+  --dv-activegroup-visiblepanel-tab-border-color: var(--quanta-accent);
+  --dv-icon-hover-background-color: var(--quanta-surface-hover);
+}
+
+.workspace-dock .workspace-panel {
+  box-sizing: border-box;
+  block-size: 100%;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+.workspace-dock .quanta-panel__heading {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.workspace-dock .dv-tab:focus-visible {
+  outline: var(--quanta-focus-width) solid var(--quanta-focus-ring);
+  outline-offset: calc(-1 * var(--quanta-focus-width));
+}

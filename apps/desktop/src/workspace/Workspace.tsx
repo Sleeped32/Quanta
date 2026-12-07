@@ -105,13 +105,3 @@ export function Inspector({ state }: WorkspaceProps) {
     </Panel>
   );
 }
-
-export function Workspace(props: WorkspaceProps) {
-  return (
-    <div className="workspace-panels">
-      <Explorer {...props} />
-      <DocumentPanel {...props} />
-      <Inspector {...props} />
-    </div>
-  );
-}
