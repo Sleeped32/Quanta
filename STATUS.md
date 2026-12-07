@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-17 passed. Verified backend-only keys, explicit discovery, bounded text streaming and cancellation. [Evidence](docs/validation/PHASE-1.md#p1-17--opencode-go-provider-adapter)
+**7 December 2026.** P1-18 passed. Verified native opt-in GLM-5.3 requests, streamed replies and explicit synthetic context selection. [Evidence](docs/validation/PHASE-1.md#p1-18--trading-mentor)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-18 is ready. Build Trading Mentor with DeepSeek V4 Pro. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | 16 offline Rust tests, the locked native build and the public Go model-discovery check passed. |
+| Next task | P1-19 is ready. Persist and restore private conversations. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | 17 offline Rust tests, 15 desktop tests, the locked native build, public GLM-5.3 discovery and two native loopback turns passed. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |

@@ -2,7 +2,7 @@ import { documents, workspaces, type DocumentId, type WorkspaceId } from "./navi
 
 type Action = { type: "switch"; workspace: WorkspaceId }
   | { type: "document"; workspace: WorkspaceId; document: DocumentId }
-  | { type: "settings" | "about" | "jobs" };
+  | { type: "settings" | "about" | "jobs" | "mentor" };
 
 export type Command = { id: string; title: string; context: string; action: Action };
 
@@ -19,6 +19,7 @@ export const commands: Command[] = [
   }),
   { id: "settings", title: "Open Settings", context: "Appearance preferences", action: { type: "settings" } },
   { id: "jobs", title: "Open Jobs", context: "Local queue", action: { type: "jobs" } },
+  { id: "mentor", title: "Open Trading Mentor", context: "OpenCode Go", action: { type: "mentor" } },
   { id: "about", title: "About Quanta", context: "Application", action: { type: "about" } },
 ];
 

@@ -1,4 +1,4 @@
-use quanta_desktop_host::go::{ChatError, Go, Message, Role};
+use quanta_desktop_host::go::{ChatError, Go, Message, Role, StreamUpdate};
 use std::{
     io::{BufRead, BufReader, Read, Write},
     net::{TcpListener, TcpStream},
@@ -98,7 +98,9 @@ async fn explicit_discovery_limits_models_and_streams_only_text() {
     let mut seen = Vec::new();
     let answer = go
         .chat("fixture-chat", session, input(), |text| {
-            seen.push(text.to_owned());
+            if let StreamUpdate::Text(text) = text {
+                seen.push(text.to_owned());
+            }
             true
         })
         .await
@@ -117,8 +119,10 @@ async fn stopping_an_active_response_closes_the_loopback_connection() {
     go.discover().await.unwrap();
     let signal = Arc::clone(&go);
     let answer = go
-        .chat("fixture-chat", Uuid::new_v4(), input(), |_| {
-            signal.stop();
+        .chat("fixture-chat", Uuid::new_v4(), input(), |update| {
+            if matches!(update, StreamUpdate::Text(_)) {
+                signal.stop();
+            }
             true
         })
         .await;
@@ -151,6 +155,6 @@ fn the_backend_refuses_exposed_and_linked_key_files() {
 #[ignore = "contacts the public OpenCode Go catalog without a credential"]
 async fn public_go_discovery() {
     let models = Go::new(None, None).unwrap().discover().await.unwrap();
-    assert!(models.iter().any(|model| model.id == "deepseek-v4-pro"));
+    assert!(models.iter().any(|model| model.id == "glm-5.3"));
     println!("discovered {} compatible Go text models", models.len());
 }

@@ -3,6 +3,7 @@ use quanta_desktop_host::diagnostics::{Code, Entry, Journal};
 use quanta_desktop_host::go::{Go, Model};
 use quanta_desktop_host::ipc::JobState;
 use quanta_desktop_host::jobs::{Job, Scheduler};
+use quanta_desktop_host::mentor::{FIXTURE_CONTEXT, MODEL, MODEL_NAME, Mentor, Turn, Update};
 use quanta_desktop_host::runtime::{Phase, Runtime, Snapshot};
 use std::{
     num::NonZeroU16,
@@ -58,9 +59,13 @@ fn catalog_version(state: State<'_, CatalogState>) -> Result<u32, &'static str> 
 }
 
 #[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 struct GoConfig {
     configured: bool,
     mock: bool,
+    model: &'static str,
+    model_name: &'static str,
+    fixture: &'static str,
 }
 
 #[tauri::command]
@@ -68,6 +73,9 @@ fn go_config(state: State<'_, GoState>) -> GoConfig {
     GoConfig {
         configured: state.provider.as_ref().is_some_and(|go| go.configured()),
         mock: state.mock,
+        model: MODEL,
+        model_name: MODEL_NAME,
+        fixture: FIXTURE_CONTEXT,
     }
 }
 
@@ -78,6 +86,37 @@ async fn go_models(state: State<'_, GoState>) -> Result<Vec<Model>, String> {
         .as_ref()
         .ok_or("The OpenCode Go adapter is unavailable.")?;
     provider.discover().await
+}
+
+#[tauri::command]
+fn mentor_snapshot(mentor: State<'_, Mentor>) -> Result<Vec<Turn>, String> {
+    mentor.snapshot()
+}
+
+#[tauri::command]
+async fn mentor_send(
+    state: State<'_, GoState>,
+    mentor: State<'_, Mentor>,
+    prompt: String,
+    include_fixture: bool,
+    on_update: tauri::ipc::Channel<serde_json::Value>,
+) -> Result<Turn, String> {
+    let provider = state
+        .provider
+        .as_ref()
+        .ok_or("The OpenCode Go adapter is unavailable.")?;
+    mentor
+        .send(provider, prompt, include_fixture, |event: Update<'_>| {
+            serde_json::to_value(event).is_ok_and(|payload| on_update.send(payload).is_ok())
+        })
+        .await
+}
+
+#[tauri::command]
+fn mentor_stop(state: State<'_, GoState>) {
+    if let Some(provider) = &state.provider {
+        provider.stop();
+    }
 }
 
 #[tauri::command]
@@ -159,6 +198,7 @@ fn main() {
             } else {
                 Go::new(key, mock).ok().map(Arc::new)
             };
+            app.manage(Mentor::default());
             app.manage(GoState {
                 provider,
                 mock: mock_setting.is_some(),
@@ -221,7 +261,10 @@ fn main() {
             enqueue_job,
             cancel_job,
             go_config,
-            go_models
+            go_models,
+            mentor_snapshot,
+            mentor_send,
+            mentor_stop
         ])
         .on_page_load(|_, payload| {
             if payload.event() == PageLoadEvent::Finished {
@@ -232,6 +275,7 @@ fn main() {
         .expect("failed to build the Quanta desktop shell")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
+                mentor_stop(app.state::<GoState>());
                 let jobs = app.state::<JobStateStore>();
                 let scheduler = jobs
                     .0

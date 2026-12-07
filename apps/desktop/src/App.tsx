@@ -4,6 +4,7 @@ import { AppRecovery, UnexpectedFailure } from "./runtime/AppRecovery";
 import { CatalogPanel } from "./runtime/CatalogPanel";
 import { DiagnosticPanel } from "./runtime/DiagnosticPanel";
 import { PythonPanel } from "./runtime/PythonPanel";
+import { MentorPanel } from "./runtime/MentorPanel";
 import { JobsPanel } from "./runtime/JobsPanel";
 import { AppearancePanel } from "./appearance/AppearancePanel";
 import { applyAppearance, writeAppearance, type Appearance } from "./appearance/settings";
@@ -13,7 +14,7 @@ import { WorkspaceDock } from "./workspace/WorkspaceDock";
 import { isWorkspaceId, navigate, NAVIGATION_KEY, readNavigation, workspaces } from "./workspace/navigation";
 
 export function App({ initialAppearance }: { initialAppearance: Appearance }) {
-  const [disclosure, setDisclosure] = useState<"settings" | "about" | "diagnostics" | "jobs" | null>(null);
+  const [disclosure, setDisclosure] = useState<"settings" | "about" | "diagnostics" | "jobs" | "mentor" | null>(null);
   const [appearance, setAppearance] = useState(initialAppearance);
   const [appearanceSaveFailed, setAppearanceSaveFailed] = useState(false);
   const [state, dispatch] = useReducer(navigate, undefined, readNavigation);
@@ -35,7 +36,7 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
   }
 
   function runCommand({ action }: Command) {
-    if (action.type === "settings" || action.type === "about" || action.type === "jobs") {
+    if (action.type === "settings" || action.type === "about" || action.type === "jobs" || action.type === "mentor") {
       setDisclosure(action.type);
     } else if (action.type === "switch") {
       dispatch(action);
@@ -45,7 +46,7 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
     }
     requestAnimationFrame(() => {
       const target = action.type === "settings" ? "appearance-settings"
-        : action.type === "about" ? "about-quanta" : action.type === "jobs" ? "jobs" : "workspace";
+        : action.type === "about" ? "about-quanta" : action.type === "jobs" || action.type === "mentor" ? action.type : "workspace";
       document.getElementById(target)?.focus();
     });
   }
@@ -77,6 +78,10 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
               onClick={() => setDisclosure((open) => open === "jobs" ? null : "jobs")}>
               Jobs
             </Button>
+            <Button aria-controls="mentor" aria-expanded={disclosure === "mentor"}
+              onClick={() => setDisclosure((open) => open === "mentor" ? null : "mentor")}>
+              Mentor
+            </Button>
             <Button aria-controls="diagnostics" aria-expanded={disclosure === "diagnostics"}
               onClick={() => setDisclosure((open) => open === "diagnostics" ? null : "diagnostics")}>
               Diagnostics
@@ -96,6 +101,9 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
             saveFailed={appearanceSaveFailed} onChange={changeAppearance} />
           <div id="jobs" tabIndex={-1} hidden={disclosure !== "jobs"}>
             {disclosure === "jobs" && <JobsPanel />}
+          </div>
+          <div id="mentor" tabIndex={-1} hidden={disclosure !== "mentor"}>
+            <MentorPanel />
           </div>
           <div id="diagnostics" hidden={disclosure !== "diagnostics"}>
             {disclosure === "diagnostics" && <><PythonPanel /><CatalogPanel /><DiagnosticPanel /></>}

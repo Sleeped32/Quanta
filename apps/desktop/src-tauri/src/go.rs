@@ -50,6 +50,11 @@ impl ChatError {
     }
 }
 
+pub enum StreamUpdate<'a> {
+    Started,
+    Text(&'a str),
+}
+
 #[derive(Default)]
 struct Active(Option<oneshot::Sender<()>>);
 
@@ -86,7 +91,7 @@ impl Go {
         model: &str,
         conversation: Uuid,
         messages: Vec<Message>,
-        mut show: impl FnMut(&str) -> bool,
+        mut show: impl FnMut(StreamUpdate<'_>) -> bool,
     ) -> Result<String, ChatError> {
         self.check_input(model, &messages)?;
         let (send, stop) = oneshot::channel();
@@ -98,6 +103,9 @@ impl Go {
             *active = Some(Active(Some(send)));
         }
         let _release = ActiveRequest(&self.active);
+        if !show(StreamUpdate::Started) {
+            return Err(ChatError::Cancelled);
+        }
         let mut answer = String::new();
         let response = self.provider.stream(conversation, model, messages, |text| {
             if answer.len() + text.len() > MAX_MESSAGE {
@@ -105,7 +113,7 @@ impl Go {
                     "Go exceeded the answer size limit. Try a more focused question.".into(),
                 );
             }
-            if !show(&text) {
+            if !show(StreamUpdate::Text(&text)) {
                 return Err("The conversation view closed. Retry the last question.".into());
             }
             answer.push_str(&text);
@@ -133,9 +141,14 @@ impl Go {
         }
     }
 
+    pub fn has_model(&self, model: &str) -> bool {
+        self.models
+            .lock()
+            .is_ok_and(|models| models.iter().any(|available| available.id == model))
+    }
+
     fn check_input(&self, model: &str, messages: &[Message]) -> Result<(), ChatError> {
-        let models = self.models.lock().map_err(|_| ChatError::UnknownModel)?;
-        if !models.iter().any(|available| available.id == model) {
+        if !self.has_model(model) {
             return Err(ChatError::UnknownModel);
         }
         if messages.is_empty()

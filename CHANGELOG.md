@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 trading mentor — 7 December 2026
+
+- Added Trading Mentor with the selected GLM-5.3 model, explicit sending and synthetic context selection, plain-text streaming and Stop.
+
 ## Phase 1 opencode go provider adapter — 7 December 2026
 
 - Added the native OpenCode Go adapter with protected key files, explicit model discovery, streamed text and cancellation.

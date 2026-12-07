@@ -20,7 +20,11 @@ Allow stopping streaming requests. Persist partial or failed messages with statu
 
 Supply a Quanta-specific Go key at `${XDG_CONFIG_HOME:-$HOME/.config}/org.quanta.desktop/opencode-go.key`, or set `QUANTA_GO_KEY_FILE` to an absolute path to an owner-only file. The Rust host rejects links and group or other access. The application makes no automatic provider request at startup. Set `QUANTA_GO_MOCK_PORT` to a numeric loopback fixture port to use a dedicated synthetic key.
 
-The selected Trading Mentor model is **DeepSeek V4 Pro** (`deepseek-v4-pro`). OpenCode lists DeepSeek V4.1 Flash separately. Account eligibility and region settings apply to the selected model. [OpenCode Go models](https://opencode.ai/docs/console/go/#models) · [Adapter evidence](validation/PHASE-1.md#p1-17--opencode-go-provider-adapter)
+The selected Trading Mentor model is **GLM-5.3** (`glm-5.3`). Account eligibility applies to the selected model. [OpenCode Go models](https://opencode.ai/docs/console/go/#models) · [Adapter evidence](validation/PHASE-1.md#p1-17--opencode-go-provider-adapter)
+
+## Production Trading Mentor
+
+Open **Mentor**, choose **Load models**, and submit a research coding question when GLM-5.3 is available and a key is configured. Each Send includes the question and up to four completed exchanges. The checkbox adds the displayed, fixed synthetic sample job description to that request. Stop cancels the active text stream. The conversation renders as plain text. [Native checkpoint](validation/PHASE-1.md#p1-18--trading-mentor)
 
 ## Quanta Lab P0-13
 
