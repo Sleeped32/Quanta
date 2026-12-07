@@ -23,6 +23,10 @@ Use pinned dependencies and lockfiles. Minimise Tauri permissions, network privi
 
 The private journal is stored at `diagnostics/events.json` inside the app-local data directory. It retains up to 128 event codes with timestamps and local IDs. **Diagnostics → Recent diagnostics** translates codes into recovery messages. The journal has no free-text field for requests, credentials, private paths, prompts, replies or external error bodies. [Diagnostics validation](validation/PHASE-1.md#p1-14--application-logging-and-diagnostics)
 
+## Private mentor history
+
+Prompts, replies, delivery status and the selected synthetic-context flag stay in the owner-only SQLite application catalog. Each profile keeps distinct live and loopback scopes. A new Send sends the visible question and bounded conversation context as described in the mentor panel. Model output and private text stay out of the diagnostics journal. [Conversation validation](validation/PHASE-1.md#p1-19--conversation-persistence)
+
 ## Security acceptance
 
 Confirm disposable imports cannot escape selected roots, malformed requests fail without side effects, logs and exports omit secrets, failed writes preserve prior results, worker failure cannot publish partial data, edited code loses approval, and AI cannot request extra data or actions beyond the current authority. Use synthetic fixtures for these tests. Block restricted code execution when the target isolation controls are unavailable.

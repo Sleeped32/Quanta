@@ -8,13 +8,16 @@ use std::{
     error::Error,
     fs::{self, DirBuilder, OpenOptions},
     io,
-    os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt},
+    os::{
+        fd::AsRawFd,
+        unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt},
+    },
     path::{Path, PathBuf},
     sync::{Mutex, MutexGuard},
     time::Duration,
 };
 
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 const NAME: &str = "catalog.sqlite3";
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -94,6 +97,26 @@ fn catalog_path(directory: &Path) -> Result<PathBuf> {
     Ok(directory.join(NAME))
 }
 
+pub(crate) fn lock_private_file(path: &Path) -> io::Result<fs::File> {
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() || metadata.nlink() != 1 || !owner_only(&metadata) {
+        return Err(io::Error::other("The application lock file is invalid."));
+    }
+    // The lock stays held for the lifetime of this owned descriptor.
+    if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(file)
+}
+
 fn create_file(path: &Path) -> io::Result<()> {
     OpenOptions::new()
         .write(true)
@@ -144,6 +167,25 @@ fn migrate(connection: &mut Connection) -> Result<()> {
                 result TEXT
             );
             CREATE INDEX jobs_by_state ON jobs (state, id);",
+        )?;
+    }
+    if version < 3 {
+        transaction.execute_batch(
+            "CREATE TABLE mentor_sessions (
+                scope TEXT PRIMARY KEY CHECK (scope IN ('live', 'loopback')),
+                routing_id TEXT NOT NULL UNIQUE
+            );
+            CREATE TABLE mentor_turns (
+                scope TEXT NOT NULL REFERENCES mentor_sessions(scope),
+                id INTEGER NOT NULL CHECK (id BETWEEN 1 AND 4294967295),
+                model TEXT NOT NULL DEFAULT 'glm-5.3',
+                prompt TEXT NOT NULL CHECK (length(CAST(prompt AS BLOB)) BETWEEN 1 AND 2048),
+                answer TEXT NOT NULL CHECK (length(CAST(answer AS BLOB)) <= 8192),
+                delivery TEXT NOT NULL CHECK (delivery IN ('streaming', 'complete', 'failed', 'cancelled', 'interrupted')),
+                fixture INTEGER NOT NULL CHECK (fixture IN (0, 1)),
+                error TEXT CHECK (length(CAST(error AS BLOB)) <= 512),
+                PRIMARY KEY (scope, id)
+            );",
         )?;
     }
     transaction.pragma_update(None, "user_version", VERSION)?;

@@ -1,14 +1,11 @@
 //! A bounded record of application events, using an allowlist of event codes.
 
-use crate::catalog::{owner_only, private_directory};
+use crate::catalog::{lock_private_file, owner_only, private_directory};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{File, OpenOptions},
     io::{self, Read, Write},
-    os::{
-        fd::AsRawFd,
-        unix::fs::{MetadataExt, OpenOptionsExt},
-    },
+    os::unix::fs::{MetadataExt, OpenOptionsExt},
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -55,7 +52,7 @@ impl Journal {
     }
 
     pub fn record(&self, code: Code) -> io::Result<u64> {
-        let _lock = self.lock()?;
+        let _lock = lock_private_file(&self.directory.join("events.lock"))?;
         let mut entries = self.read()?;
         let id = entries.last().map_or(1, |entry| entry.id.saturating_add(1));
         let at = SystemTime::now()
@@ -78,23 +75,6 @@ impl Journal {
         let mut entries = self.read()?;
         entries.reverse();
         Ok(entries)
-    }
-
-    fn lock(&self) -> io::Result<File> {
-        let file = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .mode(0o600)
-            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-            .open(self.directory.join("events.lock"))?;
-        verify(&file)?;
-        // The lock is released when this owned descriptor is closed.
-        if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
-            return Err(io::Error::last_os_error());
-        }
-        Ok(file)
     }
 
     fn read(&self) -> io::Result<Vec<Entry>> {

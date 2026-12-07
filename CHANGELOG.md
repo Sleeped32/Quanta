@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 conversation persistence — 7 December 2026
+
+- Stored mentor turns, selected context and the routing ID in the private SQLite catalog, with interrupted-response recovery.
+
 ## Phase 1 trading mentor — 7 December 2026
 
 - Added Trading Mentor with the selected GLM-5.3 model, explicit sending and synthetic context selection, plain-text streaming and Stop.

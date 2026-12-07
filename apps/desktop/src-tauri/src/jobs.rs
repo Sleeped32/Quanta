@@ -1,22 +1,16 @@
 //! The desktop owns a bounded FIFO queue of trusted Python fixture jobs.
 
 use crate::{
-    catalog::{Catalog, owner_only},
+    catalog::{Catalog, lock_private_file},
     ipc::JobState,
 };
 use rusqlite::{OptionalExtension, params, types::Type};
 use serde::Serialize;
 use std::{
     error::Error,
-    fs::{File, OpenOptions},
+    fs::File,
     io::{self, Read},
-    os::{
-        fd::AsRawFd,
-        unix::{
-            fs::{MetadataExt, OpenOptionsExt},
-            process::CommandExt,
-        },
-    },
+    os::{fd::AsRawFd, unix::process::CommandExt},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::{
@@ -61,7 +55,7 @@ impl Scheduler {
         if !python.is_absolute() {
             return Err(io::Error::other("Configure an absolute Python interpreter path.").into());
         }
-        let profile_lock = acquire(catalog.directory())?;
+        let profile_lock = lock_private_file(&catalog.directory().join("jobs.lock"))?;
         interrupt(&catalog)?;
         let queue = Arc::new(Mutex::new(Queue {
             catalog,
@@ -227,26 +221,6 @@ fn interrupt(catalog: &Catalog) -> Result<()> {
         "UPDATE jobs SET state = 'interrupted', finished_at = unixepoch() WHERE state IN ('queued', 'running')", [],
     )?;
     Ok(())
-}
-
-fn acquire(directory: &Path) -> io::Result<File> {
-    let file = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-        .open(directory.join("jobs.lock"))?;
-    let metadata = file.metadata()?;
-    if !metadata.is_file() || metadata.nlink() != 1 || !owner_only(&metadata) {
-        return Err(io::Error::other("The job scheduler lock is invalid."));
-    }
-    // This descriptor keeps exclusive profile ownership for the scheduler's lifetime.
-    if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
-        return Err(io::Error::last_os_error());
-    }
-    Ok(file)
 }
 
 fn parse_state(state: &str) -> rusqlite::Result<JobState> {

@@ -91,7 +91,7 @@ export function MentorPanel() {
       const turn = await invoke<Turn>("mentor_send", { prompt, includeFixture: fixture, onUpdate });
       put(turn);
     } catch {
-      setMessage("Quanta could not send the question. Check the model and key, then try again.");
+      setMessage("Quanta could not complete the request. Check the model, key and local catalog, then try again.");
       try {
         setTurns(await invoke<Turn[]>("mentor_snapshot"));
       } catch {
@@ -153,7 +153,7 @@ export function MentorPanel() {
             {fixture && <p>{config?.fixture}</p>}
             <div className="mentor__provider">
               <Button type="submit" tone="primary" busy={active}
-                disabled={!available || !config?.configured || !prompt.trim() || new TextEncoder().encode(prompt.trim()).length > 2048}>
+                disabled={historyUnavailable || !available || !config?.configured || !prompt.trim() || new TextEncoder().encode(prompt.trim()).length > 2048}>
                 Send
               </Button>
               {active && <Button disabled={!canStop} onClick={() => void stop()}>Stop</Button>}

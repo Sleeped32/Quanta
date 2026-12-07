@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-18 passed. Verified native opt-in GLM-5.3 requests, streamed replies and explicit synthetic context selection. P1-19 is ready. Persist and restore private conversations. [Evidence](docs/validation/PHASE-1.md#p1-18--trading-mentor) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-19 passed. Verified private GLM-5.3 history, partial-response recovery and continuity after a full native restart. P1-20 is ready. Establish the repeatable integration and regression gate. [Evidence](docs/validation/PHASE-1.md#p1-19--conversation-persistence) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

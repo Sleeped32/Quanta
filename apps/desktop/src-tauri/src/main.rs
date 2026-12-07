@@ -12,6 +12,8 @@ use std::{
 };
 use tauri::{Manager, State, webview::PageLoadEvent};
 
+struct MentorState(Option<Mentor>);
+
 struct GoState {
     provider: Option<Arc<Go>>,
     mock: bool,
@@ -89,14 +91,18 @@ async fn go_models(state: State<'_, GoState>) -> Result<Vec<Model>, String> {
 }
 
 #[tauri::command]
-fn mentor_snapshot(mentor: State<'_, Mentor>) -> Result<Vec<Turn>, String> {
-    mentor.snapshot()
+fn mentor_snapshot(mentor: State<'_, MentorState>) -> Result<Vec<Turn>, String> {
+    mentor
+        .0
+        .as_ref()
+        .ok_or("The local transcript is unavailable.")?
+        .snapshot()
 }
 
 #[tauri::command]
 async fn mentor_send(
     state: State<'_, GoState>,
-    mentor: State<'_, Mentor>,
+    mentor: State<'_, MentorState>,
     prompt: String,
     include_fixture: bool,
     on_update: tauri::ipc::Channel<serde_json::Value>,
@@ -105,6 +111,10 @@ async fn mentor_send(
         .provider
         .as_ref()
         .ok_or("The OpenCode Go adapter is unavailable.")?;
+    let mentor = mentor
+        .0
+        .as_ref()
+        .ok_or("The local transcript is unavailable. The request was not sent.")?;
     mentor
         .send(provider, prompt, include_fixture, |event: Update<'_>| {
             serde_json::to_value(event).is_ok_and(|payload| on_update.send(payload).is_ok())
@@ -198,7 +208,6 @@ fn main() {
             } else {
                 Go::new(key, mock).ok().map(Arc::new)
             };
-            app.manage(Mentor::default());
             app.manage(GoState {
                 provider,
                 mock: mock_setting.is_some(),
@@ -230,6 +239,10 @@ fn main() {
                 .as_ref()
                 .zip(path.clone())
                 .and_then(|(catalog, path)| Scheduler::start(Arc::clone(catalog), path).ok());
+            let mentor = catalog
+                .as_ref()
+                .and_then(|catalog| Mentor::open(Arc::clone(catalog), mock_setting.is_some()).ok());
+            app.manage(MentorState(mentor));
             app.manage(CatalogState(catalog));
             app.manage(JobStateStore(Mutex::new(scheduler)));
             let runtime = Runtime::observe(path, move |snapshot| {

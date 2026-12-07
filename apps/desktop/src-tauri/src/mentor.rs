@@ -1,8 +1,15 @@
-//! Session-only Trading Mentor conversation and explicit context scope.
+//! Trading Mentor conversation and explicit context scope.
 
+mod store;
+
+use crate::catalog::Catalog;
 use crate::go::{ChatError, Go, Message, Role, StreamUpdate};
 use serde::{Deserialize, Serialize};
-use std::sync::{Mutex, MutexGuard};
+use std::{
+    sync::{Arc, Mutex, MutexGuard},
+    time::{Duration, Instant},
+};
+use store::Store;
 use uuid::Uuid;
 
 pub const MODEL: &str = "glm-5.3";
@@ -42,7 +49,10 @@ pub enum Update<'a> {
 }
 
 #[derive(Default)]
-pub struct Mentor(Mutex<Conversation>);
+pub struct Mentor {
+    state: Mutex<Conversation>,
+    store: Option<Store>,
+}
 
 struct Conversation {
     session: Uuid,
@@ -59,6 +69,15 @@ impl Default for Conversation {
 }
 
 impl Mentor {
+    pub fn open(catalog: Arc<Catalog>, mock: bool) -> Result<Self, String> {
+        let (store, state) = Store::open(catalog, mock)
+            .map_err(|_| "The local transcript is unavailable. Check the catalog or close the other Quanta instance.")?;
+        Ok(Self {
+            state: Mutex::new(state),
+            store: Some(store),
+        })
+    }
+
     pub fn snapshot(&self) -> Result<Vec<Turn>, String> {
         Ok(self.lock()?.turns.clone())
     }
@@ -105,6 +124,11 @@ impl Mentor {
                 included_fixture: include_fixture,
                 error: None,
             };
+            if let Some(store) = &self.store {
+                store
+                    .insert(&turn)
+                    .map_err(|_| "Quanta could not save the question. No request was sent.")?;
+            }
             if state.turns.len() == VISIBLE_LIMIT {
                 state.turns.remove(0);
             }
@@ -112,37 +136,68 @@ impl Mentor {
             (state.session, turn, messages)
         };
         let id = turn.id;
-        let _interruption = ActiveTurn { mentor: self, id };
+        let mut interruption = ActiveTurn {
+            mentor: self,
+            id,
+            armed: true,
+        };
+        let mut checkpoint: Option<Instant> = None;
+        let mut checkpoint_failed = false;
         let response = go
             .chat(MODEL, session, messages, |update| match update {
                 StreamUpdate::Started => emit(Update::Started { turn: &turn }),
                 StreamUpdate::Text(text) => {
-                    self.change(id, |current| current.answer.push_str(text))
-                        .is_ok()
-                        && emit(Update::Text { id, text })
+                    let persist =
+                        checkpoint.is_none_or(|last| last.elapsed() >= Duration::from_millis(250));
+                    if persist {
+                        checkpoint = Some(Instant::now());
+                    }
+                    if self
+                        .change(id, persist, |current| current.answer.push_str(text))
+                        .is_err()
+                    {
+                        checkpoint_failed = true;
+                        return false;
+                    }
+                    emit(Update::Text { id, text })
                 }
             })
             .await;
-        self.change(id, |current| match response {
-            Ok(answer) => {
-                current.answer = answer;
-                current.delivery = Delivery::Complete;
-            }
-            Err(ChatError::Cancelled) => current.delivery = Delivery::Cancelled,
-            Err(error) => {
+        let final_turn = self.change(id, true, |current| {
+            if checkpoint_failed {
                 current.delivery = Delivery::Failed;
-                current.error = Some(error.message().into());
+                current.error =
+                    Some("Quanta lost access to the transcript while receiving the reply.".into());
+                return;
             }
-        })
+            match response {
+                Ok(answer) => {
+                    current.answer = answer;
+                    current.delivery = Delivery::Complete;
+                }
+                Err(ChatError::Cancelled) => current.delivery = Delivery::Cancelled,
+                Err(error) => {
+                    current.delivery = Delivery::Failed;
+                    current.error = Some(error.message().into());
+                }
+            }
+        });
+        interruption.armed = false;
+        final_turn
     }
 
     fn lock(&self) -> Result<MutexGuard<'_, Conversation>, String> {
-        self.0
+        self.state
             .lock()
             .map_err(|_| "The local conversation is unavailable.".into())
     }
 
-    fn change(&self, id: u32, update: impl FnOnce(&mut Turn)) -> Result<Turn, String> {
+    fn change(
+        &self,
+        id: u32,
+        persist: bool,
+        update: impl FnOnce(&mut Turn),
+    ) -> Result<Turn, String> {
         let mut state = self.lock()?;
         let turn = state
             .turns
@@ -150,6 +205,16 @@ impl Mentor {
             .filter(|turn| turn.id == id)
             .ok_or("The active conversation turn is unavailable.")?;
         update(turn);
+        if persist
+            && let Some(store) = &self.store
+            && store.save(turn).is_err()
+        {
+            turn.error = Some(
+                "Quanta could not save the latest reply. Check the local catalog in Diagnostics."
+                    .into(),
+            );
+            return Err("The local transcript could not be updated.".into());
+        }
         Ok(turn.clone())
     }
 }
@@ -157,15 +222,18 @@ impl Mentor {
 struct ActiveTurn<'a> {
     mentor: &'a Mentor,
     id: u32,
+    armed: bool,
 }
 
 impl Drop for ActiveTurn<'_> {
     fn drop(&mut self) {
-        let _ = self.mentor.change(self.id, |turn| {
-            if turn.delivery == Delivery::Streaming {
-                turn.delivery = Delivery::Interrupted;
-            }
-        });
+        if self.armed {
+            let _ = self.mentor.change(self.id, true, |turn| {
+                if turn.delivery == Delivery::Streaming {
+                    turn.delivery = Delivery::Interrupted;
+                }
+            });
+        }
     }
 }
 

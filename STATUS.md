@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-18 passed. Verified native opt-in GLM-5.3 requests, streamed replies and explicit synthetic context selection. [Evidence](docs/validation/PHASE-1.md#p1-18--trading-mentor)
+**7 December 2026.** P1-19 passed. Verified private GLM-5.3 history, partial-response recovery and continuity after a full native restart. [Evidence](docs/validation/PHASE-1.md#p1-19--conversation-persistence)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-19 is ready. Persist and restore private conversations. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | 17 offline Rust tests, 15 desktop tests, the locked native build, public GLM-5.3 discovery and two native loopback turns passed. |
+| Next task | P1-20 is ready. Establish the repeatable integration and regression gate. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | 18 offline Rust tests, strict Clippy, the locked native build and a three-turn native restart check passed. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |
