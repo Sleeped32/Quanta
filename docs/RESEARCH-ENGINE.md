@@ -181,6 +181,10 @@ Results can check a proposed fast replay independently or immediately before lau
 
 The production regression gate compares full fast and event-driven results for eligible pinned fixtures, preserving exact order outcomes, fills, marks, metrics and analytical traces. Only engine selection in the configuration and engine identity in the result differ. The worker checks also verify distinct result IDs and repeatable fast artifact bytes. A changed future suffix exercises chronological decision and settlement independence.
 
+### P6-10 Parameter constraints and search spaces
+
+The version 1 search contract accepts period, fee basis points, slippage basis points, stop basis points and target basis points. Each parameter declares a set of integer values or an ascending inclusive range and step. Constraints apply exact comparisons between declared parameters or an integer constant. Results previews total and eligible combination counts up to 100,000 and shows a canonical search-space identity. Candidate enumeration uses sorted parameter names and values.
+
 An experiment records strategy and component revisions, dataset and instrument versions, time boundaries, engine/build identity, schema versions, parameters, costs, risk, seed, resource/settings context and artifact checksums. Use an immutable input manifest and a status history. Retain failure diagnostics and completed trials. An interrupted job can resume from a compatible checkpoint, or create a new run when input or runtime identity differs.
 
 Use chronological train/validation/test separation and report walk-forward windows and any overlap or gaps. Keep held-out windows out of candidate selection. Disclose objective, trial budget, seed, time and dataset reuse, and how uncertainty is measured. Support constraint-aware grid/random/Optuna search, multi-objective comparisons, parameter sensitivity, ablation and cost stress. Choose dependence-aware resampling for time series where appropriate and label its assumptions. See [tests](TESTING.md) for reference fixtures.

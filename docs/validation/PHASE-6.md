@@ -55,3 +55,9 @@ The locked native Foundation gate with isolation tests enabled passed 280 automa
 Queue integration tests rejected invalid and duplicate dataset IDs and an over-capacity batch without partially admitting its jobs. Successful admission preserved the dataset selection order and a shared batch ID. In native Results, selecting two pinned BTCUSDT versions queued two workers. Their catalog records held identical settings apart from dataset identity, and both completed on their respective inputs with independently verified result checksums.
 
 The locked native Foundation gate with isolation tests enabled passed 281 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P6-10 — Parameter constraints and search spaces
+
+Python tests verified integer range endpoints, explicit choices, canonical identity across equivalent declarations, relational comparisons and a zero-candidate region. Invalid domains, parameter names, constraint references and overlarge spaces were rejected. The native search-space editor validated the default six combinations and displayed all six as eligible, with a stable space ID and the first candidate.
+
+The locked native Foundation gate with isolation tests enabled passed 284 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

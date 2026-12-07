@@ -1,5 +1,9 @@
 # Changelog
 
+## P6-10 Parameter constraints and search spaces — 7 December 2026
+
+- Added finite integer parameter domains, exact relational constraints and a candidate count preview.
+
 ## P6-09 Batch backtesting — 7 December 2026
 
 - Added atomic batch admission for a shared simulation configuration across two to sixteen pinned datasets.

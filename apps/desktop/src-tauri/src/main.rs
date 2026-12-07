@@ -294,6 +294,32 @@ fn start_experiment_batch(
 }
 
 #[tauri::command]
+async fn validate_experiment_search_space(input: String) -> Result<serde_json::Value, String> {
+    if input.len() > 16384 {
+        return Err("Search space exceeds the input size limit.".into());
+    }
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.search_space"])
+            .arg(input)
+            .output()
+            .map_err(|_| "Could not start the search validation worker.")?;
+        if !output.status.success() || output.stdout.len() > 4096 {
+            return Err("Could not verify the search space.".into());
+        }
+        serde_json::from_slice(&output.stdout)
+            .map_err(|_| "Invalid search validation response.".into())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
 fn experiment_status(state: State<'_, ExperimentQueueState>) -> Result<Vec<ExperimentJob>, String> {
     state
         .0
@@ -726,6 +752,7 @@ fn main() {
             stop_external_python,
             start_experiment,
             start_experiment_batch,
+            validate_experiment_search_space,
             experiment_compatibility,
             experiment_status,
             experiment_worker_limit,

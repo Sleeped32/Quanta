@@ -15,8 +15,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P6-07 | Implement progress and intermediate results | Passed. [Evidence](docs/validation/PHASE-6.md#p6-07--progress-and-intermediate-results) |
 | P6-08 | Implement cancellation and checkpointing | Passed. [Evidence](docs/validation/PHASE-6.md#p6-08--cancellation-and-checkpointing) |
 | P6-09 | Implement batch backtesting | Passed. [Evidence](docs/validation/PHASE-6.md#p6-09--batch-backtesting) |
-| P6-10 | Implement parameter constraints and search spaces | Ready |
-| P6-11 | Implement exhaustive grid search | Planned |
+| P6-10 | Implement parameter constraints and search spaces | Passed. [Evidence](docs/validation/PHASE-6.md#p6-10--parameter-constraints-and-search-spaces) |
+| P6-11 | Implement exhaustive grid search | Ready |
 | P6-12 | Implement random search | Planned |
 | P6-13 | Integrate Optuna-based intelligent search | Planned |
 | P6-14 | Implement multi-objective optimisation | Planned |
