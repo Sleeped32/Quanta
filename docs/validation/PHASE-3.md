@@ -55,3 +55,7 @@ A two-unit buy against a one-unit position limit yielded position_limit with cas
 ## P3-14 — Equity tracking
 
 Following the two-unit buy, a mark of 11 produced equity 101.59; liquidation reconciled cash to initial capital plus 3.11 realized gain. All 52 offline research tests passed for the integrated settlement checkpoint.
+
+## P3-15 — Protective exit policies
+
+All 53 offline research tests passed. Independent threshold fixtures covered flat inventory, stop only, target only, neither level and both levels in one bar. A close-confirmed signal left the account unfilled until a subsequent eligible open.

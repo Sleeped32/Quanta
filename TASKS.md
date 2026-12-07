@@ -20,8 +20,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P3-12 | Implement position management | Passed. [Evidence](docs/validation/PHASE-3.md#p3-12--position-management) |
 | P3-13 | Implement basic risk management | Passed. [Evidence](docs/validation/PHASE-3.md#p3-13--basic-risk-management) |
 | P3-14 | Implement equity tracking | Passed. [Evidence](docs/validation/PHASE-3.md#p3-14--equity-tracking) |
-| P3-15 | Implement stop-loss and take-profit policies | Ready |
-| P3-16 | Implement decision tracing | Planned |
+| P3-15 | Implement stop-loss and take-profit policies | Passed. [Evidence](docs/validation/PHASE-3.md#p3-15--protective-exit-policies) |
+| P3-16 | Implement decision tracing | Ready |
 | P3-17 | Implement trade history | Planned |
 | P3-18 | Implement core performance metrics | Planned |
 | P3-19 | Implement experiment configurations | Planned |

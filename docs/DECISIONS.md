@@ -90,5 +90,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-84 | P3-12, 7 December 2026 | Use proportional average basis and release residual quote atoms on full liquidation. |
 | D-85 | P3-13, 7 December 2026 | Reject simulated purchases exceeding the configured maximum base position before settlement. |
 | D-86 | P3-14, 7 December 2026 | Mark spot inventory conservatively in quote atoms and expose realized and unrealized components separately. |
+| D-87 | P3-15, 7 December 2026 | Optional stop and target thresholds use average cost basis, evaluate available OHLC and submit for next-open execution. Give the stop priority on ambiguous bars. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

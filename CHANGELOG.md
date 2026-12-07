@@ -1,5 +1,9 @@
 # Changelog
 
+## P3-15 Protective exit policies — 7 December 2026
+
+- Optional stop and target thresholds use average cost basis, evaluate available OHLC and submit for next-open execution. Give the stop priority on ambiguous bars.
+
 ## P3-14 Equity tracking — 7 December 2026
 
 - Mark spot inventory conservatively in quote atoms and expose realized and unrealized components separately.
