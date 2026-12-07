@@ -6,13 +6,14 @@ from decimal import Decimal
 from fractions import Fraction
 
 from quanta_research.cost_attribution import ExecutionCosts
+from quanta_research.exposure import Exposure
 from quanta_research.return_distribution import ReturnDistribution
 from quanta_research.risk_metrics import RiskStatistics
 from quanta_research.trade_excursions import TradeExcursions
 from quanta_research.trade_statistics import TradeStatistics
 
-METRIC_REGISTRY_VERSION = 10
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, 9, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 11
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -35,6 +36,7 @@ class MetricInputs:
     trades: TradeStatistics = TradeStatistics()
     excursions: TradeExcursions = TradeExcursions()
     costs: ExecutionCosts = ExecutionCosts()
+    exposure: Exposure = Exposure()
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,6 +263,39 @@ METRICS = (
         "total_execution_cost", "Total execution cost", "Add settled fees and measured slippage.",
         "quote_currency", "Settled fills over the whole run.", "Recorded fees and same-quantity reference-open cost.",
         lambda data: data.costs.total,
+    ),
+    Metric(
+        "invested_duration_ms", "Invested duration", "Total elapsed milliseconds holding positive inventory.",
+        "milliseconds", "Fill intervals through the final equity mark.",
+        "Settled position inventory.", lambda data: data.exposure.invested_ms,
+    ),
+    Metric(
+        "exposure_duration_ms", "Observation duration", "Final equity mark time minus the first replay event time.",
+        "milliseconds", "First market event through the final equity mark.",
+        "The pinned replay window.", lambda data: data.exposure.duration_ms,
+    ),
+    Metric(
+        "time_in_market", "Time in market", "Invested duration divided by observation duration.",
+        "ratio", "Fill intervals through the final equity mark.",
+        "The pinned replay window.", lambda data: _ratio(data.exposure.time_in_market),
+        undefined_when="No elapsed observation time.",
+    ),
+    Metric(
+        "mean_gross_exposure", "Mean gross exposure", "Arithmetic mean of marked inventory value divided by equity.",
+        "ratio", "Fresh available close marks with positive total equity.",
+        "Each mark's total equity.", lambda data: data.exposure.mean,
+        undefined_when="No eligible equity marks.",
+    ),
+    Metric(
+        "peak_gross_exposure", "Peak gross exposure", "Maximum marked inventory value divided by equity.",
+        "ratio", "Fresh available close marks with positive total equity.",
+        "Each mark's total equity.", lambda data: _ratio(data.exposure.peak),
+        undefined_when="No eligible equity marks.",
+    ),
+    Metric(
+        "exposure_mark_count", "Exposure samples", "Count fresh available close marks with positive total equity.",
+        "count", "Fresh available close marks with positive total equity.",
+        "The saved replay's closing valuations.", lambda data: data.exposure.mark_count,
     ),
 )
 

@@ -76,6 +76,10 @@ Registry version 9 counts consecutive positive and negative net P&L outcomes in 
 
 Registry version 10 adds buy and sell fees, buy and sell slippage, total slippage and total execution cost. Slippage is the adverse difference in rounded gross between a settled fill and its same-quantity reference open. It includes execution tick and quote rounding under the pinned policy. Costs sum all settled fills, including entries that stay open. Result fill records retain order IDs, fees, slippage, and reference and settled prices. The aggregate measures observed fill costs and does not model a different replay.
 
+### P5-11 Exposure analysis
+
+Registry version 11 reports invested milliseconds and their fraction of the first replay event through the final equity mark. It uses the union of completed position cycles and the observed age of any open position. Elapsed time spans gaps in candle coverage. Gross long exposure is marked inventory value divided by positive total equity. Mean and peak gross exposure sample fresh available closes and include eligible flat-inventory marks as zero. The mean rounds half-even to twelve fractional places and the peak is saved as an integer ratio.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

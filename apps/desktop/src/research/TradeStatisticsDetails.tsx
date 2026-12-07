@@ -1,3 +1,5 @@
+import { formatDuration } from "./formatDuration";
+
 type Ratio = [number, number];
 
 export type TradeStatisticsSummary = { wins: number; losses: number; flat: number; open_position: boolean };
@@ -33,19 +35,6 @@ function amount(value: string | null | undefined, unit?: string | null): string 
   return unit ? `${display} ${unit}` : display;
 }
 
-function duration(value: Ratio | number | null | undefined): string {
-  if (value === null || value === undefined) return "Unavailable";
-  const milliseconds = typeof value === "number" ? value : value[0] / value[1];
-  if (milliseconds < 1000) return `${milliseconds.toLocaleString()} ms`;
-  const seconds = milliseconds / 1000;
-  const days = Math.floor(seconds / 86400);
-  const hours = Math.floor(seconds % 86400 / 3600);
-  const minutes = Math.floor(seconds % 3600 / 60);
-  const remainder = seconds % 60;
-  return [days && `${days}d`, hours && `${hours}h`, minutes && `${minutes}m`,
-    remainder && `${remainder.toLocaleString()}s`].filter(Boolean).join(" ");
-}
-
 export function TradeStatisticsDetails({ summary, streaks, metrics, quoteAsset }: {
   summary: TradeStatisticsSummary; streaks?: StreakSummary | null; metrics: TradeMetrics; quoteAsset?: string | null;
 }) {
@@ -64,11 +53,11 @@ export function TradeStatisticsDetails({ summary, streaks, metrics, quoteAsset }
     {metrics.mean_holding_period_ms !== undefined && <details>
       <summary>Holding periods</summary>
       <dl className="workspace-inspector">
-        <dt>Mean</dt><dd>{duration(metrics.mean_holding_period_ms)}</dd>
-        <dt>Median</dt><dd>{duration(metrics.median_holding_period_ms)}</dd>
-        <dt>Shortest</dt><dd>{duration(metrics.shortest_holding_period_ms)}</dd>
-        <dt>Longest</dt><dd>{duration(metrics.longest_holding_period_ms)}</dd>
-        {summary.open_position && <><dt>Open position age</dt><dd>{duration(metrics.open_position_age_ms)}</dd></>}
+        <dt>Mean</dt><dd>{formatDuration(metrics.mean_holding_period_ms)}</dd>
+        <dt>Median</dt><dd>{formatDuration(metrics.median_holding_period_ms)}</dd>
+        <dt>Shortest</dt><dd>{formatDuration(metrics.shortest_holding_period_ms)}</dd>
+        <dt>Longest</dt><dd>{formatDuration(metrics.longest_holding_period_ms)}</dd>
+        {summary.open_position && <><dt>Open position age</dt><dd>{formatDuration(metrics.open_position_age_ms)}</dd></>}
       </dl>
     </details>}
     {streaks && <details>

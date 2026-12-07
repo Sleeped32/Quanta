@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Analytics Studio at **P5-11, exposure analysis**. Results shows execution fees and slippage by side and recent fill. [Current status](STATUS.md) · [Analytics Studio verification](docs/validation/PHASE-5.md#p5-10--execution-cost-attribution)
+**7 December 2026.** Resume Analytics Studio at **P5-12, market regime classification**. Results shows time in market and marked gross exposure. [Current status](STATUS.md) · [Analytics Studio verification](docs/validation/PHASE-5.md#p5-11--exposure-analysis)
 
 ## Open the project
 
@@ -32,7 +32,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Analytics Studio
 
-1. Read [P5-11 onward in the tracker](TASKS.md#phase-5--analytics-studio) and [the research results contract](docs/RESEARCH-ENGINE.md). P5-11 measures time in market and marked spot exposure. [Strategy Studio contract](docs/STRATEGY-FRAMEWORK.md) Keep custom execution gated on source and dependency approval plus enforced OS restrictions.
+1. Read [P5-12 onward in the tracker](TASKS.md#phase-5--analytics-studio) and [the research results contract](docs/RESEARCH-ENGINE.md). P5-12 classifies market regimes using chronologically available data. [Strategy Studio contract](docs/STRATEGY-FRAMEWORK.md) Keep custom execution gated on source and dependency approval plus enforced OS restrictions.
 2. Extend the production [compiler and evaluator](research/src/quanta_research/structured_strategy.py) and [desktop compiler bridge](research/src/quanta_research/studio_bridge.py). The [P0-12 fixture](tests/reference/spot-strategy-v1.json) is the reference for the initial structured strategy. The [Strategy Studio editor](apps/desktop/src/research/StrategyEditor.tsx) uses one definition for Rules and Graph. Its drafts and immutable versions are stored in the local research library. Published branches retain their parent revisions.
 3. To reproduce the editor check, use the [locked setup and build](README.md#build-and-launch-quanta). Open **Strategy Studio**, add an SMA in Rules, connect the sample `short` node to its input in Graph, then return to Rules to confirm the connection. Save and validate the draft. Restart and verify the input survives. **Results** offers **Saved Strategy Studio draft** for a simulation against a pinned dataset.
 4. Run `QUANTA_TEST_ISOLATION=1 ./scripts/check-foundation.sh --native` from the primary checkout on the verified Arch profile. The Phase 4 exit passed 222 automated tests, native Sway smoke and desktop-feature strict Clippy. Vite reports large entry and lazy Monaco chunks. [Phase 4 results](docs/validation/PHASE-4.md#phase-4-exit-gate)

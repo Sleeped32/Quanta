@@ -113,3 +113,6 @@ class TradeStatisticsTests(unittest.TestCase):
         self.assertEqual(view["metrics"]["buy_execution_fees"], "0.07")
         self.assertEqual(view["metrics"]["sell_execution_fees"], "0.05")
         self.assertEqual(view["metrics"]["total_execution_cost"], "0.12")
+        self.assertEqual(view["metrics"]["invested_duration_ms"], 180000)
+        self.assertEqual(view["metrics"]["time_in_market"], [1, 2])
+        self.assertEqual(view["metrics"]["exposure_mark_count"], 6)

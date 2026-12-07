@@ -9,6 +9,7 @@ import re
 
 from quanta_research.cost_attribution import attribute_costs
 from quanta_research.drawdown_analysis import analyze_drawdowns
+from quanta_research.exposure import ExposureTracker
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.python_components import is_sha256
 from quanta_research.metric_registry import METRIC_REGISTRY_VERSION, MetricInputs, calculate_metrics
@@ -115,6 +116,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     windows = close_windows(events, program.lookback_bars if program else config.period)
     decisions, marks = [], []
     excursion_tracker = TradeExcursionTracker()
+    exposure_tracker = ExposureTracker()
     mark = None
     for event in events:
         check_cancelled()
@@ -136,6 +138,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
             benchmark_entry = True
         mark = account.mark(latest.candle["close"])
         if trigger == latest:
+            exposure_tracker.observe(mark.equity, mark.cash)
             excursion_tracker.observe_close(event.time_ms, latest.candle["closeTimeMs"], mark.equity)
         marks.append(dict(at_ms=event.time_ms, source_open_ms=latest.candle["openTimeMs"], **exact(asdict(mark))))
         balances = Portfolio(Decimal(exact(account.cash)),Decimal(exact(account.quantity)))
@@ -183,6 +186,8 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     trades = analyze_trades(account.fills, marks[-1]["at_ms"] if marks else None)
     excursions = excursion_tracker.summarize()
     costs = attribute_costs(account.fills)
+    exposure = exposure_tracker.summarize(trades, events[0].time_ms if events else 0,
+                                          marks[-1]["at_ms"] if marks else 0)
     metrics = calculate_metrics(MetricInputs(
         Fraction(initial), equity, len(account.fills),
         costs.fees,
@@ -190,12 +195,12 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
         mark.realized if mark is not None else Fraction(0),
         mark.unrealized if mark is not None else Fraction(0),
         risk_statistics(marks, manifest["timeframeMs"]),
-        drawdowns.longest_duration_ms, distribution, trades, excursions, costs,
+        drawdowns.longest_duration_ms, distribution, trades, excursions, costs, exposure,
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","exposure","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},

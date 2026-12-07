@@ -61,3 +61,9 @@ The locked native Foundation gate with isolation tests enabled passed 243 automa
 An independent partial-sale ledger reconciled 0.45 in fees, 0.44 in slippage and 0.89 in total execution costs. The reference-price gross gain of 4.00 equalled 3.11 of realized net P&L plus those observed costs. A pinned native Results replay displayed 0.0606 buy fees, 0.0495 sell fees, 0.06 buy slippage and 0.05 sell slippage, for 0.2201 USDT total. The displayed recent fills carried their individual fees and slippage.
 
 The locked native Foundation gate with isolation tests enabled passed 243 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-11 — Exposure analysis
+
+An independent ledger with partial sales and open inventory verified 180,000 invested milliseconds over 300,000 elapsed milliseconds. Three eligible equity marks produced a mean gross exposure of 0.416666666667 and peak of 3/4. Zero equity marks and a zero-duration run returned undefined ratios. Native Results displayed 3m of 6m in market across the pinned replay, a mean exposure of 9.88% and a peak of 31.03% over six marks. An independent calculation used the marked inventory and equity at each close to reproduce both percentages.
+
+The locked native Foundation gate with isolation tests enabled passed 245 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-11 Exposure analysis — 7 December 2026
+
+- Added time in market, invested duration and mean and peak marked exposure to Results.
+
 ## P5-10 Execution cost attribution — 7 December 2026
 
 - Added quote fees and measured slippage by side, total execution cost and costs for recent fills.
