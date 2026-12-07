@@ -4,6 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { TradeExcursionDetails, TradeStatisticsDetails, type ExcursionSummary, type StreakSummary, type TradeMetrics, type TradeStatisticsSummary } from "./TradeStatisticsDetails";
+import { CostAttributionDetails, type CostMetrics } from "./CostAttributionDetails";
 import { ReturnDistributionDetails, type ReturnDistribution } from "./ReturnDistributionDetails";
 import { DrawdownDetails, type DrawdownSummary } from "./DrawdownDetails";
 import { DecisionInspector, describeDecision, type SavedDecision } from "./DecisionInspector";
@@ -12,9 +13,9 @@ import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
 type Result = {id:string;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:{equity:string}|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
-  final_equity:string; fees:string; net_pnl?:string; realized_pnl?:string; unrealized_pnl?:string; net_return:[number,number]|null; max_drawdown:[number,number]|null;
-  risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null} & TradeMetrics;
-  decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string}[]};
+  final_equity:string; net_pnl?:string; realized_pnl?:string; unrealized_pnl?:string; net_return:[number,number]|null; max_drawdown:[number,number]|null;
+  risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null} & TradeMetrics & CostMetrics;
+  decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string;fee?:string;slippage?:string}[]};
 const lastKey = "quanta.experiment.last";
 const percent = (ratio:[number,number]|null) => ratio ? (100*ratio[0]/ratio[1]).toFixed(2)+"%" : "Undefined";
 
@@ -146,10 +147,11 @@ export function ExperimentPanel({ inspect }: { inspect?: ReportInspection }) {
       {result.returnDistribution && <ReturnDistributionDetails key={result.id} distribution={result.returnDistribution} />}
       {result.tradeStatistics && <TradeStatisticsDetails summary={result.tradeStatistics} streaks={result.tradeStreaks} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
       {result.tradeExcursions && <TradeExcursionDetails summary={result.tradeExcursions} metrics={result.metrics} quoteAsset={result.quoteAsset} />}
+      <CostAttributionDetails metrics={result.metrics} quoteAsset={result.quoteAsset} />
       {result.benchmark && <p>Buy-and-hold final equity {result.benchmark.equity}</p>}
       <DecisionInspector key={result.id} id={result.id}
         onSelect={row => setSelectedDecision(row ? { id: result.id, row } : undefined)} />
-      <h5>Recent fills</h5><ol>{result.recentFills.map(f=><li key={f.order_id}>{new Date(f.at_ms).toISOString()} · {f.side} {f.quantity} at {f.price}</li>)}</ol>
+      <h5>Recent fills</h5><ol>{result.recentFills.map(f=><li key={f.order_id}>{new Date(f.at_ms).toISOString()} · {f.side} {f.quantity} at {f.price}{result.metrics.total_execution_cost !== undefined && <> · Fee {f.fee} · Slippage {f.slippage}</>}</li>)}</ol>
     </section>}
   </section>;
 }

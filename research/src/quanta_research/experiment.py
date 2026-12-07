@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
+from quanta_research.cost_attribution import attribute_costs
 from quanta_research.drawdown_analysis import analyze_drawdowns
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.python_components import is_sha256
@@ -181,19 +182,20 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     distribution = analyze_returns(marks, manifest["timeframeMs"])
     trades = analyze_trades(account.fills, marks[-1]["at_ms"] if marks else None)
     excursions = excursion_tracker.summarize()
+    costs = attribute_costs(account.fills)
     metrics = calculate_metrics(MetricInputs(
         Fraction(initial), equity, len(account.fills),
-        sum((fill.fee for fill in account.fills), Fraction(0)),
+        costs.fees,
         drawdowns.max_depth,
         mark.realized if mark is not None else Fraction(0),
         mark.unrealized if mark is not None else Fraction(0),
         risk_statistics(marks, manifest["timeframeMs"]),
-        drawdowns.longest_duration_ms, distribution, trades, excursions,
+        drawdowns.longest_duration_ms, distribution, trades, excursions, costs,
     ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","risk_metrics","drawdown_analysis","return_distribution","trade_statistics","trade_excursions","cost_attribution","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},

@@ -2,6 +2,7 @@ from decimal import Decimal as D
 from fractions import Fraction as F
 import unittest
 
+from quanta_research.cost_attribution import attribute_costs
 from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
 from quanta_research.strategy_runtime import MarketIntent
 from quanta_research.simulation_clock import OpenEvent
@@ -32,6 +33,12 @@ class ExecutionTests(unittest.TestCase):
                          (0,0,F("103.11"),F("3.11")))
         account.execute(opening(2,"12"),2)
         self.assertEqual(len(account.fills),3)
+        costs = attribute_costs(account.fills)
+        self.assertEqual((costs.buy_fees, costs.sell_fees), (F(".21"), F(".24")))
+        self.assertEqual((costs.buy_slippage, costs.sell_slippage), (F(".20"), F(".24")))
+        self.assertEqual((costs.fees, costs.slippage, costs.total), (F(".45"), F(".44"), F(".89")))
+        self.assertEqual(costs.total + account.realized, F(4))
+        self.assertEqual(attribute_costs([]).total, 0)
 
     def test_chronology_rejection_and_gap(self):
         account = SpotAccount(INSTRUMENT,D("20"))

@@ -55,3 +55,9 @@ The locked native Foundation gate with isolation tests enabled passed 242 automa
 An independent fill ledger verified that flat trades break sequences, the earliest tied streak retains its exit order IDs, and the latest closed trade determines the latest streak. The pinned native replay displayed a longest winning streak of two, a longest losing streak of zero and a latest streak of two wins despite open inventory.
 
 The locked native Foundation gate with isolation tests enabled passed 243 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P5-10 — Execution cost attribution
+
+An independent partial-sale ledger reconciled 0.45 in fees, 0.44 in slippage and 0.89 in total execution costs. The reference-price gross gain of 4.00 equalled 3.11 of realized net P&L plus those observed costs. A pinned native Results replay displayed 0.0606 buy fees, 0.0495 sell fees, 0.06 buy slippage and 0.05 sell slippage, for 0.2201 USDT total. The displayed recent fills carried their individual fees and slippage.
+
+The locked native Foundation gate with isolation tests enabled passed 243 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.

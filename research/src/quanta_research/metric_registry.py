@@ -5,13 +5,14 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from fractions import Fraction
 
+from quanta_research.cost_attribution import ExecutionCosts
 from quanta_research.return_distribution import ReturnDistribution
 from quanta_research.risk_metrics import RiskStatistics
 from quanta_research.trade_excursions import TradeExcursions
 from quanta_research.trade_statistics import TradeStatistics
 
-METRIC_REGISTRY_VERSION = 9
-COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, METRIC_REGISTRY_VERSION)
+METRIC_REGISTRY_VERSION = 10
+COMPATIBLE_METRIC_REGISTRIES = (None, 1, 2, 3, 4, 5, 6, 7, 8, 9, METRIC_REGISTRY_VERSION)
 RISK_ANNUALIZATION = "Scale by the square root of the number of pinned timeframe intervals in 365 days."
 RISK_SAMPLING = "Consecutive positive-baseline equity marks with matching source and availability intervals."
 MetricValue = Decimal | Fraction | int | tuple[int, int] | None
@@ -33,6 +34,7 @@ class MetricInputs:
     distribution: ReturnDistribution = ReturnDistribution()
     trades: TradeStatistics = TradeStatistics()
     excursions: TradeExcursions = TradeExcursions()
+    costs: ExecutionCosts = ExecutionCosts()
 
 
 @dataclass(frozen=True, slots=True)
@@ -229,6 +231,36 @@ METRICS = (
         "longest_losing_streak", "Longest losing streak", "Maximum consecutive trades with negative net P&L.",
         "count", CLOSED_SAMPLING, "Settled trade order. Flat trades break streaks.",
         lambda data: data.trades.longest_loss.count if data.trades.longest_loss else 0,
+    ),
+    Metric(
+        "buy_execution_fees", "Buy fees", "Sum quote fees charged on settled buys.",
+        "quote_currency", "Settled fills over the whole run.", "Recorded fees in the quote asset.",
+        lambda data: data.costs.buy_fees,
+    ),
+    Metric(
+        "sell_execution_fees", "Sell fees", "Sum quote fees charged on settled sells.",
+        "quote_currency", "Settled fills over the whole run.", "Recorded fees in the quote asset.",
+        lambda data: data.costs.sell_fees,
+    ),
+    Metric(
+        "buy_execution_slippage", "Buy slippage", "Sum adverse difference between settled buy gross and reference gross.",
+        "quote_currency", "Settled fills over the whole run.", "Same settled quantity valued at the reference open.",
+        lambda data: data.costs.buy_slippage,
+    ),
+    Metric(
+        "sell_execution_slippage", "Sell slippage", "Sum adverse difference between reference gross and settled sell gross.",
+        "quote_currency", "Settled fills over the whole run.", "Same settled quantity valued at the reference open.",
+        lambda data: data.costs.sell_slippage,
+    ),
+    Metric(
+        "execution_slippage", "Total slippage", "Add buy and sell slippage.",
+        "quote_currency", "Settled fills over the whole run.", "Same settled quantity valued at the reference open.",
+        lambda data: data.costs.slippage,
+    ),
+    Metric(
+        "total_execution_cost", "Total execution cost", "Add settled fees and measured slippage.",
+        "quote_currency", "Settled fills over the whole run.", "Recorded fees and same-quantity reference-open cost.",
+        lambda data: data.costs.total,
     ),
 )
 

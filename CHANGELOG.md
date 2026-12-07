@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-10 Execution cost attribution — 7 December 2026
+
+- Added quote fees and measured slippage by side, total execution cost and costs for recent fills.
+
 ## P5-09 Winning and losing streaks — 7 December 2026
 
 - Added longest winning and losing streaks and the latest completed streak, using net trade outcomes.

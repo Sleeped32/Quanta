@@ -72,6 +72,10 @@ Registry version 8 measures marked equity against cash immediately before entry.
 
 Registry version 9 counts consecutive positive and negative net P&L outcomes in settlement order. A flat outcome ends the current sequence. The longest streak of each kind uses the earliest tied sequence and stores the first and last exit order IDs. Results also shows the winning or losing streak ending at the latest closed trade, when present. Open positions contribute only after closure.
 
+### P5-10 Execution cost attribution
+
+Registry version 10 adds buy and sell fees, buy and sell slippage, total slippage and total execution cost. Slippage is the adverse difference in rounded gross between a settled fill and its same-quantity reference open. It includes execution tick and quote rounding under the pinned policy. Costs sum all settled fills, including entries that stay open. Result fill records retain order IDs, fees, slippage, and reference and settled prices. The aggregate measures observed fill costs and does not model a different replay.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.
