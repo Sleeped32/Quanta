@@ -6,30 +6,30 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 
 | ID | Task | State |
 |---|---|---|
-| P5-01 | Establish metric calculation registry  Ready |
-| P5-02 | Implement return and profitability analysis  Planned |
-| P5-03 | Implement risk-adjusted performance metrics  Planned |
-| P5-04 | Implement drawdown analysis  Planned |
-| P5-05 | Implement return distributions  Planned |
-| P5-06 | Implement trade expectancy and statistics  Planned |
-| P5-07 | Implement holding-period analysis  Planned |
-| P5-08 | Implement maximum favourable and adverse excursion  Planned |
-| P5-09 | Implement losing and winning streak analysis  Planned |
-| P5-10 | Implement cost attribution  Planned |
-| P5-11 | Implement exposure analysis  Planned |
-| P5-12 | Implement market regime classification  Planned |
-| P5-13 | Implement regime performance analysis  Planned |
-| P5-14 | Implement profit concentration analysis  Planned |
-| P5-15 | Implement signal and rejection diagnostics  Planned |
-| P5-16 | Implement benchmark comparison  Planned |
-| P5-17 | Build interactive trade inspector  Planned |
-| P5-18 | Build analytical chart components  Planned |
-| P5-19 | Build virtualised trade tables  Planned |
-| P5-20 | Implement multi-experiment comparison  Planned |
-| P5-21 | Implement deterministic research observations  Planned |
-| P5-22 | Implement metric definitions and contextual help  Planned |
-| P5-23 | Link trades and drawdowns to historical charts  Planned |
-| P5-24 | Implement basic research report exports  Planned |
+| P5-01 | Establish metric calculation registry | Passed. [Evidence](docs/validation/PHASE-5.md#p5-01--metric-calculation-registry) |
+| P5-02 | Implement return and profitability analysis | Ready |
+| P5-03 | Implement risk-adjusted performance metrics | Planned |
+| P5-04 | Implement drawdown analysis | Planned |
+| P5-05 | Implement return distributions | Planned |
+| P5-06 | Implement trade expectancy and statistics | Planned |
+| P5-07 | Implement holding-period analysis | Planned |
+| P5-08 | Implement maximum favourable and adverse excursion | Planned |
+| P5-09 | Implement losing and winning streak analysis | Planned |
+| P5-10 | Implement cost attribution | Planned |
+| P5-11 | Implement exposure analysis | Planned |
+| P5-12 | Implement market regime classification | Planned |
+| P5-13 | Implement regime performance analysis | Planned |
+| P5-14 | Implement profit concentration analysis | Planned |
+| P5-15 | Implement signal and rejection diagnostics | Planned |
+| P5-16 | Implement benchmark comparison | Planned |
+| P5-17 | Build interactive trade inspector | Planned |
+| P5-18 | Build analytical chart components | Planned |
+| P5-19 | Build virtualised trade tables | Planned |
+| P5-20 | Implement multi-experiment comparison | Planned |
+| P5-21 | Implement deterministic research observations | Planned |
+| P5-22 | Implement metric definitions and contextual help | Planned |
+| P5-23 | Link trades and drawdowns to historical charts | Planned |
+| P5-24 | Implement basic research report exports | Planned |
 
 ## Phase 4 — Strategy Studio
 

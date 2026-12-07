@@ -5,11 +5,16 @@ from pathlib import Path
 import sys
 
 from quanta_research.backtest_worker import reopen_result
+from quanta_research.metric_registry import METRIC_REGISTRY_VERSION, metric_catalog
 
 
 def summary(root,key):
     result=reopen_result(root/"experiments",key)
+    version = result.get("metricRegistryVersion")
+    definitions = [metric for metric in metric_catalog() if metric["key"] in result["metrics"]]
     return {"id":key,"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
+            "metricRegistryVersion":version,
+            "metricDefinitions": definitions if version in (None, METRIC_REGISTRY_VERSION) else [],
             "decisions":len(result["decisions"]),"orders":len(result["orders"]),
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}
 

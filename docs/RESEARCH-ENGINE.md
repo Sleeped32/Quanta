@@ -34,6 +34,10 @@ Represent balances, reservations, quantities, costs and marks with declared prec
 
 Results use a versioned common contract across compatible engines. Expose period, clock, units, baselines, valuation, input identities and defined tolerances. Register metric definitions with key/name, formula, units, sampling and annualisation rules, benchmark conventions and reasons for undefined results. Keep cost/decision traces linked by IDs. Publish provenance alongside aggregate charts and exports.
 
+### P5-01 Metric calculation registry
+
+Registry version 1 defines final equity, fill count, execution fees, net return and maximum drawdown. Each entry exposes its stable key, formula, units, sampling, annualisation, baseline and applicable undefined condition. Quote amounts are exact decimal strings and relative metrics are reduced integer ratios. New results record the registry version. Results created before the registry retain their saved values and can display matching definitions for the original metrics.
+
 ## P0-11 reference spot policy
 
 The Quanta Lab reference engine replays one BTC/USDT spot instrument on completed one-minute UTC candles. Starting inventory is zero. Prices, base quantities, and quote amounts use integers with eight decimal places. Fees and adverse slippage use independently configurable whole basis points. The JSON runner accepts data and one scheduled intent per candle. The Python API supplies a trusted test strategy with immutable closed candles, the current position and available quote cash.

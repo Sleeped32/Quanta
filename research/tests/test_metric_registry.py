@@ -1,0 +1,48 @@
+from fractions import Fraction
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from quanta_research.backtest_worker import reopen_result, run
+from quanta_research.experiment import Experiment, exact
+from quanta_research.market_catalog import DatasetCatalog
+from quanta_research.market_normalize import normalize_history
+from quanta_research.metric_registry import MetricInputs, calculate_metrics, metric_catalog
+from quanta_research.result_summary import summary
+
+from test_market_quality import INSTRUMENT, candle
+
+
+class MetricRegistryTests(unittest.TestCase):
+    def test_catalog_defines_every_exact_metric_and_detaches_metadata(self):
+        inputs = MetricInputs(Fraction(10), Fraction(23, 2), 4, Fraction(2, 25), Fraction(1, 5))
+        metrics = exact(calculate_metrics(inputs))
+        self.assertEqual(metrics, {"final_equity": "11.5", "fills": 4, "fees": "0.08",
+                                   "net_return": (3, 20), "max_drawdown": (1, 5)})
+        catalog = metric_catalog()
+        self.assertEqual({metric["key"] for metric in catalog}, set(metrics))
+        for metric in catalog:
+            self.assertTrue(all(metric[name] for name in ("name", "formula", "unit", "sampling", "annualization", "baseline")))
+        original = catalog[0]["formula"]
+        catalog[0]["formula"] = "changed"
+        self.assertEqual(metric_catalog()[0]["formula"], original)
+
+    def test_zero_initial_equity_keeps_relative_metrics_undefined(self):
+        inputs = MetricInputs(Fraction(0), Fraction(0), 0, Fraction(0), None)
+        metrics = calculate_metrics(inputs)
+        self.assertIsNone(metrics["net_return"])
+        self.assertIsNone(metrics["max_drawdown"])
+        self.assertEqual(metrics["final_equity"], 0)
+        undefined = {metric["key"]: metric["undefined_when"] for metric in metric_catalog()}
+        self.assertEqual(undefined["net_return"], "Starting equity is zero.")
+
+    def test_worker_records_registry_version_and_results_exposes_matching_definitions(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            dataset = DatasetCatalog(root).publish(normalize_history(INSTRUMENT, 60000, [candle(0), candle(60000)]), {})
+            result_id = run(root, root, Experiment(dataset, "10", strategy="buy-hold"))
+            result = reopen_result(root / "experiments", result_id)
+            projection = summary(root, result_id)
+        self.assertEqual(result["metricRegistryVersion"], 1)
+        self.assertEqual(projection["metricRegistryVersion"], 1)
+        self.assertEqual({metric["key"] for metric in projection["metricDefinitions"]}, set(result["metrics"]))

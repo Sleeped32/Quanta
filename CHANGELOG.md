@@ -1,5 +1,9 @@
 # Changelog
 
+## P5-01 Metric calculation registry — 7 December 2026
+
+- Added versioned calculation definitions for final equity, fills, fees, net return and maximum drawdown.
+
 ## v0.4 Strategy workstation — 7 December 2026
 
 - Added five versioned templates and editing from detached copies, with template origin retained through publishing. Verified the Phase 4 Strategy Studio workflow and reproducible replay.

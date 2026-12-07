@@ -9,6 +9,7 @@ import re
 
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.python_components import is_sha256
+from quanta_research.metric_registry import METRIC_REGISTRY_VERSION, MetricInputs, calculate_metrics
 from quanta_research.programmatic_strategy import compile_programmatic, decode_intent
 from quanta_research.replay_history import close_windows, replay_version
 from quanta_research.simulation_clock import OpenEvent
@@ -161,20 +162,21 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
                               action=intent.side if intent else "hold",reason=reason,order_id=order_id))
     account.finish(events[-1].time_ms if events else 0)
     equity = Fraction(marks[-1]["equity"]) if marks else Fraction(initial)
-    net = (equity-Fraction(initial))/Fraction(initial) if initial else None
     benchmark.finish(events[-1].time_ms if events else 0)
     baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
+    metrics = calculate_metrics(MetricInputs(
+        Fraction(initial), equity, len(account.fills),
+        sum((fill.fee for fill in account.fills), Fraction(0)),
+        max_drawdown if initial else None,
+    ))
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","source_validation","strategy_store","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","metric_registry","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
             "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],
             "fills":[exact(asdict(f)) for f in account.fills], "marks":marks,
-            "metrics":{"final_equity":exact(equity),"fills":len(account.fills),
-                       "fees":exact(sum((f.fee for f in account.fills),Fraction(0))),
-                       "net_return":net.as_integer_ratio() if net is not None else None,
-                       "max_drawdown":max_drawdown.as_integer_ratio() if initial else None}}
+            "metricRegistryVersion": METRIC_REGISTRY_VERSION, "metrics": exact(metrics)}
