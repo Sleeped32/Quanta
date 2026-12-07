@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { Button, Panel, StatusMessage } from "@quanta/desktop/ui";
+import { AppRecovery, UnexpectedFailure } from "./runtime/AppRecovery";
 import { CatalogPanel } from "./runtime/CatalogPanel";
 import { DiagnosticPanel } from "./runtime/DiagnosticPanel";
 import { PythonPanel } from "./runtime/PythonPanel";
@@ -49,51 +50,54 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
   }
 
   return (
-    <div className="shell">
-      <a className="shell__skip" href="#workspace">Skip to workspace</a>
-      <header className="shell__header">
-        <span className="shell__brand">Quanta</span>
-        <div className="shell__actions">
-          <label className="shell__picker">
-            Workspace
-            <select className="quanta-input" value={state.workspace} onChange={(event) => {
-              const workspace = event.currentTarget.value;
-              if (isWorkspaceId(workspace)) dispatch({ type: "switch", workspace });
-            }}>
-              {Object.entries(workspaces).map(([id, workspace]) => (
-                <option value={id} key={id}>{workspace.title}</option>
-              ))}
-            </select>
-          </label>
-          <CommandPalette run={runCommand} />
-          <Button aria-controls="appearance-settings" aria-expanded={disclosure === "settings"}
-            onClick={() => setDisclosure((open) => open === "settings" ? null : "settings")}>
-            Settings
-          </Button>
-          <Button aria-controls="diagnostics" aria-expanded={disclosure === "diagnostics"}
-            onClick={() => setDisclosure((open) => open === "diagnostics" ? null : "diagnostics")}>
-            Diagnostics
-          </Button>
-          <Button aria-controls="about-quanta" aria-expanded={disclosure === "about"}
-            onClick={() => setDisclosure((open) => open === "about" ? null : "about")}>
-            About Quanta
-          </Button>
-        </div>
-      </header>
-      <main className="shell__workspace" id="workspace" tabIndex={-1} aria-labelledby="workspace-heading"
-        data-workspace-id={state.workspace}>
-        <h1 id="workspace-heading">{workspaces[state.workspace].title}</h1>
-        {storageFailed && <StatusMessage tone="warning">Workspace navigation could not be saved locally.</StatusMessage>}
-        <AppearancePanel hidden={disclosure !== "settings"} appearance={appearance}
-          saveFailed={appearanceSaveFailed} onChange={changeAppearance} />
-        <div id="diagnostics" hidden={disclosure !== "diagnostics"}>
-          {disclosure === "diagnostics" && <><PythonPanel /><CatalogPanel /><DiagnosticPanel /></>}
-        </div>
-        <Panel heading="About Quanta" id="about-quanta" tabIndex={-1} hidden={disclosure !== "about"}>
-          <p>Quanta is a local workstation for historical spot market research and simulated orders.</p>
-        </Panel>
-        <WorkspaceDock key={state.workspace} state={state} dispatch={dispatch} />
-      </main>
-    </div>
+    <AppRecovery>
+      <div className="shell">
+        <a className="shell__skip" href="#workspace">Skip to workspace</a>
+        <header className="shell__header">
+          <span className="shell__brand">Quanta</span>
+          <div className="shell__actions">
+            <label className="shell__picker">
+              Workspace
+              <select className="quanta-input" value={state.workspace} onChange={(event) => {
+                const workspace = event.currentTarget.value;
+                if (isWorkspaceId(workspace)) dispatch({ type: "switch", workspace });
+              }}>
+                {Object.entries(workspaces).map(([id, workspace]) => (
+                  <option value={id} key={id}>{workspace.title}</option>
+                ))}
+              </select>
+            </label>
+            <CommandPalette run={runCommand} />
+            <Button aria-controls="appearance-settings" aria-expanded={disclosure === "settings"}
+              onClick={() => setDisclosure((open) => open === "settings" ? null : "settings")}>
+              Settings
+            </Button>
+            <Button aria-controls="diagnostics" aria-expanded={disclosure === "diagnostics"}
+              onClick={() => setDisclosure((open) => open === "diagnostics" ? null : "diagnostics")}>
+              Diagnostics
+            </Button>
+            <Button aria-controls="about-quanta" aria-expanded={disclosure === "about"}
+              onClick={() => setDisclosure((open) => open === "about" ? null : "about")}>
+              About Quanta
+            </Button>
+          </div>
+        </header>
+        <main className="shell__workspace" id="workspace" tabIndex={-1} aria-labelledby="workspace-heading"
+          data-workspace-id={state.workspace}>
+          <h1 id="workspace-heading">{workspaces[state.workspace].title}</h1>
+          <UnexpectedFailure />
+          {storageFailed && <StatusMessage tone="warning">Workspace navigation could not be saved locally.</StatusMessage>}
+          <AppearancePanel hidden={disclosure !== "settings"} appearance={appearance}
+            saveFailed={appearanceSaveFailed} onChange={changeAppearance} />
+          <div id="diagnostics" hidden={disclosure !== "diagnostics"}>
+            {disclosure === "diagnostics" && <><PythonPanel /><CatalogPanel /><DiagnosticPanel /></>}
+          </div>
+          <Panel heading="About Quanta" id="about-quanta" tabIndex={-1} hidden={disclosure !== "about"}>
+            <p>Quanta is a local workstation for historical spot market research and simulated orders.</p>
+          </Panel>
+          <WorkspaceDock key={state.workspace} state={state} dispatch={dispatch} />
+        </main>
+      </div>
+    </AppRecovery>
   );
 }

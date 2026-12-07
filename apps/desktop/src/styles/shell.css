@@ -184,3 +184,10 @@ body {
 .diagnostic-events code {
   color: var(--quanta-text-muted);
 }
+
+.shell__failure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--quanta-space-2);
+}

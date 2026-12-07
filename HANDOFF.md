@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-14 passed. Verified bounded private diagnostics and actionable native failure messages without recording credentials or private paths. P1-15 is ready. Implement global error handling. [Evidence](docs/validation/PHASE-1.md#p1-14--application-logging-and-diagnostics) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-15 passed. Verified recoverable UI failures show safe actions and preserve the current workspace, settings and saved state. P1-16 is ready. Implement basic job scheduling. [Evidence](docs/validation/PHASE-1.md#p1-15--global-error-recovery) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

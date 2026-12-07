@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Panel, StatusMessage } from "@quanta/desktop/ui";
 
 const messages = {
+  uiRenderFailed: "The workspace view failed. Restore the workspace from its saved state.",
+  uiOperationFailed: "A desktop operation failed. Retry the action.",
   desktopOpened: "Quanta opened.",
   catalogReady: "The local catalog opened.",
   catalogUnavailable: "The local catalog could not open. Check app data permissions.",

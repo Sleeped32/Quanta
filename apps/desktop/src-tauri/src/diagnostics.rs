@@ -20,6 +20,8 @@ const MAX_BYTES: u64 = 16 * 1024;
 #[serde(rename_all = "camelCase")]
 pub enum Code {
     DesktopOpened,
+    UiRenderFailed,
+    UiOperationFailed,
     CatalogReady,
     CatalogUnavailable,
     PythonReady,

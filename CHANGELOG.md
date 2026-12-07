@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 global error recovery — 7 December 2026
+
+- Added a dismissible global failure notice, a workspace recovery boundary and optional safe diagnostic IDs.
+
 ## Phase 1 application logging and diagnostics — 7 December 2026
 
 - Added a private application journal and Diagnostics entries with event IDs and recovery messages for catalog and Python failures.

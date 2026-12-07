@@ -77,6 +77,10 @@ A workspace is the arrangement and selection state for documents and panels. Use
 
 When width is constrained, prioritise the active document. Put the explorer and inspector behind labelled toggles and preserve their state. Give graphs an equivalent keyboard-editable rule path. Use visible focus rings, stable tab order, labelled inputs, reduced-motion preferences and recoverable drag actions. Press `Ctrl+K` or choose **Commands** to find workspace, document and application actions. Type a search, use the arrow keys to select a result, and press `Enter` to run it. `Esc` dismisses the palette and returns focus to its previous control.
 
+## Recovering from a desktop failure
+
+Dismiss an unexpected operation notice and retry the action. If the workspace view fails, choose **Restore workspace** to remount it with the current navigation and appearance. The desktop can attach a local ID for the corresponding event in **Diagnostics → Recent diagnostics**. [Recovery validation](validation/PHASE-1.md#p1-15--global-error-recovery)
+
 ## Workspace patterns
 
 | Workspace | Main controls and evidence |

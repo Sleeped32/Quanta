@@ -7,4 +7,6 @@ import "./styles/shell.css";
 
 const initialAppearance = readAppearance();
 applyAppearance(document.documentElement, initialAppearance);
-createRoot(document.getElementById("root")!).render(<App initialAppearance={initialAppearance} />);
+// The recovery boundary reports allowlisted codes instead of raw render errors.
+createRoot(document.getElementById("root")!, { onCaughtError: () => {} })
+  .render(<App initialAppearance={initialAppearance} />);

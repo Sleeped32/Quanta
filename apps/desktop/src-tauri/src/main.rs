@@ -12,6 +12,26 @@ struct CatalogState(Option<Catalog>);
 
 type RuntimeState = Mutex<Option<Runtime>>;
 
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum UiFailure {
+    UiRenderFailed,
+    UiOperationFailed,
+}
+
+#[tauri::command]
+fn report_ui_failure(state: State<'_, JournalState>, code: UiFailure) -> Result<u64, &'static str> {
+    let code = match code {
+        UiFailure::UiRenderFailed => Code::UiRenderFailed,
+        UiFailure::UiOperationFailed => Code::UiOperationFailed,
+    };
+    state
+        .0
+        .as_ref()
+        .and_then(|journal| journal.record(code).ok())
+        .ok_or("Recent diagnostics are unavailable.")
+}
+
 #[tauri::command]
 fn diagnostic_entries(state: State<'_, JournalState>) -> Result<Vec<Entry>, &'static str> {
     state
@@ -96,7 +116,8 @@ fn main() {
             python_status,
             python_restart,
             catalog_version,
-            diagnostic_entries
+            diagnostic_entries,
+            report_ui_failure
         ])
         .on_page_load(|_, payload| {
             if payload.event() == PageLoadEvent::Finished {

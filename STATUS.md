@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-14 passed. Verified bounded private diagnostics and actionable native failure messages without recording credentials or private paths. [Evidence](docs/validation/PHASE-1.md#p1-14--application-logging-and-diagnostics)
+**7 December 2026.** P1-15 passed. Verified recoverable UI failures show safe actions and preserve the current workspace, settings and saved state. [Evidence](docs/validation/PHASE-1.md#p1-15--global-error-recovery)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-15 is ready. Implement global error handling. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | Ten Rust tests, the production build and a redacted native diagnostics check passed. |
+| Next task | P1-16 is ready. Implement basic job scheduling. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | 15 desktop cases, ten Rust tests, Chromium failure injection and the locked native build passed. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |

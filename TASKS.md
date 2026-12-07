@@ -20,7 +20,7 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | P1-12 | Implement typed local communication | P1-03, P1-11 | Passed. Verified the production framed Python bridge, negotiation, correlated replies and bounded malformed-input handling. [Evidence](docs/validation/PHASE-1.md#p1-12--typed-local-communication). |
 | P1-13 | Establish SQLite persistence and migrations | P1-02 | Passed. Verified a fresh private catalog, v1 migration, failed-migration rollback and restore into a separate profile. [Evidence](docs/validation/PHASE-1.md#p1-13--sqlite-catalog-and-migrations). |
 | P1-14 | Implement application logging and diagnostics | P1-06 | Passed. Verified bounded private diagnostics and actionable native failure messages without recording credentials or private paths. [Evidence](docs/validation/PHASE-1.md#p1-14--application-logging-and-diagnostics). |
-| P1-15 | Implement global error handling | P1-06, P1-14 | Planned. Verify recoverable failures surface with an actionable message and preserve existing state. |
+| P1-15 | Implement global error handling | P1-06, P1-14 | Passed. Verified recoverable UI failures show safe actions and preserve the current workspace, settings and saved state. [Evidence](docs/validation/PHASE-1.md#p1-15--global-error-recovery). |
 | P1-16 | Implement basic job scheduling | P1-12, P1-13 | Planned. Verify bounded execution, cancellation, persisted job state and interruption recovery. |
 | P1-17 | Implement OpenCode Go provider adapter | P1-06 | Ready. Verify backend credential ownership, explicit requests, streaming and cancellation. |
 | P1-18 | Build basic AI Trading Mentor | P1-07, P1-17 | Planned. Verify opt-in conversation and explicit context selection. |
