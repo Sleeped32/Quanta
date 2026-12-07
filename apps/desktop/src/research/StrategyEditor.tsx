@@ -5,6 +5,8 @@ import "@xyflow/react/dist/style.css";
 import { Button } from "@quanta/desktop/ui";
 import { componentVersions, type ComponentDeclaration, type Parameter } from "./ComponentVersions";
 import { PythonSource } from "./PythonSource";
+import { StrategyWizard } from "./StrategyWizard";
+import type { PythonDraft, WizardDraft } from "./strategyWizard";
 import { BranchControls, libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import example from "../../../../tests/reference/spot-strategy-v1.json";
 
@@ -47,6 +49,9 @@ export function StrategyEditor(){
   const [selected,setSelected]=useState(spec.nodes[0]?.id??"");
   const [view, setView] = useState<"rules" | "graph" | "python">("rules");
   const [pythonOpened, setPythonOpened] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [pythonDraft, setPythonDraft] = useState<PythonDraft>();
+  const [pythonDraftKey, setPythonDraftKey] = useState(0);
   const [operation,setOperation]=useState("sma@1");
   const [status,setStatus]=useState("");
   const [published, setPublished] = useState("");
@@ -186,6 +191,19 @@ export function StrategyEditor(){
     setSelected(definition.nodes[0]?.id ?? "");
     setLayout({});
   }
+  function createDraft(result: WizardDraft) {
+    if (result.kind === "structured") {
+      applyDraft(result.draft);
+      setView("rules");
+      setStatus("New structured draft.");
+    } else {
+      setPythonDraft(result.draft);
+      setPythonDraftKey(key => key + 1);
+      setPythonOpened(true);
+      setView("python");
+    }
+    setWizardOpen(false);
+  }
   const graphNodes = useMemo<VisualNode[]>(() => spec.nodes.map((node, index) => ({
     id: node.id,
     type: "component",
@@ -200,14 +218,16 @@ export function StrategyEditor(){
     }))), [spec.nodes, catalog]);
   const predicates=spec.nodes.filter(n=>schema(n)?.output==="boolean");
   return <section aria-label="Strategy Studio editor">
-    <Button onClick={() => setView("rules")} aria-pressed={view === "rules"}>Rules</Button>
-    <Button onClick={() => setView("graph")} aria-pressed={view === "graph"}>Graph</Button>
-    <Button onClick={() => { setPythonOpened(true); setView("python"); }} aria-pressed={view === "python"}>Python</Button>
-    {pythonOpened && <PythonSource hidden={view !== "python"} onComponentPublished={id => {
+    <Button onClick={() => { setWizardOpen(false); setView("rules"); }} aria-pressed={!wizardOpen && view === "rules"}>Rules</Button>
+    <Button onClick={() => { setWizardOpen(false); setView("graph"); }} aria-pressed={!wizardOpen && view === "graph"}>Graph</Button>
+    <Button onClick={() => { setWizardOpen(false); setPythonOpened(true); setView("python"); }} aria-pressed={!wizardOpen && view === "python"}>Python</Button>
+    <Button onClick={() => setWizardOpen(true)} aria-pressed={wizardOpen}>New strategy</Button>
+    {wizardOpen && <StrategyWizard example={example} onCancel={() => setWizardOpen(false)} onCreate={createDraft} />}
+    {pythonOpened && <PythonSource key={pythonDraftKey} initialDraft={pythonDraft} hidden={wizardOpen || view !== "python"} onComponentPublished={id => {
       setComponentOffset(0);
       setComponentRefresh(id);
     }} />}
-    {view !== "python" && <div>
+    {!wizardOpen && view !== "python" && <div>
     <label>Strategy ID <input value={spec.id} onChange={e=>change({...spec,id:e.target.value})}/></label>
     <Button disabled={saving} onClick={() => void save()}>Save draft</Button>
     <Button onClick={() => void validate()}>Validate</Button>

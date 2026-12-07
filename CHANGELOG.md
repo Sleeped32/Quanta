@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-21 Strategy creation wizard — 7 December 2026
+
+- Added an optional wizard to configure and review new structured and Python drafts before opening them in Studio.
+
 ## P4-20 Strategy branches and lineage — 7 December 2026
 
 - Branch or continue published strategies in Studio and inspect their verified revision ancestry.

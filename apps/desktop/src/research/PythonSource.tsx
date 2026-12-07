@@ -5,39 +5,37 @@ import { ComponentVersions } from "./ComponentVersions";
 import { ExternalPython } from "./ExternalPython";
 import { BranchControls, libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import type { SourceDiagnostic } from "./PythonMonaco";
+import { pythonManifest, pythonStarter, type PythonDraft } from "./strategyWizard";
 import "./pythonSource.css";
 
 const PythonMonaco = lazy(() => import("./PythonMonaco"));
 const draftKey = "quanta.strategy.python-source";
 const sourceLimit = 64 * 1024;
-const starter = "def on_close(context):\n    return None\n";
+const starterManifest = pythonManifest("python-strategy", 1);
 
-const starterManifest = JSON.stringify({
-  schema: 1, id: "python-strategy", timeframe: "1m", lookback_bars: 1, parameters: {},
-}, null, 2);
-
-type PythonDraft = { source: string; manifest: string; parent_id?: string };
 type Identity = { source_sha256: string; dependencies_sha256: string };
 type SourceCheck = Identity | { error: string; line?: number; column?: number };
 
 function readLegacySource(): string {
-  try { return localStorage.getItem(draftKey) ?? starter; }
-  catch { return starter; }
+  try { return localStorage.getItem(draftKey) ?? pythonStarter; }
+  catch { return pythonStarter; }
 }
 
-export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean; onComponentPublished: (id: string) => void }) {
-  const [source, setSource] = useState(readLegacySource);
-  const [manifest, setManifest] = useState(starterManifest);
+export function PythonSource({ hidden, onComponentPublished, initialDraft }: {
+  hidden: boolean; onComponentPublished: (id: string) => void; initialDraft?: PythonDraft;
+}) {
+  const [source, setSource] = useState(() => initialDraft?.source ?? readLegacySource());
+  const [manifest, setManifest] = useState(initialDraft?.manifest ?? starterManifest);
   const [saving, setSaving] = useState(false);
   const [published, setPublished] = useState("");
   const [parentId, setParentId] = useState<string>();
   const [version, setVersion] = useState<Version>();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(initialDraft ? "New Python draft." : "");
   const [diagnostic, setDiagnostic] = useState<SourceDiagnostic>();
   const [identity, setIdentity] = useState<Identity>();
   const revision = useRef(0);
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauri() || initialDraft) return;
     let active = true;
     void readDraft<PythonDraft>("programmatic").then(draft => {
       if (!active || revision.current || !draft) return;
@@ -46,7 +44,7 @@ export function PythonSource({ hidden, onComponentPublished }: { hidden: boolean
       setParentId(draft.parent_id);
     }, () => { if (active) setStatus("Saved Python draft unavailable."); });
     return () => { active = false; };
-  }, []);
+  }, [initialDraft]);
   const edit = useCallback((value: string) => {
     revision.current++;
     setSource(value);

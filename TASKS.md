@@ -26,8 +26,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P4-18 | Implement strategy drafts and versioning | Passed. [Evidence](docs/validation/PHASE-4.md#p4-18--strategy-drafts-and-versioning) |
 | P4-19 | Implement component versioning | Passed. [Evidence](docs/validation/PHASE-4.md#p4-19--component-versioning) |
 | P4-20 | Implement strategy branching and lineage | Passed. [Evidence](docs/validation/PHASE-4.md#p4-20--strategy-branching-and-lineage) |
-| P4-21 | Implement optional strategy creation wizard | Ready |
-| P4-22 | Implement component metadata and contextual explanations | Planned |
+| P4-21 | Implement optional strategy creation wizard | Passed. [Evidence](docs/validation/PHASE-4.md#p4-21--strategy-creation-wizard) |
+| P4-22 | Implement component metadata and contextual explanations | Ready |
 | P4-23 | Implement universal inspector foundation | Planned |
 | P4-24 | Implement interactive signal previews | Planned |
 | P4-25 | Implement accepted and rejected signal inspection | Planned |

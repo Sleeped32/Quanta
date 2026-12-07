@@ -1,0 +1,21 @@
+.strategy-wizard {
+  margin-block: var(--quanta-space-3);
+}
+
+.strategy-wizard__fields {
+  display: grid;
+  gap: var(--quanta-space-2);
+  max-width: 30rem;
+}
+
+.strategy-wizard__actions {
+  display: flex;
+  gap: var(--quanta-space-2);
+  flex-wrap: wrap;
+  margin-block-start: var(--quanta-space-3);
+}
+
+.strategy-wizard__review dd {
+  margin-inline-start: 0;
+  overflow-wrap: anywhere;
+}

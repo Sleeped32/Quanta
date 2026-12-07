@@ -107,3 +107,9 @@ The library tests checked create-only publication, repeat publication, conflict 
 A native Studio walkthrough selected the published example, created a branch under a new strategy ID, saved its draft and published the branch. The checksum-verified child pointed to the original revision. The draft retained the parent, the root kept its ID and definition, and Studio displayed the child followed by its parent.
 
 The Python tests covered structured and programmatic branches, source preservation, idempotent continuation, and rejection of missing or cross-kind parents. The locked native Foundation gate with isolation tests enabled passed 202 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
+
+## P4-21 — Strategy creation wizard
+
+A native walkthrough opened the optional wizard, rejected a missing ID, reviewed both starter configurations and created structured and Python working drafts. The structured draft compiled, the Python draft passed syntax checking, and save persisted both. The private library contained no published revisions after creation and save.
+
+The desktop tests covered detached structured starter settings, the programmatic candle grant and invalid IDs, periods, quantities and lookback. The locked native Foundation gate with isolation tests enabled passed 205 automated tests, the Sway smoke check and desktop-feature strict Clippy. The Vite large-chunk warning persisted.
