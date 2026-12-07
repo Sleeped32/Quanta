@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 production desktop shell — 7 December 2026
+
+- Added the native Quanta window with embedded React assets, a workspace landmark and an About disclosure.
+- Verified Wayland launch, keyboard access, narrow-window layout and clean close on Arch with headless Sway.
+
 ## Phase 1 shared UI controls — 7 December 2026
 
 - Added token-styled React buttons, labelled text and checkbox fields, status messages and panels.

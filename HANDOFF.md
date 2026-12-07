@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-05 added and verified shared desktop controls. Resume at P1-06 for the production desktop shell. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Shared controls](docs/UI-UX.md#shared-controls) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-05 added shared desktop controls and P1-06 verified the production Tauri shell. Resume at P1-07 for workspace and document navigation. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Build and launch](README.md#build-and-launch-quanta) · [Shell evidence](docs/validation/PHASE-1.md#p1-06--desktop-shell) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 
@@ -51,7 +51,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Build and test
 
-For production, use the [locked setup commands](README.md#production-dependency-setup). The commands below rebuild and test Quanta Lab with its own locks.
+For production, use the [locked setup commands](README.md#production-dependency-setup) and [native build and launch](README.md#build-and-launch-quanta). The commands below rebuild and test Quanta Lab with its own locks.
 
 Run from the repository root. The captured target is Arch/Sway 1.12 with WebKitGTK 2.54.4, Tauri 2.13.0 and Wry 0.58.2. Use the installed `+stable` Rust toolchain explicitly. At capture it was 1.100.0 and the default was 1.88.0. The frontend uses React 19.3.1, TypeScript 5.9.3, Vite 8.4.1 and pnpm 11.25.0. Check the current host against the [environment report](docs/validation/ENVIRONMENT.md).
 

@@ -55,7 +55,7 @@ The P0-09 probe validates this publication order with a single SQLite writer, tr
 |---|---|
 | `prototypes/quanta-lab/` | Independent Quanta Lab workspace and Phase 0 validation baseline |
 | `tests/reference/` | Independent accounting and chronological fixtures |
-| `apps/desktop/` | Production React workspace member and Rust host crate under `src-tauri/` |
+| `apps/desktop/` | Production React shell and Tauri host under `src-tauri/`. The host's `desktop` feature embeds the built frontend. |
 | `packages/contracts/` | Production workspace member for shared schemas and examples |
 | `research/` | Python project and `src/quanta_research/` package for the coordinator, workers and research domain |
 | `docs/validation/` | Validation plans and evidence |

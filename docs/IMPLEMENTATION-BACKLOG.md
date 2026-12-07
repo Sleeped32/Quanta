@@ -11,7 +11,7 @@ The root [task tracker](../TASKS.md) records active work and Phase 0 acceptance.
 | P1-03 | Establish TypeScript, Rust and Python contracts ([production v1 message contract](LOCAL-IPC.md#production-v1-message-contract)) |
 | P1-04 | Implement Nord Research design tokens ([token usage](UI-UX.md#nord-research-tokens)) |
 | P1-05 | Develop shared UI components ([controls and interaction](UI-UX.md#shared-controls)) |
-| P1-06 | Build desktop application shell |
+| P1-06 | Build desktop application shell ([build and launch](../README.md#build-and-launch-quanta)) |
 | P1-07 | Implement workspace and document navigation |
 | P1-08 | Integrate dockable panels |
 | P1-09 | Implement settings and theme management |
@@ -41,7 +41,7 @@ At the Phase 0 baseline `0986925`, all React, Rust and Python manifests and lock
 - [x] Initialise the production layout and [document its entry points](../README.md#production-monorepo). The scaffold establishes the package and crate boundaries with no prototype code promotion.
 - [x] Verify from a clean export that the production structure resolves as documented and the Quanta Lab and reference checks still run from their original locations. [P1-01 evidence](validation/PHASE-1.md#p1-01--production-monorepo)
 
-P1-02 established the production dependency policy and lockfiles. P1-03 established the shared message payloads. P1-06 owns the desktop shell and P1-12 owns IPC transport and session behavior. The [task tracker](../TASKS.md#phase-1--application-foundation) records dependencies and current states for all 20 Phase 1 tasks.
+P1-02 established the production dependency policy and lockfiles. P1-03 established the shared message payloads. P1-06 added the native desktop shell. P1-07 owns workspace and document navigation and P1-12 owns IPC transport and session behavior. The [task tracker](../TASKS.md#phase-1--application-foundation) records dependencies and current states for all 20 Phase 1 tasks.
 
 ## Phase 2 — Market Explorer
 

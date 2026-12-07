@@ -30,6 +30,12 @@ Import the controls from `@quanta/desktop/ui` and load `@quanta/desktop/tokens.c
 
 Keep controls in document order. Use the shared focus ring and preserve the native key behavior. [Verification fixture](../apps/desktop/tests/components/index.html) · [P1-05 results](validation/PHASE-1.md#p1-05--shared-ui-components)
 
+## Production desktop shell
+
+P1-06 provides a native Quanta window with a workspace landmark, empty research state and an About disclosure. The skip link comes first in keyboard order and moves focus to the workspace. The About button opens and closes its panel using the native button keys. The shell wraps its header and content in a narrow tile.
+
+Use the [production launch commands](../README.md#build-and-launch-quanta). Workspace and document navigation follow in P1-07, and docking follows in P1-08.
+
 ## Workspace shell
 
 ```text

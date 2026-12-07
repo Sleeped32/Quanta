@@ -1,0 +1,70 @@
+body {
+  margin: 0;
+  min-inline-size: 0;
+  background: var(--quanta-surface-canvas);
+  color: var(--quanta-text);
+  font: var(--quanta-font-body)/var(--quanta-line-height-body) var(--quanta-font-ui);
+}
+
+.shell__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--quanta-space-3);
+  padding: var(--quanta-space-3) clamp(1rem, 3vw, 2rem);
+  border-block-end: 1px solid var(--quanta-border-subtle);
+  background: var(--quanta-surface-panel);
+}
+
+.shell__brand {
+  color: var(--quanta-accent);
+  font-size: var(--quanta-font-heading);
+  font-weight: var(--quanta-weight-strong);
+}
+
+.shell__workspace {
+  display: grid;
+  gap: var(--quanta-space-4);
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.shell__workspace h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: var(--quanta-line-height-heading);
+}
+
+.shell__workspace p {
+  max-inline-size: 60ch;
+  margin: 0;
+  color: var(--quanta-text-muted);
+}
+
+.shell__skip {
+  position: fixed;
+  z-index: 1;
+  inset-block-start: var(--quanta-space-3);
+  inset-inline-start: var(--quanta-space-3);
+  padding: var(--quanta-space-2) var(--quanta-space-3);
+  border-radius: var(--quanta-radius-control);
+  background: var(--quanta-accent);
+  color: var(--quanta-accent-text);
+  transform: translateY(calc(-100% - var(--quanta-space-4)));
+}
+
+.shell__skip:focus {
+  transform: none;
+}
+
+.shell__skip:focus-visible,
+.shell__workspace:focus-visible {
+  outline: var(--quanta-focus-width) solid var(--quanta-focus-ring);
+  outline-offset: var(--quanta-focus-offset);
+}
+
+.shell__workspace:focus-visible {
+  outline-offset: calc(-1 * var(--quanta-focus-width));
+}

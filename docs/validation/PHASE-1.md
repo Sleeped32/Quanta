@@ -63,3 +63,16 @@ These checks measure the tokens on sample elements. P1-05 covers keyboard and st
 **7 December 2026 · baseline `738952c`.** The [shared controls fixture](../../README.md#shared-ui-checks) initially failed to build because the controls were missing. After implementation, the frozen offline pnpm install, TypeScript typecheck and Vite fixture build passed. The desktop package's exported UI and CSS paths resolved in the fixture.
 
 WebKitGTK 2.54.4 on disposable headless Sway passed eight ordered states with Wayland virtual keyboard input. Tab and Shift+Tab followed document order and skipped the disabled button. Enter submitted once and focus stayed on the busy button. Repeated Space and Enter left the submission count at one. Typing in the input cleared its invalid state and error description, kept the hint, and updated the status. Space toggled the native checkbox. The focused controls showed a computed 2 px keyboard outline. These checks exercised browser keyboard behavior and accessibility attributes.
+
+## P1-06 — Desktop shell
+
+**7 December 2026 · baseline `63aa234`.** The desktop Vite build initially rejected the missing production entry point. With the shell in place, strict TypeScript checking, the Vite build and the locked offline Cargo build with `--features desktop` passed. The component fixture built outside the embedded asset directory. Quanta Lab and its lockfiles were unchanged.
+
+| Check | Result |
+|---|---|
+| Native launch | The production PID owned a visible `Quanta` window with `app_id=quanta` and `shell=xdg_shell` on disposable headless Sway on Arch. The embedded document logged a successful load. |
+| Native layout and interaction | Visually inspected the rendered workspace at 900 px and after resizing the window to 380 px. Wayland keyboard input opened the About panel and left a visible focus ring on its button. |
+| Webview keyboard and layout | A separate WebKitGTK 2.54.4 DOM check at 416 px verified Tab, Shift+Tab, About open and close, the skip link's focus transfer and no horizontal overflow. |
+| Native close | Closed the window by its launched PID. The process exited 0 and the surface disappeared. |
+
+The shared contract checks still passed in TypeScript, Python and in the default Rust build without the desktop feature. The [launch commands](../../README.md#build-and-launch-quanta) build a debug application. Workspace navigation and docking are subsequent tasks.

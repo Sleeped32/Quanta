@@ -11,18 +11,18 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | P1-03 | Establish TypeScript, Rust and Python contracts | P1-02 | Passed. All three implementations and the schema agreed on 27 message fixtures. [Evidence](docs/validation/PHASE-1.md#p1-03--shared-contracts). |
 | P1-04 | Implement Nord Research design tokens | P1-02 | Passed. Browser checks verified contrast, focus, typography, density and motion preferences. [Evidence](docs/validation/PHASE-1.md#p1-04--nord-research-tokens). |
 | P1-05 | Develop shared UI components | P1-04 | Passed. Verified native keyboard navigation, visible focus, disabled and busy controls, field errors and checkbox state in WebKitGTK. [Evidence](docs/validation/PHASE-1.md#p1-05--shared-ui-components). |
-| P1-06 | Build desktop application shell | P1-02, P1-05 | Ready. Verify the production Tauri window launches on Arch/Sway. |
-| P1-07 | Implement workspace and document navigation | P1-06 | Planned. Verify navigation and stable document and panel identities. |
+| P1-06 | Build desktop application shell | P1-02, P1-05 | Passed. The production binary opened, resized and closed on headless Sway with its embedded UI. [Evidence](docs/validation/PHASE-1.md#p1-06--desktop-shell). |
+| P1-07 | Implement workspace and document navigation | P1-06 | Ready. Verify navigation and stable document and panel identities. |
 | P1-08 | Integrate dockable panels | P1-07 | Planned. Verify docking and recovery of a saved layout after restart. |
-| P1-09 | Implement settings and theme management | P1-04, P1-06 | Planned. Verify the Nord Research default, saved preferences and theme restore. |
+| P1-09 | Implement settings and theme management | P1-04, P1-06 | Ready. Verify the Nord Research default, saved preferences and theme restore. |
 | P1-10 | Implement command palette and keyboard shortcuts | P1-07 | Planned. Verify command discovery and keyboard navigation in the workspace. |
-| P1-11 | Establish Python process management | P1-02, P1-06 | Planned. Verify startup, visible failure, restart and child shutdown. |
+| P1-11 | Establish Python process management | P1-02, P1-06 | Ready. Verify startup, visible failure, restart and child shutdown. |
 | P1-12 | Implement typed local communication | P1-03, P1-11 | Planned. Verify bounded requests and replies, version negotiation and malformed-input handling. |
 | P1-13 | Establish SQLite persistence and migrations | P1-02 | Ready. Verify a fresh catalog, migration from supported versions and separate backup restore. |
-| P1-14 | Implement application logging and diagnostics | P1-06 | Planned. Verify actionable local diagnostics and credential redaction. |
+| P1-14 | Implement application logging and diagnostics | P1-06 | Ready. Verify actionable local diagnostics and credential redaction. |
 | P1-15 | Implement global error handling | P1-06, P1-14 | Planned. Verify recoverable failures surface with an actionable message and preserve existing state. |
 | P1-16 | Implement basic job scheduling | P1-12, P1-13 | Planned. Verify bounded execution, cancellation, persisted job state and interruption recovery. |
-| P1-17 | Implement OpenCode Go provider adapter | P1-06 | Planned. Verify backend credential ownership, explicit requests, streaming and cancellation. |
+| P1-17 | Implement OpenCode Go provider adapter | P1-06 | Ready. Verify backend credential ownership, explicit requests, streaming and cancellation. |
 | P1-18 | Build basic AI Trading Mentor | P1-07, P1-17 | Planned. Verify opt-in conversation and explicit context selection. |
 | P1-19 | Implement conversation persistence | P1-13, P1-18 | Planned. Verify private transcript storage and restore after restart. |
 | P1-20 | Establish integration and regression test infrastructure | P1-02 | Ready. Set up deterministic checks and extend coverage as the workspace, runtime, jobs and mentor land. |

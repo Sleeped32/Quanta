@@ -41,7 +41,18 @@ The desktop package also exports the [Nord Research tokens](docs/UI-UX.md#nord-r
 
 ### Shared UI checks
 
-Run `pnpm --filter @quanta/desktop run typecheck` and `pnpm --filter @quanta/desktop run build:components`. Serve `apps/desktop/dist/components/` over loopback to open the [shared controls fixture](docs/UI-UX.md#shared-controls). Use Tab and Shift+Tab to traverse the controls, Enter to submit once, and Space to toggle the checkbox. Editing the workspace name clears the error when the field becomes valid.
+Run `pnpm --filter @quanta/desktop run typecheck` and `pnpm --filter @quanta/desktop run build:components`. Serve `apps/desktop/.component-fixture/` over loopback to open the [shared controls fixture](docs/UI-UX.md#shared-controls). Use Tab and Shift+Tab to traverse the controls, Enter to submit once, and Space to toggle the checkbox. Editing the workspace name clears the error when the field becomes valid.
+
+### Build and launch Quanta
+
+From the repository root, run the [production dependency setup](#production-dependency-setup), then build the frontend and native shell. Run the binary in an Arch/Sway session with the Tauri and WebKitGTK system dependencies installed.
+
+```sh
+pnpm --filter @quanta/desktop run build:native
+./apps/desktop/src-tauri/target/debug/quanta
+```
+
+The production build embeds the assets in `apps/desktop/dist/`. Use `pnpm --filter @quanta/desktop run build` for the frontend alone. Cargo's `desktop` feature enables the native window and its asset build. [Shell design](docs/UI-UX.md#production-desktop-shell)
 
 ## Start in ChatGPT Desktop
 
