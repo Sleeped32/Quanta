@@ -1,0 +1,62 @@
+.shell__actions kbd {
+  color: var(--quanta-text-muted);
+}
+
+.command-palette {
+  box-sizing: border-box;
+  inline-size: min(34rem, calc(100% - 2rem));
+  max-block-size: calc(100% - 2rem);
+  padding: var(--quanta-space-4);
+  border: 1px solid var(--quanta-border-subtle);
+  border-radius: var(--quanta-radius-control);
+  background: var(--quanta-surface-panel);
+  color: var(--quanta-text);
+}
+
+.command-palette::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.command-palette__header,
+.command-palette [role="option"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--quanta-space-2);
+}
+
+.command-palette h2 {
+  margin: 0;
+  font-size: var(--quanta-font-heading);
+}
+
+.command-palette .quanta-field {
+  margin-block: var(--quanta-space-3);
+}
+
+.command-palette ul {
+  max-block-size: min(18rem, 40dvh);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+}
+
+.command-palette [role="option"] {
+  padding: var(--quanta-space-2) var(--quanta-space-3);
+  border-inline-start: 2px solid transparent;
+  cursor: pointer;
+}
+
+.command-palette [aria-selected="true"],
+.command-palette [role="option"]:hover {
+  background: var(--quanta-surface-selected);
+}
+
+.command-palette [aria-selected="true"] {
+  border-color: var(--quanta-accent);
+}
+
+.command-palette [role="option"] span:last-child {
+  color: var(--quanta-text-muted);
+}

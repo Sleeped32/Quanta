@@ -2,6 +2,8 @@ import { useEffect, useReducer, useState } from "react";
 import { Button, Panel, StatusMessage } from "@quanta/desktop/ui";
 import { AppearancePanel } from "./appearance/AppearancePanel";
 import { applyAppearance, writeAppearance, type Appearance } from "./appearance/settings";
+import { CommandPalette } from "./workspace/CommandPalette";
+import type { Command } from "./workspace/commands";
 import { WorkspaceDock } from "./workspace/WorkspaceDock";
 import { isWorkspaceId, navigate, NAVIGATION_KEY, readNavigation, workspaces } from "./workspace/navigation";
 
@@ -27,6 +29,22 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
     setAppearanceSaveFailed(!writeAppearance(next));
   }
 
+  function runCommand({ action }: Command) {
+    if (action.type === "settings" || action.type === "about") {
+      setDisclosure(action.type);
+    } else if (action.type === "switch") {
+      dispatch(action);
+    } else if (action.type === "document") {
+      dispatch({ type: "switch", workspace: action.workspace });
+      dispatch({ type: "open", id: action.document });
+    }
+    requestAnimationFrame(() => {
+      const target = action.type === "settings" ? "appearance-settings"
+        : action.type === "about" ? "about-quanta" : "workspace";
+      document.getElementById(target)?.focus();
+    });
+  }
+
   return (
     <div className="shell">
       <a className="shell__skip" href="#workspace">Skip to workspace</a>
@@ -44,6 +62,7 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
               ))}
             </select>
           </label>
+          <CommandPalette run={runCommand} />
           <Button aria-controls="appearance-settings" aria-expanded={disclosure === "settings"}
             onClick={() => setDisclosure((open) => open === "settings" ? null : "settings")}>
             Settings
@@ -60,7 +79,7 @@ export function App({ initialAppearance }: { initialAppearance: Appearance }) {
         {storageFailed && <StatusMessage tone="warning">Workspace navigation could not be saved locally.</StatusMessage>}
         <AppearancePanel hidden={disclosure !== "settings"} appearance={appearance}
           saveFailed={appearanceSaveFailed} onChange={changeAppearance} />
-        <Panel heading="About Quanta" id="about-quanta" hidden={disclosure !== "about"}>
+        <Panel heading="About Quanta" id="about-quanta" tabIndex={-1} hidden={disclosure !== "about"}>
           <p>Quanta is a local workstation for historical spot market research and simulated orders.</p>
         </Panel>
         <WorkspaceDock key={state.workspace} state={state} dispatch={dispatch} />

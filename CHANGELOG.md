@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 1 command palette and shortcuts — 7 December 2026
+
+- Added a searchable command palette with Ctrl+K, arrow keys, Enter and Escape for workspace, document and settings actions.
+
 ## Phase 1 appearance settings — 7 December 2026
 
 - Added local settings for Nord Research and Nord Research Light, with Comfortable and Compact density.

@@ -15,7 +15,7 @@ Use the [validation plan](docs/validation/PLAN.md) for Phase 0 criteria and the 
 | P1-07 | Implement workspace and document navigation | P1-06 | Passed. Verified workspace switching, tab keyboard navigation, stable document and panel IDs, and local restore. [Evidence](docs/validation/PHASE-1.md#p1-07--workspace-and-document-navigation). |
 | P1-08 | Integrate dockable panels | P1-07 | Passed. Verified joins, tab order, splits, resize, maximisation, reset, fallback and native restart restore. [Evidence](docs/validation/PHASE-1.md#p1-08--dockable-panels). |
 | P1-09 | Implement settings and theme management | P1-04, P1-06 | Passed. Verified the Nord Research default, live theme and density changes, reset and native restart restore. [Evidence](docs/validation/PHASE-1.md#p1-09--settings-and-theme-management). |
-| P1-10 | Implement command palette and keyboard shortcuts | P1-07 | Ready. Verify command discovery and keyboard navigation in the workspace. |
+| P1-10 | Implement command palette and keyboard shortcuts | P1-07 | Passed. Verified command discovery, keyboard selection, workspace navigation and Escape dismissal. [Evidence](docs/validation/PHASE-1.md#p1-10--command-palette-and-shortcuts). |
 | P1-11 | Establish Python process management | P1-02, P1-06 | Ready. Verify startup, visible failure, restart and child shutdown. |
 | P1-12 | Implement typed local communication | P1-03, P1-11 | Planned. Verify bounded requests and replies, version negotiation and malformed-input handling. |
 | P1-13 | Establish SQLite persistence and migrations | P1-02 | Ready. Verify a fresh catalog, migration from supported versions and separate backup restore. |

@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-09 added local appearance settings and verified persistence across a native restart. Resume at P1-10 for the command palette and keyboard shortcuts. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Build and launch](README.md#build-and-launch-quanta) · [Appearance evidence](docs/validation/PHASE-1.md#p1-09--settings-and-theme-management) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-10 passed. Verified command discovery, keyboard selection, workspace navigation and Escape dismissal. P1-11 is ready. Establish Python process management. [Evidence](docs/validation/PHASE-1.md#p1-10--command-palette-and-shortcuts) · [Build and launch](README.md#build-and-launch-quanta) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

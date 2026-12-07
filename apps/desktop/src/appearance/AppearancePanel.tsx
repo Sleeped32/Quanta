@@ -10,7 +10,7 @@ type AppearancePanelProps = {
 
 export function AppearancePanel({ hidden, appearance, saveFailed, onChange }: AppearancePanelProps) {
   return (
-    <Panel heading="Appearance" id="appearance-settings" hidden={hidden}>
+    <Panel heading="Appearance" id="appearance-settings" tabIndex={-1} hidden={hidden}>
       <div className="appearance-fields">
         <div className="quanta-field">
           <label htmlFor="appearance-theme">Theme</label>

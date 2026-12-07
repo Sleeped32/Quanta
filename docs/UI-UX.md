@@ -75,7 +75,7 @@ Pane layout snapshots are separate from navigation, and restored tabs use the [f
 
 A workspace is the arrangement and selection state for documents and panels. Use a navigation rail or explorer, central tab groups, a contextual inspector, and a collapsible bottom panel for jobs/results. Save and restore named layouts. Support docking, resizing, tab move, maximisation and a reset action for recovery. Detached panes use the validated native-window plan. Deliberately handle missing objects, monitor changes, stale layout schema and corrupted layout data.
 
-When width is constrained, prioritise the active document. Put the explorer and inspector behind labelled toggles and preserve their state. Give graphs an equivalent keyboard-editable rule path. Use visible focus rings, stable tab order, labelled inputs, reduced-motion preferences and recoverable drag actions. Proposed default shortcuts include `Ctrl+K` for the command palette and `Esc` to dismiss transient UI. Test against local Sway bindings and allow remapping where needed.
+When width is constrained, prioritise the active document. Put the explorer and inspector behind labelled toggles and preserve their state. Give graphs an equivalent keyboard-editable rule path. Use visible focus rings, stable tab order, labelled inputs, reduced-motion preferences and recoverable drag actions. Press `Ctrl+K` or choose **Commands** to find workspace, document and application actions. Type a search, use the arrow keys to select a result, and press `Enter` to run it. `Esc` dismisses the palette and returns focus to its previous control.
 
 ## Workspace patterns
 
