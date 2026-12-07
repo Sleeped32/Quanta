@@ -95,3 +95,15 @@ A native click submitted the selected 1,440-candle version, 1000 starting cash a
 ## P3-24 — Initial results dashboard
 
 The offline Sway process restarted and reopened result 8a24964c7be2db691b078b9033a82a4713f78499630237288740a8a75a3ab30e. It displayed 1,440 decisions, 127 simulated fills, final equity 1036.5642269, recent fill timestamps, and the pinned dataset. The native Foundation gate passed.
+
+## P3-25 — Buy-and-hold benchmark
+
+On the independent four-bar fixture a passive account bought four units at 5 and marked them at 9 for equity 36. The active account finished at 18. The real-data costed run produced benchmark equity 1042.89206142.
+
+## P3-26 — Experiment reproducibility
+
+Two fresh network-isolated workers reproduced result 4dc075f7fb3da77a62d6ec7b286f0ac2441b402044e9a162dae9503f6f07b018 from the pinned 1,440-row version with 1000 quote cash, SMA20, 10 bps fees and 5 bps slippage. Engine fingerprint was 46e76e8743d3993fcbbb93ffcc573d5994614316de5ba64257aad693b02d56c8.
+
+## P3-27 — Independent financial reference tests
+
+An independent decimal ledger used the public daily CSV open at each of 127 fill times. Adverse rounded prices, gross amounts and rounded fees matched every fill; cash and inventory remained nonnegative. Final equity matched 856.79635742 and fees matched 116.36115288. The independent hand fixture and all 57 offline research tests passed; the locked native Foundation gate passed.

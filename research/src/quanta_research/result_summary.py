@@ -9,7 +9,7 @@ from quanta_research.backtest_worker import reopen_result
 
 def summary(root,key):
     result=reopen_result(root/"experiments",key)
-    return {"id":key,"config":result["config"],"metrics":result["metrics"],
+    return {"id":key,"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
             "decisions":len(result["decisions"]),"orders":len(result["orders"]),
             "fillCount":len(result["fills"]),"recentFills":result["fills"][-10:]}
 

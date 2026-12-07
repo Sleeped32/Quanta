@@ -4,7 +4,7 @@ import { Button } from "@quanta/desktop/ui";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
-type Result = {id:string;config:{dataset_id:string;period:number;initial_cash:string};metrics:{
+type Result = {id:string;benchmark?:{equity:string}|null;config:{strategy?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
   final_equity:string; fees:string; net_return:[number,number]|null; max_drawdown:[number,number]|null};
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string}[]};
 const lastKey = "quanta.experiment.last";
@@ -14,6 +14,7 @@ export function ExperimentPanel() {
   const [datasets,setDatasets]=useState<Dataset[]>([]);
   const [offset,setOffset]=useState(0);
   const [id,setId]=useState("");
+  const [strategy,setStrategy]=useState("close-mean");
   const [period,setPeriod]=useState(20);
   const [cash,setCash]=useState("1000");
   const [fee,setFee]=useState(0);
@@ -59,13 +60,15 @@ export function ExperimentPanel() {
       <option key={d.id} value={d.id}>{d.instrument} · {d.rows} candles · {d.id.slice(0,10)}</option>)}</select></label>
     {offset>0 && <Button onClick={()=>setOffset(offset-25)}>Previous datasets</Button>}
     {datasets.length===25 && <Button onClick={()=>setOffset(offset+25)}>More datasets</Button>}
-    <p>Long-only close versus moving average · next-open execution</p>
+    <label>Strategy <select value={strategy} onChange={e=>setStrategy(e.target.value)}>
+      <option value="close-mean">Close versus moving average</option><option value="buy-hold">Buy and hold</option></select></label>
+    <p>Long-only · next-open execution</p>
     <label>Mean period <input type="number" min="1" max="500" value={period} onChange={e=>setPeriod(Number(e.target.value))}/></label>
     <label>Starting quote cash <input value={cash} onChange={e=>setCash(e.target.value)}/></label>
     <label>Fee (bps) <input type="number" min="0" max="9999" value={fee} onChange={e=>setFee(Number(e.target.value))}/></label>
     <label>Slippage (bps) <input type="number" min="0" max="9999" value={slip} onChange={e=>setSlip(Number(e.target.value))}/></label>
     <Button disabled={!id||busy} onClick={()=>{setMessage("");void invoke("start_experiment",{config:{
-      dataset_id:id,initial_cash:cash,period,fee_bps:fee,slippage_bps:slip}}).then(()=>setStatus({state:"running"}),
+      strategy,dataset_id:id,initial_cash:cash,period,fee_bps:fee,slippage_bps:slip}}).then(()=>setStatus({state:"running"}),
       ()=>setMessage("Could not start the configured experiment."));}}>Run backtest</Button>
     {busy&&<Button onClick={()=>void invoke("cancel_experiment").catch(()=>setMessage("Cancellation failed."))}>Cancel</Button>}
     <p role="status">{message||("Worker · "+status.state)}</p>
@@ -73,7 +76,8 @@ export function ExperimentPanel() {
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>setRequested(key)}>Open result</Button>
     {result&&<section><h4>Backtest results</h4><p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
       <p>Final equity {result.metrics.final_equity} · Fees {result.metrics.fees} · Return {percent(result.metrics.net_return)} · Max drawdown {percent(result.metrics.max_drawdown)}</p>
-      <p>Dataset {result.config.dataset_id.slice(0,12)} · SMA {result.config.period} · Starting cash {result.config.initial_cash}</p>
+      <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy === "buy-hold" ? "Buy and hold" : "SMA "+result.config.period} · Starting cash {result.config.initial_cash}</p>
+      {result.benchmark && <p>Buy-and-hold final equity {result.benchmark.equity}</p>}
       <h5>Recent fills</h5><ol>{result.recentFills.map(f=><li key={f.order_id}>{new Date(f.at_ms).toISOString()} · {f.side} {f.quantity} at {f.price}</li>)}</ol>
     </section>}
   </section>;

@@ -100,5 +100,8 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-94 | P3-22, 7 December 2026 | Configure the first trusted strategy in the Results workspace with an explicit mean period. |
 | D-95 | P3-23, 7 December 2026 | Use explicit dataset, initial cash, fee and slippage inputs and share worker supervision and cancellation mechanics with historical downloads. |
 | D-96 | P3-24, 7 December 2026 | Verify result artifacts before showing metrics, configuration and recent fills. Retain the last viewed result ID locally for reopen. |
+| D-97 | P3-25, 7 December 2026 | Enter the passive benchmark after the first known close at the same next-open eligibility, fee, rounding and slippage settings as the active strategy. |
+| D-98 | P3-26, 7 December 2026 | Persist the canonical candle checksum, pinned dataset ID, engine source fingerprint, configuration, policy version and benchmark with each result. |
+| D-99 | P3-27, 7 December 2026 | Check simulated outcomes against both hand-calculated fixture ledgers and independently reconciled public-data fills. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

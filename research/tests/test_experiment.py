@@ -28,3 +28,20 @@ class ExperimentTests(unittest.TestCase):
         for fields in [dict(period=0),dict(slippage_bps=10000),dict(stop_bps=-1)]:
             with self.assertRaises(ValueError):
                 Experiment("a"*64,"100",**fields)
+
+    def test_independent_whole_atom_ledger_and_passive_benchmark(self):
+        from decimal import Decimal
+        # Hand ledger: buy 2 units at 10, sell 2 at 9. Passive entry occurs at
+        # the second candle open of 5, buying 4 and marking them at final close 9.
+        rows = [dict(candle(i*60000),open=str(o),close=str(c),low="1",high="20")
+                for i,(o,c) in enumerate([(5,10),(5,12),(10,8),(9,9)])]
+        with TemporaryDirectory() as folder:
+            store=DatasetCatalog(Path(folder))
+            key=store.publish(normalize_history(INSTRUMENT,60000,rows),{})
+            result=run_experiment(store,Experiment(key,"20",period=2))
+            passive=run_experiment(store,Experiment(key,"20",strategy="buy-hold"))
+        self.assertEqual([Decimal(f["gross"]) for f in result["fills"]],[20,18])
+        self.assertEqual(result["metrics"]["final_equity"],"18")
+        self.assertEqual(result["benchmark"],{"strategy":"buy-hold","equity":"36","fills":1})
+        self.assertEqual(passive["metrics"]["final_equity"],"36")
+        self.assertRegex(result["engineSha256"],r"^[0-9a-f]{64}$")

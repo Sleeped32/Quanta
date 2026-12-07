@@ -1,5 +1,17 @@
 # Changelog
 
+## P3-27 Independent financial reference tests — 7 December 2026
+
+- Check simulated outcomes against both hand-calculated fixture ledgers and independently reconciled public-data fills.
+
+## P3-26 Experiment reproducibility — 7 December 2026
+
+- Persist the canonical candle checksum, pinned dataset ID, engine source fingerprint, configuration, policy version and benchmark with each result.
+
+## P3-25 Buy-and-hold benchmark — 7 December 2026
+
+- Enter the passive benchmark after the first known close at the same next-open eligibility, fee, rounding and slippage settings as the active strategy.
+
 ## P3-24 Initial results dashboard — 7 December 2026
 
 - Verify result artifacts before showing metrics, configuration and recent fills. Retain the last viewed result ID locally for reopen.

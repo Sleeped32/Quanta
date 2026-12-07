@@ -3,13 +3,15 @@
 from dataclasses import asdict, dataclass
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from hashlib import sha256
+from pathlib import Path
 import re
 
 from quanta_research.replay_history import close_windows, replay_version
 from quanta_research.simulation_clock import OpenEvent
 from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
 from quanta_research.spot_exits import ExitPolicy
-from quanta_research.strategy_runtime import CloseMeanStrategy, Portfolio, StrategyView, decide
+from quanta_research.strategy_runtime import CloseMeanStrategy, MarketIntent, Portfolio, StrategyView, decide
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,12 +23,15 @@ class Experiment:
     slippage_bps: int = 0
     stop_bps: int | None = None
     target_bps: int | None = None
+    strategy: str = "close-mean"
 
     def __post_init__(self):
         if not re.fullmatch("[0-9a-f]{64}",self.dataset_id):
             raise ValueError("Invalid pinned version.")
         if not isinstance(self.initial_cash,str) or not re.fullmatch(r"(0|[1-9][0-9]{0,31})(\.[0-9]{1,8})?",self.initial_cash):
             raise ValueError("Invalid starting quote cash.")
+        if self.strategy not in ("close-mean","buy-hold"):
+            raise ValueError("Unsupported strategy.")
         CloseMeanStrategy(self.period)
         ExecutionPolicy(self.fee_bps,self.slippage_bps)
         ExitPolicy(self.stop_bps,self.target_bps)
@@ -53,6 +58,9 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     exits = ExitPolicy(config.stop_bps,config.target_bps)
     strategy = CloseMeanStrategy(config.period)
     events = replay_version(catalog,config.dataset_id)
+    benchmark = SpotAccount(manifest["instrument"],initial,account.policy)
+    benchmark_entry = False
+    first_strategy_signal = True
     windows = close_windows(events,config.period)
     decisions, marks = [], []
     peak = Fraction(initial)
@@ -60,10 +68,14 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     for event in events:
         check_cancelled()
         if isinstance(event,OpenEvent):
+            benchmark.consume_open(event)
             account.consume_open(event)
             continue
         trigger,history = next(windows)
         latest = history[-1]
+        if not benchmark_entry:
+            benchmark.submit_at_close(MarketIntent("buy"),trigger)
+            benchmark_entry = True
         mark = account.mark(latest.candle["close"])
         marks.append(dict(at_ms=event.time_ms, source_open_ms=latest.candle["openTimeMs"], **exact(asdict(mark))))
         peak = max(peak,mark.equity)
@@ -79,6 +91,10 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
             reason = "pending_order"
         elif protective := exits.evaluate(account,trigger):
             reason,intent = protective
+        elif config.strategy == "buy-hold":
+            if first_strategy_signal:
+                reason,intent = "strategy_signal",MarketIntent("buy")
+                first_strategy_signal = False
         else:
             intent = decide(strategy,view)
             if intent:
@@ -93,7 +109,15 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     account.finish(events[-1].time_ms if events else 0)
     equity = Fraction(marks[-1]["equity"]) if marks else Fraction(initial)
     net = (equity-Fraction(initial))/Fraction(initial) if initial else None
-    return {"version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
+    benchmark.finish(events[-1].time_ms if events else 0)
+    baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
+    code = sha256()
+    for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
+                 "sim_orders","spot_execution","spot_exits","market_data"):
+        code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
+    return {"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
+            "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
+            "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],
             "fills":[exact(asdict(f)) for f in account.fills], "marks":marks,
             "metrics":{"final_equity":exact(equity),"fills":len(account.fills),
