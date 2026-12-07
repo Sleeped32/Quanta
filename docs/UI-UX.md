@@ -104,3 +104,5 @@ Dismiss an unexpected operation notice and retry the action. If the workspace vi
 - AI context follows explicit user selection. Show actual source objects and recipient before sending new research context. Suggestions can be reviewed as drafts and applied deliberately.
 
 Verify layout, window state, keyboard traversal, scaling, chart performance and failure recovery on the target display and compositor. See [P0-02 through P0-05](validation/PLAN.md#p0-02--tauri-and-wayland).
+
+In **Strategy Studio → Python**, edit either Python entry point in Monaco. **Check syntax** uses the local compiler to show line and column problems or the source and dependency digests. **Save Python draft** saves the buffer in the current profile. Approval is a separate owner action. [Python execution and approval](STRATEGY-FRAMEWORK.md#run-approved-source)

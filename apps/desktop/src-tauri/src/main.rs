@@ -86,9 +86,24 @@ async fn strategy_editor(request: serde_json::Value) -> Result<serde_json::Value
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .ok_or("Configure the research interpreter.")?;
+    let source_request =
+        request.get("op").and_then(serde_json::Value::as_str) == Some("validate_source");
+    let request_limit = if source_request {
+        400 * 1024
+    } else {
+        64 * 1024
+    };
+    if source_request
+        && request
+            .get("source")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|source| source.len() > 64 * 1024)
+    {
+        return Err("Python source exceeds the 64 KiB limit.".into());
+    }
     let payload = serde_json::to_vec(&request).map_err(|e| e.to_string())?;
-    if payload.len() > 65536 {
-        return Err("Definition exceeds the editor budget.".into());
+    if payload.len() > request_limit {
+        return Err("Request exceeds the editor budget.".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
         use std::io::Write;

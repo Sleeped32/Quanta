@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-16 Monaco source editor — 7 December 2026
+
+- Added a Python source tab with syntax highlighting, local draft saving, native syntax diagnostics and source and dependency hashes.
+
 ## P4-15 Approved Python isolation — 7 December 2026
 
 - Added private source approval and revocation and a bounded Linux sandbox for both custom Python strategy interfaces.

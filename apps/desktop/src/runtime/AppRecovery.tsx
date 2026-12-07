@@ -29,6 +29,8 @@ export function UnexpectedFailure() {
   useEffect(() => {
     function notify(event: Event) {
       event.preventDefault();
+      if (event instanceof PromiseRejectionEvent && event.reason instanceof Error &&
+          event.reason.name === "Canceled" && event.reason.message === "Canceled") return;
       if (active.current) return;
       active.current = true;
       const version = ++noticeVersion.current;

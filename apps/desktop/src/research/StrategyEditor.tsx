@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReactFlow, Background, Controls, Handle, Position, type NodeProps, type Node, type OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Button } from "@quanta/desktop/ui";
+import { PythonSource } from "./PythonSource";
 import example from "../../../../tests/reference/spot-strategy-v1.json";
 
 type Rule = {id:string; op:string; version:number; [field:string]:string|number|undefined};
@@ -28,7 +29,8 @@ export function StrategyEditor(){
   const [spec,setSpec]=useState<Definition>(start);
   const [catalog,setCatalog]=useState<Component[]>([]);
   const [selected,setSelected]=useState(spec.nodes[0]?.id??"");
-  const [graph,setGraph]=useState(false);
+  const [view, setView] = useState<"rules" | "graph" | "python">("rules");
+  const [pythonOpened, setPythonOpened] = useState(false);
   const [operation,setOperation]=useState("sma");
   const [status,setStatus]=useState("");
   const [layout, setLayout] = useState<Record<string, Partial<Pick<VisualNode, "position" | "measured">>>>({});
@@ -85,13 +87,17 @@ export function StrategyEditor(){
       id: node.id + "-" + port, source: String(node[port]), target: node.id, targetHandle: port, label: port,
     }))), [spec.nodes, catalog]);
   const predicates=spec.nodes.filter(n=>schema(n.op)?.output==="boolean");
-  return <section aria-label="Structured strategy"><label>Strategy ID <input value={spec.id} onChange={e=>change({...spec,id:e.target.value})}/></label>
-    <Button onClick={()=>setGraph(false)} aria-pressed={!graph}>Rules</Button>
-    <Button onClick={()=>setGraph(true)} aria-pressed={graph}>Graph</Button>
+  return <section aria-label="Strategy Studio editor">
+    <Button onClick={() => setView("rules")} aria-pressed={view === "rules"}>Rules</Button>
+    <Button onClick={() => setView("graph")} aria-pressed={view === "graph"}>Graph</Button>
+    <Button onClick={() => { setPythonOpened(true); setView("python"); }} aria-pressed={view === "python"}>Python</Button>
+    {pythonOpened && <PythonSource hidden={view !== "python"} />}
+    {view !== "python" && <div>
+    <label>Strategy ID <input value={spec.id} onChange={e=>change({...spec,id:e.target.value})}/></label>
     <Button onClick={()=>{try{localStorage.setItem(draftKey,JSON.stringify(spec));setStatus("Draft saved.");}catch{setStatus("Could not save draft.");}}}>Save draft</Button>
     <Button onClick={()=>void validate()}>Validate</Button>
     <p role="status" style={{overflowWrap:"anywhere"}}>{status}</p>
-    {graph?<div style={{height:320,background:"#2e3440"}}><ReactFlow<VisualNode> fitView nodeTypes={types}
+    {view === "graph"?<div style={{height:320,background:"#2e3440"}}><ReactFlow<VisualNode> fitView nodeTypes={types}
       nodes={graphNodes} edges={graphEdges} deleteKeyCode={null}
       onNodeClick={(_, node) => setSelected(node.id)} onNodesChange={onNodesChange}
       onConnect={c=>{if(c.target&&c.source&&c.targetHandle)edit(c.target,c.targetHandle,c.source);}}>
@@ -111,5 +117,6 @@ export function StrategyEditor(){
     {(["entry","exit"] as const).map(action=><label key={action}>{action} <select value={spec[action]}
       onChange={e=>change({...spec,[action]:e.target.value})}><option value="">Choose condition</option>
       {predicates.map(n=><option key={n.id}>{n.id}</option>)}</select></label>)}
+    </div>}
   </section>;
 }

@@ -75,3 +75,11 @@ With `QUANTA_TEST_ISOLATION=1`, the target sandbox withheld a synthetic profile 
 The standard backtest worker used separate approved programmatic and structured fixtures on a pinned three-candle synthetic series. Both withheld decisions during warm-up, emitted a buy and settled one base unit through the standard next-open path. A rerun after revocation produced no additional result. Tests ran against the supported local Arch profile with the real sandbox.
 
 The locked native Foundation gate with isolation tests enabled passed 186 automated tests, the native Sway smoke check and desktop-feature strict Clippy. Vite reported the existing chunk size warning.
+
+## P4-16 — Monaco source editor
+
+A disposable Sway profile opened the Python tab, rendered both lines with syntax highlighting, marked an invalid token at line 2 column 17 and showed source and dependency digests after the edit was corrected. Saving and reopening in a fresh process restored the exact edited source. The final walkthrough recorded zero UI failures. The headless checks also verified that syntax checking compiled without executing top-level code, rejected invalid or oversized source and hashed the exact UTF-8 bytes.
+
+The first native pass overlapped lines because WebKit blocked Monaco's generated style attributes. A later pass exposed an expected cancellation in Monaco's WebKit clipboard handler as a workspace failure. The final pass allowed inline styles through the style directives and handled the exact cancellation without reporting a workspace failure. The worker is bundled locally.
+
+The locked native Foundation gate with isolation tests enabled passed 189 automated tests, the Sway smoke check and desktop-feature strict Clippy. Vite reported a 1,112.07 kB entry chunk and a lazy 3,216.14 kB Monaco chunk.

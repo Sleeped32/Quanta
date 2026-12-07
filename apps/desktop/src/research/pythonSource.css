@@ -1,0 +1,16 @@
+.python-source__editor {
+  height: clamp(14rem, 50vh, 32rem);
+  border: 1px solid var(--quanta-border-subtle);
+}
+
+.python-source__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--quanta-space-2);
+  margin-block: var(--quanta-space-3);
+}
+
+.python-source__identity dd {
+  margin-inline-start: 0;
+  overflow-wrap: anywhere;
+}
