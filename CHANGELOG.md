@@ -1,5 +1,10 @@
 # Changelog
 
+## P4-13 Custom Python components — 7 December 2026
+
+- Compile structured graphs with typed, versioned Python component declarations and pinned source and dependency identities.
+- Discover custom component metadata through the Studio bridge. Reference execution requires the approved isolation boundary.
+
 ## P4-10–P4-12 Strategy Studio editors — 7 December 2026
 
 - Added rule editing, a visual component graph and shared input editing with production compiler validation.

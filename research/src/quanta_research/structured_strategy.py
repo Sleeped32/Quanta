@@ -2,18 +2,17 @@
 
 import hashlib
 import json
-import re
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 from decimal import Decimal
+from quanta_research.python_components import PythonComponent, is_identifier, resolve_components
 from quanta_research.strategy_runtime import MarketIntent
 
 ATOMS = 100_000_000
 
 Scalar = int | bool | None
-IDENTIFIER = re.compile(r"[a-z][a-z0-9_-]{0,47}")
 FIELDS = {
     "close": (),
     "constant": ("value",),
@@ -42,6 +41,20 @@ class Node:
     op: str
     refs: tuple[str, ...]
     param: int = 0
+    component: PythonComponent | None = None
+    arguments: tuple[tuple[str, int], ...] = ()
+
+    @property
+    def output_type(self) -> str:
+        if self.component:
+            return self.component.output
+        return "boolean" if self.op in PREDICATES else "number"
+
+    @property
+    def input_types(self) -> tuple[str, ...]:
+        if self.component:
+            return tuple(kind for _, kind in self.component.inputs)
+        return ("boolean" if self.op in ("and", "or", "not") else "number",) * len(self.refs)
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,9 +69,9 @@ class Plan:
     cap_atoms: int | None
 
 
-def component_catalog():
-    """Discover built-in v1 components and their typed ports and parameters."""
-    return tuple({"id": name, "version": 1, "output": "boolean" if name in PREDICATES else "number",
+def component_catalog(python_components=None):
+    """Discover built-ins and optionally declared Python components."""
+    builtin_entries = tuple({"id": name, "version": 1, "output": "boolean" if name in PREDICATES else "number",
                   "inputs": {k: "boolean" if name in ("and","or","not") else "number"
                              for k in fields if k in ("input","left","right")},
                   "parameters": {k: {"type": "integer", "min": 1 if k == "period" else -(2**63),
@@ -66,16 +79,35 @@ def component_catalog():
                                  for k in fields if k in ("value","period")}}
                  for name,fields in sorted(FIELDS.items()))
 
+    custom = resolve_components(python_components, set(FIELDS)) if python_components is not None else {}
+    return (*builtin_entries, *(entry.catalog_entry() for _, entry in sorted(custom.items())))
 
-def _identifier(value: object) -> bool:
-    return isinstance(value, str) and IDENTIFIER.fullmatch(value) is not None
+
+def _parse_python_node(raw: dict, component: PythonComponent) -> Node:
+    name = raw["id"]
+    if type(raw.get("version")) is not int or raw["version"] != component.version:
+        raise ValueError(f"{name}: unsupported Python component version")
+    if raw.keys() != {"id", "op", "version", *dict(component.inputs), *dict(component.parameters)}:
+        raise ValueError(f"{name}: invalid Python component fields")
+    refs = tuple(raw[port] for port, _ in component.inputs)
+    if not all(is_identifier(ref) for ref in refs):
+        raise ValueError(f"{name}: invalid component reference")
+    arguments = []
+    for key, bounds in component.parameters:
+        value = raw[key]
+        if type(value) is not int or not bounds.min <= value <= bounds.max:
+            raise ValueError(f"{name}: invalid integer {key}")
+        arguments.append((key, value))
+    return Node(name, component.id, refs, component=component, arguments=tuple(arguments))
 
 
-def _parse_node(raw: object) -> Node:
-    if not isinstance(raw, dict) or not _identifier(raw.get("id")):
+def _parse_node(raw: object, components: dict[str, PythonComponent]) -> Node:
+    if not isinstance(raw, dict) or not is_identifier(raw.get("id")):
         raise ValueError("Invalid component ID")
     name = raw["id"]
     op = raw.get("op")
+    if isinstance(op, str) and op in components:
+        return _parse_python_node(raw, components[op])
     if not isinstance(op, str) or op not in FIELDS:
         raise ValueError(f"{name}: unsupported component")
     if type(raw.get("version")) is not int or raw["version"] != 1:
@@ -84,7 +116,7 @@ def _parse_node(raw: object) -> Node:
     if raw.keys() != {"id", "op", "version", *fields}:
         raise ValueError(f"{name}: invalid component fields")
     refs = tuple(raw[field] for field in fields if field in {"input", "left", "right"})
-    if not all(_identifier(ref) for ref in refs):
+    if not all(is_identifier(ref) for ref in refs):
         raise ValueError(f"{name}: invalid component reference")
     param = 0
     for field in fields:
@@ -99,7 +131,7 @@ def _parse_node(raw: object) -> Node:
 
 def compile_strategy(spec: object) -> Plan:
     """Validate ports and dependencies, then pin the canonical strategy revision."""
-    if not isinstance(spec, dict) or spec.keys() != {
+    if not isinstance(spec, dict) or spec.keys() - {"python_components"} != {
         "schema",
         "id",
         "timeframe",
@@ -112,7 +144,7 @@ def compile_strategy(spec: object) -> Plan:
     if (
         type(spec["schema"]) is not int
         or spec["schema"] != 1
-        or not _identifier(spec["id"])
+        or not is_identifier(spec["id"])
     ):
         raise ValueError("Unsupported strategy schema or ID")
     if spec["timeframe"] != "1m":
@@ -128,24 +160,25 @@ def compile_strategy(spec: object) -> Plan:
             raise ValueError("Invalid allocation limit.")
     if not isinstance(spec["nodes"], list) or not 1 <= len(spec["nodes"]) <= 64:
         raise ValueError("Expected 1–64 component nodes")
+    components = resolve_components(spec.get("python_components", []), set(FIELDS))
     nodes = {}
     for raw in spec["nodes"]:
-        node = _parse_node(raw)
+        node = _parse_node(raw, components)
         if node.name in nodes:
             raise ValueError(f"{node.name}: duplicate component ID")
         nodes[node.name] = node
     for node in nodes.values():
-        for ref in node.refs:
+        for ref, kind in zip(node.refs, node.input_types, strict=True):
             if ref not in nodes:
                 raise ValueError(f"{node.name}: missing component reference {ref}")
-            if (nodes[ref].op in PREDICATES) != (node.op in ("and", "or", "not")):
+            if nodes[ref].output_type != kind:
                 raise ValueError(f"{node.name}: incompatible input type for {ref}")
     for action in ("entry", "exit"):
         name = spec[action]
         if (
-            not _identifier(name)
+            not is_identifier(name)
             or name not in nodes
-            or nodes[name].op not in PREDICATES
+            or nodes[name].output_type != "boolean"
         ):
             raise ValueError(f"{action} must reference a condition")
     ordered = {}
@@ -170,6 +203,10 @@ def compile_strategy(spec: object) -> Plan:
         "nodes": sorted(spec["nodes"], key=lambda raw: raw["id"]),
         "extension_sha256": None,
     }
+    if components:
+        canonical["python_components"] = sorted(spec["python_components"], key=lambda item: item["id"])
+    else:
+        canonical.pop("python_components", None)
     revision = hashlib.sha256(
         json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -298,6 +335,8 @@ def _operation(node: Node) -> Callable[..., Scalar]:
 
 def batch_columns(plan: Plan, closes: tuple[int, ...]) -> dict[str, tuple[Scalar, ...]]:
     """Evaluate each column forward in time, with separate state for each node."""
+    if any(node.component for node in plan.nodes):
+        raise ValueError("Python components require the reference evaluator.")
     columns = {}
     for node in plan.nodes:
         if node.op == "close":
@@ -312,9 +351,10 @@ def batch_columns(plan: Plan, closes: tuple[int, ...]) -> dict[str, tuple[Scalar
 
 def instantiate_composite(spec, *, instance, nodes, bindings, output):
     """Expand a reusable subgraph into validated v1 nodes with a namespaced output."""
-    if not _identifier(instance) or not isinstance(nodes,list) or not nodes:
+    if not is_identifier(instance) or not isinstance(nodes,list) or not nodes:
         raise ValueError("Invalid composite instance.")
-    parsed = [_parse_node(raw) for raw in nodes]
+    components = resolve_components(spec.get("python_components", []), set(FIELDS))
+    parsed = [_parse_node(raw, components) for raw in nodes]
     names = {node.name: f"{instance}-{node.name}" for node in parsed}
     if len(names) != len(nodes) or output not in names or set(names).intersection(bindings):
         raise ValueError("Invalid composite ports or node IDs.")
@@ -322,7 +362,8 @@ def instantiate_composite(spec, *, instance, nodes, bindings, output):
     expanded = []
     for raw,node in zip(nodes,parsed):
         mapped = dict(raw,id=names[node.name])
-        for port in ("input","left","right"):
+        ports = dict(node.component.inputs) if node.component else ("input", "left", "right")
+        for port in ports:
             if port in raw:
                 if raw[port] not in sources:
                     raise ValueError("Unbound composite input.")
@@ -335,6 +376,8 @@ def instantiate_composite(spec, *, instance, nodes, bindings, output):
 class StructuredEvaluator:
     """Evaluate one chronological stream. Reset state across missing market intervals."""
     def __init__(self, plan):
+        if any(node.component for node in plan.nodes):
+            raise ValueError("Python components require approved code and an isolated worker.")
         self.plan = plan
         self.operations = {}
         self.previous = None

@@ -21,6 +21,14 @@ Programmatic Python strategies can expose parameters, data needs, and a document
 
 Every component declares ID/version, parameter schema, input/output types, warm-up, data dependencies, compatibility and validation. Maintain a plain-language explanation, formula or behaviour, example and applicable limitations. Shared metadata powers the inspector, help, graph, structured editor, playground and previews. Share implementation or verify equivalent output across runtime paths.
 
+## P4-13 Python component declarations
+
+A schema 1 structured definition may add a `python_components` array. Each declaration pins one ID and positive version, up to eight named `number` or `boolean` inputs, one scalar output, up to eight integer parameters with inclusive `min`, `max` and `default`, a `warmup_bars` count from 1 to 512, and the lowercase SHA-256 digests `source_sha256` and `dependencies_sha256`. Parameter values and bounds use the JSON safe-integer range. Component IDs cannot shadow built-ins. Input and parameter names must be distinct and cannot use `id`, `op` or `version`.
+
+A custom node uses the existing flat node shape. For a declaration named `above-floor` with a numeric `price` port and integer `floor` parameter, use `{"id":"custom","op":"above-floor","version":2,"price":"close","floor":30}`. The node carries explicit parameter values. Numeric graph values use integer atoms and `null` represents an unavailable output. Boolean outputs can feed conditions and entry or exit roots. The one-minute graph supplies declared inputs from completed observations. The Python entry point is `evaluate(inputs, parameters)`. Each named input carries its oldest-first contiguous window of `warmup_bars` known values. The worker returns a scalar of the declared type or `None` for an unavailable value. The runner will withhold calls during a gap or while the required input window is incomplete.
+
+The production compiler validates and hashes the declarations with the graph, including both code identities. The Studio bridge accepts the declarations with its catalog request and returns editor metadata. Compilation treats those identities as metadata. Custom plans require approval and isolated execution in the reference path. Batch mode supports built-ins.
+
 ## Strategy revisions and trust
 
 Drafts are editable. Publishing creates an immutable version and captures exact component versions, code hashes and dependency metadata. Cloning and branching retain lineage. Experiment inputs link to the revision and resolved parameters. A required component that is missing or revoked causes a clear reproducibility error. Migrations preserve existing revisions and publish a new representation when semantics change.

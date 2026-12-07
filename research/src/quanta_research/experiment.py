@@ -58,6 +58,7 @@ def exact(value):
 
 def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     check_cancelled()
+    graph = StructuredEvaluator(compile_strategy(config.definition)) if config.definition else None
     manifest,_ = catalog.resolve(config.dataset_id)
     initial = Decimal(config.initial_cash)
     account = SpotAccount(manifest["instrument"],initial,ExecutionPolicy(config.fee_bps,config.slippage_bps))
@@ -67,7 +68,6 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     benchmark = SpotAccount(manifest["instrument"],initial,account.policy)
     benchmark_entry = False
     first_strategy_signal = True
-    graph = StructuredEvaluator(compile_strategy(config.definition)) if config.definition else None
     windows = close_windows(events,config.period)
     decisions, marks = [], []
     peak = Fraction(initial)
@@ -123,7 +123,7 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None):
     baseline = benchmark.mark(latest.candle["close"]).equity if marks else Fraction(initial)
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
-                 "sim_orders","structured_strategy","spot_execution","spot_exits","market_data"):
+                 "sim_orders","structured_strategy","python_components","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
     return {"strategyRevision":graph.plan.revision if graph else config.strategy,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},

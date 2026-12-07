@@ -48,8 +48,16 @@ The first native graph check showed an empty canvas and a WebKit ResizeObserver 
 
 Switching back to Rules displayed `short` as the input on `sma1`. Saving the draft, restarting Quanta and inspecting the disposable WebKit profile confirmed that the rewired input persisted. The saved definition compiled to `af18140d700fa9859148c64deda45ba5926a8f8b87f1ba680868869bc3e38563`. A separate network-isolated backtest worker used those saved bytes to replay the pinned 1,440-candle BTCUSDT version. It recorded the same strategy revision, 90 fills and final equity of 1003.3283 in the checksum-verified result `6bfab3a98ccface4ed965f51da1cba9f5d614a520f723b0b03e90ce85196db92`. The worker invocation verified this path independently of the Results form.
 
-The editor saves one local draft. Immutable strategy publishing and revision management are P4-18 onward. Custom Python work starts at P4-13 and remains subject to the approved-code boundary.
+The editor saves one local draft. Immutable strategy publishing and revision management are P4-18 onward. Custom Python remains subject to the approved-code boundary.
 
 ## Editor checkpoint regression
 
 On 7 December 2026, `./scripts/check-foundation.sh --native` exited 0. It passed 75 contract tests, 16 desktop tests, 62 Python tests and 20 Rust tests, plus the locked build and native workspace restore, job and loopback mentor checks. The opt-in public model discovery case was ignored. Desktop-feature strict Clippy also exited 0. Vite reported the 1,107.59 kB JavaScript chunk size.
+
+## P4-13 — Python component interface
+
+The Studio bridge returned declared version, typed ports, parameter bounds and warm-up without loading source. A Boolean Python output compiled as the graph entry condition. Reordering nodes preserved the revision. Source, dependency and warm-up changes each changed it. The existing built-in example retained its revision. The compiler rejected mismatched ports, unknown references, invalid parameters and versions, reserved IDs and executable fields.
+
+The reference evaluator and experiment entry point rejected the custom plan before reading market data. Batch evaluation rejected it before computing columns.
+
+The locked native Foundation gate passed 177 automated tests, the native Sway smoke check and desktop-feature strict Clippy. Vite reported the existing large-chunk warning.

@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P4-10 through P4-12 passed at `ccd28f6`. Strategy Studio edits one structured definition through Rules and Graph. [Evidence](docs/validation/PHASE-4.md#p4-12--shared-rule-and-graph-definition)
+**7 December 2026.** P4-13 added typed Python component declarations to the structured compiler and Studio bridge. [Evidence](docs/validation/PHASE-4.md#p4-13--python-component-interface)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 4 — Strategy Studio. |
-| Next task | P4-13 custom Python component interface. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
-| Latest verification | The locked native Foundation gate passed 173 automated tests and its Sway smoke check. A separate Sway walkthrough verified rule editing, graph rendering, rewiring and draft persistence. [Evidence](docs/validation/PHASE-4.md#editor-checkpoint-regression) |
+| Next task | P4-14 programmatic strategy interface. [Strategy Studio tracker](TASKS.md#phase-4--strategy-studio) |
+| Latest verification | The locked native Foundation gate passed 177 automated tests and its Sway smoke check. Desktop-feature strict Clippy passed. [Evidence](docs/validation/PHASE-4.md#p4-13--python-component-interface) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

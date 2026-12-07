@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** Resume Strategy Studio at **P4-13, custom Python component interface**. P4-10 through P4-12 passed at implementation checkpoint `ccd28f6`. This handoff and the implementation are on `origin/main`. [Current status](STATUS.md) · [Strategy Studio verification](docs/validation/PHASE-4.md#editor-checkpoint-regression)
+**7 December 2026.** Resume Strategy Studio at **P4-14, programmatic strategy interface**. P4-13 added declarative custom Python components, with execution gated on P4-15. [Current status](STATUS.md) · [Strategy Studio verification](docs/validation/PHASE-4.md#p4-13--python-component-interface)
 
 ## Open the project
 
@@ -32,7 +32,7 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Strategy Studio
 
-1. Read [P4-13 onward in the tracker](TASKS.md#phase-4--strategy-studio), the [strategy framework](docs/STRATEGY-FRAMEWORK.md#definitions-and-execution) and the [security requirements](docs/SECURITY.md#security-acceptance). P4-13 defines the custom component interface, P4-14 adds the programmatic strategy interface, and P4-15 verifies approved-code isolation. Keep custom execution gated on source and dependency approval plus enforced OS restrictions.
+1. Read [P4-14 onward in the tracker](TASKS.md#phase-4--strategy-studio), the [strategy framework](docs/STRATEGY-FRAMEWORK.md#definitions-and-execution) and the [security requirements](docs/SECURITY.md#security-acceptance). P4-14 adds the programmatic strategy interface and P4-15 verifies approved-code isolation. Keep custom execution gated on source and dependency approval plus enforced OS restrictions.
 2. Extend the production [compiler and evaluator](research/src/quanta_research/structured_strategy.py) and [desktop compiler bridge](research/src/quanta_research/studio_bridge.py). The [P0-12 fixture](tests/reference/spot-strategy-v1.json) is the reference for the initial structured strategy. The [Strategy Studio editor](apps/desktop/src/research/StrategyEditor.tsx) uses one definition for Rules and Graph. It stores one editable draft in WebKit storage. Publishing immutable strategy versions and lineage begins at P4-18.
 3. To reproduce the editor check, use the [locked setup and build](README.md#build-and-launch-quanta). Open **Strategy Studio**, add an SMA in Rules, connect the sample `short` node to its input in Graph, then return to Rules to confirm the connection. Save and validate the draft. Restart and verify the input survives. **Results** offers **Saved Strategy Studio draft** for a simulation against a pinned dataset.
 4. Run `./scripts/check-foundation.sh --native` from the primary checkout. The checkpoint passed 173 automated tests, the native Sway smoke run, and desktop-feature strict Clippy. The Vite build reports a 1,107.59 kB JavaScript chunk. [Phase 4 results](docs/validation/PHASE-4.md#editor-checkpoint-regression)

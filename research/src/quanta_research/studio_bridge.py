@@ -6,15 +6,21 @@ import sys
 from quanta_research.structured_strategy import compile_strategy, component_catalog
 
 
-def respond(request):
-    if request == {"op":"catalog"}:
-        return component_catalog()
-    if request.keys() == {"op","definition"} and request["op"] == "validate":
-        try:
-            plan=compile_strategy(request["definition"])
-            return {"revision":plan.revision}
-        except ValueError as error:
-            return {"error":str(error)}
+def respond(request: object) -> object:
+    """Dispatch editor requests without resolving files or loading source."""
+    if not isinstance(request, dict):
+        raise ValueError("Unknown editor operation.")
+    try:
+        if request == {"op": "catalog"}:
+            return component_catalog()
+        if request.keys() == {"op", "python_components"} and request["op"] == "catalog":
+            if not isinstance(request["python_components"], list):
+                raise ValueError("Expected Python component declarations.")
+            return component_catalog(request["python_components"])
+        if request.keys() == {"op", "definition"} and request["op"] == "validate":
+            return {"revision": compile_strategy(request["definition"]).revision}
+    except ValueError as error:
+        return {"error": str(error)}
     raise ValueError("Unknown editor operation.")
 
 
