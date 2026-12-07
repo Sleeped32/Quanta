@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-08 Timestamp and candle normalisation — 7 December 2026
+
+- Normalisation preserves delayed availability and emits sorted completed candles with source quality findings.
+
 ## P2-07 Sequence quality validation — 7 December 2026
 
 - Sequence audits report duplicate, out-of-order, invalid and incomplete rows and internal gaps.

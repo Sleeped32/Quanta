@@ -15,9 +15,9 @@ Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validati
 | P2-05 | Implement incremental dataset updates | P2-04 | Planned |
 | P2-06 | Implement rate-limit and retry handling | P2-03 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-06--binance-rate-limits-and-retries) |
 | P2-07 | Implement market data validation | P2-01 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-07--sequence-quality-validation) |
-| P2-08 | Implement timestamp and candle normalisation | P2-07 | Ready |
-| P2-09 | Implement timeframe resampling | P2-08 | Planned |
-| P2-10 | Implement Parquet storage | P2-08 | Planned |
+| P2-08 | Implement timestamp and candle normalisation | P2-07 | Passed. [Evidence](docs/validation/PHASE-2.md#p2-08--timestamp-and-candle-normalisation) |
+| P2-09 | Implement timeframe resampling | P2-08 | Ready |
+| P2-10 | Implement Parquet storage | P2-08 | Ready |
 | P2-11 | Implement dataset fingerprints and versioning | P2-10 | Planned |
 | P2-12 | Implement CSV and Parquet importing | P2-11 | Planned |
 | P2-13 | Build dataset library | P2-04, P2-12 | Planned |
@@ -25,7 +25,7 @@ Opened on 7 December 2026. [Entry evidence and v0.2 exit criteria](docs/validati
 | P2-15 | Integrate financial chart rendering | P2-13 | Planned |
 | P2-16 | Implement chart navigation and crosshairs | P2-15 | Planned |
 | P2-17 | Implement volume and indicator overlays | P2-16, P2-18 | Planned |
-| P2-18 | Implement basic indicator calculations | P2-08 | Planned |
+| P2-18 | Implement basic indicator calculations | P2-08 | Ready |
 | P2-19 | Implement basic indicator playground | P2-17 | Planned |
 | P2-20 | Build dataset quality inspector | P2-13 | Planned |
 | P2-21 | Implement chart templates and saved configurations | P2-17 | Planned |

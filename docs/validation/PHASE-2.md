@@ -101,6 +101,10 @@ The Foundation gate (`./scripts/check-foundation.sh --native`) exited 0 with 127
 
 The mixed six-row fixture produced four distinct valid opens, a duplicate at row 3, late arrivals at rows 2 and 3, an incomplete candle at row 4, and an invalid venue at row 5. The exact gap was [120000, 240000) ms. Empty and contiguous fixtures had zero findings. Run the Python unittest discovery for test_market_quality.py. The Foundation gate with --native passed all 129 offline tests and the Sway smoke checks.
 
+## P2-08 — Timestamp and candle normalisation
+
+Three focused Python unittest cases in test_market_normalize.py passed. Second, millisecond, microsecond and nanosecond encodings of an inclusive close all produced the same exclusive close and delayed availability. Unsorted input, identical duplicates, incomplete rows and gaps retained their quality evidence. Conflicting duplicates, a wrong venue and fractional milliseconds raised errors. The Foundation gate with --native passed 132 offline tests and native Sway checks.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).
