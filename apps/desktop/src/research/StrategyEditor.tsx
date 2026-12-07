@@ -1,18 +1,25 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReactFlow, Background, Controls, Handle, Position, type NodeProps, type Node, type OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Button } from "@quanta/desktop/ui";
 import { PythonSource } from "./PythonSource";
+import { libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import example from "../../../../tests/reference/spot-strategy-v1.json";
 
 type Rule = {id:string; op:string; version:number; [field:string]:string|number|undefined};
 type Definition = {schema:number;id:string;timeframe:string;allocation:Record<string,number>;nodes:Rule[];entry:string;exit:string};
 type Component = {id:string;version:number;inputs:Record<string,string>;output:string;parameters:Record<string,{min:number;max:number}>};
 const draftKey="quanta.strategy.draft";
-const start=()=>{try {const d=JSON.parse(localStorage.getItem(draftKey)??"null");
-  if(d?.schema===1 && Array.isArray(d.nodes) && d.nodes.every((r:Rule)=>r && typeof r.id==="string" && typeof r.op==="string"))return d as Definition;
-} catch {/* recover malformed drafts */} return example as Definition;};
+function definitionFor(value: unknown): Definition | undefined {
+  const d = value as Partial<Definition> | null;
+  if (d?.schema === 1 && typeof d.id === "string" && Array.isArray(d.nodes) &&
+      d.nodes.every(r => r && typeof r.id === "string" && typeof r.op === "string")) return d as Definition;
+}
+const start = () => {
+  try { return definitionFor(JSON.parse(localStorage.getItem(draftKey) ?? "null")) ?? example as Definition; }
+  catch { return example as Definition; }
+};
 
 type VisualNode = Node<{rule:Rule; inputs:string[]}, "component">;
 function GraphNode({data}:NodeProps<VisualNode>) {
@@ -33,6 +40,9 @@ export function StrategyEditor(){
   const [pythonOpened, setPythonOpened] = useState(false);
   const [operation,setOperation]=useState("sma");
   const [status,setStatus]=useState("");
+  const [published, setPublished] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [version, setVersion] = useState<Version>();
   const [layout, setLayout] = useState<Record<string, Partial<Pick<VisualNode, "position" | "measured">>>>({});
   const onNodesChange = useCallback<OnNodesChange<VisualNode>>(changes => {
     setLayout(previous => {
@@ -52,6 +62,19 @@ export function StrategyEditor(){
     });
   }, []);
   const generation=useRef(0);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let active = true;
+    void readDraft<{ definition: unknown }>("structured").then(draft => {
+      if (!active || generation.current || !draft) return;
+      const definition = definitionFor(draft.definition);
+      if (definition) {
+        setSpec(definition);
+        setSelected(definition.nodes[0]?.id ?? "");
+      }
+    }, () => { if (active) setStatus("Saved strategy draft unavailable."); });
+    return () => { active = false; };
+  }, []);
   useEffect(()=>{let active=true;void invoke<Component[]>("strategy_editor",{request:{op:"catalog"}})
     .then(c=>{if(active)setCatalog(c);},()=>{if(active)setStatus("Research component catalog unavailable.");});
     return ()=>{active=false;};},[]);
@@ -74,6 +97,40 @@ export function StrategyEditor(){
       if(token===generation.current)setStatus(r.error??"Verified revision "+r.revision);
     }catch{if(token===generation.current)setStatus("Could not validate the definition.");}
   }
+  async function save() {
+    const token = generation.current;
+    setSaving(true);
+    try {
+      if (isTauri()) await writeDraft("structured", { definition: spec });
+      else localStorage.setItem(draftKey, JSON.stringify(spec));
+      if (token === generation.current) setStatus("Draft saved.");
+    } catch (error) {
+      if (token === generation.current) setStatus(libraryError(error, "Could not save the strategy draft."));
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function publish() {
+    try {
+      const result = await publishVersion("structured", { definition: spec });
+      setPublished(result.id);
+      setStatus("Published revision " + result.id);
+    } catch (error) { setStatus(libraryError(error, "Could not publish the strategy.")); }
+  }
+  async function restore() {
+    if (!version) return;
+    const token = ++generation.current;
+    try {
+      const record = await loadVersion(version.id);
+      const definition = definitionFor(record.definition);
+      if (!definition) throw new Error("Invalid stored strategy definition.");
+      if (generation.current !== token) return;
+      change(definition);
+      setSelected(definition.nodes[0]?.id ?? "");
+      setLayout({});
+      setStatus("Revision loaded into the editor.");
+    } catch (error) { setStatus(libraryError(error, "Could not load the revision.")); }
+  }
   const graphNodes = useMemo<VisualNode[]>(() => spec.nodes.map((node, index) => ({
     id: node.id,
     type: "component",
@@ -94,8 +151,11 @@ export function StrategyEditor(){
     {pythonOpened && <PythonSource hidden={view !== "python"} />}
     {view !== "python" && <div>
     <label>Strategy ID <input value={spec.id} onChange={e=>change({...spec,id:e.target.value})}/></label>
-    <Button onClick={()=>{try{localStorage.setItem(draftKey,JSON.stringify(spec));setStatus("Draft saved.");}catch{setStatus("Could not save draft.");}}}>Save draft</Button>
-    <Button onClick={()=>void validate()}>Validate</Button>
+    <Button disabled={saving} onClick={() => void save()}>Save draft</Button>
+    <Button onClick={() => void validate()}>Validate</Button>
+    <Button onClick={() => void publish()}>Publish revision</Button>
+    <VersionPicker kind="structured" selected={version} onSelect={setVersion} refresh={published} />
+    <Button disabled={!version} onClick={() => void restore()}>Load into editor</Button>
     <p role="status" style={{overflowWrap:"anywhere"}}>{status}</p>
     {view === "graph"?<div style={{height:320,background:"#2e3440"}}><ReactFlow<VisualNode> fitView nodeTypes={types}
       nodes={graphNodes} edges={graphEdges} deleteKeyCode={null}

@@ -82,15 +82,34 @@ async fn chart_page(
 }
 
 #[tauri::command]
-async fn strategy_editor(request: serde_json::Value) -> Result<serde_json::Value, String> {
+async fn strategy_editor(
+    app: tauri::AppHandle,
+    request: serde_json::Value,
+) -> Result<serde_json::Value, String> {
     let python = std::env::var_os("QUANTA_PYTHON")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .ok_or("Configure the research interpreter.")?;
-    let source_request =
-        request.get("op").and_then(serde_json::Value::as_str) == Some("validate_source");
-    let request_limit = if source_request {
-        400 * 1024
+    let operation = request.get("op").and_then(serde_json::Value::as_str);
+    let source_request = operation == Some("validate_source");
+    let library_request = matches!(
+        operation,
+        Some(
+            "save_strategy_draft"
+                | "load_strategy_draft"
+                | "publish_strategy"
+                | "list_strategy_versions"
+                | "load_strategy_version"
+        )
+    );
+    let library_root = library_request.then(|| market_root(&app)).transpose()?;
+    let request_limit = if source_request || library_request {
+        512 * 1024
+    } else {
+        64 * 1024
+    };
+    let response_limit = if library_request {
+        512 * 1024
     } else {
         64 * 1024
     };
@@ -109,9 +128,14 @@ async fn strategy_editor(request: serde_json::Value) -> Result<serde_json::Value
     tauri::async_runtime::spawn_blocking(move || {
         use std::io::Write;
         use std::process::{Command, Stdio};
-        let mut child = Command::new(python)
+        let mut command = Command::new(python);
+        command
             .env_clear()
-            .args(["-I", "-B", "-m", "quanta_research.studio_bridge"])
+            .args(["-I", "-B", "-m", "quanta_research.studio_bridge"]);
+        if let Some(root) = library_root {
+            command.arg(root);
+        }
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -123,8 +147,8 @@ async fn strategy_editor(request: serde_json::Value) -> Result<serde_json::Value
             .ok_or("Editor pipe unavailable.")?
             .write_all(&payload);
         let output = child.wait_with_output().map_err(|e| e.to_string())?;
-        if written.is_err() || !output.status.success() || output.stdout.len() > 65536 {
-            return Err("Could not compile editor request.".into());
+        if written.is_err() || !output.status.success() || output.stdout.len() > response_limit {
+            return Err("Could not complete editor request.".into());
         }
         serde_json::from_slice(&output.stdout).map_err(|_| "Invalid editor response.".into())
     })

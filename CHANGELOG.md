@@ -1,5 +1,9 @@
 # Changelog
 
+## P4-18 Strategy drafts and revisions — 7 December 2026
+
+- Store editable structured and Python drafts in the private library. Publish immutable validated revisions and select them in Results for pinned replay.
+
 ## P4-17 External Python editor — 7 December 2026
 
 - Added a Neovim round trip for the Python draft with conflict resolution and disposable native sessions.

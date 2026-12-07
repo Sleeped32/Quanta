@@ -8,12 +8,14 @@ from pathlib import Path
 import re
 
 from quanta_research.isolated_python import ApprovedPython
+from quanta_research.python_components import is_sha256
 from quanta_research.programmatic_strategy import compile_programmatic, decode_intent
 from quanta_research.replay_history import close_windows, replay_version
 from quanta_research.simulation_clock import OpenEvent
 from quanta_research.spot_execution import ExecutionPolicy, SpotAccount
 from quanta_research.spot_exits import ExitPolicy
 from quanta_research.structured_strategy import compile_strategy, StructuredEvaluator
+from quanta_research.strategy_store import StrategyStore
 from quanta_research.strategy_runtime import CloseMeanStrategy, MarketIntent, Portfolio, StrategyView, decide
 
 
@@ -28,6 +30,7 @@ class Experiment:
     target_bps: int | None = None
     strategy: str = "close-mean"
     definition: dict | None = None
+    strategy_revision_id: str | None = None
 
     def __post_init__(self):
         if not re.fullmatch("[0-9a-f]{64}",self.dataset_id):
@@ -36,7 +39,12 @@ class Experiment:
             raise ValueError("Invalid starting quote cash.")
         if self.strategy not in ("close-mean","buy-hold","structured","programmatic"):
             raise ValueError("Unsupported strategy.")
-        if self.strategy == "structured":
+        if self.strategy_revision_id is not None:
+            if self.strategy not in ("structured", "programmatic") or not is_sha256(self.strategy_revision_id):
+                raise ValueError("Invalid published strategy selection.")
+            if self.definition is not None:
+                raise ValueError("A published strategy selection already pins its definition.")
+        elif self.strategy == "structured":
             compile_strategy(self.definition)
         elif self.strategy == "programmatic":
             compile_programmatic(self.definition)
@@ -61,18 +69,31 @@ def exact(value):
 
 
 def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
-                   python_worker: ApprovedPython | None = None):
+                   python_worker: ApprovedPython | None = None, strategy_store: StrategyStore | None = None):
     check_cancelled()
+    definition = config.definition
+    verified_revision = None
+    if config.strategy_revision_id:
+        if strategy_store is None:
+            raise ValueError("The published strategy library is unavailable.")
+        resolved = strategy_store.resolve(config.strategy_revision_id)
+        if resolved["kind"] != config.strategy:
+            raise ValueError("The published strategy type does not match the experiment.")
+        definition = resolved["definition"]
+        verified_revision = resolved["compiled_revision"]
     program = None
     graph = None
     if config.strategy == "programmatic":
         if python_worker is None:
             raise ValueError("Programmatic strategies require approved code and an isolated worker.")
-        program = compile_programmatic(config.definition)
+        program = compile_programmatic(definition)
         source = python_worker.bind(program.source_sha256, program.dependencies_sha256)
         python_worker.probe()
     elif config.strategy == "structured":
-        graph = StructuredEvaluator(compile_strategy(config.definition), python_worker)
+        graph = StructuredEvaluator(compile_strategy(definition), python_worker)
+    strategy_revision = graph.plan.revision if graph else program.revision if program else config.strategy
+    if verified_revision is not None and strategy_revision != verified_revision:
+        raise ValueError("The published strategy requires a compatible compiler.")
     manifest,_ = catalog.resolve(config.dataset_id)
     initial = Decimal(config.initial_cash)
     account = SpotAccount(manifest["instrument"],initial,ExecutionPolicy(config.fee_bps,config.slippage_bps))
@@ -146,9 +167,9 @@ def run_experiment(catalog, config: Experiment, check_cancelled=lambda:None, *,
     code = sha256()
     for name in ("experiment","indicators","simulation_clock","replay_history","strategy_runtime",
                  "sim_orders","structured_strategy","python_components","programmatic_strategy","isolated_python",
-                 "_isolated_entry","spot_execution","spot_exits","market_data"):
+                 "_isolated_entry","source_validation","strategy_store","spot_execution","spot_exits","market_data"):
         code.update(name.encode()+b"\0"+Path(__file__).with_name(name+".py").read_bytes()+b"\0")
-    return {"strategyRevision":graph.plan.revision if graph else program.revision if program else config.strategy,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
+    return {"strategyRevision":strategy_revision,"engineSha256":code.hexdigest(),"candleSha256":manifest["candleSha256"],
             "benchmark":{"strategy":"buy-hold","equity":exact(baseline),"fills":len(benchmark.fills)},
             "version":1, "policy":"spot-close-v1", "config":asdict(config), "decisions":decisions,
             "orders":[exact(asdict(o)) for o in account.orders.orders],

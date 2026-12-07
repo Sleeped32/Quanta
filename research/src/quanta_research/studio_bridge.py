@@ -1,41 +1,23 @@
 """Read-only schema and compilation operations for the structured editor."""
 
-from hashlib import sha256
 import json
 import sys
 
-from quanta_research.isolated_python import SOURCE_LIMIT, STDLIB_SHA256
+from pathlib import Path
+import sqlite3
 from quanta_research.programmatic_strategy import compile_programmatic
+from quanta_research.source_validation import validate_source
+from quanta_research.strategy_store import StrategyStore
 from quanta_research.structured_strategy import compile_strategy, component_catalog
 
 
-def _validate_source(source: object) -> dict:
-    if not isinstance(source, str) or not source.strip():
-        raise ValueError("Enter Python source.")
-    try:
-        data = source.encode("utf-8")
-    except UnicodeError as error:
-        raise ValueError("Source must be valid UTF-8.") from error
-    if len(data) > SOURCE_LIMIT:
-        raise ValueError("Python source exceeds the 64 KiB limit.")
-    try:
-        compile(source, "<strategy source>", "exec", dont_inherit=True)
-    except SyntaxError as error:
-        line = error.lineno or 1
-        column = max(1, error.offset or 1)
-        if error.text:
-            column = len(error.text[:column - 1].encode("utf-16-le")) // 2 + 1
-        return {"error": error.msg, "line": line, "column": column}
-    return {"source_sha256": sha256(data).hexdigest(), "dependencies_sha256": STDLIB_SHA256}
-
-
-def respond(request: object) -> object:
-    """Dispatch editor requests without resolving files or loading source."""
+def respond(request: object, root: Path | None = None) -> object:
+    """Dispatch bounded editor and private strategy library requests."""
     if not isinstance(request, dict):
         raise ValueError("Unknown editor operation.")
     try:
         if request.keys() == {"op", "source"} and request["op"] == "validate_source":
-            return _validate_source(request["source"])
+            return validate_source(request["source"])
         if request == {"op": "catalog"}:
             return component_catalog()
         if request.keys() == {"op", "python_components"} and request["op"] == "catalog":
@@ -46,10 +28,31 @@ def respond(request: object) -> object:
             return {"revision": compile_strategy(request["definition"]).revision}
         if request.keys() == {"op", "definition"} and request["op"] == "validate_programmatic":
             return compile_programmatic(request["definition"]).metadata()
+        if root is not None:
+            return _library_request(request, StrategyStore(root))
     except ValueError as error:
         return {"error": str(error)}
+    except (OSError, sqlite3.Error):
+        return {"error": "The private strategy library is unavailable."}
     raise ValueError("Unknown editor operation.")
 
 
+def _library_request(request: dict, store: StrategyStore) -> object:
+    operation = request.get("op")
+    fields = request.keys() - {"op"}
+    if operation in ("save_strategy_draft", "publish_strategy") and fields == {"kind", "draft"}:
+        if operation == "publish_strategy":
+            return store.publish(request["kind"], request["draft"])
+        store.save_draft(request["kind"], request["draft"])
+        return {"saved": True}
+    if operation == "load_strategy_draft" and fields == {"kind"}:
+        return {"draft": store.load_draft(request["kind"])}
+    if operation == "list_strategy_versions" and fields - {"kind"} == {"offset"}:
+        return {"versions": store.list_versions(request["offset"], request.get("kind"))}
+    if operation == "load_strategy_version" and fields == {"id"}:
+        return store.resolve(request["id"])
+    raise ValueError("Unknown strategy library operation.")
+
+
 if __name__ == "__main__":
-    print(json.dumps(respond(json.load(sys.stdin))))
+    print(json.dumps(respond(json.load(sys.stdin), Path(sys.argv[1]) if len(sys.argv) == 2 else None)))

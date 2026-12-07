@@ -11,6 +11,7 @@ from tempfile import NamedTemporaryFile
 from quanta_research.experiment import Experiment, run_experiment
 from quanta_research.isolated_python import ApprovedPython
 from quanta_research.market_catalog import DatasetCatalog
+from quanta_research.strategy_store import StrategyStore
 
 
 def persist_result(directory, result, check_cancelled=lambda:None):
@@ -54,7 +55,9 @@ def run(root, control, config):
     def check():
         if (control/"cancel").exists():
             raise InterruptedError()
-    result = run_experiment(DatasetCatalog(root), config, check, python_worker=ApprovedPython(root))
+    strategy_store = StrategyStore(root) if config.strategy_revision_id else None
+    result = run_experiment(DatasetCatalog(root), config, check, python_worker=ApprovedPython(root),
+                            strategy_store=strategy_store)
     return persist_result(root/"experiments",result,check)
 
 

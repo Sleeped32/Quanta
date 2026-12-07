@@ -1,10 +1,11 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
+import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
 type Dataset = {id:string; instrument:string; rows:number};
 type Status = {state:string; id?:string};
-type Result = {id:string;benchmark?:{equity:string}|null;config:{strategy?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
+type Result = {id:string;benchmark?:{equity:string}|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string};metrics:{
   final_equity:string; fees:string; net_return:[number,number]|null; max_drawdown:[number,number]|null};
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string}[]};
 const lastKey = "quanta.experiment.last";
@@ -15,6 +16,7 @@ export function ExperimentPanel() {
   const [offset,setOffset]=useState(0);
   const [id,setId]=useState("");
   const [strategy,setStrategy]=useState("close-mean");
+  const [version, setVersion] = useState<Version>();
   const [period,setPeriod]=useState(20);
   const [cash,setCash]=useState("1000");
   const [fee,setFee]=useState(0);
@@ -57,9 +59,16 @@ export function ExperimentPanel() {
   async function start() {
     setMessage("");
     try {
-      const definition = strategy === "structured" ? JSON.parse(localStorage.getItem("quanta.strategy.draft") ?? "null") : undefined;
+      if (strategy === "published" && !version) return;
+      const draft = strategy === "structured" ? await readDraft<{definition: unknown}>("structured") : undefined;
+      const definition = strategy === "structured"
+        ? draft?.definition ?? JSON.parse(localStorage.getItem("quanta.strategy.draft") ?? "null")
+        : undefined;
       if (strategy === "structured" && !definition) throw new Error("Missing draft.");
-      await invoke("start_experiment",{config:{strategy,definition,dataset_id:id,initial_cash:cash,
+      await invoke("start_experiment",{config:{
+        strategy: strategy === "published" ? version?.kind : strategy,
+        strategy_revision_id: strategy === "published" ? version?.id : undefined,
+        definition,dataset_id:id,initial_cash:cash,
         period,fee_bps:fee,slippage_bps:slip}});
       setStatus({state:"running"});
     } catch { setMessage("Could not start the experiment. Check the strategy draft and configuration."); }
@@ -71,20 +80,24 @@ export function ExperimentPanel() {
     {offset>0 && <Button onClick={()=>setOffset(offset-25)}>Previous datasets</Button>}
     {datasets.length===25 && <Button onClick={()=>setOffset(offset+25)}>More datasets</Button>}
     <label>Strategy <select value={strategy} onChange={e=>setStrategy(e.target.value)}>
-      <option value="close-mean">Close versus moving average</option><option value="buy-hold">Buy and hold</option><option value="structured">Saved Strategy Studio draft</option></select></label>
+      <option value="close-mean">Close versus moving average</option><option value="buy-hold">Buy and hold</option><option value="structured">Saved Strategy Studio draft</option>
+      <option value="published">Published strategy revision</option></select></label>
+    {strategy === "published" && <VersionPicker selected={version} onSelect={setVersion} />}
     <p>Long-only · next-open execution</p>
     <label>Mean period <input type="number" min="1" max="500" value={period} onChange={e=>setPeriod(Number(e.target.value))}/></label>
     <label>Starting quote cash <input value={cash} onChange={e=>setCash(e.target.value)}/></label>
     <label>Fee (bps) <input type="number" min="0" max="9999" value={fee} onChange={e=>setFee(Number(e.target.value))}/></label>
     <label>Slippage (bps) <input type="number" min="0" max="9999" value={slip} onChange={e=>setSlip(Number(e.target.value))}/></label>
-    <Button disabled={!id||busy} onClick={()=>void start()}>Run backtest</Button>
+    <Button disabled={!id||busy||(strategy==="published"&&!version)} onClick={()=>void start()}>Run backtest</Button>
     {busy&&<Button onClick={()=>void invoke("cancel_experiment").catch(()=>setMessage("Cancellation failed."))}>Cancel</Button>}
     <p role="status">{message||("Worker · "+status.state)}</p>
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>setRequested(key)}>Open result</Button>
     {result&&<section><h4>Backtest results</h4><p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
       <p>Final equity {result.metrics.final_equity} · Fees {result.metrics.fees} · Return {percent(result.metrics.net_return)} · Max drawdown {percent(result.metrics.max_drawdown)}</p>
-      <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy === "buy-hold" ? "Buy and hold" : "SMA "+result.config.period} · Starting cash {result.config.initial_cash}</p>
+      <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy_revision_id ? "Revision " + result.config.strategy_revision_id.slice(0, 12)
+        : result.config.strategy === "buy-hold" ? "Buy and hold"
+        : result.config.strategy === "structured" ? "Structured draft" : "SMA " + result.config.period} · Starting cash {result.config.initial_cash}</p>
       {result.benchmark && <p>Buy-and-hold final equity {result.benchmark.equity}</p>}
       <h5>Recent fills</h5><ol>{result.recentFills.map(f=><li key={f.order_id}>{new Date(f.at_ms).toISOString()} · {f.side} {f.quantity} at {f.price}</li>)}</ol>
     </section>}

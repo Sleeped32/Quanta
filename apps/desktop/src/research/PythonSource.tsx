@@ -1,7 +1,8 @@
-import { invoke } from "@tauri-apps/api/core";
-import { lazy, Suspense, useCallback, useRef, useState } from "react";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import { ExternalPython } from "./ExternalPython";
+import { libraryError, loadVersion, publishVersion, readDraft, VersionPicker, writeDraft, type Version } from "./StrategyVersions";
 import type { SourceDiagnostic } from "./PythonMonaco";
 import "./pythonSource.css";
 
@@ -10,20 +11,39 @@ const draftKey = "quanta.strategy.python-source";
 const sourceLimit = 64 * 1024;
 const starter = "def on_close(context):\n    return None\n";
 
+const starterManifest = JSON.stringify({
+  schema: 1, id: "python-strategy", timeframe: "1m", lookback_bars: 1, parameters: {},
+}, null, 2);
+
+type PythonDraft = { source: string; manifest: string };
 type Identity = { source_sha256: string; dependencies_sha256: string };
 type SourceCheck = Identity | { error: string; line?: number; column?: number };
 
-function readDraft(): string {
+function readLegacySource(): string {
   try { return localStorage.getItem(draftKey) ?? starter; }
   catch { return starter; }
 }
 
 export function PythonSource({ hidden }: { hidden: boolean }) {
-  const [source, setSource] = useState(readDraft);
+  const [source, setSource] = useState(readLegacySource);
+  const [manifest, setManifest] = useState(starterManifest);
+  const [saving, setSaving] = useState(false);
+  const [published, setPublished] = useState("");
+  const [version, setVersion] = useState<Version>();
   const [status, setStatus] = useState("");
   const [diagnostic, setDiagnostic] = useState<SourceDiagnostic>();
   const [identity, setIdentity] = useState<Identity>();
   const revision = useRef(0);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let active = true;
+    void readDraft<PythonDraft>("programmatic").then(draft => {
+      if (!active || revision.current || !draft) return;
+      setManifest(draft.manifest);
+      setSource(draft.source);
+    }, () => { if (active) setStatus("Saved Python draft unavailable."); });
+    return () => { active = false; };
+  }, []);
   const edit = useCallback((value: string) => {
     revision.current++;
     setSource(value);
@@ -32,17 +52,46 @@ export function PythonSource({ hidden }: { hidden: boolean }) {
     setStatus("Unsaved changes.");
   }, []);
 
-  function save() {
+  async function save() {
     if (new TextEncoder().encode(source).length > sourceLimit) {
       setStatus("Python source exceeds the 64 KiB limit.");
       return;
     }
+    const token = revision.current;
+    setSaving(true);
     try {
-      localStorage.setItem(draftKey, source);
-      setStatus("Python draft saved.");
-    } catch {
-      setStatus("Could not save the Python draft.");
+      if (isTauri()) await writeDraft("programmatic", { manifest, source });
+      else localStorage.setItem(draftKey, source);
+      if (token === revision.current) setStatus("Python draft saved.");
+    } catch (error) {
+      if (token === revision.current) setStatus(libraryError(error, "Could not save the Python draft."));
+    } finally {
+      setSaving(false);
     }
+  }
+
+  async function publish() {
+    try {
+      const result = await publishVersion("programmatic", { manifest, source });
+      setPublished(result.id);
+      setStatus("Published revision " + result.id);
+    } catch (error) { setStatus(libraryError(error, "Could not publish the Python strategy.")); }
+  }
+
+  async function restore() {
+    if (!version) return;
+    const token = ++revision.current;
+    try {
+      const record = await loadVersion(version.id);
+      if (token !== revision.current) return;
+      if (typeof record.source !== "string") throw new Error("Python source is missing from the revision.");
+      const definition = { ...record.definition };
+      delete definition.source_sha256;
+      delete definition.dependencies_sha256;
+      edit(record.source);
+      setManifest(JSON.stringify(definition, null, 2));
+      setStatus("Revision loaded into the editor.");
+    } catch (error) { setStatus(libraryError(error, "Could not load the Python revision.")); }
   }
 
   async function check() {
@@ -72,11 +121,24 @@ export function PythonSource({ hidden }: { hidden: boolean }) {
 
   return <section hidden={hidden} className="python-source" aria-label="Python source">
     <div className="python-source__toolbar">
-      <Button onClick={save}>Save Python draft</Button>
+      <Button disabled={saving} onClick={() => void save()}>Save Python draft</Button>
       <Button onClick={() => void check()}>Check syntax</Button>
       <ExternalPython source={source} edit={edit} />
     </div>
-    <p role="status">{status}</p>
+    <details>
+      <summary>Programmatic strategy revisions</summary>
+      <label className="python-source__manifest">Strategy manifest
+        <textarea value={manifest} rows={8} spellCheck={false} onChange={event => {
+          revision.current++;
+          setManifest(event.target.value);
+          setStatus("Unsaved changes.");
+        }} />
+      </label>
+      <Button onClick={() => void publish()}>Publish Python revision</Button>
+      <VersionPicker kind="programmatic" selected={version} onSelect={setVersion} refresh={published} />
+      <Button disabled={!version} onClick={() => void restore()}>Load into editor</Button>
+    </details>
+    <p className="python-source__message" role="status">{status}</p>
     <Suspense fallback={<p>Loading Python editor…</p>}>
       <PythonMonaco source={source} onChange={edit} diagnostic={diagnostic} />
     </Suspense>

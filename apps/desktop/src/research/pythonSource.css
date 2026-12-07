@@ -18,3 +18,18 @@
   margin-inline-start: 0;
   overflow-wrap: anywhere;
 }
+
+.python-source__manifest {
+  display: grid;
+  gap: var(--quanta-space-2);
+}
+
+.python-source__manifest textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font-family: monospace;
+}
+
+.python-source__message {
+  overflow-wrap: anywhere;
+}

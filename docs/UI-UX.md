@@ -108,3 +108,5 @@ Verify layout, window state, keyboard traversal, scaling, chart performance and 
 In **Strategy Studio → Python**, edit either Python entry point in Monaco. **Check syntax** uses the local compiler to show line and column problems or the source and dependency digests. **Save Python draft** saves the buffer in the current profile. Approval is a separate owner action. [Python execution and approval](STRATEGY-FRAMEWORK.md#run-approved-source)
 
 On the Linux desktop, **Edit in Neovim** opens the current Python buffer in Foot. Saving in Neovim brings the edit into Studio. If both editors changed, choose **Use external version** or **Keep Studio version** before saving the Studio draft. Closing the external terminal or Quanta cleans up the scratch file.
+
+Use **Publish revision** in Rules or Graph to preserve a structured strategy. The Python tab's **Programmatic strategy revisions** section publishes the source and manifest. **Load into editor** opens a selected version as a working copy. In Results, **Published strategy revision** selects the immutable version for replay.
