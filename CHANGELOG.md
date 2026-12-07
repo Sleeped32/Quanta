@@ -1,5 +1,9 @@
 # Changelog
 
+## P2-11 Dataset fingerprints and versioning — 7 December 2026
+
+- Dataset versions retain canonical candle fingerprints, acquisition metadata, source quality and parent identity.
+
 ## P2-10 Parquet candle storage — 7 December 2026
 
 - Parquet storage preserves exact candle values, series metadata and chronology across offline reopen.

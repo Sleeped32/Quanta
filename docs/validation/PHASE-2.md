@@ -113,6 +113,10 @@ Three focused cases in test_market_resample.py verified exact OHLCV including a 
 
 Two focused cases in test_market_parquet.py covered 4,100 rows across two row groups, an empty series, exact volume 9007199254740993.00000001, attempted overwrite and failed-write cleanup. The locked offline setup installed PyArrow 26.0.1. The Foundation gate with --native passed 137 offline tests and native Sway checks.
 
+## P2-11 — Dataset fingerprints and versioning
+
+Two concurrent publications returned the same ID. A child version reopened with two candles while the parent retained one candle and its duplicate finding. Cancellation before catalog insertion, missing-parent rejection and detection of corrupted artifact bytes passed. Run test_market_catalog.py with Python unittest discovery. The Foundation gate with --native passed 139 offline tests and native Sway checks. Forced power loss was outside this run. Cancellation after linking can leave an unreferenced content-addressed artifact.
+
 ## Phase 2 exit gate
 
 **Pending.** Close v0.2 against [Q-02 and Q-03](../SPECIFICATION.md#functional-requirements) and the [roadmap](../ROADMAP.md).
