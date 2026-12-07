@@ -76,3 +76,9 @@ WebKitGTK 2.54.4 on disposable headless Sway passed eight ordered states with Wa
 | Native close | Closed the window by its launched PID. The process exited 0 and the surface disappeared. |
 
 The shared contract checks still passed in TypeScript, Python and in the default Rust build without the desktop feature. The [launch commands](../../README.md#build-and-launch-quanta) build a debug application. Workspace navigation and docking are subsequent tasks.
+
+## P1-07 — Workspace and document navigation
+
+**7 December 2026 · baseline `983d93a`.** The navigation test initially failed because the model was missing. Four model tests passed after implementation, covering fixed IDs, duplicate opens, independent workspace selections, close and fallback behavior, snapshot round trips and malformed saves. Strict TypeScript, Vite and the locked offline native Cargo build passed.
+
+A Chromium browser check verified all three panel IDs through Research and Review switches and reload. It opened Strategy Studio, used Arrow Left and End to select tabs and checked visible focus, restored the selected document after reload, and used Delete to close both tabs and focus the empty state. Reopening a document reused its ID with one rendered instance. Invalid local storage recovered the default Research navigation.

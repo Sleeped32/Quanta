@@ -1,12 +1,12 @@
 # Quanta status
 
-**7 December 2026.** P1-05 and P1-06 passed. The desktop package exports Nord Research controls and the production Tauri window embeds the React shell. [Component evidence](docs/validation/PHASE-1.md#p1-05--shared-ui-components) · [Shell evidence](docs/validation/PHASE-1.md#p1-06--desktop-shell)
+**7 December 2026.** P1-07 passed. Research and Review workspaces retain each workspace's open documents and selection using stable IDs. [Navigation evidence](docs/validation/PHASE-1.md#p1-07--workspace-and-document-navigation)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 1 — Application foundation |
-| Next task | P1-07 is ready. Implement workspace and document navigation. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
-| Latest verification | The production binary loaded the workspace on Wayland under headless Sway, rendered at 900 px and 380 px, and exited cleanly. The WebKitGTK checks covered keyboard focus and About disclosure. |
+| Next task | P1-08 is ready. Integrate dockable panels and restore saved layouts. [Phase 1 tracker](TASKS.md#phase-1--application-foundation) |
+| Latest verification | Four navigation tests passed. Browser checks covered document opening and closing, tab keys and focus, workspace isolation, stable IDs, reload and corrupt-state recovery. |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Diagnostics provides the optional Go conversation adapter. Public and authenticated discovery, native live text and context, and local mock cases passed. The live test used an owner-only temporary key file. |

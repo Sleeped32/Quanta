@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "build:components": "vite build tests/components --base ./ --outDir ../../.component-fixture --emptyOutDir",
     "build": "pnpm run typecheck && vite build",
-    "build:native": "pnpm run build && cargo +stable build --locked --manifest-path src-tauri/Cargo.toml --features desktop"
+    "build:native": "pnpm run build && cargo +stable build --locked --manifest-path src-tauri/Cargo.toml --features desktop",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

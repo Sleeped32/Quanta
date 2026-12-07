@@ -34,7 +34,15 @@ Keep controls in document order. Use the shared focus ring and preserve the nati
 
 P1-06 provides a native Quanta window with a workspace landmark, empty research state and an About disclosure. The skip link comes first in keyboard order and moves focus to the workspace. The About button opens and closes its panel using the native button keys. The shell wraps its header and content in a narrow tile.
 
-Use the [production launch commands](../README.md#build-and-launch-quanta). Workspace and document navigation follow in P1-07, and docking follows in P1-08.
+Use the [production launch commands](../README.md#build-and-launch-quanta).
+
+## Workspace and document navigation
+
+Use the Workspace selector to switch between Research and Review. Explorer opens the views available in that workspace. Opening an already open document selects its tab. Inspector shows the selected view and its stable ID. The current views provide empty states for Market Explorer, Strategy Studio and Results.
+
+Use Tab to enter the document tab list. Left and Right select adjacent tabs, Home and End select the first or last tab, and Delete closes the focused tab. Close also closes the active document. When a selected tab closes, focus moves to its neighbour or to the empty-document message. Open tabs and the active tab are remembered for each workspace.
+
+Workspace IDs, document IDs and the three panel IDs are defined in the [navigation model](../apps/desktop/src/workspace/navigation.ts). They belong to the view definitions and remain stable across switching, closing, reopening and restart. The app stores IDs in a versioned local snapshot. An invalid snapshot restores default navigation.
 
 ## Workspace shell
 

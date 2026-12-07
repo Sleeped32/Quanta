@@ -68,3 +68,81 @@ body {
 .shell__workspace:focus-visible {
   outline-offset: calc(-1 * var(--quanta-focus-width));
 }
+
+.shell__actions,
+.shell__picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--quanta-space-2);
+}
+
+.shell__picker select {
+  inline-size: auto;
+}
+
+.workspace-panels {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr) minmax(9rem, 1fr);
+  align-items: start;
+  gap: var(--quanta-space-3);
+}
+
+.workspace-explorer,
+.workspace-documents {
+  display: grid;
+  gap: var(--quanta-space-2);
+}
+
+.workspace-explorer button {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.workspace-explorer button[aria-current],
+.workspace-tabs button[aria-selected="true"] {
+  border-color: var(--quanta-accent);
+  background: var(--quanta-surface-selected);
+}
+
+.workspace-documents__header,
+.workspace-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--quanta-space-2);
+}
+
+.workspace-documents__header {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.workspace-documents article {
+  padding-block: var(--quanta-space-2);
+}
+
+.workspace-documents article h3 {
+  margin: 0 0 var(--quanta-space-1);
+  font-size: var(--quanta-font-heading);
+}
+
+.workspace-inspector {
+  display: grid;
+  gap: var(--quanta-space-1);
+  margin: 0;
+}
+
+.workspace-inspector dt {
+  color: var(--quanta-text-muted);
+}
+
+.workspace-inspector dd {
+  margin: 0 0 var(--quanta-space-2);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .workspace-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

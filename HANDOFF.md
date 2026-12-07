@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**7 December 2026.** P1-05 added shared desktop controls and P1-06 verified the production Tauri shell. Resume at P1-07 for workspace and document navigation. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Build and launch](README.md#build-and-launch-quanta) · [Shell evidence](docs/validation/PHASE-1.md#p1-06--desktop-shell) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
+**7 December 2026.** P1-07 added workspace and document navigation. Resume at P1-08 for dockable panels and layout restore. Phase 0 closed with P0-01 through P0-13 verified on the Arch/Sway target and P0-14 paused and deferred under D-31. [Build and launch](README.md#build-and-launch-quanta) · [Navigation evidence](docs/validation/PHASE-1.md#p1-07--workspace-and-document-navigation) · [Phase 0 closeout](docs/validation/RESULTS.md#phase-0-closeout)
 
 ## Open the project
 

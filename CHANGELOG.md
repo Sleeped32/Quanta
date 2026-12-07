@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 1 workspace navigation — 7 December 2026
+
+- Added the Research and Review workspace selector, Explorer, document tabs and Inspector.
+- Stored open documents and active selections locally under stable workspace, document and panel IDs.
+
 ## Phase 1 production desktop shell — 7 December 2026
 
 - Added the native Quanta window with embedded React assets, a workspace landmark and an About disclosure.
