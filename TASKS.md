@@ -12,15 +12,15 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P3-04 | Implement indicator warm-up behaviour | Passed. [Evidence](docs/validation/PHASE-3.md#p3-04--indicator-warm-up) |
 | P3-05 | Implement strategy evaluation | Passed. [Evidence](docs/validation/PHASE-3.md#p3-05--strategy-evaluation) |
 | P3-06 | Implement simulated order lifecycle | Passed. [Evidence](docs/validation/PHASE-3.md#p3-06--simulated-order-lifecycle) |
-| P3-07 | Implement market order execution | Ready |
-| P3-08 | Implement explicit execution timing | Planned |
-| P3-09 | Implement fees and slippage | Planned |
-| P3-10 | Implement quantity and price rounding | Planned |
-| P3-11 | Implement cash and asset accounting | Planned |
-| P3-12 | Implement position management | Planned |
-| P3-13 | Implement basic risk management | Planned |
-| P3-14 | Implement equity tracking | Planned |
-| P3-15 | Implement stop-loss and take-profit policies | Planned |
+| P3-07 | Implement market order execution | Passed. [Evidence](docs/validation/PHASE-3.md#p3-07--market-order-execution) |
+| P3-08 | Implement explicit execution timing | Passed. [Evidence](docs/validation/PHASE-3.md#p3-08--execution-timing) |
+| P3-09 | Implement fees and slippage | Passed. [Evidence](docs/validation/PHASE-3.md#p3-09--fees-and-slippage) |
+| P3-10 | Implement quantity and price rounding | Passed. [Evidence](docs/validation/PHASE-3.md#p3-10--price-and-quantity-rounding) |
+| P3-11 | Implement cash and asset accounting | Passed. [Evidence](docs/validation/PHASE-3.md#p3-11--cash-and-asset-accounting) |
+| P3-12 | Implement position management | Passed. [Evidence](docs/validation/PHASE-3.md#p3-12--position-management) |
+| P3-13 | Implement basic risk management | Passed. [Evidence](docs/validation/PHASE-3.md#p3-13--basic-risk-management) |
+| P3-14 | Implement equity tracking | Passed. [Evidence](docs/validation/PHASE-3.md#p3-14--equity-tracking) |
+| P3-15 | Implement stop-loss and take-profit policies | Ready |
 | P3-16 | Implement decision tracing | Planned |
 | P3-17 | Implement trade history | Planned |
 | P3-18 | Implement core performance metrics | Planned |

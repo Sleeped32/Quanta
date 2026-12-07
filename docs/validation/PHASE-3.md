@@ -23,3 +23,35 @@ All 47 network-isolated research tests passed. On closes [1,3,2,2] with a two-ba
 ## P3-06 — Simulated order lifecycle
 
 All 48 offline Python tests passed. Pending orders ended once as filled, cancelled or rejected with stable IDs. Overlapping submissions, backwards transitions and repeated resolution failed without replacing the original intent.
+
+## P3-07 — Market order execution
+
+A 20-quote account bought exactly two units at a price of 10. Reprocessing the open produced no second fill.
+
+## P3-08 — Execution timing
+
+Tests covered early opens, a missing eligible open, an already missed open following delayed publication and end-of-data cancellation.
+
+## P3-09 — Fees and slippage
+
+A buy of two units at reference 10 with 100 bps slippage and fee filled at 10.10, gross 20.20, fee 0.21.
+
+## P3-10 — Price and quantity rounding
+
+A request for 2.09 units on a 0.1 step filled 2 units. Sub-step quantities failed before booking.
+
+## P3-11 — Cash and asset accounting
+
+Independent expected cash checkpoints matched 79.59, 91.35 and 103.11 across the buy and two sales.
+
+## P3-12 — Position management
+
+After a partial sale the remaining one unit carried 10.21 basis. Liquidation released all remaining basis with realized gain 3.11.
+
+## P3-13 — Basic risk management
+
+A two-unit buy against a one-unit position limit yielded position_limit with cash, basis and inventory untouched.
+
+## P3-14 — Equity tracking
+
+Following the two-unit buy, a mark of 11 produced equity 101.59; liquidation reconciled cash to initial capital plus 3.11 realized gain. All 52 offline research tests passed for the integrated settlement checkpoint.

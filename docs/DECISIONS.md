@@ -82,5 +82,13 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-76 | P3-04, 7 December 2026 | Evaluate indicator windows ending at the triggering candle using only known contiguous closes; return no value until the declared period is available. |
 | D-77 | P3-05, 7 December 2026 | Provide a deterministic trusted long-only close-versus-SMA strategy. Evaluate only the latest known market bar; abstain during warm-up, equality, stale triggers and incompatible portfolio states. |
 | D-78 | P3-06, 7 December 2026 | Keep one pending simulated market order and immutable terminal records. Require reasons for cancellations and rejections. |
+| D-79 | P3-07, 7 December 2026 | Fill simulated market intents once at an eligible observed open. |
+| D-80 | P3-08, 7 December 2026 | Derive the eligible open from the signal candle’s exclusive close. Cancel unfillable pending orders with an explicit reason. |
+| D-81 | P3-09, 7 December 2026 | Apply adverse slippage to the reference open and round fees upward in quote atoms. |
+| D-82 | P3-10, 7 December 2026 | Use exact rational arithmetic, round quantities down to instrument steps, buy prices up and sell prices down to ticks. |
+| D-83 | P3-11, 7 December 2026 | Book gross and fees once in the spot account and reject overspending and short sales. |
+| D-84 | P3-12, 7 December 2026 | Use proportional average basis and release residual quote atoms on full liquidation. |
+| D-85 | P3-13, 7 December 2026 | Reject simulated purchases exceeding the configured maximum base position before settlement. |
+| D-86 | P3-14, 7 December 2026 | Mark spot inventory conservatively in quote atoms and expose realized and unrealized components separately. |
 
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

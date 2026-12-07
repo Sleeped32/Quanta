@@ -1,5 +1,37 @@
 # Changelog
 
+## P3-14 Equity tracking — 7 December 2026
+
+- Mark spot inventory conservatively in quote atoms and expose realized and unrealized components separately.
+
+## P3-13 Basic risk management — 7 December 2026
+
+- Reject simulated purchases exceeding the configured maximum base position before settlement.
+
+## P3-12 Position management — 7 December 2026
+
+- Use proportional average basis and release residual quote atoms on full liquidation.
+
+## P3-11 Cash and asset accounting — 7 December 2026
+
+- Book gross and fees once in the spot account and reject overspending and short sales.
+
+## P3-10 Price and quantity rounding — 7 December 2026
+
+- Use exact rational arithmetic, round quantities down to instrument steps, buy prices up and sell prices down to ticks.
+
+## P3-09 Fees and slippage — 7 December 2026
+
+- Apply adverse slippage to the reference open and round fees upward in quote atoms.
+
+## P3-08 Execution timing — 7 December 2026
+
+- Derive the eligible open from the signal candle’s exclusive close. Cancel unfillable pending orders with an explicit reason.
+
+## P3-07 Market order execution — 7 December 2026
+
+- Fill simulated market intents once at an eligible observed open.
+
 ## P3-06 Simulated order lifecycle — 7 December 2026
 
 - Keep one pending simulated market order and immutable terminal records. Require reasons for cancellations and rejections.
