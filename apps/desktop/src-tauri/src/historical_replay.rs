@@ -74,8 +74,37 @@ pub struct ReplayTimeline {
     timeframe_ms: u64,
     instrument_spec: ReplayInstrument,
     initial_cash: String,
+    strategy: Option<ReplayStrategy>,
     more: bool,
     events: Vec<ReplayEvent>,
+}
+
+impl ReplayTimeline {
+    pub fn strategy_id(&self) -> Option<&str> {
+        self.strategy.as_ref().map(|strategy| strategy.id.as_str())
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+struct ReplayStrategy {
+    id: String,
+    name: String,
+    definition: Option<serde_json::Value>,
+}
+
+#[derive(Serialize)]
+struct StrategyIdentity {
+    id: String,
+    name: String,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StrategyDecision {
+    position: usize,
+    at_ms: u64,
+    action: String,
+    reason: String,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -127,7 +156,7 @@ struct ManualOrder {
 #[derive(Clone, Deserialize, Serialize)]
 struct OrderIntent {
     side: OrderSide,
-    quantity: String,
+    quantity: Option<String>,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -139,18 +168,19 @@ struct ManualFill {
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct ManualAccount {
+struct ReplayAccount {
     cash: String,
     quantity: String,
     realized: String,
     equity: String,
     base_asset: String,
     quote_asset: String,
+    order_count: usize,
     orders: Vec<ManualOrder>,
     fills: Vec<ManualFill>,
 }
 
-impl ManualAccount {
+impl ReplayAccount {
     fn initial(timeline: &ReplayTimeline) -> Self {
         Self {
             cash: timeline.initial_cash.clone(),
@@ -159,6 +189,7 @@ impl ManualAccount {
             equity: timeline.initial_cash.clone(),
             base_asset: timeline.instrument_spec.base_asset.clone(),
             quote_asset: timeline.instrument_spec.quote_asset.clone(),
+            order_count: 0,
             orders: Vec::new(),
             fills: Vec::new(),
         }
@@ -168,6 +199,8 @@ impl ManualAccount {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SettlementRequest<'a> {
+    timeframe_ms: u64,
+    strategy: Option<&'a ReplayStrategy>,
     instrument: &'a ReplayInstrument,
     events: &'a [ReplayEvent],
     orders: &'a [Submission],
@@ -178,8 +211,9 @@ struct SettlementRequest<'a> {
 #[derive(Deserialize)]
 struct SettlementResponse {
     valid: bool,
-    account: Option<ManualAccount>,
+    account: Option<ReplayAccount>,
     error: Option<String>,
+    decision: Option<StrategyDecision>,
 }
 
 #[derive(Serialize)]
@@ -198,7 +232,9 @@ pub struct ReplaySnapshot {
     clock_ms: Option<u64>,
     playing: bool,
     recent: Vec<ObservedEvent>,
-    account: ManualAccount,
+    strategy: Option<StrategyIdentity>,
+    decision: Option<StrategyDecision>,
+    account: ReplayAccount,
 }
 
 #[derive(Serialize)]
@@ -262,12 +298,15 @@ struct Session {
     timeline: ReplayTimeline,
     python: PathBuf,
     orders: Vec<Submission>,
-    account: ManualAccount,
+    account: ReplayAccount,
+    decision: Option<StrategyDecision>,
 }
 
 impl Session {
-    fn settle(&self, cursor: Cursor) -> Result<ManualAccount, String> {
+    fn settle(&self, cursor: Cursor) -> Result<(ReplayAccount, Option<StrategyDecision>), String> {
         let request = SettlementRequest {
+            timeframe_ms: self.timeline.timeframe_ms,
+            strategy: self.timeline.strategy.as_ref(),
             instrument: &self.timeline.instrument_spec,
             events: &self.timeline.events[..cursor.position],
             orders: &self.orders,
@@ -277,7 +316,7 @@ impl Session {
         let body =
             serde_json::to_vec(&request).map_err(|_| "Could not encode replay settlement.")?;
         if body.len() > MAX_SETTLEMENT_INPUT {
-            return Err("The replay context exceeded the manual order size limit.".into());
+            return Err("The replay context exceeded the settlement size limit.".into());
         }
         let mut child = Command::new(&self.python)
             .env_clear()
@@ -286,32 +325,32 @@ impl Session {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|_| "Could not start manual replay settlement.")?;
+            .map_err(|_| "Could not start historical replay settlement.")?;
         let written = child.stdin.take().expect("piped stdin").write_all(&body);
         let output = child
             .wait_with_output()
-            .map_err(|_| "Could not read manual replay settlement.")?;
+            .map_err(|_| "Could not read historical replay settlement.")?;
         if written.is_err()
             || !output.status.success()
             || output.stdout.len() > MAX_SETTLEMENT_OUTPUT
         {
-            return Err("Manual replay settlement failed.".into());
+            return Err("Historical replay settlement failed.".into());
         }
         let response: SettlementResponse = serde_json::from_slice(&output.stdout)
-            .map_err(|_| "Invalid manual replay settlement response.")?;
+            .map_err(|_| "Invalid historical replay settlement response.")?;
         if !response.valid {
             return Err(response
                 .error
-                .unwrap_or_else(|| "Manual replay settlement failed.".into()));
+                .unwrap_or_else(|| "Historical replay settlement failed.".into()));
         }
-        response
-            .account
-            .ok_or_else(|| "Missing manual replay account.".into())
+        let account = response.account.ok_or("Missing replay account.")?;
+        Ok((account, response.decision))
     }
 
     fn commit_cursor(&mut self, cursor: Cursor) -> Result<ReplaySnapshot, String> {
-        if !self.orders.is_empty() && cursor.position != self.cursor.position {
-            self.account = self.settle(cursor)?;
+        let runs_account = self.timeline.strategy.is_some() || !self.orders.is_empty();
+        if runs_account && cursor.position > 0 && cursor.position != self.cursor.position {
+            (self.account, self.decision) = self.settle(cursor)?;
         }
         self.cursor = cursor;
         Ok(self.changed())
@@ -340,6 +379,11 @@ impl Session {
             clock_ms: self.cursor.clock_ms,
             playing: self.cursor.playback.is_some(),
             account: self.account.clone(),
+            strategy: timeline.strategy.as_ref().map(|strategy| StrategyIdentity {
+                id: strategy.id.clone(),
+                name: strategy.name.clone(),
+            }),
+            decision: self.decision.clone(),
             recent: timeline.events[recent_start..self.cursor.position]
                 .iter()
                 .enumerate()
@@ -395,7 +439,8 @@ impl HistoricalReplay {
             generation,
             revision: 0,
             cursor: Cursor::default(),
-            account: ManualAccount::initial(&timeline),
+            account: ReplayAccount::initial(&timeline),
+            decision: None,
             timeline,
             python,
             orders: Vec::new(),
@@ -421,6 +466,9 @@ impl HistoricalReplay {
     ) -> Result<ReplaySnapshot, String> {
         let session = self.session(generation)?;
         let cursor = session.cursor;
+        if session.timeline.strategy.is_some() {
+            return Err("Start a manual replay window to place orders.".into());
+        }
         if revision != session.revision {
             return Err("The replay changed. Review the current event before submitting.".into());
         }
@@ -440,7 +488,7 @@ impl HistoricalReplay {
             quantity,
         });
         match session.settle(cursor) {
-            Ok(account) => session.account = account,
+            Ok((account, _)) => session.account = account,
             Err(error) => {
                 session.orders.pop();
                 return Err(error);
@@ -453,7 +501,8 @@ impl HistoricalReplay {
         let session = self.session(generation)?;
         if restart {
             session.orders.clear();
-            session.account = ManualAccount::initial(&session.timeline);
+            session.account = ReplayAccount::initial(&session.timeline);
+            session.decision = None;
             return session.commit_cursor(Cursor::default());
         }
         let mut cursor = session.cursor;
@@ -634,6 +683,46 @@ mod tests {
         assert_eq!(rewound.account.quantity, "0");
         assert!(rewound.account.orders.is_empty());
         assert!(rewound.account.fills.is_empty());
+    }
+
+    #[test]
+    fn strategy_decides_only_at_a_released_close_and_rewinds() {
+        let Some(python) = std::env::var_os("QUANTA_TEST_PYTHON") else {
+            return;
+        };
+        let mut timeline = timeline();
+        timeline.strategy = Some(ReplayStrategy {
+            id: "buy-hold".into(),
+            name: "Buy and hold".into(),
+            definition: None,
+        });
+        timeline.events.push(ReplayEvent::Open {
+            at_ms: 60_000,
+            price: "125".into(),
+        });
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, timeline, python.into())
+            .unwrap();
+        let opened = runtime.step(generation, false).unwrap();
+        assert!(opened.decision.is_none());
+        assert!(
+            runtime
+                .submit(generation, opened.revision, OrderSide::Buy, "1".into())
+                .is_err()
+        );
+        let closed = runtime.step(generation, false).unwrap();
+        assert_eq!(closed.decision.unwrap().position, 2);
+        assert_eq!(closed.account.orders[0].status, OrderStatus::Pending);
+        assert!(closed.account.fills.is_empty());
+        let filled = runtime.step(generation, false).unwrap();
+        assert_eq!(filled.account.fills[0].price, "125");
+        let rewound = runtime.step(generation, true).unwrap();
+        assert!(rewound.decision.is_none());
+        assert_eq!(rewound.account.order_count, 0);
+        assert_eq!(rewound.account.cash, "10000");
+        assert_eq!(rewound.strategy.unwrap().id, "buy-hold");
     }
 
     #[test]

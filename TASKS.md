@@ -10,8 +10,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P7-02 | Implement playback controls and simulation clock | Passed. [Evidence](docs/validation/PHASE-7.md#p7-02--playback-controls-and-simulation-clock) |
 | P7-03 | Implement future-data visibility restrictions | Passed. [Evidence](docs/validation/PHASE-7.md#p7-03--future-data-visibility-restrictions) |
 | P7-04 | Implement manual simulated trading | Passed. [Evidence](docs/validation/PHASE-7.md#p7-04--manual-simulated-trading) |
-| P7-05 | Implement strategy execution during replay | Ready |
-| P7-06 | Implement event and signal stepping | Planned |
+| P7-05 | Implement strategy execution during replay | Passed. [Evidence](docs/validation/PHASE-7.md#p7-05--strategy-execution-during-replay) |
+| P7-06 | Implement event and signal stepping | Ready |
 | P7-07 | Implement breakpoints and conditional pauses | Planned |
 | P7-08 | Implement replay position and order inspectors | Planned |
 | P7-09 | Implement saved replay sessions | Planned |

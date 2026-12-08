@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-05 Strategy execution in Historical Replay — 8 December 2026
+
+- Added Buy and hold and pinned published structured strategies to Historical Replay. The strategy account shows decisions, simulated fills and balances as events are revealed.
+
 ## P7-04 Manual simulated trading — 8 December 2026
 
 - Added long-only market orders to Historical Replay with next-observed-open settlement, a simulated balance and position, and a ledger of fills, rejections and cancellations. Restarting the window resets the account.

@@ -64,9 +64,15 @@ async fn start_historical_replay(
     app: tauri::AppHandle,
     dataset_id: String,
     start_ms: u64,
+    strategy_revision: Option<String>,
 ) -> Result<ReplaySnapshot, String> {
     if dataset_id.len() != 64 || !dataset_id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return Err("Choose a pinned historical dataset.".into());
+    }
+    if strategy_revision.as_deref().is_some_and(|id| {
+        id != "buy-hold" && (id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()))
+    }) {
+        return Err("Choose a published replay strategy.".into());
     }
     let generation = with_historical_replay(app.clone(), |replay| Ok(replay.reserve())).await?;
     let root = market_root(&app)?;
@@ -76,13 +82,18 @@ async fn start_historical_replay(
         .ok_or("Configure the research interpreter.")?;
     let reader = python.clone();
     let timeline = tauri::async_runtime::spawn_blocking(move || {
-        let output = std::process::Command::new(reader)
+        let mut command = std::process::Command::new(reader);
+        command
             .env_clear()
             .args(["-I", "-B", "-m", "quanta_research.interactive_replay"])
             .arg(root)
             .arg(&dataset_id)
             .arg(start_ms.to_string())
-            .arg("10000")
+            .arg("10000");
+        if let Some(revision) = &strategy_revision {
+            command.arg(revision);
+        }
+        let output = command
             .output()
             .map_err(|_| "Could not start the historical replay reader.")?;
         if !output.status.success() || output.stdout.len() > 16 * 1024 * 1024 {
@@ -100,6 +111,9 @@ async fn start_historical_replay(
             serde_json::from_value(report).map_err(|_| "Invalid historical replay timeline.")?;
         if timeline.dataset_id != dataset_id {
             return Err("Historical replay returned the wrong dataset identity.".into());
+        }
+        if timeline.strategy_id() != strategy_revision.as_deref() {
+            return Err("Historical replay returned the wrong strategy identity.".into());
         }
         Ok(timeline)
     })

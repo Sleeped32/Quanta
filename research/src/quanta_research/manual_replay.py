@@ -64,22 +64,31 @@ def simulate_manual_replay(
     if complete:
         account.finish(clock_ms)
 
+    return account_snapshot(account, mark)
+
+
+def account_snapshot(account: SpotAccount, mark: str | None, order_limit: int = MAX_ORDERS) -> dict:
+    """Serialize exact balances and the most recent orders and matching fills."""
     equity = account.mark(mark) if mark is not None else None
-    orders = [asdict(item) for item in account.orders.orders]
+    history = account.orders.orders
+    orders = [asdict(item) for item in history[-order_limit:]]
     for item in orders:
-        item["intent"]["quantity"] = _decimal_text(item["intent"]["quantity"])
+        quantity = item["intent"]["quantity"]
+        item["intent"]["quantity"] = _decimal_text(quantity) if quantity is not None else None
+    first_id = orders[0]["id"] if orders else 1
     fills = [
         {key: _decimal_text(value) if isinstance(value, Fraction) else value
          for key, value in asdict(item).items()}
-        for item in account.fills
+        for item in account.fills if item.order_id >= first_id
     ]
     return {
         "cash": _decimal_text(account.cash),
         "quantity": _decimal_text(account.quantity),
         "realized": _decimal_text(account.realized),
         "equity": _decimal_text(equity.equity if equity else account.cash),
-        "baseAsset": instrument["baseAsset"],
-        "quoteAsset": instrument["quoteAsset"],
+        "baseAsset": account.instrument["baseAsset"],
+        "quoteAsset": account.instrument["quoteAsset"],
+        "orderCount": len(history),
         "orders": orders,
         "fills": fills,
     }
@@ -90,13 +99,21 @@ if __name__ == "__main__":
     try:
         body = sys.stdin.buffer.read(MAX_INPUT_BYTES + 1)
         if len(body) > MAX_INPUT_BYTES:
-            raise ValueError("The replay context exceeded the manual order size limit.")
+            raise ValueError("The replay context exceeded the settlement size limit.")
         data = json.loads(body)
-        result = simulate_manual_replay(
-            data["instrument"], data["events"], data["orders"], data["clockMs"], data["complete"],
-        )
-        print(json.dumps({"valid": True, "account": result}))
+        if data.get("strategy") is not None:
+            from quanta_research.strategy_replay import simulate_strategy_replay
+
+            result = simulate_strategy_replay(
+                data["instrument"], data["timeframeMs"], data["events"], data["strategy"], data["complete"],
+            )
+        else:
+            account = simulate_manual_replay(
+                data["instrument"], data["events"], data["orders"], data["clockMs"], data["complete"],
+            )
+            result = {"account": account}
+        print(json.dumps({"valid": True, **result}))
     except ValueError as error:
         print(json.dumps({"valid": False, "error": str(error)}))
     except (KeyError, TypeError):
-        print(json.dumps({"valid": False, "error": "Invalid manual replay context."}))
+        print(json.dumps({"valid": False, "error": "Invalid replay settlement context."}))

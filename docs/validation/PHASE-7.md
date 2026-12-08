@@ -35,3 +35,11 @@ A settlement sample sent 20,000 observed events to the Python command and checke
 In native Sway with a disposable profile, a buy of 12 BTC submitted after the first open stayed pending until the next open at 110 USDT. A sell of 1 BTC submitted after a close filled at the following open at the same timestamp for 120 USDT. The account then showed 8,800 USDT cash, 11 BTC and 10 USDT realized P&L. A sell of 99 BTC stayed pending through two closes and was rejected at the next open. A buy submitted after the last open was cancelled at completion. **Restart window** cleared market observations, chart and order history, and restored 10,000 USDT and zero BTC.
 
 The locked Foundation gate passed 333 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-05 — Strategy execution during replay
+
+The Python checks covered a signal triggered only when its close was released, a fill at the next eligible open, cancellation when the scheduled open was missing, and a delayed close that generated no signal. A published structured graph used its pinned definition after a draft edit, rejected a different timeframe, bought two units at 120 and sold them at 95. The Rust replay test exercised the real Python settlement process, rejected manual submission in a strategy window and reset the account on rewind.
+
+In native Sway, selecting the published threshold revision started with zero observed events and 10,000 USDT. Opening events did not trigger a decision. Event three released the first available close and displayed a pending buy for 2 BTC. Resuming playback released event four at the same simulation timestamp and filled the order at 120 USDT, leaving 9,760 USDT and 2 BTC. Restart cleared the decision, tape, chart and account while retaining the revision.
+
+The locked Foundation gate passed 337 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

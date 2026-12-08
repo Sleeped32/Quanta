@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { Button } from "@quanta/desktop/ui";
 import { useEffect, useRef, useState } from "react";
+import { VersionPicker, type Version } from "../research/StrategyVersions";
 import { readUtc } from "./utc";
 import { ReplayCandles } from "./ReplayCandles";
 import "../research/decisionInspector.css";
@@ -11,10 +12,11 @@ export type Candle = {
 };
 type Event = { kind: "open"; atMs: number; price: string } | { kind: "close"; atMs: number; candle: Candle };
 type OrderSide = "buy" | "sell";
-type ManualAccount = {
+type ReplayAccount = {
   cash: string; quantity: string; realized: string; equity: string; baseAsset: string; quoteAsset: string;
+  orderCount: number;
   orders: {
-    id: number; intent: { side: OrderSide; quantity: string }; submitted_ms: number; resolved_ms: number | null;
+    id: number; intent: { side: OrderSide; quantity: string | null }; submitted_ms: number; resolved_ms: number | null;
     status: "pending" | "filled" | "rejected" | "cancelled"; reason: string | null;
   }[];
   fills: { order_id: number; price: string; quantity: string }[];
@@ -22,12 +24,20 @@ type ManualAccount = {
 type Snapshot = {
   generation: number; datasetId: string; instrument: string; venue: string; timeframeMs: number;
   complete: boolean; position: number; more: boolean; clockMs: number | null; playing: boolean;
-  revision: number; recent: Observed[]; account: ManualAccount;
+  revision: number; recent: Observed[]; account: ReplayAccount;
+  strategy: { id: string; name: string } | null;
+  decision: { position: number; atMs: number; action: OrderSide | "hold"; reason: string } | null;
 };
 type Observed = { position: number; event: Event };
 const orderReasons: Record<string, string> = {
+  missed_eligible_open: "The scheduled open preceded the close release",
+  missing_open: "The next scheduled open was missing",
   end_of_data: "Replay window ended before the next open",
   insufficient_balance_or_size: "Insufficient balance or quantity below the market lot size",
+};
+const decisionReasons: Record<string, string> = {
+  hold: "No signal", warmup: "Warming up", pending_order: "Order pending",
+  late_observation: "Delayed close", below_base_atom: "Size below the minimum unit",
 };
 const utc = new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "medium", timeZone: "UTC" });
 
@@ -36,6 +46,8 @@ export function HistoricalReplay() {
   const [offset, setOffset] = useState(0);
   const [id, setId] = useState("");
   const [start, setStart] = useState("");
+  const [mode, setMode] = useState("manual");
+  const [version, setVersion] = useState<Version>();
   const [replay, setReplay] = useState<Snapshot>();
   const [rate, setRate] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -79,11 +91,13 @@ export function HistoricalReplay() {
     if (generation !== undefined) void invoke("pause_historical_replay", { generation }).catch(() => {});
   }, []);
 
+  const strategyRevision = mode === "published" ? version?.id : mode === "buy-hold" ? mode : null;
+
   async function begin() {
     setBusy(true);
     setError("");
     try {
-      setReplay(await invoke<Snapshot>("start_historical_replay", { datasetId: id, startMs }));
+      setReplay(await invoke<Snapshot>("start_historical_replay", { datasetId: id, startMs, strategyRevision }));
     } catch (reason) {
       setError(typeof reason === "string" ? reason : "Could not start historical replay.");
     } finally {
@@ -136,7 +150,16 @@ export function HistoricalReplay() {
     {datasets.length === 25 && <Button disabled={busy} onClick={() => setOffset(current => current + 25)}>More datasets</Button>}
     <label>Start (UTC) <input value={start} placeholder="First candle" maxLength={19}
       disabled={busy} onChange={event => setStart(event.currentTarget.value)} /></label>
-    <Button disabled={playing || !id || !Number.isSafeInteger(startMs) || startMs < 0} busy={busy}
+    <div>
+      <label>Trading <select value={mode} disabled={busy || playing}
+        onChange={event => setMode(event.currentTarget.value)}>
+        <option value="manual">Manual</option>
+        <option value="buy-hold">Buy and hold</option>
+        <option value="published">Published structured strategy</option>
+      </select></label>
+      {mode === "published" && <VersionPicker kind="structured" selected={version} onSelect={setVersion} />}
+    </div>
+    <Button disabled={playing || !id || strategyRevision === undefined || !Number.isSafeInteger(startMs) || startMs < 0} busy={busy}
       onClick={() => void begin()}>Start replay</Button>
     {error && <p role="status">{error}</p>}
     {replay && <>
@@ -156,7 +179,19 @@ export function HistoricalReplay() {
       <Button disabled={busy || replay.position === 0} onClick={() => void control("restart")}>Restart window</Button>
       {replay.complete && <p>{replay.more
         ? "Window complete. Start a later window to continue through this dataset." : "Replay complete."}</p>}
-      <ManualTrading key={replay.generation} replay={replay} busy={busy} submit={submitOrder} />
+      {replay.strategy
+        ? <fieldset>
+          <legend>Strategy account · {replay.strategy.name}
+            {replay.strategy.id !== "buy-hold" && ` · ${replay.strategy.id.slice(0, 12)}`}</legend>
+          <AccountBalances account={replay.account} />
+          <p>{replay.decision ? <>
+            Event {replay.decision.position} · {utc.format(replay.decision.atMs)} UTC · {" "}
+            {replay.decision.action === "hold" ? (decisionReasons[replay.decision.reason] ?? "Hold")
+              : replay.decision.action === "buy" ? "Buy signal" : "Sell signal"}
+          </> : "Waiting for an available close."}</p>
+          <OrderLedger account={replay.account} />
+        </fieldset>
+        : <ManualTrading key={replay.generation} replay={replay} busy={busy} submit={submitOrder} />}
       <ReplayCandles generation={replay.generation} position={replay.position} />
       {replay.recent.length > 0 && <div className="decision-inspector__table">
         <table aria-label="Observed replay events">
@@ -180,16 +215,14 @@ function ManualTrading({ replay, busy, submit }: {
   replay: Snapshot; busy: boolean; submit: (side: OrderSide, quantity: string) => Promise<void>;
 }) {
   const [quantity, setQuantity] = useState("1");
-  const { cash, quantity: position, realized, equity, baseAsset, quoteAsset, orders, fills } = replay.account;
+  const { baseAsset, orders } = replay.account;
   const pending = orders[orders.length - 1]?.status === "pending";
   const available = replay.position > 0 && !replay.playing && !replay.complete && !pending;
   const validSize = /^[0-9]{1,16}(\.[0-9]{1,8})?$/.test(quantity) && /[1-9]/.test(quantity);
-  const fillsByOrder = new Map(fills.map(fill => [fill.order_id, fill]));
 
   return <fieldset>
     <legend>Simulated spot orders</legend>
-    <p>Cash {cash} {quoteAsset} · Position {position} {baseAsset} · Equity {equity} {quoteAsset}
-      {" · "}Realized P&L {realized} {quoteAsset}</p>
+    <AccountBalances account={replay.account} />
     <p>{pending ? "Order pending until the next observed open." : replay.complete
       ? "This replay window is complete."
       : "Pause after observing a market event to place a market order. Orders settle at the next observed open."}</p>
@@ -197,14 +230,30 @@ function ManualTrading({ replay, busy, submit }: {
       disabled={!available || busy} onChange={event => setQuantity(event.currentTarget.value)} /></label>
     <Button disabled={!available || !validSize || busy} onClick={() => void submit("buy", quantity)}>Buy</Button>
     <Button disabled={!available || !validSize || busy} onClick={() => void submit("sell", quantity)}>Sell</Button>
-    {orders.length > 0 && <div className="decision-inspector__table" style={{ maxBlockSize: "12rem" }}>
+    <OrderLedger account={replay.account} />
+  </fieldset>;
+}
+
+function AccountBalances({ account }: { account: ReplayAccount }) {
+  const { cash, quantity, baseAsset, quoteAsset, equity, realized } = account;
+  return <p>Cash {cash} {quoteAsset} · Position {quantity} {baseAsset} · Equity {equity} {quoteAsset}
+    {" · "}Realized P&L {realized} {quoteAsset}</p>;
+}
+
+function OrderLedger({ account }: { account: ReplayAccount }) {
+  const { orders, fills, baseAsset, quoteAsset, orderCount } = account;
+  if (orders.length === 0) return null;
+  const fillsByOrder = new Map(fills.map(fill => [fill.order_id, fill]));
+  return <div className="decision-inspector__table" style={{ maxBlockSize: "12rem" }}>
       <table aria-label="Simulated orders">
+        {orderCount > orders.length && <caption>Showing the latest {orders.length} of {orderCount} orders</caption>}
         <thead><tr><th scope="col">Order</th><th scope="col">Submitted (UTC)</th>
           <th scope="col">Status</th><th scope="col">Settlement (UTC)</th></tr></thead>
         <tbody>{[...orders].reverse().map(order => {
           const fill = fillsByOrder.get(order.id);
           return <tr key={order.id}>
-            <th scope="row">#{order.id} · {order.intent.side} {order.intent.quantity} {baseAsset}</th>
+            <th scope="row">#{order.id} · {order.intent.side}{" "}
+              {order.intent.quantity === null ? "· available balance" : `${order.intent.quantity} ${baseAsset}`}</th>
             <td>{utc.format(order.submitted_ms)}</td>
             <td>{order.status}{order.reason && ` · ${orderReasons[order.reason] ?? order.reason}`}</td>
             <td>{order.resolved_ms === null ? "—" : utc.format(order.resolved_ms)}
@@ -212,8 +261,7 @@ function ManualTrading({ replay, busy, submit }: {
           </tr>;
         })}</tbody>
       </table>
-    </div>}
-  </fieldset>;
+    </div>;
 }
 
 function acceptSnapshot(current: Snapshot | undefined, next: Snapshot): Snapshot | undefined {
