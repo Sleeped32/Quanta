@@ -19,9 +19,9 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P7-11 | Implement manual versus automated comparisons | Passed. [Evidence](docs/validation/PHASE-7.md#p7-11--manual-versus-automated-comparisons) |
 | P7-12 | Implement configurable synthetic market generation | Passed. [Evidence](docs/validation/PHASE-7.md#p7-12--configurable-synthetic-market-generation) |
 | P7-13 | Implement scenario templates | Passed. [Evidence](docs/validation/PHASE-7.md#p7-13--scenario-templates) |
-| P7-14 | Implement compound market scenarios | Planned |
-| P7-15 | Implement deterministic scenario seeds | Ready |
-| P7-16 | Expand indicator playground | Planned |
+| P7-14 | Implement compound market scenarios | Passed. [Evidence](docs/validation/PHASE-7.md#p7-14--compound-market-regimes) |
+| P7-15 | Implement deterministic scenario seeds | Passed. [Evidence](docs/validation/PHASE-7.md#p7-15--deterministic-scenario-seeds) |
+| P7-16 | Expand indicator playground | Ready |
 | P7-17 | Implement simultaneous indicator comparisons | Planned |
 | P7-18 | Implement component behavioural visualisations | Planned |
 | P7-19 | Implement advanced strategy debugging | Planned |

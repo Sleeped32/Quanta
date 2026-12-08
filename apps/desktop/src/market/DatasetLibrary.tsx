@@ -7,7 +7,7 @@ import { Button } from "@quanta/desktop/ui";
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
 import { notifyDatasetCatalogUpdated } from "./datasetCatalogUpdates";
-import { SyntheticScenario } from "./SyntheticScenario";
+import { SyntheticScenario, VerifyScenarioSeed } from "./SyntheticScenario";
 import { DownloadManager } from "./DownloadManager";
 import { DatasetPartitions, partitionLabels, type PartitionRole } from "./DatasetPartitions";
 
@@ -75,6 +75,7 @@ export function DatasetLibrary({ inspect }: { inspect?: ReportInspection }) {
     {opened && <section aria-label="Open dataset"><h4>{opened.instrument} · {opened.venue === "synthetic" ? "Synthetic data" : opened.venue}</h4>
       <p>{opened.rows.toLocaleString()} candles · {opened.source} · verified offline</p>
       <code style={{overflowWrap: "anywhere"}}>{opened.id}</code>
+      {opened.source === "synthetic" && <VerifyScenarioSeed key={opened.id} id={opened.id} />}
       {opened.partitionRole ? <p>{partitionLabels[opened.partitionRole]} partition</p>
         : <DatasetPartitions key={opened.id} id={opened.id} timeframeMs={opened.timeframeMs} refresh={refresh} />}
       <MarketChart key={opened.id} id={opened.id} count={opened.rows}/>

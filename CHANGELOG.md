@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-15 Deterministic scenario seeds — 8 December 2026
+
+- Added a Market Explorer action that regenerates a published synthetic scenario from its recorded seed and parameters and checks that the dataset identity matches.
+
 ## P7-14 Compound synthetic market regimes — 8 December 2026
 
 - Added synthetic scenarios with two to eight successive regimes, each with its own length, trend, volatility and optional missing minutes before it.

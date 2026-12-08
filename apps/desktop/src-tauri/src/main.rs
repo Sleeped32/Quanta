@@ -1155,6 +1155,33 @@ async fn list_synthetic_scenario_templates() -> Result<serde_json::Value, String
 }
 
 #[tauri::command]
+async fn verify_synthetic_dataset_seed(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<serde_json::Value, String> {
+    if id.len() != 64 || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("Choose a published synthetic dataset.".into());
+    }
+    let root = market_root(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let report = synthetic_market_request(vec![
+            "--verify".into(),
+            root.into_os_string(),
+            id.clone().into(),
+        ])?;
+        if report["datasetId"].as_str() != Some(id.as_str())
+            || !report["seed"].is_u64()
+            || !report["generatorVersion"].is_u64()
+        {
+            return Err("Invalid synthetic seed verification response.".into());
+        }
+        Ok(report)
+    })
+    .await
+    .map_err(|_| "Synthetic seed verification could not finish.")?
+}
+
+#[tauri::command]
 async fn generate_synthetic_dataset(
     app: tauri::AppHandle,
     settings: SyntheticSettings,
@@ -1534,6 +1561,7 @@ fn main() {
             list_datasets,
             partition_dataset,
             generate_synthetic_dataset,
+            verify_synthetic_dataset_seed,
             list_synthetic_scenario_templates,
             open_dataset,
             chart_page,

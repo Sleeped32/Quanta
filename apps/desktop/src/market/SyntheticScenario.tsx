@@ -107,3 +107,26 @@ export function SyntheticScenario({ onCreated }: { onCreated: () => void }) {
     {status && <p role="status">{status}</p>}
   </details>;
 }
+
+export function VerifyScenarioSeed({ id }: { id: string }) {
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  async function verify() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const report = await invoke<{ seed: number; generatorVersion: number }>("verify_synthetic_dataset_seed", { id });
+      setNotice(`Seed ${report.seed} reproduced dataset ${id.slice(0, 12)} with generator version ${report.generatorVersion}.`);
+    } catch (reason) {
+      setNotice(typeof reason === "string" ? reason : "Could not verify the scenario seed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div>
+    <Button busy={busy} disabled={busy} onClick={() => void verify()}>Verify scenario seed</Button>
+    {notice && <p role="status">{notice}</p>}
+  </div>;
+}

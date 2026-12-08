@@ -196,4 +196,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 | D-190 | P7-13, 8 December 2026 | Keep the scenario template registry with the generator. Copy settings to an editable draft and record the selected template identity and version alongside the actual generated parameters. [Evidence](validation/PHASE-7.md#p7-13--scenario-templates) |
 | D-191 | P7-14, 8 December 2026 | Generate compound scenarios from a sequence of bounded regimes with a shared seeded stream. Each regime starts from the previous closing price. Optional gaps advance the market clock without emitting candles. Keep the existing single-regime format and identities. [Evidence](validation/PHASE-7.md#p7-14--compound-market-regimes) |
 
+| D-192 | P7-15, 8 December 2026 | Reproduce a scenario from its verified manifest in a temporary catalog. Use the existing generator and compare canonical dataset IDs. Reject unknown generator versions and mismatched results. [Evidence](validation/PHASE-7.md#p7-15--deterministic-scenario-seeds) |
+
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

@@ -1,12 +1,12 @@
 # Quanta status
 
-**8 December 2026.** P7-14 added compound synthetic market regimes with explicit gaps. [Evidence](docs/validation/PHASE-7.md#p7-14--compound-market-regimes)
+**8 December 2026.** P7-15 added verification of published synthetic scenarios from their recorded seeds. [Evidence](docs/validation/PHASE-7.md#p7-15--deterministic-scenario-seeds)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 7 — Interactive laboratories. |
-| Next task | P7-11 Manual versus automated comparisons. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
-| Latest verification | The locked native Foundation gate passed 348 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. A native compound scenario preserved the configured two-minute data gap and inherited price. [Evidence](docs/validation/PHASE-7.md#p7-14--compound-market-regimes) |
+| Next task | P7-16 Expand indicator playground. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
+| Latest verification | The locked native Foundation gate passed 349 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. A native seed check reproduced the pinned synthetic dataset ID. [Evidence](docs/validation/PHASE-7.md#p7-15--deterministic-scenario-seeds) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

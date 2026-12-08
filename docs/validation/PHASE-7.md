@@ -115,3 +115,11 @@ The generator fixture chained rising and falling regimes over a two-minute gap. 
 In native Sway, the compound editor generated two 120-candle regimes with two missing minutes before the second. Reading the verified Parquet confirmed 240 candles, the exact 120,000 ms gap, and that the second regime opened at the previous closing price.
 
 The locked Foundation gate passed 348 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-15 — Deterministic scenario seeds
+
+A fresh isolated Python process regenerated a published seeded template to the exact original dataset ID. The source catalog still had one record, and altering the recorded seed caused verification to reject the pinned identity.
+
+In native Sway, Market Explorer generated a 240-candle scenario with seed 7. **Verify scenario seed** reported that generator version 1 reproduced the opened dataset ID. A read-only count confirmed that the private catalog held exactly the original BTC fixture and the generated dataset.
+
+The locked Foundation gate passed 349 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

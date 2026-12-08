@@ -1,5 +1,8 @@
 from decimal import Decimal
 import json
+import sqlite3
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,8 +13,9 @@ from quanta_research.result_report import export_report
 from quanta_research.result_summary import summary
 from quanta_research.interactive_replay import prepare_timeline
 from quanta_research.market_catalog import DatasetCatalog
+from quanta_research.market_normalize import normalize_history
 from quanta_research.market_parquet import CandleFile
-from quanta_research.synthetic_market import publish_scenario, scenario_templates
+from quanta_research.synthetic_market import publish_scenario, scenario_templates, verify_scenario
 
 
 class SyntheticMarketTests(unittest.TestCase):
@@ -106,3 +110,30 @@ class SyntheticMarketTests(unittest.TestCase):
             self.assertEqual(manifest["acquisition"]["endMs"], start + 360_000)
             with self.assertRaisesRegex(ValueError, "total"):
                 publish_scenario(catalog, dict(settings, candles=5))
+
+    def test_seed_reproduction_in_a_fresh_isolated_process(self):
+        settings = {
+            "seed": 27, "candles": 16, "startPriceCents": 10000,
+            "trendBps": 1200, "volatilityBps": 300,
+        }
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            catalog = DatasetCatalog(root)
+            key = publish_scenario(catalog, settings, template_id="steady-rise")
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", "-m", "quanta_research.synthetic_market", "--verify", str(root), key],
+                check=True, capture_output=True, text=True,
+            )
+            self.assertEqual(json.loads(result.stdout), {
+                "valid": True, "datasetId": key, "seed": 27, "generatorVersion": 1,
+            })
+            with sqlite3.connect(catalog.database) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM datasets").fetchone()[0], 1)
+            manifest, artifact = catalog.resolve(key)
+            with CandleFile(artifact) as handle:
+                rows = list(handle.candles())
+            wrong = catalog.publish(normalize_history(manifest["instrument"], 60_000, rows), {
+                **manifest["acquisition"], "parameters": dict(settings, seed=28),
+            })
+            with self.assertRaisesRegex(ValueError, "reproduce"):
+                verify_scenario(catalog, wrong)

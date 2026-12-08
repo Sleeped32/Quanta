@@ -4,8 +4,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from random import Random
+import re
 import signal
 import sys
+from tempfile import TemporaryDirectory
 
 from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.market_normalize import normalize_history
@@ -18,6 +20,7 @@ INSTRUMENT = {
 }
 TIMEFRAME_MS = 60_000
 START_MS = 1_735_689_600_000
+GENERATOR = "bounded-spot-trend"
 GENERATOR_VERSION = 1
 LIMITS = {
     "seed": ("Seed", 0, 4_294_967_295),
@@ -124,7 +127,7 @@ def publish_scenario(catalog: DatasetCatalog, settings: object, *, template_id: 
     regimes = _regimes(settings)
     gap_minutes = sum(regime["gapBefore"] for regime in regimes)
     source = {
-        "kind": "synthetic", "generator": "bounded-spot-trend", "generatorVersion": GENERATOR_VERSION,
+        "kind": "synthetic", "generator": GENERATOR, "generatorVersion": GENERATOR_VERSION,
         "seed": settings["seed"], "startMs": START_MS,
         "endMs": START_MS + (settings["candles"] + gap_minutes) * TIMEFRAME_MS,
         "parameters": settings,
@@ -140,12 +143,41 @@ def publish_scenario(catalog: DatasetCatalog, settings: object, *, template_id: 
     return catalog.publish(history, source)
 
 
+def verify_scenario(catalog: DatasetCatalog, key: str) -> dict:
+    """Recreate the version in scratch storage and verify its canonical identity."""
+    if not re.fullmatch(r"[a-f0-9]{64}", key):
+        raise ValueError("Choose a published synthetic dataset.")
+    try:
+        manifest, _ = catalog.resolve(key)
+    except KeyError as error:
+        raise ValueError("The synthetic dataset is unavailable.") from error
+    source = manifest["acquisition"]
+    if (source.get("kind") != "synthetic" or source.get("generator") != GENERATOR
+            or source.get("generatorVersion") != GENERATOR_VERSION):
+        raise ValueError("This dataset has no compatible scenario seed provenance.")
+    template = source.get("template")
+    if template is not None and not isinstance(template, dict):
+        raise ValueError("Invalid scenario template provenance.")
+    with TemporaryDirectory(prefix="quanta-seed-") as scratch:
+        regenerated = publish_scenario(
+            DatasetCatalog(Path(scratch)), source.get("parameters"),
+            template_id=template.get("id") if template is not None else None,
+        )
+    if regenerated != key:
+        raise ValueError("The recorded seed and settings did not reproduce the pinned dataset.")
+    return {"datasetId": key, "seed": source["seed"], "generatorVersion": GENERATOR_VERSION}
+
+
 if __name__ == "__main__":
     signal.alarm(30)
     try:
         arguments = sys.argv[1:]
         if arguments == ["--templates"]:
             print(json.dumps({"valid": True, "templates": scenario_templates()}))
+        elif len(arguments) == 3 and arguments[0] == "--verify":
+            _, root, dataset_id = arguments
+            result = verify_scenario(DatasetCatalog(Path(root)), dataset_id)
+            print(json.dumps({"valid": True, **result}))
         else:
             root, payload, *template = arguments
             if len(template) > 1:

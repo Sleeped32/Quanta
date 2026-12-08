@@ -341,3 +341,7 @@ Choose **Quiet range**, **Steady rise** or **Volatile decline** in the synthetic
 ### Compound market regimes
 
 Enable **Compound regimes** to build a scenario with two to eight sequential regimes. Each regime has its own candle count, total trend and volatility. A later regime can begin after a gap of up to 1,440 missing minutes. Each regime starts from the previous closing price, and no candles are emitted during a gap. The manifest and report retain the full ordered sequence. The total remains bounded to 10,000 candles.
+
+### Deterministic scenario seeds
+
+Open a generated dataset in Market Explorer and select **Verify scenario seed**. Quanta checks the stored dataset, then regenerates the scenario in a temporary catalog using its recorded generator version, seed and settings. Verification succeeds when the regenerated dataset ID matches the published ID. This works for custom, templated and compound scenarios. The verification leaves the published dataset and catalog unchanged.
