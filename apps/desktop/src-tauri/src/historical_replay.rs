@@ -144,7 +144,7 @@ enum OrderStatus {
 }
 
 #[derive(Clone, Deserialize, Serialize)]
-struct ManualOrder {
+struct ReplayOrder {
     id: u32,
     intent: OrderIntent,
     submitted_ms: u64,
@@ -160,10 +160,15 @@ struct OrderIntent {
 }
 
 #[derive(Clone, Deserialize, Serialize)]
-struct ManualFill {
+struct ReplayFill {
     order_id: u32,
+    at_ms: u64,
     price: String,
     quantity: String,
+    reference: String,
+    gross: String,
+    fee: String,
+    realized: String,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -173,11 +178,14 @@ struct ReplayAccount {
     quantity: String,
     realized: String,
     equity: String,
+    cost_basis: String,
+    market_value: String,
+    unrealized: String,
     base_asset: String,
     quote_asset: String,
     order_count: usize,
-    orders: Vec<ManualOrder>,
-    fills: Vec<ManualFill>,
+    orders: Vec<ReplayOrder>,
+    fills: Vec<ReplayFill>,
 }
 
 impl ReplayAccount {
@@ -187,6 +195,9 @@ impl ReplayAccount {
             quantity: "0".into(),
             realized: "0".into(),
             equity: timeline.initial_cash.clone(),
+            cost_basis: "0".into(),
+            market_value: "0".into(),
+            unrealized: "0".into(),
             base_asset: timeline.instrument_spec.base_asset.clone(),
             quote_asset: timeline.instrument_spec.quote_asset.clone(),
             order_count: 0,
@@ -802,6 +813,7 @@ mod tests {
         );
         assert_eq!(pending.account.cash, "10000");
         assert!(pending.account.fills.is_empty());
+        assert_eq!(pending.account.cost_basis, "0");
 
         let close = runtime.step(generation, false).unwrap();
         assert!(close.account.fills.is_empty());
@@ -809,6 +821,9 @@ mod tests {
         let playing = runtime.play_at(generation, 1, None, now).unwrap();
         assert_eq!(playing.account.cash, "9760");
         assert_eq!(playing.account.fills[0].price, "120");
+        assert_eq!(playing.account.fills[0].gross, "240");
+        assert_eq!(playing.account.fills[0].reference, "120");
+        assert_eq!(playing.account.cost_basis, "240");
         assert!(
             runtime
                 .submit(generation, playing.revision, OrderSide::Sell, "1".into())

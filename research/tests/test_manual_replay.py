@@ -23,6 +23,16 @@ class ManualReplayTests(unittest.TestCase):
         self.assertEqual(round_trip["quantity"], "1")
         self.assertEqual(round_trip["realized"], "10")
         self.assertEqual(round_trip["equity"], "10020")
+        self.assertEqual(pending["costBasis"], "0")
+        self.assertEqual(pending["marketValue"], "0")
+        self.assertEqual(pending["unrealized"], "0")
+        self.assertEqual(round_trip["costBasis"], "120")
+        self.assertEqual(round_trip["marketValue"], "130")
+        self.assertEqual(round_trip["unrealized"], "10")
+        self.assertEqual(round_trip["fills"][1]["gross"], "130")
+        self.assertEqual(round_trip["fills"][1]["reference"], "130")
+        self.assertEqual(round_trip["fills"][1]["fee"], "0")
+        self.assertEqual(round_trip["fills"][1]["realized"], "10")
 
     def test_pending_order_cancels_at_end_and_short_sale_is_rejected(self):
         events = [{"kind": "open", "atMs": 0, "price": "100"}]

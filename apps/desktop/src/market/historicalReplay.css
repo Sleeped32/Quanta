@@ -1,0 +1,15 @@
+.replay-inspector-details {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--quanta-space-1) var(--quanta-space-3);
+  margin-block: var(--quanta-space-2);
+}
+
+.replay-inspector-details dt {
+  color: var(--quanta-text-muted);
+}
+
+.replay-inspector-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

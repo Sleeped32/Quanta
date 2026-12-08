@@ -59,3 +59,11 @@ Deterministic-clock tests covered event-number, market-open, available-close and
 In native Sway, **Next strategy signal** paused a published strategy at event three with a pending 2 BTC buy. The clock and order stayed unchanged across two captures. **Next event** then released the same-timestamp open at event four and filled the order at 120 USDT.
 
 The locked Foundation gate passed 341 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-08 — Replay position and order inspectors
+
+The Python replay fixture checked zero cost basis, value and unrealized P&L before a fill, exact position values after a partial sale, and exact fill gross, reference price, fee and realized P&L. The Rust integration test checked the same fields after the native host decoded the settlement response.
+
+In native Sway, the selected pending order showed its requested size and submission with no fill values. Stepping to the next open updated that same inspector to a 2 BTC fill at 120 USDT, a gross value of 240 USDT and a zero fee. Position details updated the mark from the released close to the open, and displayed 240 USDT of cost basis and market value. Restart cleared the order inspector and reset the position values.
+
+The locked Foundation gate passed 341 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

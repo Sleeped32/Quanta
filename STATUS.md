@@ -1,12 +1,12 @@
 # Quanta status
 
-**8 December 2026.** P7-07 added playback breakpoints and conditional pauses to Historical Replay. [Evidence](docs/validation/PHASE-7.md#p7-07--breakpoints-and-conditional-pauses)
+**8 December 2026.** P7-08 added position and order inspectors to Historical Replay. [Evidence](docs/validation/PHASE-7.md#p7-08--replay-position-and-order-inspectors)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 7 — Interactive laboratories. |
-| Next task | P7-08 Replay position and order inspectors. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
-| Latest verification | The locked native Foundation gate passed 341 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. A separate native replay verified a timed strategy pause before a same-timestamp fill. [Evidence](docs/validation/PHASE-7.md#p7-07--breakpoints-and-conditional-pauses) |
+| Next task | P7-09 Saved replay sessions. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
+| Latest verification | The locked native Foundation gate passed 341 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. A separate native replay verified live inspector updates through a fill and reset on rewind. [Evidence](docs/validation/PHASE-7.md#p7-08--replay-position-and-order-inspectors) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

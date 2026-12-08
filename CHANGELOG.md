@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-08 Historical Replay inspectors — 8 December 2026
+
+- Added position details and per-order inspection, including the observed mark, cost basis, unrealized P&L, and exact settlement details.
+
 ## P7-07 Historical Replay breakpoints — 8 December 2026
 
 - Added playback breakpoints for a chosen event number, the next open or available close, and the next strategy signal.

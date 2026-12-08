@@ -13,8 +13,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P7-05 | Implement strategy execution during replay | Passed. [Evidence](docs/validation/PHASE-7.md#p7-05--strategy-execution-during-replay) |
 | P7-06 | Implement event and signal stepping | Passed. [Evidence](docs/validation/PHASE-7.md#p7-06--event-and-signal-stepping) |
 | P7-07 | Implement breakpoints and conditional pauses | Passed. [Evidence](docs/validation/PHASE-7.md#p7-07--breakpoints-and-conditional-pauses) |
-| P7-08 | Implement replay position and order inspectors | Ready |
-| P7-09 | Implement saved replay sessions | Planned |
+| P7-08 | Implement replay position and order inspectors | Passed. [Evidence](docs/validation/PHASE-7.md#p7-08--replay-position-and-order-inspectors) |
+| P7-09 | Implement saved replay sessions | Ready |
 | P7-10 | Implement replay branching | Planned |
 | P7-11 | Implement manual versus automated comparisons | Planned |
 | P7-12 | Implement configurable synthetic market generation | Planned |
