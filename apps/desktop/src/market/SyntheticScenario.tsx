@@ -1,6 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { Button } from "@quanta/desktop/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const fields = [
   { key: "seed", label: "Seed", initial: "7", min: 0, max: 4_294_967_295 },
@@ -11,11 +11,21 @@ const fields = [
 ] as const;
 
 type Setting = (typeof fields)[number]["key"];
+type ScenarioTemplate = {
+  id: string; name: string; version: number; description: string; settings: Record<Setting, number>;
+};
+
+function customSettings(): Record<Setting, string> {
+  return Object.fromEntries(fields.map(field => [field.key, field.initial])) as Record<Setting, string>;
+}
 
 export function SyntheticScenario({ onCreated }: { onCreated: () => void }) {
-  const [settings, setSettings] = useState(() => Object.fromEntries(
-    fields.map(field => [field.key, field.initial]),
-  ) as Record<Setting, string>);
+  const [settings, setSettings] = useState(customSettings);
+  const [expanded, setExpanded] = useState(false);
+  const [templates, setTemplates] = useState<ScenarioTemplate[]>();
+  const [templateId, setTemplateId] = useState("");
+  const [templateError, setTemplateError] = useState("");
+  const selectedTemplate = templates?.find(template => template.id === templateId);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const valid = fields.every(({ key, min, max }) => {
@@ -23,12 +33,33 @@ export function SyntheticScenario({ onCreated }: { onCreated: () => void }) {
     return settings[key] !== "" && Number.isInteger(value) && value >= min && value <= max;
   });
 
+  useEffect(() => {
+    if (!expanded || templates !== undefined || !isTauri()) return;
+    let active = true;
+    void invoke<ScenarioTemplate[]>("list_synthetic_scenario_templates").then(rows => {
+      if (!active) return;
+      setTemplates(rows);
+      setTemplateError("");
+    }, () => {
+      if (active) setTemplateError("Could not load scenario templates.");
+    });
+    return () => { active = false; };
+  }, [expanded, templates]);
+
+  function applyTemplate(id: string) {
+    setTemplateId(id);
+    setStatus("");
+    const template = templates?.find(item => item.id === id);
+    setSettings(template ? Object.fromEntries(fields.map(({ key }) =>
+      [key, String(template.settings[key])])) as Record<Setting, string> : customSettings());
+  }
+
   async function generate() {
     setBusy(true);
     setStatus("");
     try {
       const values = Object.fromEntries(fields.map(({ key }) => [key, Number(settings[key])]));
-      const id = await invoke<string>("generate_synthetic_dataset", { settings: values });
+      const id = await invoke<string>("generate_synthetic_dataset", { settings: values, templateId: templateId || null });
       setStatus(`Synthetic dataset ${id.slice(0, 12)} is in the dataset library.`);
       onCreated();
     } catch (reason) {
@@ -38,8 +69,15 @@ export function SyntheticScenario({ onCreated }: { onCreated: () => void }) {
     }
   }
 
-  return <details>
+  return <details onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary>Generate synthetic market</summary>
+    <label>Scenario template <select value={templateId} disabled={busy || !templates?.length}
+      onChange={event => applyTemplate(event.currentTarget.value)}>
+      <option value="">Custom scenario</option>
+      {templates?.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
+    </select></label>
+    {selectedTemplate && <p>{selectedTemplate.description}</p>}
+    {templateError && <p role="status">{templateError}</p>}
     <div className="appearance-fields">
       {fields.map(({ key, label, min, max }) => <label key={key}>{label}{" "}
         <input type="number" min={min} max={max} value={settings[key]} disabled={busy}

@@ -21,7 +21,7 @@ REPORT_VERSION = 1
 CONFIG_FIELDS = ("initial_cash", "strategy", "strategy_revision_id", "period", "fee_bps", "slippage_bps",
                  "stop_bps", "target_bps")
 SOURCE_FIELDS = ("kind", "version", "format", "provider", "sourceSha256", "seed", "generator",
-                 "generatorVersion", "startMs", "endMs", "asOfMs", "timestampUnit", "availability")
+                 "generatorVersion", "template", "startMs", "endMs", "asOfMs", "timestampUnit", "availability")
 
 
 def _metric_cells(value) -> tuple[str, str, str]:

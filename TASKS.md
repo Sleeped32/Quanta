@@ -18,7 +18,7 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P7-10 | Implement replay branching | Passed. [Evidence](docs/validation/PHASE-7.md#p7-10--replay-branching) |
 | P7-11 | Implement manual versus automated comparisons | Passed. [Evidence](docs/validation/PHASE-7.md#p7-11--manual-versus-automated-comparisons) |
 | P7-12 | Implement configurable synthetic market generation | Passed. [Evidence](docs/validation/PHASE-7.md#p7-12--configurable-synthetic-market-generation) |
-| P7-13 | Implement scenario templates | Ready |
+| P7-13 | Implement scenario templates | Passed. [Evidence](docs/validation/PHASE-7.md#p7-13--scenario-templates) |
 | P7-14 | Implement compound market scenarios | Planned |
 | P7-15 | Implement deterministic scenario seeds | Planned |
 | P7-16 | Expand indicator playground | Planned |

@@ -99,3 +99,11 @@ The generator test published the same scenario twice and verified the same datas
 In native Sway, adjusting the candle count generated a verified 241-candle dataset. Market Explorer plotted the candles and labeled the chart Synthetic data. Historical Replay was already open and picked up the new dataset without reopening the tab. Starting it displayed the synthetic label and revealed its first opening price on step.
 
 The locked Foundation gate passed 346 automated tests and native Sway smoke. A final frontend build and native walkthrough covered the dataset-picker refresh. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-13 — Scenario templates
+
+The generator tests checked the template registry, publication with edited template values, rejection of an unknown template, and distinct provenance for otherwise identical custom and templated settings. A completed run's report retained the template ID and version as well as the actual parameters.
+
+In native Sway, the template picker listed three presets. Selecting Volatile decline populated its seed, trend and volatility. Increasing the candle count to 241 generated a labeled dataset whose saved manifest recorded the Volatile decline template at version 1 and the 241-candle override.
+
+The locked Foundation gate passed 347 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

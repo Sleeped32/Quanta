@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-13 Synthetic scenario templates — 8 December 2026
+
+- Added editable Quiet range, Steady rise and Volatile decline templates. Generated datasets and exported reports retain the template identity, version and actual settings.
+
 ## P7-12 Synthetic market generation — 8 December 2026
 
 - Added configurable, seeded one-minute synthetic spot scenarios to Market Explorer. Generated inputs are pinned and labeled in the library, replay, backtest results and report exports.

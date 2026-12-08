@@ -11,7 +11,7 @@ from quanta_research.result_summary import summary
 from quanta_research.interactive_replay import prepare_timeline
 from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.market_parquet import CandleFile
-from quanta_research.synthetic_market import publish_scenario
+from quanta_research.synthetic_market import publish_scenario, scenario_templates
 
 
 class SyntheticMarketTests(unittest.TestCase):
@@ -54,7 +54,7 @@ class SyntheticMarketTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             catalog = DatasetCatalog(root)
-            dataset_id = publish_scenario(catalog, settings)
+            dataset_id = publish_scenario(catalog, settings, template_id="steady-rise")
             control = root / "control"
             control.mkdir()
             result_id = run(root, control, Experiment(dataset_id, "10000", strategy="buy-hold"))
@@ -64,3 +64,20 @@ class SyntheticMarketTests(unittest.TestCase):
             self.assertTrue(source["synthetic"])
             self.assertEqual(source["seed"], 9)
             self.assertEqual(source["parameters"], settings)
+            self.assertEqual(source["template"], {"id": "steady-rise", "version": 1})
+
+    def test_templates_are_named_and_allow_overrides_with_versioned_provenance(self):
+        templates = scenario_templates()
+        self.assertIn("quiet-range", {item["id"] for item in templates})
+        self.assertEqual(len(templates), len({item["id"] for item in templates}))
+        quiet = next(item for item in templates if item["id"] == "quiet-range")
+        settings = {**quiet["settings"], "candles": 12}
+        with TemporaryDirectory() as folder:
+            catalog = DatasetCatalog(Path(folder))
+            key = publish_scenario(catalog, settings, template_id=quiet["id"])
+            manifest, _ = catalog.resolve(key)
+            self.assertEqual(manifest["acquisition"]["template"], {"id": quiet["id"], "version": quiet["version"]})
+            self.assertEqual(manifest["acquisition"]["parameters"]["candles"], 12)
+            self.assertNotEqual(key, publish_scenario(catalog, settings))
+            with self.assertRaisesRegex(ValueError, "template"):
+                publish_scenario(catalog, settings, template_id="unknown")

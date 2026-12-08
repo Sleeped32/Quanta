@@ -27,6 +27,28 @@ LIMITS = {
     "volatilityBps": ("Volatility", 0, 2_500),
 }
 
+SCENARIO_TEMPLATES = (
+    {
+        "id": "quiet-range", "name": "Quiet range", "version": 1,
+        "description": "Small price moves around a flat trend.",
+        "settings": {"seed": 7, "candles": 240, "startPriceCents": 10_000, "trendBps": 0, "volatilityBps": 45},
+    },
+    {
+        "id": "steady-rise", "name": "Steady rise", "version": 1,
+        "description": "An upward trend with modest price variation.",
+        "settings": {"seed": 19, "candles": 240, "startPriceCents": 10_000, "trendBps": 1_700, "volatilityBps": 120},
+    },
+    {
+        "id": "volatile-decline", "name": "Volatile decline", "version": 1,
+        "description": "A downward trend with larger price swings.",
+        "settings": {"seed": 31, "candles": 240, "startPriceCents": 10_000, "trendBps": -2_200, "volatilityBps": 900},
+    },
+)
+
+
+def scenario_templates() -> list[dict]:
+    return [{**template, "settings": dict(template["settings"])} for template in SCENARIO_TEMPLATES]
+
 
 def _price(cents: int) -> str:
     return f"{cents // 100}.{cents % 100:02d}"
@@ -58,7 +80,7 @@ def _candles(settings: dict, snapshot_id: str):
         opened = closed
 
 
-def publish_scenario(catalog: DatasetCatalog, settings: object) -> str:
+def publish_scenario(catalog: DatasetCatalog, settings: object, *, template_id: str | None = None) -> str:
     """Publish a versioned scenario as an immutable, explicitly synthetic dataset."""
     if not isinstance(settings, dict) or settings.keys() != LIMITS.keys():
         raise ValueError("Provide all synthetic scenario settings.")
@@ -72,6 +94,11 @@ def publish_scenario(catalog: DatasetCatalog, settings: object) -> str:
         "endMs": START_MS + settings["candles"] * TIMEFRAME_MS,
         "parameters": settings,
     }
+    if template_id is not None:
+        template = next((entry for entry in SCENARIO_TEMPLATES if entry["id"] == template_id), None)
+        if template is None:
+            raise ValueError("Unknown synthetic scenario template.")
+        source["template"] = {"id": template["id"], "version": template["version"]}
     canonical = json.dumps(source, sort_keys=True, separators=(",", ":")).encode()
     snapshot = sha256(canonical).hexdigest()
     history = normalize_history(INSTRUMENT, TIMEFRAME_MS, _candles(settings, snapshot))
@@ -81,9 +108,17 @@ def publish_scenario(catalog: DatasetCatalog, settings: object) -> str:
 if __name__ == "__main__":
     signal.alarm(30)
     try:
-        root, payload = sys.argv[1:]
-        dataset_id = publish_scenario(DatasetCatalog(Path(root)), json.loads(payload))
-        print(json.dumps({"valid": True, "datasetId": dataset_id}))
+        arguments = sys.argv[1:]
+        if arguments == ["--templates"]:
+            print(json.dumps({"valid": True, "templates": scenario_templates()}))
+        else:
+            root, payload, *template = arguments
+            if len(template) > 1:
+                raise ValueError("Expected one scenario template.")
+            dataset_id = publish_scenario(
+                DatasetCatalog(Path(root)), json.loads(payload), template_id=template[0] if template else None,
+            )
+            print(json.dumps({"valid": True, "datasetId": dataset_id}))
     except (ValueError, OSError) as error:
         print(json.dumps({"valid": False, "error": str(error) if isinstance(error, ValueError)
                           else "Could not publish the synthetic scenario."}))
