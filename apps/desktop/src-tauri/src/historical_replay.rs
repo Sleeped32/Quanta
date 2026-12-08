@@ -224,6 +224,26 @@ struct Settlement {
     position: usize,
 }
 
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Breakpoint {
+    Event { position: usize },
+    Open,
+    Close,
+    Signal,
+}
+
+impl Breakpoint {
+    fn matches_market(self, position: usize, event: &ReplayEvent) -> bool {
+        match self {
+            Self::Event { position: target } => position == target,
+            Self::Open => matches!(event, ReplayEvent::Open { .. }),
+            Self::Close => matches!(event, ReplayEvent::Close { .. }),
+            Self::Signal => false,
+        }
+    }
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReplaySnapshot {
@@ -239,6 +259,7 @@ pub struct ReplaySnapshot {
     event: Option<ReplayEvent>,
     clock_ms: Option<u64>,
     playing: bool,
+    breakpoint_hit: Option<Breakpoint>,
     recent: Vec<ObservedEvent>,
     strategy: Option<StrategyIdentity>,
     decision: Option<StrategyDecision>,
@@ -263,6 +284,7 @@ struct Playback {
     start: Instant,
     start_ms: u64,
     rate: u8,
+    breakpoint: Option<Breakpoint>,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -270,6 +292,7 @@ struct Cursor {
     position: usize,
     clock_ms: Option<u64>,
     playback: Option<Playback>,
+    breakpoint_hit: Option<Breakpoint>,
 }
 
 impl Cursor {
@@ -285,7 +308,15 @@ impl Cursor {
             .min(u128::from(MAX_SAFE_TIMESTAMP)) as u64;
         let events = &timeline.events;
         let due = events[self.position..].partition_point(|event| event.at_ms() <= target);
-        self.position += due.min(MAX_EVENTS_PER_TICK);
+        let end = self.position + due.min(MAX_EVENTS_PER_TICK);
+        if let Some(rule) = playback.breakpoint
+            && let Some(index) =
+                (self.position..end).find(|&index| rule.matches_market(index + 1, &events[index]))
+        {
+            self.stop_at(rule, index + 1, events);
+            return;
+        }
+        self.position = end;
         let limited = due > MAX_EVENTS_PER_TICK;
         let finished = self.position == events.len();
         self.clock_ms = Some(if limited || finished {
@@ -296,6 +327,12 @@ impl Cursor {
         if finished {
             self.playback = None;
         }
+    }
+    fn stop_at(&mut self, breakpoint: Breakpoint, position: usize, events: &[ReplayEvent]) {
+        self.position = position;
+        self.clock_ms = Some(events[position - 1].at_ms());
+        self.playback = None;
+        self.breakpoint_hit = Some(breakpoint);
     }
 }
 
@@ -355,9 +392,7 @@ impl Session {
         let position = response
             .position
             .ok_or("Missing settled replay position.")?;
-        let matches_signal = response.decision.as_ref().is_some_and(|decision| {
-            decision.position == position && matches!(decision.action.as_str(), "buy" | "sell")
-        });
+        let matches_signal = signal_at(response.decision.as_ref(), position);
         let valid_position = match signal_after {
             Some(after) => {
                 position > after
@@ -396,6 +431,33 @@ impl Session {
         Ok(self.changed())
     }
 
+    fn advance_playback(
+        &mut self,
+        mut cursor: Cursor,
+        now: Instant,
+        pause_requested: bool,
+    ) -> Result<ReplaySnapshot, String> {
+        let signal_breakpoint = matches!(
+            cursor.playback.and_then(|playback| playback.breakpoint),
+            Some(Breakpoint::Signal)
+        );
+        cursor.advance(&self.timeline, now);
+        if pause_requested {
+            cursor.playback = None;
+        }
+        if signal_breakpoint && cursor.position > self.cursor.position {
+            let result = self.settle(cursor, Some(self.cursor.position))?;
+            if signal_at(result.decision.as_ref(), result.position) {
+                cursor.stop_at(Breakpoint::Signal, result.position, &self.timeline.events);
+            }
+            self.account = result.account;
+            self.decision = result.decision;
+            self.cursor = cursor;
+            return Ok(self.changed());
+        }
+        self.commit_cursor(cursor)
+    }
+
     fn snapshot(&self) -> ReplaySnapshot {
         let timeline = &self.timeline;
         let recent_start = self.cursor.position.saturating_sub(RECENT_EVENTS);
@@ -418,6 +480,7 @@ impl Session {
                 .cloned(),
             clock_ms: self.cursor.clock_ms,
             playing: self.cursor.playback.is_some(),
+            breakpoint_hit: self.cursor.breakpoint_hit,
             account: self.account.clone(),
             strategy: timeline.strategy.as_ref().map(|strategy| StrategyIdentity {
                 id: strategy.id.clone(),
@@ -439,6 +502,12 @@ impl Session {
         self.revision = self.revision.wrapping_add(1);
         self.snapshot()
     }
+}
+
+fn signal_at(decision: Option<&StrategyDecision>, position: usize) -> bool {
+    decision.is_some_and(|decision| {
+        decision.position == position && matches!(decision.action.as_str(), "buy" | "sell")
+    })
 }
 
 #[derive(Default)]
@@ -551,6 +620,7 @@ impl HistoricalReplay {
         }
         if let Some(event) = session.timeline.events.get(cursor.position) {
             cursor.position += 1;
+            cursor.breakpoint_hit = None;
             cursor.clock_ms = Some(event.at_ms());
         }
         session.commit_cursor(cursor)
@@ -572,10 +642,11 @@ impl HistoricalReplay {
         let end = Cursor {
             position: events.len(),
             clock_ms: events.last().map(ReplayEvent::at_ms),
-            playback: None,
+            ..Cursor::default()
         };
         let result = session.settle(end, Some(current))?;
         session.cursor.position = result.position;
+        session.cursor.breakpoint_hit = None;
         session.cursor.clock_ms = Some(events[result.position - 1].at_ms());
         session.account = result.account;
         session.decision = result.decision;
@@ -586,6 +657,7 @@ impl HistoricalReplay {
         &mut self,
         generation: u32,
         rate: u8,
+        breakpoint: Option<Breakpoint>,
         now: Instant,
     ) -> Result<ReplaySnapshot, String> {
         if !matches!(rate, 1 | 2 | 4 | 8) {
@@ -594,34 +666,41 @@ impl HistoricalReplay {
         let session = self.session(generation)?;
         let mut cursor = session.cursor;
         if cursor.playback.is_none() && cursor.position < session.timeline.events.len() {
+            match breakpoint {
+                Some(Breakpoint::Event { position })
+                    if position <= cursor.position || position > MAX_EVENTS =>
+                {
+                    return Err("Choose a future event number from this window.".into());
+                }
+                Some(Breakpoint::Signal) if session.timeline.strategy.is_none() => {
+                    return Err("Choose a strategy before using a signal breakpoint.".into());
+                }
+                _ => {}
+            }
+            cursor.breakpoint_hit = None;
             cursor.playback = Some(Playback {
                 start: now,
                 start_ms: cursor
                     .clock_ms
                     .unwrap_or(session.timeline.events[0].at_ms()),
                 rate,
+                breakpoint,
             });
         }
-        cursor.advance(&session.timeline, now);
-        session.commit_cursor(cursor)
+        session.advance_playback(cursor, now, false)
     }
 
     pub fn tick_at(&mut self, generation: u32, now: Instant) -> Result<ReplaySnapshot, String> {
         let session = self.session(generation)?;
-        let mut cursor = session.cursor;
-        if cursor.playback.is_none() {
+        if session.cursor.playback.is_none() {
             return Ok(session.snapshot());
         }
-        cursor.advance(&session.timeline, now);
-        session.commit_cursor(cursor)
+        session.advance_playback(session.cursor, now, false)
     }
 
     pub fn pause_at(&mut self, generation: u32, now: Instant) -> Result<ReplaySnapshot, String> {
         let session = self.session(generation)?;
-        let mut cursor = session.cursor;
-        cursor.advance(&session.timeline, now);
-        cursor.playback = None;
-        session.commit_cursor(cursor)
+        session.advance_playback(session.cursor, now, true)
     }
 
     pub fn visible_candles(
@@ -727,7 +806,7 @@ mod tests {
         let close = runtime.step(generation, false).unwrap();
         assert!(close.account.fills.is_empty());
         let now = Instant::now();
-        let playing = runtime.play_at(generation, 1, now).unwrap();
+        let playing = runtime.play_at(generation, 1, None, now).unwrap();
         assert_eq!(playing.account.cash, "9760");
         assert_eq!(playing.account.fills[0].price, "120");
         assert!(
@@ -817,7 +896,7 @@ mod tests {
             .install(generation, timeline, python.into())
             .unwrap();
         let now = Instant::now();
-        runtime.play_at(generation, 1, now).unwrap();
+        runtime.play_at(generation, 1, None, now).unwrap();
         assert!(runtime.step_signal(generation).is_err());
         runtime.pause_at(generation, now).unwrap();
 
@@ -881,7 +960,7 @@ mod tests {
             .install(generation, timeline(), PathBuf::new())
             .unwrap();
         let now = Instant::now();
-        let opened = runtime.play_at(generation, 1, now).unwrap();
+        let opened = runtime.play_at(generation, 1, None, now).unwrap();
         assert_eq!(opened.position, 1);
         assert!(opened.playing);
         assert!(runtime.step(generation, false).is_err());
@@ -901,8 +980,14 @@ mod tests {
             runtime.tick_at(generation, later).unwrap().clock_ms,
             Some(36000)
         );
-        assert!(runtime.play_at(generation, 0, later).is_err());
-        assert_eq!(runtime.play_at(generation, 2, later).unwrap().position, 1);
+        assert!(runtime.play_at(generation, 0, None, later).is_err());
+        assert_eq!(
+            runtime
+                .play_at(generation, 2, None, later)
+                .unwrap()
+                .position,
+            1
+        );
 
         let closed = runtime
             .tick_at(generation, later + Duration::from_millis(200))
@@ -911,6 +996,114 @@ mod tests {
         assert_eq!(closed.clock_ms, Some(60000));
         assert!(!closed.playing);
         assert_eq!(closed.recent.len(), 2);
+    }
+
+    #[test]
+    fn playback_breakpoints_preserve_same_timestamp_order_and_resume() {
+        use std::time::Duration;
+
+        let mut timeline = timeline();
+        timeline.events.push(ReplayEvent::Open {
+            at_ms: 60_000,
+            price: "125".into(),
+        });
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, timeline, PathBuf::new())
+            .unwrap();
+        let now = Instant::now();
+        assert!(
+            runtime
+                .play_at(generation, 8, Some(Breakpoint::Signal), now)
+                .is_err()
+        );
+        assert!(
+            runtime
+                .play_at(generation, 8, Some(Breakpoint::Event { position: 0 }), now)
+                .is_err()
+        );
+        let opened = runtime
+            .play_at(generation, 8, Some(Breakpoint::Close), now)
+            .unwrap();
+        assert_eq!(opened.position, 1);
+        assert!(opened.playing);
+        let close = runtime
+            .tick_at(generation, now + Duration::from_secs(1))
+            .unwrap();
+        assert_eq!(close.position, 2);
+        assert_eq!(close.clock_ms, Some(60_000));
+        assert!(!close.playing);
+        assert!(matches!(close.breakpoint_hit, Some(Breakpoint::Close)));
+        assert!(runtime.visible_candles(generation, 3).is_err());
+        assert_eq!(
+            runtime
+                .tick_at(generation, now + Duration::from_secs(2))
+                .unwrap()
+                .position,
+            2
+        );
+
+        let open = runtime
+            .play_at(generation, 1, Some(Breakpoint::Event { position: 3 }), now)
+            .unwrap();
+        assert_eq!(open.position, 3);
+        assert!(open.complete);
+        assert!(matches!(
+            open.breakpoint_hit,
+            Some(Breakpoint::Event { position: 3 })
+        ));
+        let reset = runtime.step(generation, true).unwrap();
+        assert!(reset.breakpoint_hit.is_none());
+        let open = runtime
+            .play_at(generation, 1, Some(Breakpoint::Open), now)
+            .unwrap();
+        assert_eq!(open.position, 1);
+        assert!(matches!(open.breakpoint_hit, Some(Breakpoint::Open)));
+    }
+
+    #[test]
+    fn signal_breakpoint_keeps_the_strategy_order_pending_until_resume() {
+        use std::time::Duration;
+
+        let Some(python) = std::env::var_os("QUANTA_TEST_PYTHON") else {
+            return;
+        };
+        let mut timeline = timeline();
+        timeline.strategy = Some(ReplayStrategy {
+            id: "buy-hold".into(),
+            name: "Buy and hold".into(),
+            definition: None,
+        });
+        timeline.events.push(ReplayEvent::Open {
+            at_ms: 60_000,
+            price: "125".into(),
+        });
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, timeline, python.into())
+            .unwrap();
+        let now = Instant::now();
+        assert!(
+            runtime
+                .play_at(generation, 8, Some(Breakpoint::Signal), now)
+                .unwrap()
+                .playing
+        );
+        let stopped = runtime
+            .tick_at(generation, now + Duration::from_secs(1))
+            .unwrap();
+        assert_eq!(stopped.position, 2);
+        assert!(matches!(stopped.breakpoint_hit, Some(Breakpoint::Signal)));
+        assert_eq!(stopped.account.orders[0].status, OrderStatus::Pending);
+        assert!(stopped.account.fills.is_empty());
+        let continued = runtime
+            .play_at(generation, 8, Some(Breakpoint::Signal), now)
+            .unwrap();
+        assert!(continued.complete);
+        assert!(continued.breakpoint_hit.is_none());
+        assert_eq!(continued.account.fills[0].price, "125");
     }
 
     #[test]
@@ -930,7 +1123,7 @@ mod tests {
             .install(generation, timeline, PathBuf::new())
             .unwrap();
         let now = Instant::now();
-        let initial = runtime.play_at(generation, 1, now).unwrap();
+        let initial = runtime.play_at(generation, 1, None, now).unwrap();
         let due = now + Duration::from_secs(1);
         let first = runtime.tick_at(generation, due).unwrap();
         assert_eq!((first.position, first.clock_ms), (129, Some(128)));

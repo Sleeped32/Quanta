@@ -51,3 +51,11 @@ The Python fixtures found consecutive buy and sell signals in a published graph 
 In native Sway, **Next signal** moved a published strategy from zero to three observed events and showed a pending buy of 2 BTC. **Next event** revealed the fourth event at the same timestamp and filled the order at 120 USDT. A later **Next signal** advanced to all eight events and reported no further signals. Restart cleared that message, the observed events and the account while retaining the pinned revision.
 
 The locked Foundation gate passed 339 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-07 — Breakpoints and conditional pauses
+
+Deterministic-clock tests covered event-number, market-open, available-close and strategy-signal breakpoints. The market-close test stopped before the following open at the same timestamp and rejected a query for the unreleased position. The strategy test stopped with a pending order, resumed into the fill, and completed without retriggering the previous signal.
+
+In native Sway, **Next strategy signal** paused a published strategy at event three with a pending 2 BTC buy. The clock and order stayed unchanged across two captures. **Next event** then released the same-timestamp open at event four and filled the order at 120 USDT.
+
+The locked Foundation gate passed 341 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

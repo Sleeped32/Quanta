@@ -8,7 +8,7 @@ use quanta_desktop_host::experiment_queue::{
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
 use quanta_desktop_host::historical_replay::{
-    HistoricalReplay, ObservedCandle, OrderSide, ReplaySnapshot, ReplayTimeline,
+    Breakpoint, HistoricalReplay, ObservedCandle, OrderSide, ReplaySnapshot, ReplayTimeline,
 };
 use quanta_desktop_host::ipc::JobState;
 use quanta_desktop_host::jobs::{Job, Scheduler};
@@ -175,9 +175,10 @@ async fn play_historical_replay(
     app: tauri::AppHandle,
     generation: u32,
     rate: u8,
+    breakpoint: Option<Breakpoint>,
 ) -> Result<ReplaySnapshot, String> {
     with_historical_replay(app, move |replay| {
-        replay.play_at(generation, rate, Instant::now())
+        replay.play_at(generation, rate, breakpoint, Instant::now())
     })
     .await
 }

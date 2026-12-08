@@ -21,10 +21,12 @@ type ReplayAccount = {
   }[];
   fills: { order_id: number; price: string; quantity: string }[];
 };
+type Breakpoint = { kind: "event"; position: number } | { kind: "open" | "close" | "signal" };
+type PauseMode = Breakpoint["kind"] | "none";
 type Snapshot = {
   generation: number; datasetId: string; instrument: string; venue: string; timeframeMs: number;
   complete: boolean; position: number; more: boolean; clockMs: number | null; playing: boolean;
-  revision: number; recent: Observed[]; account: ReplayAccount;
+  revision: number; recent: Observed[]; account: ReplayAccount; breakpointHit: Breakpoint | null;
   strategy: { id: string; name: string } | null;
   decision: { position: number; atMs: number; action: OrderSide | "hold"; reason: string } | null;
 };
@@ -50,6 +52,8 @@ export function HistoricalReplay() {
   const [version, setVersion] = useState<Version>();
   const [replay, setReplay] = useState<Snapshot>();
   const [rate, setRate] = useState(1);
+  const [pauseOn, setPauseOn] = useState<PauseMode>("none");
+  const [breakpointEvent, setBreakpointEvent] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [signalExhausted, setSignalExhausted] = useState(false);
@@ -57,6 +61,13 @@ export function HistoricalReplay() {
   const startMs = start.trim() === "" ? 0 : readUtc(start);
   const generation = replay?.generation;
   const playing = replay?.playing ?? false;
+
+  const eventNumber = Number(breakpointEvent);
+  const invalidBreakpoint = pauseOn === "event" && (
+    !Number.isSafeInteger(eventNumber) || eventNumber <= (replay?.position ?? 0) || eventNumber > 20_000
+  );
+  const breakpoint: Breakpoint | null = pauseOn === "none" ? null
+    : pauseOn === "event" ? { kind: "event", position: eventNumber } : { kind: pauseOn };
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -100,6 +111,8 @@ export function HistoricalReplay() {
     setError("");
     try {
       setReplay(await invoke<Snapshot>("start_historical_replay", { datasetId: id, startMs, strategyRevision }));
+      setPauseOn("none");
+      setBreakpointEvent("");
     } catch (reason) {
       setError(typeof reason === "string" ? reason : "Could not start historical replay.");
     } finally {
@@ -120,7 +133,7 @@ export function HistoricalReplay() {
         const decision = next.decision;
         setSignalExhausted(next.complete && !(decision?.position === next.position && decision.action !== "hold"));
       } else if (action === "play") {
-        next = await invoke<Snapshot>("play_historical_replay", { generation, rate });
+        next = await invoke<Snapshot>("play_historical_replay", { generation, rate, breakpoint });
       } else if (action === "pause") {
         next = await invoke<Snapshot>("pause_historical_replay", { generation });
       } else {
@@ -182,13 +195,30 @@ export function HistoricalReplay() {
           {speed} {speed === 1 ? "candle interval" : "candle intervals"}/s
         </option>)}
       </select></label>
-      <Button disabled={busy || replay.complete}
+      <div>
+        <label>Pause on <select value={pauseOn} disabled={busy || playing || replay.complete}
+          onChange={event => setPauseOn(event.currentTarget.value as PauseMode)}>
+          <option value="none">Off</option>
+          <option value="event">Event number</option>
+          <option value="open">Next open</option>
+          <option value="close">Next available close</option>
+          {replay.strategy && <option value="signal">Next strategy signal</option>}
+        </select></label>
+        {pauseOn === "event" && <label>Event number <input type="number" min={replay.position + 1} max={20_000}
+          value={breakpointEvent} disabled={busy || playing || replay.complete}
+          onChange={event => setBreakpointEvent(event.currentTarget.value)} /></label>}
+      </div>
+      <Button disabled={busy || replay.complete || (!playing && invalidBreakpoint)}
         onClick={() => void control(playing ? "pause" : "play")}>{playing ? "Pause" : "Play"}</Button>
       <Button disabled={busy || playing || replay.complete}
         onClick={() => void control("step")}>Next event</Button>
       {replay.strategy && <Button disabled={busy || playing || replay.complete}
         onClick={() => void control("signal")}>Next signal</Button>}
       <Button disabled={busy || replay.position === 0} onClick={() => void control("restart")}>Restart window</Button>
+      {replay.breakpointHit && <p role="status">Paused at event {replay.position}
+        {replay.breakpointHit.kind === "open" && " · Market open"}
+        {replay.breakpointHit.kind === "close" && " · Available close"}
+        {replay.breakpointHit.kind === "signal" && " · Strategy signal"}</p>}
       {signalExhausted && <p role="status">No further signals in this replay window.</p>}
       {replay.complete && <p>{replay.more
         ? "Window complete. Start a later window to continue through this dataset." : "Replay complete."}</p>}

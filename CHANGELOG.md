@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-07 Historical Replay breakpoints — 8 December 2026
+
+- Added playback breakpoints for a chosen event number, the next open or available close, and the next strategy signal.
+
 ## P7-06 Historical Replay stepping — 8 December 2026
 
 - Added **Next signal** to paused strategy replay. It stops at the first new buy or sell decision so the triggering close and any pending order can be inspected before the next open.
