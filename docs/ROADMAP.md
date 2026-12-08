@@ -1,6 +1,6 @@
 # Quanta roadmap
 
-Phases 0–5 are complete. Version numbers describe usable milestones. The mentor ships early, and the event-driven engine precedes the production fast engine.
+Phases 0–6 are complete. Phase 7 is active. Version numbers describe usable milestones. The mentor ships early, and the event-driven engine precedes the production fast engine.
 
 | Phase | Usable milestone | Scope and exit gate |
 |---|---|---|
@@ -10,8 +10,8 @@ Phases 0–5 are complete. Version numbers describe usable milestones. The mento
 | 3 — Research Engine | v0.3 Research workstation | [Exit gate met](validation/PHASE-3.md#phase-3-exit-gate). Select historical data and strategy, configure execution, run in a worker, inspect and save results, reopen the experiment and reproduce it. Pass chronological and independent ledger checks. |
 | 4 — Strategy Studio | v0.4 Strategy workstation | [Exit gate met](validation/PHASE-4.md#phase-4-exit-gate). Build and verify a new strategy through rules and graphs, extend it with approved Python, inspect its signals and reproduce runs on saved revisions. Preserve structured logic in editor round-trips. |
 | 5 — Analytics Studio | Expands v0.4 research inspection | [Exit gate met](validation/PHASE-5.md#phase-5-exit-gate). Explain backtest outcomes down to market, decision and fill evidence. Verify metrics independently and export traceable results. |
-| 6 — Experiment Lab | v0.5 Quantitative laboratory | Repeat optimisation, retain partial trials, compare candidates and demonstrate chronological validation. Verify fast/event-driven parity for supported cases and surface incompatibility. |
-| 7 — Interactive laboratories | v0.6 Market sandbox | Move between replay, debugging, indicators, scratchpads and synthetic scenarios. Verify chronology and use the reference ledger in both auto and manual simulation. |
+| 6 — Experiment Lab | v0.5 Quantitative laboratory | [Checkpoint complete](validation/PHASE-6.md#phase-6-checkpoint). Repeat optimisation, retain partial trials, compare candidates and demonstrate chronological validation. Verify fast/event-driven parity for supported cases and surface incompatibility. |
+| 7 — Interactive laboratories | v0.6 Market sandbox | [In progress](validation/PHASE-7.md). Move between replay, debugging, indicators, scratchpads and synthetic scenarios. Verify chronology and use the reference ledger in both auto and manual simulation. |
 | 8 — Portfolio Lab and advanced execution | v0.7 Portfolio workstation | Run several strategies and instruments simultaneously with deterministic capital contention, shared or isolated accounting and verified instrument-specific derivatives conventions. |
 | 9 — AI and connected research | v0.8 Connected research | Expand independent AI role settings, research context, history and linked notes. Verify sourced explanations and user-controlled drafts with real and mock cases. |
 | 10 — Research canvas and interoperability | v0.9 Complete workstation | Build a saved, navigable canvas and advanced workspace options. Demonstrate portable data and research round-trips, plus verified local recovery. |
@@ -25,4 +25,4 @@ The source roadmap is visible through early Phase 9. The later gates and Phase 9
 - Begin product delivery with the workspace, mentor and persistence. Add the smallest complete market-data workflow before production simulation.
 - Build a trusted reference-engine path and meaningful analytics before performance and strategy discovery. Route unsupported strategies to a user-visible choice.
 - Keep replay, optimisation and portfolio outcomes tied to the same versioned research contracts. Keep runtime AI optional throughout.
-- Record shipped scope and open limitations at each milestone in the root changelog and status. No remote or push is required to use local checkpoints.
+- Record shipped scope and open limitations at each milestone in the root changelog and status. Publish verified checkpoints using the [repository Git workflow](../AGENTS.md#git).

@@ -3,6 +3,7 @@
 ## P7-03 Replay visibility boundary — 8 December 2026
 
 - Added a candle chart restricted to completed candles revealed by the native replay cursor. The chart clears on restart, and replay reports observed counts only.
+- Aligned the README, roadmap and fresh-session handoff with the verified Phase 7 checkpoint.
 
 ## P7-02 Playback controls and simulation clock — 7 December 2026
 

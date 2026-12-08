@@ -302,7 +302,7 @@ Fresh baseline checks passed on the existing Arch checkout with cached dependenc
 | Rust format check, locked offline tests with `QUANTA_LAB_TEST_PYTHON` and `--include-ignored`, and locked offline Tauri build | 36 tests passed, including the IPC and worker integration cases. Formatting and build exited 0. |
 | [Reference tests and parity commands](../STRATEGY-FRAMEWORK.md#p0-12-strategy-contract-and-batch-boundary) | 19 tests passed with the documented module path. Exact parity passed on 10,000 and 100,000 synthetic candles. |
 
-Desktop interactions, live Binance acquisition and authenticated Go results use the original evidence above. Production limits and follow-on checks remain in [risks](RISKS.md) and [handoff](../../HANDOFF.md#open-work-and-limitations). Phase 1 started with the [P1-01 monorepo kickoff](../IMPLEMENTATION-BACKLOG.md#p1-01-kickoff).
+Desktop interactions, live Binance acquisition and authenticated Go results use the original evidence above. Production limits and follow-on checks remain in [risks](RISKS.md) and [handoff](../../HANDOFF.md#quanta-lab-prototype-limitations). Phase 1 started with the [P1-01 monorepo kickoff](../IMPLEMENTATION-BACKLOG.md#p1-01-kickoff).
 
 ## Handoff recheck
 

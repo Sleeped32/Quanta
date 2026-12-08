@@ -1,12 +1,12 @@
 # Quanta development handoff
 
-**8 December 2026.** Resume Interactive Laboratories at **P7-04, manual simulated trading**. Historical Replay displays only candles revealed by the native cursor and clears the chart when rewound. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-03--future-data-visibility-restrictions)
+**8 December 2026.** Resume Interactive Laboratories at **P7-04, manual simulated trading**. The latest production code checkpoint is `6e33017` (P7-03). Phase 6 is complete through P6-28. Historical Replay now supports a pinned dataset, native playback and a candle chart scoped to observed events. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-03--future-data-visibility-restrictions)
 
 ## Open the project
 
 - Start the new session in `/home/ramzi/Documents/ChatGPT/Quanta`. The primary checkout uses local branch `master`, with verified checkpoints published to remote branch `main`.
 - The linked worktree at `/home/ramzi/.codex/worktrees/quanta-p2-market-data/Quanta` is clean at `a91fbee` on `codex/quanta-p2-market-data`. The earlier Quanta Lab worktree is clean at `bd9758f` on `phase-0/p0-04`. Both point to older checkpoints.
-- The handoff checks used disposable profiles. Dependencies, build outputs, the distribution ZIP, credentials, dataset files and screenshots stay outside Git.
+- The handoff checks used disposable profiles. Dependencies, build outputs, credentials, dataset files and screenshots stay outside Git. The ignored `Quanta-Project-Documentation.zip` is an older snapshot. Use this checkout for current documentation.
 
 Start with [AGENTS.md](AGENTS.md), [the bootstrap](prompts/CODEX-BOOTSTRAP.md), [status](STATUS.md), [tasks](TASKS.md), [specification](docs/SPECIFICATION.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md) and the [validation plan](docs/validation/PLAN.md). The checkout carries the working specification. The original concept chat was truncated and the reconstructed parts are recorded in D-12.
 
@@ -32,12 +32,13 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-04 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md) and the [research engine contract](docs/RESEARCH-ENGINE.md).
-2. Add long-only manual simulated spot orders to Historical Replay. Reuse the Python settlement and order lifecycle, and feed it only observations released by the native cursor.
+1. Read [P7-04 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
+2. Start from the [native replay session](apps/desktop/src-tauri/src/historical_replay.rs), the [desktop controls](apps/desktop/src/market/HistoricalReplay.tsx) and the [shared Python spot account](research/src/quanta_research/spot_execution.py). Implement long-only simulated orders using the observed event prefix and test the native submission, fill, rejection and restart paths.
+3. On this machine, run `git stash list` to locate **Quanta P7-04 manual replay Python draft**. The stash at `0e17754f5381e5df8096a7e8f817e6dc89ecfe10` contains only the proposed Python settlement adapter and its two passing focused tests. Apply it to the clean checkout with `git stash apply 0e17754f5381e5df8096a7e8f817e6dc89ecfe10`. Desktop commands, UI integration and end-to-end verification are still pending. The draft is local to this Git repository.
 
 ## Verification baseline
 
-P7-03 passed 330 automated tests, native Sway smoke and desktop-feature strict Clippy. A native replay fixture confirmed that the chart revealed each close only on release and cleared on rewind. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain.
+P7-03 passed 330 automated tests, native Sway smoke and desktop-feature strict Clippy. A native replay fixture confirmed that the chart revealed each close only on release and cleared on rewind. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain. The handoff audit also rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed. Phase 6 and Phase 7 task IDs match the owning backlog.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 
@@ -53,7 +54,7 @@ cargo +stable clippy --manifest-path apps/desktop/src-tauri/Cargo.toml \
 - The workspace includes docked panels, persisted appearance, command search and keyboard navigation. [Workspace controls](docs/UI-UX.md#workspace-shell)
 - Diagnostics shows the managed Python bridge, private catalog and local journal. The Jobs panel exercises the bounded synthetic Python queue. [Runtime](docs/PYTHON-RUNTIME.md#production-desktop) · [Jobs](docs/WORKER-LIFECYCLE.md#production-sample-queue)
 - Trading Mentor uses OpenCode Go with GLM-5.3 and restores private conversation history. The native authenticated check completed two live turns across a restart. [Model and key setup](docs/AI-INTEGRATION.md#production-trading-mentor) · [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check)
-- Keep the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) passing alongside the [Phase 5 checks](docs/validation/PHASE-5.md).
+- Use the [foundation regression gate](docs/TESTING.md#foundation-regression-gate) and the [Phase 7 verification record](docs/validation/PHASE-7.md) for interactive work. The [Phase 6 checkpoint](docs/validation/PHASE-6.md#phase-6-checkpoint) preserves the Experiment Lab evidence.
 
 ## Quanta Lab implementation map
 
@@ -115,7 +116,7 @@ The offline commands require cached dependencies. With an empty cache, omit `--o
 
 See [detailed results and commands](docs/validation/RESULTS.md), [benchmark method and figures](docs/validation/BENCHMARKS.md#p0-04--chart-scale-on-sway), [raw chart trials](docs/validation/evidence/p0-04-sway.json) and [known risks](docs/validation/RISKS.md). The chart trials covered 10k, 100k, 500k and 1M source observations. At 1M the median frame interval was 17 ms, per-run p95 was 22–24 ms, fixture generation took 298 ms at median, and the packed source was 56 MB. Peak sampled application process-tree PSS reached about 616 MiB across the three trials.
 
-## Open work and limitations
+## Quanta Lab prototype limitations
 
 - **P0-13 limits.** Native authenticated text and context were verified on Iceman Contributor Free. Reasoning effort controls and structured output were verified with the mock. Provision a Quanta-specific key for future live runs. [Runtime evidence](docs/validation/RESULTS.md#p0-13--opencode-go-runtime-integration)
 - **P0-14 remains paused under D-31.** Controlled interruption, failed delegated tests, unavailable configured access and overlapping ownership across isolated worktrees remain unrun. Preserve the partial evidence. Any future delegation investigation requires explicit owner reauthorisation.

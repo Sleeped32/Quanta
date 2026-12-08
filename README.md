@@ -2,7 +2,7 @@
 
 Quanta is a personal quantitative research workstation for Arch Linux and Sway. It brings historical cryptocurrency data, strategy authoring, reproducible simulation, optimisation, analysis and optional AI assistance into a local-first Linux desktop application.
 
-Analytics Studio passed its exit gate and extends the v0.4 Strategy workstation. Experiment Lab is the active milestone. [Current status](STATUS.md) · [Market data contract](docs/RESEARCH-ENGINE.md#production-v1-market-data-contract) · [Build and launch](#build-and-launch-quanta)
+Experiment Lab is complete through P6-28. Interactive Laboratories is the active milestone, with Historical Replay available in Research. [Current status](STATUS.md) · [Market data contract](docs/RESEARCH-ENGINE.md#production-v1-market-data-contract) · [Build and launch](#build-and-launch-quanta)
 
 Phase 0 validated the architecture on the target machine using **Quanta Lab**, an integrated Arch/Sway prototype with a restorable Dockview layout, a native Inspector window and linked financial and analytical charts. [Quanta Lab results](docs/validation/RESULTS.md)
 
@@ -85,7 +85,7 @@ Run `./scripts/check-foundation.sh` for the offline regression suite. Add `--nat
 | [AI integration](docs/AI-INTEGRATION.md), [delegation](docs/DELEGATION.md) | In-app OpenCode Go and the development workflow |
 | [Testing](docs/TESTING.md), [security](docs/SECURITY.md) | Verification, access boundaries and privacy |
 | [Roadmap](docs/ROADMAP.md), [implementation backlog](docs/IMPLEMENTATION-BACKLOG.md) | Phase gates, milestones and task IDs |
-| [Foundation evidence](docs/validation/PHASE-1.md), [Market Explorer validation](docs/validation/PHASE-2.md) | Production milestone checks and evidence |
+| [Foundation evidence](docs/validation/PHASE-1.md), [Market Explorer validation](docs/validation/PHASE-2.md), [Experiment Lab verification](docs/validation/PHASE-6.md), [Interactive Laboratories verification](docs/validation/PHASE-7.md) | Production milestone checks and evidence |
 | [Validation plan](docs/validation/PLAN.md) | Fourteen investigations, evidence and Phase 0 exit criteria |
 
 The product scope and roadmap come from the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The accessible copy ends partway through the specification, Phase 0 report outline and Phase 9 roadmap. Reconstructed roadmap items and proposed implementation defaults are identified in [the decision log](docs/DECISIONS.md).
