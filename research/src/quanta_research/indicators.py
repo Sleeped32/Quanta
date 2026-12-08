@@ -2,10 +2,21 @@
 
 from collections import deque
 from decimal import Decimal, localcontext
+from math import isqrt
+
+PRICE_SCALE = 8
+ATOMS = 10 ** PRICE_SCALE
 
 
-def rolling_prices(rows, timeframe_ms, period):
-    """Yield SMA, window high/low closes and availability; None during warm-up."""
+def bollinger_bands(total: int, squares: int, period: int) -> tuple[int, int]:
+    """Return the lower and upper bands for a full fixed-point price window."""
+    mean = total // period
+    deviations = 2 * (isqrt(period * squares - total * total) // period)
+    return mean - deviations, mean + deviations
+
+
+def rolling_prices(rows, timeframe_ms, period, *, include_bollinger=False):
+    """Yield contiguous close indicators and availability, or None during warm-up."""
     if type(period) is not int or not 1 <= period <= 500:
         raise ValueError("Indicator period must be between 1 and 500 observations.")
     if type(timeframe_ms) is not int or timeframe_ms <= 0:
@@ -36,5 +47,14 @@ def rolling_prices(rows, timeframe_ms, period):
             total = sum(prices)
             ctx.prec = 34
             mean = total / period
-        yield {"sma": format(mean, "f"), "lowest": str(min(prices)), "highest": str(max(prices)),
-               "availableTimeMs": max(t for _, t in window)}
+            indicators = {
+                "sma": format(mean, "f"), "lowest": str(min(prices)), "highest": str(max(prices)),
+                "availableTimeMs": max(t for _, t in window),
+            }
+            if include_bollinger:
+                ctx.prec = 140
+                atoms = [int(price * ATOMS) for price in prices]
+                lower, upper = bollinger_bands(sum(atoms), sum(value * value for value in atoms), period)
+                indicators["bollinger_lower"] = format(Decimal(lower).scaleb(-PRICE_SCALE), "f")
+                indicators["bollinger_upper"] = format(Decimal(upper).scaleb(-PRICE_SCALE), "f")
+        yield indicators

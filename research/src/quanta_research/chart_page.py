@@ -53,7 +53,8 @@ def chart_page(root, key, offset, period=20, focus_open_ms=None):
             skipped += length
             if len(rows) == limit:
                 break
-    for row, value in zip(rows, rolling_prices(rows, manifest["timeframeMs"], period)):
+    indicators = rolling_prices(rows, manifest["timeframeMs"], period, include_bollinger=True)
+    for row, value in zip(rows, indicators):
         row["indicator"] = value
     return {"offset": offset, "total": count, "rows": rows[offset-first:]}
 

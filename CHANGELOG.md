@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-16 Expanded indicator playground — 8 December 2026
+
+- Added upper and lower Bollinger bands to the Market Explorer indicator picker, using the same fixed-point calculation as Strategy Studio.
+
 ## P7-15 Deterministic scenario seeds — 8 December 2026
 
 - Added a Market Explorer action that regenerates a published synthetic scenario from its recorded seed and parameters and checks that the dataset identity matches.

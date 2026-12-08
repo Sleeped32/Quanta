@@ -198,4 +198,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 
 | D-192 | P7-15, 8 December 2026 | Reproduce a scenario from its verified manifest in a temporary catalog. Use the existing generator and compare canonical dataset IDs. Reject unknown generator versions and mismatched results. [Evidence](validation/PHASE-7.md#p7-15--deterministic-scenario-seeds) |
 
+| D-193 | P7-16, 8 December 2026 | Share the fixed-point Bollinger formula between Market Explorer and Strategy Studio. Calculate playground bands on the existing bounded windows and retain each window’s latest input availability. [Evidence](validation/PHASE-7.md#p7-16--expanded-indicator-playground) |
+
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.

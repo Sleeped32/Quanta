@@ -123,3 +123,11 @@ A fresh isolated Python process regenerated a published seeded template to the e
 In native Sway, Market Explorer generated a 240-candle scenario with seed 7. **Verify scenario seed** reported that generator version 1 reproduced the opened dataset ID. A read-only count confirmed that the private catalog held exactly the original BTC fixture and the generated dataset.
 
 The locked Foundation gate passed 349 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-16 — Expanded indicator playground
+
+The chart fixture verified both fixed-point Bollinger bands for a known window, the input availability timestamp, unchanged values on an overlapping page, warm-up after a gap and a flat-price window. Strategy Studio and the chart now share the same band formula.
+
+In native Sway, Market Explorer rendered the upper and lower 20-close bands on a generated 240-candle scenario. At the same 02:26 UTC candle, the chart showed the upper band at 105.36141254 and the lower band at 99.89558746, both available at 02:27 UTC.
+
+The locked Foundation gate passed 350 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

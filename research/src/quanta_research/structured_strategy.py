@@ -6,15 +6,14 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from fractions import Fraction
-from math import isqrt
 from decimal import Decimal
 from quanta_research.component_metadata import BUILTIN_METADATA
+from quanta_research.indicators import ATOMS, bollinger_bands
 from quanta_research.isolated_python import ApprovedPython, ApprovedSource
 from quanta_research.python_components import PythonComponent, is_identifier, resolve_components
 from quanta_research.simulation_clock import CloseEvent
 from quanta_research.strategy_runtime import MarketIntent
 
-ATOMS = 100_000_000
 CANDLE_PRICES = {"close", "high", "low"}
 
 Scalar = int | bool | None
@@ -306,9 +305,8 @@ def _bollinger(period: int, upper: bool) -> Callable[[Scalar], Scalar]:
         squares += value * value
         if len(window) < period:
             return None
-        mean = total // period
-        deviations = 2 * (isqrt(period * squares - total * total) // period)
-        return mean + deviations if upper else mean - deviations
+        lower_band, upper_band = bollinger_bands(total, squares, period)
+        return upper_band if upper else lower_band
 
     return update
 

@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**8 December 2026.** Resume Interactive Laboratories at **P7-16, expand the indicator playground**. Market Explorer can reproduce a published synthetic scenario from its pinned seed and recorded settings. [Current status](STATUS.md) · [Scenario verification](docs/validation/PHASE-7.md#p7-15--deterministic-scenario-seeds)
+**8 December 2026.** Resume Interactive Laboratories at **P7-17, simultaneous indicator comparisons**. Market Explorer now offers upper and lower Bollinger bands alongside its original close indicators. [Current status](STATUS.md) · [Scenario verification](docs/validation/PHASE-7.md#p7-16--expanded-indicator-playground)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-16 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
-2. Start from the [Market Explorer chart](apps/desktop/src/market/MarketChart.tsx) and [shared historical indicator calculations](research/src/quanta_research/indicators.py). Preserve completed-candle availability and warm-up across chart pages.
+1. Read [P7-17 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
+2. Start from the [Market Explorer chart](apps/desktop/src/market/MarketChart.tsx) and [shared historical indicator calculations](research/src/quanta_research/indicators.py). Display two calculations on the same historical chart, using the same pinned rows and preserving their individual warm-up and availability.
 
 ## Verification baseline
 
-See [P7-15 evidence](docs/validation/PHASE-7.md#p7-15--deterministic-scenario-seeds) for the current Foundation gate and native seed-reproduction check. The P7-03 handoff audit rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed in that audit.
+See [P7-16 evidence](docs/validation/PHASE-7.md#p7-16--expanded-indicator-playground) for the current Foundation gate and native indicator playground check. The P7-03 handoff audit rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed in that audit.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

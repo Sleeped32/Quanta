@@ -345,3 +345,7 @@ Enable **Compound regimes** to build a scenario with two to eight sequential reg
 ### Deterministic scenario seeds
 
 Open a generated dataset in Market Explorer and select **Verify scenario seed**. Quanta checks the stored dataset, then regenerates the scenario in a temporary catalog using its recorded generator version, seed and settings. Verification succeeds when the regenerated dataset ID matches the published ID. This works for custom, templated and compound scenarios. The verification leaves the published dataset and catalog unchanged.
+
+### Indicator playground
+
+Open a dataset in Market Explorer, expand **Indicator playground** and select a calculation and period. Upper and lower Bollinger bands use Strategy Studio’s two-standard-deviation calculation at eight-decimal precision. Every plotted value requires a contiguous window of completed closes. Hover over a candle to see the selected value and the latest availability timestamp of its window. A gap starts a new warm-up, and paging preserves the calculation for overlapping candles.

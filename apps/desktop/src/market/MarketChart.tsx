@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { AreaSeries, HistogramSeries, BarSeries, CandlestickSeries, ColorType, LineSeries,
   createChart, createSeriesMarkers, type UTCTimestamp } from "lightweight-charts";
 
-type Indicator = {sma: string; lowest: string; highest: string; availableTimeMs: number};
+type Indicator = Record<Metric, string> & {availableTimeMs: number};
 type Row = {indicator: Indicator | null; openTimeMs: number; availableTimeMs: number; open: string; high: string; low: string; close: string; volume: string};
 type Page = {offset: number; total: number; rows: Row[]};
-import { defaults, periods, readSettings, saveSettings, type View, type Metric } from "./chartSettings";
+import { defaults, metricLabels, periods, readSettings, saveSettings, type View, type Metric } from "./chartSettings";
 const styles = {Candles: CandlestickSeries, OHLC: BarSeries, Line: LineSeries, Area: AreaSeries};
 
 export type ChartFocus = { openMs: number; label: string };
@@ -90,11 +90,12 @@ export function MarketChart({id, count, focus}: {id: string; count?: number; foc
     <label><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.target.checked)}/>Indicator</label>
     <details><summary>Indicator playground</summary>
       <label>Calculation <select value={metric} onChange={e => setMetric(e.target.value as typeof metric)}>
-        <option value="sma">Simple moving average</option><option value="highest">Highest close</option>
-        <option value="lowest">Lowest close</option></select></label>
+        {Object.entries(metricLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select></label>
       <label>Period <select value={period} onChange={e => setPeriod(Number(e.target.value))}>
         {periods.map(n => <option key={n}>{n}</option>)}</select></label>
       <p>{period} consecutive completed closes. A gap restarts warm-up.</p>
+      {metric.startsWith("bollinger_") && <p>Bands sit two population standard deviations from the mean.</p>}
       {cursor && <output>{cursor.indicator ? cursor.indicator[metric] + " · available " +
         new Date(cursor.indicator.availableTimeMs).toISOString() : "Warming up"}</output>}
     </details>
