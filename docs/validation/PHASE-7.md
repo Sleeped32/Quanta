@@ -139,3 +139,11 @@ The chart fixture compared a two-close primary against a four-close secondary on
 In native Sway, Market Explorer showed a solid 20-close simple moving average and a dashed 50-close minimum on the same 240-candle synthetic chart. At 00:31 UTC, the first line had a value while the second was still warming up. At 02:26 UTC, the shared crosshair showed 102.6285 and 100.22, both available at 02:27 UTC.
 
 The locked Foundation gate passed 351 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-18 — Component behaviour visualisations
+
+The trace fixture preserved boolean false and numeric zero, kept available inputs visible while the output warmed up, and split line segments across unavailable points and non-consecutive candles.
+
+In native Sway, Strategy Studio previewed the entry component on a 26-candle fixture with one late observation and a two-minute data gap. The output and both input tracks aligned on the same observations. Clicking an input track moved all three cursors together and updated the selected availability timestamp. The output rendered a separate late marker and restarted warm-up after the gap.
+
+The locked Foundation gate passed 352 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

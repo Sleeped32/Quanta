@@ -23,8 +23,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P7-15 | Implement deterministic scenario seeds | Passed. [Evidence](docs/validation/PHASE-7.md#p7-15--deterministic-scenario-seeds) |
 | P7-16 | Expand indicator playground | Passed. [Evidence](docs/validation/PHASE-7.md#p7-16--expanded-indicator-playground) |
 | P7-17 | Implement simultaneous indicator comparisons | Passed. [Evidence](docs/validation/PHASE-7.md#p7-17--simultaneous-indicator-comparisons) |
-| P7-18 | Implement component behavioural visualisations | Ready |
-| P7-19 | Implement advanced strategy debugging | Planned |
+| P7-18 | Implement component behavioural visualisations | Passed. [Evidence](docs/validation/PHASE-7.md#p7-18--component-behaviour-visualisations) |
+| P7-19 | Implement advanced strategy debugging | Ready |
 | P7-20 | Implement temporary scratchpad workspaces | Planned |
 | P7-21 | Implement scratchpad recovery | Planned |
 | P7-22 | Implement promotion into permanent research objects | Planned |

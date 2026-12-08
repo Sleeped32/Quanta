@@ -2,21 +2,21 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@quanta/desktop/ui";
 import { library, libraryError } from "./StrategyVersions";
+import { signalTrace, type Observation, type PreviewValue } from "./signalTrace";
 import "./signalPreview.css";
 
-type PreviewValue = string | boolean | null;
-type Observation = {
-  open_ms: number; available_ms: number;
-  state: "late" | "unavailable" | "value";
-  value: PreviewValue; inputs: Record<string, PreviewValue>;
-};
 type PreviewPage = { node: string; output: string; truncated: boolean; offset: number; total: number; rows: Observation[] };
 type Dataset = { id: string; instrument: string; rows: number };
 const pageSize = 120;
 const time = (ms: number) => new Date(ms).toISOString();
 const display = (value: PreviewValue) => value === null ? "Unavailable" : String(value);
 
-function SignalTimeline({ rows, selected, select }: { rows: Observation[]; selected: number; select: (index: number) => void }) {
+function SignalTimeline({ rows, selected, select, port }: {
+  rows: Observation[];
+  selected: number;
+  select: (index: number) => void;
+  port?: string;
+}) {
   const surface = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = surface.current;
@@ -24,15 +24,16 @@ function SignalTimeline({ rows, selected, select }: { rows: Observation[]; selec
     if (!canvas || !context) return;
     const { width, height } = canvas;
     const padding = 12;
-    const values = rows.map(row => row.value === null ? null : Number(row.value));
-    const known = values.filter((value): value is number => value !== null);
-    const minimum = rows.some(row => typeof row.value === "boolean") ? 0 : Math.min(...known);
-    const maximum = rows.some(row => typeof row.value === "boolean") ? 1 : Math.max(...known);
+    const {points, connects, boolean} = signalTrace(rows, port);
+    const known = points.filter((value): value is number => value !== null);
+    const minimum = boolean ? 0 : Math.min(...known);
+    const maximum = boolean ? 1 : Math.max(...known);
     const x = (index: number) => padding + index / Math.max(1, rows.length - 1) * (width - padding * 2);
     const y = (value: number) => maximum === minimum ? height / 2
       : height - padding - (value - minimum) / (maximum - minimum) * (height - padding * 2);
     const styles = getComputedStyle(canvas);
     context.clearRect(0, 0, width, height);
+    context.lineWidth = 1;
     context.strokeStyle = styles.getPropertyValue("--quanta-text-muted");
     context.beginPath();
     context.moveTo(x(selected), 0);
@@ -41,23 +42,48 @@ function SignalTimeline({ rows, selected, select }: { rows: Observation[]; selec
     context.lineWidth = 2;
     context.strokeStyle = context.fillStyle = styles.getPropertyValue("--quanta-accent");
     context.beginPath();
-    values.forEach((value, index) => {
+    points.forEach((value, index) => {
       if (value === null) return;
-      if (index === 0 || values[index - 1] === null) context.moveTo(x(index), y(value));
-      else context.lineTo(x(index), y(value));
+      const previous = points[index - 1];
+      if (!connects[index] || previous === null) {
+        context.moveTo(x(index), y(value));
+        return;
+      }
+      if (boolean) context.lineTo(x(index), y(previous));
+      context.lineTo(x(index), y(value));
     });
     context.stroke();
-    values.forEach((value, index) => {
+    points.forEach((value, index) => {
       if (value !== null) context.fillRect(x(index) - 2, y(value) - 2, 4, 4);
     });
-  }, [rows, selected]);
+    if (port === undefined) {
+      rows.forEach(({state}, index) => {
+        const position = x(index);
+        if (state === "unavailable") {
+          context.fillStyle = styles.getPropertyValue("--quanta-text-muted");
+          context.fillRect(position - 1, height - 7, 2, 5);
+        } else if (state === "late") {
+          context.strokeStyle = styles.getPropertyValue("--quanta-warning");
+          context.beginPath();
+          context.moveTo(position - 2, height - 7);
+          context.lineTo(position + 2, height - 3);
+          context.moveTo(position + 2, height - 7);
+          context.lineTo(position - 2, height - 3);
+          context.stroke();
+        }
+      });
+    }
+  }, [rows, selected, port]);
 
-  return <canvas ref={surface} className="signal-preview__timeline" height={90} width={600} aria-hidden="true"
-    onPointerDown={event => {
-      const bounds = event.currentTarget.getBoundingClientRect();
-      const position = ((event.clientX - bounds.left) / bounds.width * 600 - 12) / 576;
-      select(Math.min(rows.length - 1, Math.max(0, Math.round(position * (rows.length - 1)))));
-    }} />;
+  return <figure className="signal-preview__trace">
+    <figcaption>{port === undefined ? "Output" : `Input · ${port}`}</figcaption>
+    <canvas ref={surface} className="signal-preview__timeline" height={72} width={600} aria-hidden="true"
+      onPointerDown={event => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const position = ((event.clientX - bounds.left) / bounds.width * 600 - 12) / 576;
+        select(Math.min(rows.length - 1, Math.max(0, Math.round(position * (rows.length - 1)))));
+      }} />
+  </figure>;
 }
 
 export function SignalPreview({ definition, nodeId }: { definition: object; nodeId: string }) {
@@ -129,6 +155,10 @@ export function SignalPreview({ definition, nodeId }: { definition: object; node
       <Button disabled={busy || page.offset === 0} onClick={() => void load(Math.max(0, page.offset - pageSize))}>Previous observations</Button>
       <Button disabled={busy || page.offset + page.rows.length >= page.total} onClick={() => void load(page.offset + pageSize)}>Next observations</Button>
       <SignalTimeline rows={page.rows} selected={selected} select={setSelected} />
+      {page.rows.some(row => row.state !== "value") &&
+        <p className="signal-preview__legend">│ Warm-up or missing input · × Late observation</p>}
+      {Object.keys(row.inputs).map(port =>
+        <SignalTimeline key={port} rows={page.rows} selected={selected} select={setSelected} port={port} />)}
       <label>Preview observation <input type="range" min={0} max={page.rows.length - 1} value={selected}
         onChange={event => setSelected(Number(event.target.value))} aria-valuetext={time(row.available_ms)} /></label>
       <dl>

@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-18 Component behaviour visualisations — 8 December 2026
+
+- Expanded Strategy Studio’s signal preview with aligned input and output tracks, a shared observation cursor and markers for unavailable or late output.
+
 ## P7-17 Simultaneous indicator comparisons — 8 December 2026
 
 - Added a second calculation and period to the Market Explorer indicator playground. The chart and cursor compare both values on the same candle, and chart presets retain both settings.

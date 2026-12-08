@@ -1,12 +1,12 @@
 # Quanta status
 
-**8 December 2026.** P7-17 added simultaneous comparisons in the Market Explorer indicator playground. [Evidence](docs/validation/PHASE-7.md#p7-17--simultaneous-indicator-comparisons)
+**8 December 2026.** P7-18 added synchronised input and output traces to the Strategy Studio signal preview. [Evidence](docs/validation/PHASE-7.md#p7-18--component-behaviour-visualisations)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 7 — Interactive laboratories. |
-| Next task | P7-18 Component behavioural visualisations. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
-| Latest verification | The locked native Foundation gate passed 351 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. The native indicator playground overlaid calculations with different periods and inspected both at one candle. [Evidence](docs/validation/PHASE-7.md#p7-17--simultaneous-indicator-comparisons) |
+| Next task | P7-19 Advanced strategy debugging. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
+| Latest verification | The locked native Foundation gate passed 352 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. The native Strategy Studio preview synchronised the component input and output traces on a pinned dataset. [Evidence](docs/validation/PHASE-7.md#p7-18--component-behaviour-visualisations) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

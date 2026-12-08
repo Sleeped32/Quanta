@@ -202,4 +202,6 @@ Each entry records its source and status. Add dates, evidence links and conseque
 
 | D-194 | P7-17, 8 December 2026 | Read a single bounded slice with enough earlier closes for the longer indicator period. Compute each window separately and associate the results by candle. Extend existing chart settings with an optional comparison. [Evidence](validation/PHASE-7.md#p7-17--simultaneous-indicator-comparisons) |
 
+| D-195 | P7-18, 8 December 2026 | Plot aligned input and output tracks from the bounded production signal-preview response. Use shared observation indices for selection, and split lines at missing inputs and non-consecutive candles. [Evidence](validation/PHASE-7.md#p7-18--component-behaviour-visualisations) |
+
 The original source is the [Trading Bot Concept chat](chatgpt-conversation://6b1610ba-d444-83eb-8f17-8c72e179e95a). The [roadmap](ROADMAP.md) and [validation plan](validation/PLAN.md) identify phase gates and where to record evidence.
