@@ -335,6 +335,7 @@ async fn chart_page(
     offset: u32,
     period: u16,
     focus_open_ms: Option<u64>,
+    comparison_period: Option<u16>,
 ) -> Result<serde_json::Value, String> {
     if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("Invalid version.".into());
@@ -355,6 +356,9 @@ async fn chart_page(
             .arg(period.to_string());
         if let Some(focus) = focus_open_ms {
             command.arg(focus.to_string());
+        }
+        if let Some(period) = comparison_period {
+            command.arg("--comparison-period").arg(period.to_string());
         }
         let output = command
             .output()

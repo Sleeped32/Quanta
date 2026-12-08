@@ -349,3 +349,5 @@ Open a generated dataset in Market Explorer and select **Verify scenario seed**.
 ### Indicator playground
 
 Open a dataset in Market Explorer, expand **Indicator playground** and select a calculation and period. Upper and lower Bollinger bands use Strategy Studio’s two-standard-deviation calculation at eight-decimal precision. Every plotted value requires a contiguous window of completed closes. Hover over a candle to see the selected value and the latest availability timestamp of its window. A gap starts a new warm-up, and paging preserves the calculation for overlapping candles.
+
+Enable **Compare indicator** to overlay a second calculation and period on the same pinned candles. The solid and dashed lines identify the two calculations. The crosshair shows each value and its own availability timestamp or warm-up state. **Chart settings** can save the pair for this dataset version or as a reusable template.

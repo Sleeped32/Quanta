@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-17 Simultaneous indicator comparisons — 8 December 2026
+
+- Added a second calculation and period to the Market Explorer indicator playground. The chart and cursor compare both values on the same candle, and chart presets retain both settings.
+
 ## P7-16 Expanded indicator playground — 8 December 2026
 
 - Added upper and lower Bollinger bands to the Market Explorer indicator picker, using the same fixed-point calculation as Strategy Studio.

@@ -49,3 +49,26 @@ class ChartPageTests(unittest.TestCase):
             self.assertIsNone(bands[3])
             self.assertEqual(bands[4]["bollinger_lower"], "11.00000000")
             self.assertEqual(bands[4]["bollinger_upper"], "11.00000000")
+
+    def test_comparison_uses_its_own_window_on_the_same_page(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            history = normalize_history(INSTRUMENT, 60000, (
+                dict(candle(index * 60000), open=str(price), high=str(price),
+                     low=str(price), close=str(price))
+                for index, price in enumerate((1, 2, 3, 4, 5))
+            ))
+            key = DatasetCatalog(root).publish(history, {})
+            page = chart_page(root, key, 2, period=2, comparison_period=4)
+            rows = page["rows"]
+            self.assertEqual([row["openTimeMs"] for row in rows], [120000, 180000, 240000])
+            self.assertEqual(rows[0]["indicator"]["sma"], "2.5")
+            self.assertIsNone(rows[0]["comparison"])
+            self.assertEqual(rows[1]["indicator"]["sma"], "3.5")
+            self.assertEqual(rows[1]["comparison"]["sma"], "2.5")
+            standalone = chart_page(root, key, 2, period=4)["rows"]
+            self.assertEqual([row["comparison"] for row in rows],
+                             [row["indicator"] for row in standalone])
+            self.assertNotIn("comparison", standalone[0])
+            with self.assertRaisesRegex(ValueError, "indicator period"):
+                chart_page(root, key, 2, comparison_period=501)

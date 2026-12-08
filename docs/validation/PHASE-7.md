@@ -131,3 +131,11 @@ The chart fixture verified both fixed-point Bollinger bands for a known window, 
 In native Sway, Market Explorer rendered the upper and lower 20-close bands on a generated 240-candle scenario. At the same 02:26 UTC candle, the chart showed the upper band at 105.36141254 and the lower band at 99.89558746, both available at 02:27 UTC.
 
 The locked Foundation gate passed 350 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-17 — Simultaneous indicator comparisons
+
+The chart fixture compared a two-close primary against a four-close secondary on the same paged candles. Each value matched its standalone calculation, including the secondary's longer warm-up. An out-of-range secondary period was rejected. Chart preset tests verified comparison round-trips and legacy presets.
+
+In native Sway, Market Explorer showed a solid 20-close simple moving average and a dashed 50-close minimum on the same 240-candle synthetic chart. At 00:31 UTC, the first line had a value while the second was still warming up. At 02:26 UTC, the shared crosshair showed 102.6285 and 100.22, both available at 02:27 UTC.
+
+The locked Foundation gate passed 351 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

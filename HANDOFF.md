@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**8 December 2026.** Resume Interactive Laboratories at **P7-17, simultaneous indicator comparisons**. Market Explorer now offers upper and lower Bollinger bands alongside its original close indicators. [Current status](STATUS.md) · [Scenario verification](docs/validation/PHASE-7.md#p7-16--expanded-indicator-playground)
+**8 December 2026.** Resume Interactive Laboratories at **P7-18, component behavioural visualisations**. Market Explorer can compare two indicators on the same chart with independent periods. [Current status](STATUS.md) · [Scenario verification](docs/validation/PHASE-7.md#p7-17--simultaneous-indicator-comparisons)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-17 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
-2. Start from the [Market Explorer chart](apps/desktop/src/market/MarketChart.tsx) and [shared historical indicator calculations](research/src/quanta_research/indicators.py). Display two calculations on the same historical chart, using the same pinned rows and preserving their individual warm-up and availability.
+1. Read [P7-18 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
+2. Start from the [Strategy Studio component metadata](research/src/quanta_research/component_metadata.py), [signal preview](apps/desktop/src/research/SignalPreview.tsx) and [Market Explorer chart](apps/desktop/src/market/MarketChart.tsx). Show how input changes and gaps affect component outputs while respecting the same historical-data constraints.
 
 ## Verification baseline
 
-See [P7-16 evidence](docs/validation/PHASE-7.md#p7-16--expanded-indicator-playground) for the current Foundation gate and native indicator playground check. The P7-03 handoff audit rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed in that audit.
+See [P7-17 evidence](docs/validation/PHASE-7.md#p7-17--simultaneous-indicator-comparisons) for the current Foundation gate and native indicator comparison check. The P7-03 handoff audit rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed in that audit.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 
