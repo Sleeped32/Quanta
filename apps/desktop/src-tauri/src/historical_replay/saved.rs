@@ -20,9 +20,11 @@ pub struct SavedReplay {
     pub strategy_id: Option<String>,
     pub position: usize,
     pub saved_at: u64,
+    pub parent_id: Option<u32>,
 }
 
 pub struct ReplayCheckpoint {
+    id: u32,
     pub dataset_id: String,
     pub start_ms: u64,
     pub strategy_id: Option<String>,
@@ -51,27 +53,41 @@ fn unsigned_column<T: TryFrom<i64, Error = TryFromIntError>>(
     unsigned(row.get(column)?, column)
 }
 
+fn metadata(row: &Row<'_>) -> rusqlite::Result<SavedReplay> {
+    Ok(SavedReplay {
+        id: row.get(0)?,
+        name: row.get(1)?,
+        dataset_id: row.get(2)?,
+        start_ms: unsigned_column(row, 3)?,
+        strategy_id: row.get(4)?,
+        position: unsigned_column(row, 5)?,
+        saved_at: unsigned_column(row, 6)?,
+        parent_id: row.get(7)?,
+    })
+}
+
+fn session_name(name: &str) -> Result<&str, String> {
+    let name = name.trim();
+    if name.is_empty()
+        || name.chars().count() > MAX_NAME_LENGTH
+        || name.chars().any(char::is_control)
+    {
+        return Err("Enter a replay session name of 1–80 characters.".into());
+    }
+    Ok(name)
+}
+
 pub fn list(catalog: &Catalog, before: Option<u32>) -> Result<Vec<SavedReplay>, String> {
     let connection = catalog.connection().map_err(catalog_error)?;
     let mut statement = connection
         .prepare(
-            "SELECT id, name, dataset_id, start_ms, strategy_id, position, saved_at
+            "SELECT id, name, dataset_id, start_ms, strategy_id, position, saved_at, parent_id
              FROM historical_replay_sessions WHERE (?1 IS NULL OR id < ?1)
              ORDER BY id DESC LIMIT ?2",
         )
         .map_err(catalog_error)?;
     let rows = statement
-        .query_map(params![before, PAGE_SIZE], |row| {
-            Ok(SavedReplay {
-                id: row.get(0)?,
-                name: row.get(1)?,
-                dataset_id: row.get(2)?,
-                start_ms: unsigned_column(row, 3)?,
-                strategy_id: row.get(4)?,
-                position: unsigned_column(row, 5)?,
-                saved_at: unsigned_column(row, 6)?,
-            })
-        })
+        .query_map(params![before, PAGE_SIZE], metadata)
         .map_err(catalog_error)?;
     rows.collect::<rusqlite::Result<_>>().map_err(catalog_error)
 }
@@ -96,6 +112,7 @@ pub fn read(catalog: &Catalog, id: u32) -> Result<ReplayCheckpoint, String> {
                     )
                 })?;
                 Ok(ReplayCheckpoint {
+                    id,
                     dataset_id: row.get(0)?,
                     start_ms: unsigned_column(row, 1)?,
                     strategy_id: row.get(2)?,
@@ -113,6 +130,29 @@ pub fn read(catalog: &Catalog, id: u32) -> Result<ReplayCheckpoint, String> {
         .ok_or_else(|| "The saved replay session was not found.".into())
 }
 
+pub fn branch(catalog: &Catalog, source: u32, name: &str) -> Result<SavedReplay, String> {
+    let name = session_name(name)?;
+    let mut connection = catalog.connection().map_err(catalog_error)?;
+    let transaction = connection.transaction().map_err(catalog_error)?;
+    let branch = transaction
+        .query_row(
+            "INSERT INTO historical_replay_sessions
+             (name, dataset_id, start_ms, strategy_id, position, clock_ms, submissions, parent_id)
+             SELECT ?1, dataset_id, start_ms, strategy_id, position, clock_ms, submissions, id
+             FROM historical_replay_sessions WHERE id = ?2
+             RETURNING id, name, dataset_id, start_ms, strategy_id, position, saved_at, parent_id",
+            params![name, source],
+            metadata,
+        )
+        .optional()
+        .map_err(|_| "Could not create the replay branch.")?
+        .ok_or("The source replay session was not found.")?;
+    transaction
+        .commit()
+        .map_err(|_| "Could not commit the replay branch.")?;
+    Ok(branch)
+}
+
 impl HistoricalReplay {
     pub fn save_session(
         &mut self,
@@ -120,13 +160,7 @@ impl HistoricalReplay {
         generation: u32,
         name: &str,
     ) -> Result<SavedReplay, String> {
-        let name = name.trim();
-        if name.is_empty()
-            || name.chars().count() > MAX_NAME_LENGTH
-            || name.chars().any(char::is_control)
-        {
-            return Err("Enter a replay session name of 1–80 characters.".into());
-        }
+        let name = session_name(name)?;
         let session = self.session(generation)?;
         if session.cursor.playback.is_some() {
             return Err("Pause playback before saving the session.".into());
@@ -139,11 +173,12 @@ impl HistoricalReplay {
         let timeline = &session.timeline;
         let mut connection = catalog.connection().map_err(catalog_error)?;
         let transaction = connection.transaction().map_err(catalog_error)?;
-        let (id, saved_at) = transaction
+        let saved = transaction
             .query_row(
                 "INSERT INTO historical_replay_sessions
-                 (name, dataset_id, start_ms, strategy_id, position, clock_ms, submissions)
-                 VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, saved_at",
+                 (name, dataset_id, start_ms, strategy_id, position, clock_ms, submissions, parent_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                 RETURNING id, name, dataset_id, start_ms, strategy_id, position, saved_at, parent_id",
                 params![
                     name,
                     timeline.dataset_id,
@@ -152,22 +187,15 @@ impl HistoricalReplay {
                     session.cursor.position as u32,
                     session.cursor.clock_ms.map(|ms| ms as i64),
                     submissions,
+                    session.source_checkpoint,
                 ],
-                |row| Ok((row.get(0)?, unsigned_column(row, 1)?)),
+                metadata,
             )
             .map_err(|_| "Could not save the replay session.")?;
         transaction
             .commit()
             .map_err(|_| "Could not commit the saved replay session.")?;
-        Ok(SavedReplay {
-            id,
-            name: name.into(),
-            dataset_id: timeline.dataset_id.clone(),
-            start_ms: timeline.start_ms,
-            strategy_id: timeline.strategy_id().map(str::to_owned),
-            position: session.cursor.position,
-            saved_at,
-        })
+        Ok(saved)
     }
 
     pub fn restore(
@@ -198,6 +226,7 @@ impl HistoricalReplay {
         if !valid_clock || (session.timeline.strategy.is_some() && !checkpoint.orders.is_empty()) {
             return Err("The saved replay cursor is invalid.".into());
         }
+        session.source_checkpoint = Some(checkpoint.id);
         session.orders = checkpoint.orders;
         let snapshot = session.commit_cursor(Cursor {
             position,

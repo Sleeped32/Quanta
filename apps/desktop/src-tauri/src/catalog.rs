@@ -17,7 +17,7 @@ use std::{
     time::Duration,
 };
 
-pub const VERSION: u32 = 16;
+pub const VERSION: u32 = 17;
 const NAME: &str = "catalog.sqlite3";
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -295,6 +295,13 @@ fn migrate(connection: &mut Connection) -> Result<()> {
                 submissions TEXT NOT NULL CHECK(length(CAST(submissions AS BLOB)) <= 65536),
                 saved_at INTEGER NOT NULL DEFAULT (unixepoch()) CHECK(saved_at BETWEEN 0 AND 253402300799)
             );",
+        )?;
+    }
+    if version < 17 {
+        transaction.execute(
+            "ALTER TABLE historical_replay_sessions ADD COLUMN parent_id INTEGER
+             REFERENCES historical_replay_sessions(id)",
+            [],
         )?;
     }
     transaction.pragma_update(None, "user_version", VERSION)?;

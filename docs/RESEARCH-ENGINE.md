@@ -319,3 +319,7 @@ Open **Position details** in either account to inspect the last observed mark, r
 ### Saved replay sessions
 
 Open **Saved replay sessions**, enter a name and use **Save session** while paused. Each save records the dataset, window start, optional strategy revision, simulation clock, observed event position and manual submissions in the private local catalog. Reopen a checkpoint with **Open session**. Quanta verifies the pinned inputs, reconstructs the account through the saved cursor and opens the window paused. The selected breakpoint and inspector state apply to the live window. Each save creates a separate checkpoint.
+
+### Replay branches
+
+Select a saved checkpoint, enter a new name and choose **Branch selected session**. The branch starts with the same pinned inputs, clock, observed events and manual submissions. Open it and continue independently. A subsequent save from the reopened branch records that branch as its parent. Saved sessions show their source by checkpoint number, and the source remains available to reopen at its original position.

@@ -10,6 +10,7 @@ export type SavedReplay = {
   strategyId: string | null;
   position: number;
   savedAt: number;
+  parentId: number | null;
 };
 
 const pageSize = 16;
@@ -30,6 +31,9 @@ export function ReplaySessions({ disabled, canSave, save, open }: {
   const [listError, setListError] = useState("");
   const [loading, setLoading] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [branching, setBranching] = useState(false);
+  const selectedSession = sessions.find(session => String(session.id) === selectedId);
+  const controlsDisabled = disabled || branching;
 
   useEffect(() => {
     if (!expanded || !isTauri()) return;
@@ -51,42 +55,64 @@ export function ReplaySessions({ disabled, canSave, save, open }: {
     return () => { active = false; };
   }, [before, expanded, refresh]);
 
-  async function saveWindow() {
-    setNotice("");
-    const saved = await save(name);
-    if (!saved) return;
+  function selectNewSession(saved: SavedReplay, message: string) {
     setName("");
-    setNotice(`Saved ${saved.name}.`);
+    setNotice(message);
     setBefore(null);
     setSelectedId(String(saved.id));
     setRefresh(current => current + 1);
   }
 
-  async function openWindow() {
-    const session = sessions.find(row => String(row.id) === selectedId);
-    if (!session) return;
+  async function saveWindow() {
     setNotice("");
-    if (await open(session.id)) setNotice(`Opened ${session.name} at event ${session.position}.`);
+    const saved = await save(name);
+    if (saved) selectNewSession(saved, `Saved ${saved.name}.`);
+  }
+
+  async function branchWindow() {
+    if (!selectedSession) return;
+    setNotice("");
+    setBranching(true);
+    try {
+      const saved = await invoke<SavedReplay>("branch_historical_replay_session", { source: selectedSession.id, name });
+      selectNewSession(saved, `Created ${saved.name} from ${selectedSession.name}.`);
+    } catch (reason) {
+      setNotice(typeof reason === "string" ? reason : "Could not create the replay branch.");
+    } finally {
+      setBranching(false);
+    }
+  }
+
+  async function openWindow() {
+    if (!selectedSession) return;
+    setNotice("");
+    if (await open(selectedSession.id)) {
+      setNotice(`Opened ${selectedSession.name} at event ${selectedSession.position}.`);
+    }
   }
 
   return <details onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary>Saved replay sessions</summary>
-    {canSave && <div>
-      <label>Session name <input value={name} maxLength={80} disabled={disabled}
-        onChange={event => setName(event.currentTarget.value)} /></label>
-      <Button disabled={disabled || !name.trim()} onClick={() => void saveWindow()}>Save session</Button>
-    </div>}
-    <label>Saved session <select value={selectedId} disabled={disabled || loading || !sessions.length}
+    <label>Saved session <select value={selectedId} disabled={controlsDisabled || loading || !sessions.length}
       onChange={event => setSelectedId(event.currentTarget.value)}>
       {sessions.length === 0 && <option value="">No saved sessions on this page</option>}
       {sessions.map(session => <option key={session.id} value={session.id}>
-        {session.name} · event {session.position} · {utc.format(session.savedAt * 1000)} UTC
+        #{session.id} · {session.name} · event {session.position} · {utc.format(session.savedAt * 1000)} UTC
+        {session.parentId !== null && ` · from #${session.parentId}`}
       </option>)}
     </select></label>
-    <Button disabled={disabled || loading || !selectedId} onClick={() => void openWindow()}>Open session</Button>
-    {before !== null && <Button disabled={loading} onClick={() => setBefore(null)}>Latest sessions</Button>}
-    {sessions.length === pageSize && <Button disabled={loading}
+    <Button disabled={controlsDisabled || loading || !selectedId} onClick={() => void openWindow()}>Open session</Button>
+    {before !== null && <Button disabled={controlsDisabled || loading} onClick={() => setBefore(null)}>Latest sessions</Button>}
+    {sessions.length === pageSize && <Button disabled={controlsDisabled || loading}
       onClick={() => setBefore(sessions[sessions.length - 1].id)}>Older sessions</Button>}
+    {(canSave || selectedSession) && <div>
+      <label>Session name <input value={name} maxLength={80} disabled={controlsDisabled}
+        onChange={event => setName(event.currentTarget.value)} /></label>
+      {canSave && <Button disabled={controlsDisabled || !name.trim()}
+        onClick={() => void saveWindow()}>Save session</Button>}
+      {selectedSession && <Button disabled={controlsDisabled || loading || !name.trim()}
+        onClick={() => void branchWindow()}>Branch selected session</Button>}
+    </div>}
     {(notice || listError) && <p role="status">{listError || notice}</p>}
   </details>;
 }

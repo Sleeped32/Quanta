@@ -183,6 +183,18 @@ async fn save_historical_replay_session(
 }
 
 #[tauri::command]
+async fn branch_historical_replay_session(
+    app: tauri::AppHandle,
+    source: u32,
+    name: String,
+) -> Result<SavedReplay, String> {
+    let catalog = replay_catalog(&app)?;
+    tauri::async_runtime::spawn_blocking(move || saved::branch(&catalog, source, &name))
+        .await
+        .map_err(|_| "Could not create the replay branch.")?
+}
+
+#[tauri::command]
 async fn open_historical_replay_session(
     app: tauri::AppHandle,
     id: u32,
@@ -1396,6 +1408,7 @@ fn main() {
             start_historical_replay,
             list_historical_replay_sessions,
             save_historical_replay_session,
+            branch_historical_replay_session,
             open_historical_replay_session,
             step_historical_replay,
             step_historical_replay_signal,

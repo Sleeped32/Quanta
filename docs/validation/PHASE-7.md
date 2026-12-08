@@ -75,3 +75,11 @@ The Rust integration test saved a named checkpoint with a pending manual order, 
 In native Sway, a published strategy checkpoint was saved while paused at event three with a pending buy. A fresh Quanta process listed the saved session and reopened the same revision and three-event cursor. The buy was still pending and the chart had only one released candle. **Next event** released the fourth event and filled 2 BTC at 120 USDT.
 
 The locked Foundation gate passed 342 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-10 — Replay branching
+
+The Rust test forked a saved manual checkpoint, reopened the branch and placed and filled a new buy. Saving the branch result recorded the branch as its parent. The original reopened at the same observation count with zero holdings and an empty order ledger. A request to branch from a missing source was rejected.
+
+In native Sway, a manual checkpoint at event one was branched and reopened. The branch bought 1 BTC at 110 USDT on event two, and its saved result showed both parent links in the session picker. Reopening the original restored event one, 10,000 USDT, zero BTC and no order.
+
+The locked Foundation gate passed 343 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

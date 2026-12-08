@@ -356,6 +356,7 @@ struct Session {
     cursor: Cursor,
     timeline: ReplayTimeline,
     python: PathBuf,
+    source_checkpoint: Option<u32>,
     orders: Vec<Submission>,
     account: ReplayAccount,
     decision: Option<StrategyDecision>,
@@ -579,6 +580,7 @@ impl HistoricalReplay {
             decision: None,
             timeline,
             python,
+            source_checkpoint: None,
             orders: Vec::new(),
         })
     }
@@ -1219,6 +1221,75 @@ mod tests {
                 .is_err()
         );
         assert!(runtime.step(generation, false).unwrap().complete);
+    }
+
+    #[test]
+    fn replay_branches_keep_the_source_checkpoint_independent() {
+        use crate::catalog::Catalog;
+
+        let Some(python) = std::env::var_os("QUANTA_TEST_PYTHON") else {
+            return;
+        };
+        fn session_timeline() -> ReplayTimeline {
+            let mut timeline = timeline();
+            timeline.events.push(ReplayEvent::Open {
+                at_ms: 60_000,
+                price: "125".into(),
+            });
+            timeline
+        }
+
+        let directory = tempfile::tempdir().unwrap();
+        let catalog = Catalog::open(&directory.path().join("private")).unwrap();
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, session_timeline(), PathBuf::from(&python))
+            .unwrap();
+        runtime.step(generation, false).unwrap();
+        let original = runtime
+            .save_session(&catalog, generation, "Original")
+            .unwrap();
+        assert!(saved::branch(&catalog, 999, "Missing source").is_err());
+        let branch = saved::branch(&catalog, original.id, "Alternative").unwrap();
+        assert_eq!(branch.parent_id, Some(original.id));
+        assert_eq!(branch.position, original.position);
+
+        let generation = runtime.reserve();
+        let checkpoint = saved::read(&catalog, branch.id).unwrap();
+        let forked = runtime
+            .restore(
+                generation,
+                session_timeline(),
+                PathBuf::from(&python),
+                checkpoint,
+            )
+            .unwrap();
+        runtime
+            .submit(generation, forked.revision, OrderSide::Buy, "2".into())
+            .unwrap();
+        runtime.step(generation, false).unwrap();
+        let filled = runtime.step(generation, false).unwrap();
+        assert_eq!(filled.account.quantity, "2");
+        let continued = runtime
+            .save_session(&catalog, generation, "Alternative result")
+            .unwrap();
+        assert_eq!(continued.parent_id, Some(branch.id));
+
+        let generation = runtime.reserve();
+        let checkpoint = saved::read(&catalog, original.id).unwrap();
+        let source = runtime
+            .restore(
+                generation,
+                session_timeline(),
+                PathBuf::from(python),
+                checkpoint,
+            )
+            .unwrap();
+        assert_eq!(source.position, 1);
+        assert!(source.account.orders.is_empty());
+        assert_eq!(source.account.quantity, "0");
+        assert_eq!(saved::list(&catalog, None).unwrap().len(), 3);
     }
 
     #[test]

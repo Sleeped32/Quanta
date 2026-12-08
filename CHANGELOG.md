@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-10 Historical Replay branching — 8 December 2026
+
+- Added named branches from saved replay checkpoints. Each branch keeps its source link and can take a different path without changing the original checkpoint.
+
 ## P7-09 Saved Historical Replay sessions — 8 December 2026
 
 - Added named local replay checkpoints. Reopen a saved session after restarting Quanta to reconstruct the verified replay at its saved position.
