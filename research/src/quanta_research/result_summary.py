@@ -3,9 +3,11 @@
 import json
 from pathlib import Path
 import re
+import sqlite3
 import sys
 
 from quanta_research.backtest_worker import reopen_result
+from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.metric_registry import COMPATIBLE_METRIC_REGISTRIES, metric_catalog
 from quanta_research.research_observations import research_observations
 from quanta_research.result_chart import chart_projection
@@ -24,6 +26,16 @@ def _drawdown_links(result: dict, episodes: tuple[dict | None, ...]) -> tuple[di
         {**episode, "trough_source_open_ms": sources.get((episode["trough_ms"], episode["trough_equity"]))}
         if episode is not None else None for episode in episodes
     )
+
+
+def _is_synthetic(root: Path, result: dict) -> bool:
+    if not (root / "datasets-v1.sqlite3").is_file():
+        return False
+    try:
+        manifest, _ = DatasetCatalog(root).describe(result["config"]["dataset_id"])
+    except (KeyError, OSError, ValueError, sqlite3.Error):
+        return False
+    return manifest["instrument"]["venue"] == "synthetic" and manifest["candleSha256"] == result.get("candleSha256")
 
 
 def summary(root,key):
@@ -58,7 +70,7 @@ def summary(root,key):
             "trendCounts": regimes["trendCounts"], "volatilityCounts": regimes["volatilityCounts"],
         }
     diagnostics = signal_diagnostics(result)
-    return {"id":key,"engine":result.get("engine"),"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
+    return {"id":key,"synthetic":_is_synthetic(root, result),"engine":result.get("engine"),"benchmark":result.get("benchmark"),"config":result["config"],"metrics":result["metrics"],
             "metricRegistryVersion":version, "quoteAsset":result.get("quoteAsset"), "drawdowns":drawdowns,
             "returnDistribution":result.get("returnDistribution"), "tradeStatistics":trade_projection,
             "tradeExcursions":excursion_projection, "tradeStreaks":result.get("tradeStreaks"), "marketRegimes":regime_projection,

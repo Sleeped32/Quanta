@@ -6,6 +6,8 @@ import { Button } from "@quanta/desktop/ui";
 
 import { useInspection, type ReportInspection } from "../workspace/useInspection";
 import type { Inspection } from "../workspace/inspectorSelection";
+import { notifyDatasetCatalogUpdated } from "./datasetCatalogUpdates";
+import { SyntheticScenario } from "./SyntheticScenario";
 import { DownloadManager } from "./DownloadManager";
 import { DatasetPartitions, partitionLabels, type PartitionRole } from "./DatasetPartitions";
 
@@ -41,7 +43,11 @@ export function DatasetLibrary({ inspect }: { inspect?: ReportInspection }) {
     return () => { active = false; selection.current++; };
   }, [offset, revision]);
 
-  const refresh = useCallback(() => {setOffset(0); setRevision(r => r + 1);}, []);
+  const refresh = useCallback(() => {
+    setOffset(0);
+    setRevision(revision => revision + 1);
+    notifyDatasetCatalogUpdated();
+  }, []);
 
   async function open(dataset: Dataset) {
     const token = ++selection.current;
@@ -57,15 +63,16 @@ export function DatasetLibrary({ inspect }: { inspect?: ReportInspection }) {
 
   return <section aria-label="Dataset library">
     <DownloadManager parent={opened?.source.startsWith("public-") ? opened.id : undefined} refresh={refresh}/>
+    <SyntheticScenario onCreated={refresh} />
     <h4>Dataset library</h4>
     <Button onClick={() => setRevision(r => r + 1)}>Refresh library</Button>
     <p role="status">{isTauri() ? message : "Open Quanta desktop to browse local datasets."}</p>
     <ul>{items.map(d => <li key={d.id}><Button onClick={() => void open(d)}>
-      {d.instrument} · {d.timeframeMs / 1000}s · {d.rows.toLocaleString()} candles · {d.id.slice(0, 10)}{d.partitionRole && ` · ${partitionLabels[d.partitionRole]}`}
+      {d.instrument}{d.venue === "synthetic" && " · Synthetic data"} · {d.timeframeMs / 1000}s · {d.rows.toLocaleString()} candles · {d.id.slice(0, 10)}{d.partitionRole && ` · ${partitionLabels[d.partitionRole]}`}
     </Button></li>)}</ul>
     {offset > 0 && <Button onClick={() => setOffset(n => n - 25)}>Previous versions</Button>}
     {items.length === 25 && <Button onClick={() => setOffset(n => n + 25)}>More versions</Button>}
-    {opened && <section aria-label="Open dataset"><h4>{opened.instrument} · {opened.venue}</h4>
+    {opened && <section aria-label="Open dataset"><h4>{opened.instrument} · {opened.venue === "synthetic" ? "Synthetic data" : opened.venue}</h4>
       <p>{opened.rows.toLocaleString()} candles · {opened.source} · verified offline</p>
       <code style={{overflowWrap: "anywhere"}}>{opened.id}</code>
       {opened.partitionRole ? <p>{partitionLabels[opened.partitionRole]} partition</p>

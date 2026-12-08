@@ -5,11 +5,12 @@ import { VersionPicker, type Version } from "../research/StrategyVersions";
 import { readUtc } from "./utc";
 import { OrderLedger, type OrderSide, type ReplayAccount } from "./ReplayAccount";
 import { ReplayCandles } from "./ReplayCandles";
+import { useDatasetCatalogRevision } from "./datasetCatalogUpdates";
 import { ReplaySessions, type SavedReplay } from "./ReplaySessions";
 import "../research/decisionInspector.css";
 import "./historicalReplay.css";
 
-type Dataset = { id: string; instrument: string; rows: number };
+type Dataset = { id: string; instrument: string; venue: string; rows: number };
 export type Candle = {
   openTimeMs: number; closeTimeMs: number; open: string; high: string; low: string; close: string; volume: string;
 };
@@ -32,6 +33,7 @@ const utc = new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: 
 
 export function HistoricalReplay() {
   const [datasets, setDatasets] = useState<Dataset[]>([]);
+  const catalogRevision = useDatasetCatalogRevision();
   const [offset, setOffset] = useState(0);
   const [id, setId] = useState("");
   const [start, setStart] = useState("");
@@ -60,11 +62,15 @@ export function HistoricalReplay() {
     if (!isTauri()) return;
     let active = true;
     void invoke<Dataset[]>("list_datasets", { offset }).then(
-      rows => { if (active) { setDatasets(rows); setId(rows[0]?.id ?? ""); } },
+      rows => {
+        if (!active) return;
+        setDatasets(rows);
+        setId(current => rows.some(row => row.id === current) ? current : rows[0]?.id ?? "");
+      },
       () => { if (active) setError("Could not read pinned datasets."); },
     );
     return () => { active = false; };
-  }, [offset]);
+  }, [offset, catalogRevision]);
 
   useEffect(() => {
     playingGeneration.current = playing ? generation : undefined;
@@ -184,7 +190,7 @@ export function HistoricalReplay() {
   return <section aria-label="Historical replay controls">
     <label>Dataset <select value={id} disabled={busy} onChange={event => setId(event.currentTarget.value)}>
       {datasets.map(dataset => <option key={dataset.id} value={dataset.id}>
-        {dataset.instrument} · {dataset.rows} candles · {dataset.id.slice(0, 10)}
+        {dataset.instrument}{dataset.venue === "synthetic" && " · Synthetic data"} · {dataset.rows} candles · {dataset.id.slice(0, 10)}
       </option>)}
     </select></label>
     {offset > 0 && <Button disabled={busy} onClick={() => setOffset(current => current - 25)}>Previous datasets</Button>}
@@ -205,7 +211,7 @@ export function HistoricalReplay() {
     <ReplaySessions disabled={busy || playing} canSave={replay !== undefined} save={saveSession} open={openSession} />
     {error && <p role="status">{error}</p>}
     {replay && <>
-      <p role="status">{replay.instrument} · {replay.venue} · {replay.timeframeMs / 1000}s candles
+      <p role="status">{replay.instrument} · {replay.venue === "synthetic" ? "Synthetic data" : replay.venue} · {replay.timeframeMs / 1000}s candles
         {" · "}{replay.position} observed {replay.position === 1 ? "event" : "events"}
         {replay.clockMs !== null && ` · ${utc.format(replay.clockMs)} UTC`}</p>
       <label>Playback speed <select value={rate} disabled={busy || playing}

@@ -91,3 +91,11 @@ The Rust integration fixture reconstructed a matched pair through the same third
 In native Sway, two saved checkpoints compared at event four. The manual account displayed 1 BTC and 9,890 USDT cash. Buy and hold displayed 83.33333 BTC and 0.0004 USDT cash. The comparison used both saved inputs without opening either one into the active replay window.
 
 The locked Foundation gate passed 344 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-12 — Configurable synthetic market generation
+
+The generator test published the same scenario twice and verified the same dataset identity. Changing the seed produced a distinct version. The stored Parquet candles were positive, contiguous and became available at close. Historical Replay loaded the expected event count. A separate test ran Buy and hold on synthetic candles, checked the result label and verified that the exported report preserved the seed and original settings.
+
+In native Sway, adjusting the candle count generated a verified 241-candle dataset. Market Explorer plotted the candles and labeled the chart Synthetic data. Historical Replay was already open and picked up the new dataset without reopening the tab. Starting it displayed the synthetic label and revealed its first opening price on step.
+
+The locked Foundation gate passed 346 automated tests and native Sway smoke. A final frontend build and native walkthrough covered the dataset-picker refresh. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

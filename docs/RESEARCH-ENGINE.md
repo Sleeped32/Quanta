@@ -327,3 +327,9 @@ Select a saved checkpoint, enter a new name and choose **Branch selected session
 ### Manual versus strategy comparison
 
 Save a manual replay and a strategy replay on the same dataset, window start and observed event. In **Saved replay sessions**, choose each and select **Use for comparison**. **Compare saved sessions** reconstructs both accounts and shows their balances, positions, P&L and total submitted orders side by side. Each order ledger can be inspected separately. Comparisons run independently of the active replay window.
+
+### Synthetic market generation
+
+In Market Explorer, open **Generate synthetic market** and set a seed, candle count, starting price in cents, total trend and volatility. Trend and volatility are in basis points. The generator starts at 1 January 2025 UTC and emits up to 10,000 contiguous one-minute SYNTH/USD spot candles. It applies a linear total trend with bounded seeded price variation. Each candle becomes available at its close. The same version and settings publish the same dataset identity.
+
+Quanta labels synthetic input in Market Explorer, Historical Replay and Results. Report exports carry that marker and the original generator settings in the dataset source manifest.

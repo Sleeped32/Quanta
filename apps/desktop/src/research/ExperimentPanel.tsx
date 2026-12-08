@@ -18,6 +18,7 @@ import { ResamplingDetails } from "./ResamplingDetails";
 import { ReportExport } from "./ReportExport";
 import { MetricDefinitions, type MetricDefinition } from "./MetricDefinitions";
 import { partitionLabels, type PartitionRole } from "../market/DatasetPartitions";
+import { useDatasetCatalogRevision } from "../market/datasetCatalogUpdates";
 import { MarketChart, type ChartFocus } from "../market/MarketChart";
 import { ResearchObservations, type Observations } from "./ResearchObservations";
 import { CompareExperiments } from "./CompareExperiments";
@@ -33,9 +34,9 @@ import { TradeInspector, describeTrade, type SavedTrade } from "./TradeInspector
 import { DecisionInspector, describeDecision, type SavedDecision, type SignalDiagnostics } from "./DecisionInspector";
 import { readDraft, VersionPicker, type Version } from "./StrategyVersions";
 
-type Dataset = {id:string; instrument:string; rows:number; partitionRole: PartitionRole | null};
+type Dataset = {id:string; instrument:string; venue:string; rows:number; partitionRole: PartitionRole | null};
 type EngineCompatibility = { compatible: boolean; message: string; referenceAllowed: boolean };
-type Result = {id:string;engine?:string|null;observations?:Observations;metricRegistryVersion?:number|null;metricDefinitions?:MetricDefinition[];signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
+type Result = {id:string;synthetic?:boolean;engine?:string|null;observations?:Observations;metricRegistryVersion?:number|null;metricDefinitions?:MetricDefinition[];signalDiagnostics?:SignalDiagnostics;profitConcentration?:ProfitConcentration|null;marketRegimes?:MarketRegimes|null;regimePerformance?:RegimePerformance|null;tradeStatistics?:TradeStatisticsSummary|null;tradeExcursions?:ExcursionSummary|null;tradeStreaks?:StreakSummary|null;returnDistribution?:ReturnDistribution|null;drawdowns?:DrawdownSummary|null;quoteAsset?:string|null;benchmark?:Benchmark|null;config:{strategy?:string;strategy_revision_id?:string;dataset_id:string;period:number;initial_cash:string;fee_bps?:number;slippage_bps?:number};metrics:{
   realized_pnl?:string; unrealized_pnl?:string;
   risk_return_count?:number; annualized_volatility?:string|null; sharpe?:string|null; sortino?:string|null} & TradeMetrics & CostMetrics & ExposureMetrics & ConcentrationMetrics & BenchmarkMetrics;
   decisions:number;orders:number;fillCount:number;recentFills:{order_id:number;at_ms:number;side:string;price:string;quantity:string;fee?:string;slippage?:string}[]};
@@ -58,6 +59,7 @@ export function ExperimentPanel({ inspect, jobs, queueError, selectionRequest }:
 }) {
   const evidencePrefix = useId();
   const [datasets,setDatasets]=useState<Dataset[]>([]);
+  const catalogRevision = useDatasetCatalogRevision();
   const [offset,setOffset]=useState(0);
   const [id,setId]=useState("");
   const [strategy,setStrategy]=useState("close-mean");
@@ -109,13 +111,16 @@ export function ExperimentPanel({ inspect, jobs, queueError, selectionRequest }:
     };
   }, [result, selection]);
   useInspection(inspect, inspection);
-  useEffect(()=>{
-    if(!isTauri()) return;
-    let active=true;
-    void invoke<Dataset[]>("list_datasets",{offset}).then(rows=>{if(active){
-      setDatasets(rows);setId(rows[0]?.id ?? "");}},()=>{if(active)setMessage("Dataset catalog unavailable.");});
-    return ()=>{active=false;};
-  },[offset]);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let active = true;
+    void invoke<Dataset[]>("list_datasets", { offset }).then(rows => {
+      if (!active) return;
+      setDatasets(rows);
+      setId(current => rows.some(row => row.id === current) ? current : rows[0]?.id ?? "");
+    }, () => { if (active) setMessage("Dataset catalog unavailable."); });
+    return () => { active = false; };
+  }, [offset, catalogRevision]);
   useEffect(() => {
     if (!selectionRequest) return;
     if (selectionRequest.workflow) openStudy(selectionRequest.workflow, selectionRequest.id);
@@ -253,7 +258,7 @@ export function ExperimentPanel({ inspect, jobs, queueError, selectionRequest }:
   return <section aria-label="Historical backtest">
     <h4>Configure backtest</h4>
     <label>Dataset <select value={id} onChange={e=>setId(e.target.value)}>{datasets.map(d=>
-      <option key={d.id} value={d.id}>{d.instrument} · {d.rows} candles · {d.id.slice(0,10)}{d.partitionRole && ` · ${partitionLabels[d.partitionRole]}`}</option>)}</select></label>
+      <option key={d.id} value={d.id}>{d.instrument}{d.venue === "synthetic" && " · Synthetic data"} · {d.rows} candles · {d.id.slice(0,10)}{d.partitionRole && ` · ${partitionLabels[d.partitionRole]}`}</option>)}</select></label>
     {offset>0 && <Button onClick={()=>setOffset(offset-25)}>Previous datasets</Button>}
     {datasets.length===25 && <Button onClick={()=>setOffset(offset+25)}>More datasets</Button>}
     <label>Strategy <select value={strategy} onChange={e=>setStrategy(e.target.value)}>
@@ -319,7 +324,7 @@ export function ExperimentPanel({ inspect, jobs, queueError, selectionRequest }:
     <label>Saved result ID <input value={key} onChange={e=>setKey(e.target.value)}/></label>
     <Button disabled={!/^[0-9a-f]{64}$/.test(key)} onClick={()=>openSavedResult(key)}>Open result</Button>
     <CompareExperiments current={result} onOpen={openSavedResult} />
-    {result&&<section><h4>Backtest results</h4>{result.engine && <p>{result.engine === "spot-fast-v1" ? "Fast contiguous replay" : "Event-driven reference"}</p>}<p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
+    {result&&<section><h4>Backtest results</h4>{result.synthetic && <p>Synthetic market data</p>}{result.engine && <p>{result.engine === "spot-fast-v1" ? "Fast contiguous replay" : "Event-driven reference"}</p>}<p>{result.decisions} decisions · {result.orders} orders · {result.fillCount} fills</p>
       <ResamplingDetails key={result.id} id={result.id} markCount={result.decisions} />
       <p>Final equity {result.metrics.final_equity} · Fees {result.metrics.fees} · Return {percent(result.metrics.net_return)} · Max drawdown {percent(result.metrics.max_drawdown)}</p>
       <p>Dataset {result.config.dataset_id.slice(0,12)} · {result.config.strategy_revision_id ? "Revision " + result.config.strategy_revision_id.slice(0, 12)

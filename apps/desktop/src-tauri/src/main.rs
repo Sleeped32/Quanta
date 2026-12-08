@@ -1092,6 +1092,57 @@ fn market_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .map_err(|e| e.to_string())
 }
 
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SyntheticSettings {
+    seed: u32,
+    candles: u16,
+    start_price_cents: u32,
+    trend_bps: i16,
+    volatility_bps: u16,
+}
+
+#[tauri::command]
+async fn generate_synthetic_dataset(
+    app: tauri::AppHandle,
+    settings: SyntheticSettings,
+) -> Result<String, String> {
+    let root = market_root(&app)?;
+    let python = std::env::var_os("QUANTA_PYTHON")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .ok_or("Configure the research interpreter.")?;
+    let payload =
+        serde_json::to_string(&settings).map_err(|_| "Could not encode scenario settings.")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let output = std::process::Command::new(python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.synthetic_market"])
+            .arg(&root)
+            .arg(payload)
+            .output()
+            .map_err(|_| "Could not start synthetic market generation.")?;
+        if !output.status.success() || output.stdout.len() > 8192 {
+            return Err("Could not generate the synthetic dataset.".into());
+        }
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout)
+            .map_err(|_| "Invalid synthetic dataset report.")?;
+        if report["valid"] != true {
+            return Err(report["error"]
+                .as_str()
+                .unwrap_or("Could not generate the synthetic dataset.")
+                .into());
+        }
+        let dataset_id = report["datasetId"]
+            .as_str()
+            .ok_or("Missing synthetic dataset identity.")?;
+        quanta_desktop_host::library::verify(&root, dataset_id)?;
+        Ok(dataset_id.to_owned())
+    })
+    .await
+    .map_err(|_| "Synthetic market generation could not finish.")?
+}
+
 #[tauri::command]
 async fn partition_dataset(
     app: tauri::AppHandle,
@@ -1436,6 +1487,7 @@ fn main() {
             cancel_download,
             list_datasets,
             partition_dataset,
+            generate_synthetic_dataset,
             open_dataset,
             chart_page,
             start_historical_replay,

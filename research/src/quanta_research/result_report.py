@@ -62,10 +62,16 @@ def _dataset_context(root: Path, config: dict, result: dict) -> dict:
     if identity["candleSha256"] and dataset["candleSha256"] != identity["candleSha256"]:
         raise ValueError("Saved result references a different candle checksum.")
     acquisition = dataset["acquisition"]
+    source = {field: acquisition[field] for field in SOURCE_FIELDS if field in acquisition}
+    if dataset["instrument"]["venue"] == "synthetic":
+        source["synthetic"] = True
+        parameters = acquisition.get("parameters")
+        if acquisition.get("kind") == "synthetic" and isinstance(parameters, dict):
+            source["parameters"] = parameters
     return {
         **identity, "candleSha256": dataset["candleSha256"],
         "instrument": dataset["instrument"], "timeframeMs": dataset["timeframeMs"], "rowCount": dataset["rowCount"],
-        "source": {field: acquisition[field] for field in SOURCE_FIELDS if field in acquisition},
+        "source": source,
     }
 
 

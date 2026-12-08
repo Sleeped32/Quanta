@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**8 December 2026.** Resume Interactive Laboratories at **P7-12, configurable synthetic market generation**. Phase 6 is complete through P6-28. Historical Replay compares saved manual and strategy accounts at a matched market cursor. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-11--manual-versus-automated-comparisons)
+**8 December 2026.** Resume Interactive Laboratories at **P7-13, scenario templates**. Market Explorer publishes configurable one-minute synthetic scenarios that can be replayed and used in Results. [Current status](STATUS.md) · [Scenario verification](docs/validation/PHASE-7.md#p7-12--configurable-synthetic-market-generation)
 
 ## Open the project
 
@@ -32,8 +32,8 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-12 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
-2. Start from the [dataset catalog](research/src/quanta_research/market_catalog.py), [market normalization](research/src/quanta_research/market_normalize.py) and [replay dataset selector](apps/desktop/src/market/HistoricalReplay.tsx). Keep synthetic datasets identifiable from creation through replay and saved results.
+1. Read [P7-13 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
+2. Start from the [synthetic market generator](research/src/quanta_research/synthetic_market.py) and the [scenario form](apps/desktop/src/market/SyntheticScenario.tsx). Keep templates compatible with the versioned scenario settings and leave generated provenance explicit.
 
 ## Verification baseline
 

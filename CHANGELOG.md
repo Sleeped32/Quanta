@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-12 Synthetic market generation — 8 December 2026
+
+- Added configurable, seeded one-minute synthetic spot scenarios to Market Explorer. Generated inputs are pinned and labeled in the library, replay, backtest results and report exports.
+
 ## P7-11 Manual versus strategy replay — 8 December 2026
 
 - Added side-by-side comparisons of saved manual and strategy accounts at the same observed market event, with both order ledgers available for inspection.
