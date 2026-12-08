@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**8 December 2026.** Resume Interactive Laboratories at **P7-09, saved replay sessions**. Phase 6 is complete through P6-28. Historical Replay includes manual orders, pinned strategies, paused stepping, playback breakpoints and cursor-scoped position and order inspection. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-08--replay-position-and-order-inspectors)
+**8 December 2026.** Resume Interactive Laboratories at **P7-10, replay branching**. Phase 6 is complete through P6-28. Historical Replay supports named local checkpoints that reopen paused at a verified cursor. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-09--saved-replay-sessions)
 
 ## Open the project
 
@@ -32,12 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-09 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
-2. Start from the [native replay session](apps/desktop/src-tauri/src/historical_replay.rs) and [private catalog](apps/desktop/src-tauri/src/catalog.rs). Save replay provenance and the observed cursor, restore into a paused window, and verify that settlement and market visibility reproduce.
+1. Read [P7-10 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
+2. Use the [saved replay checkpoint](apps/desktop/src-tauri/src/historical_replay/saved.rs) and [replay controls](apps/desktop/src/market/ReplaySessions.tsx) to fork pinned replay state into an independent branch and preserve its source checkpoint.
 
 ## Verification baseline
 
-See [P7-08 evidence](docs/validation/PHASE-7.md#p7-08--replay-position-and-order-inspectors) for the current Foundation gate and native inspection check. The P7-03 handoff audit rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed in that audit.
+See [P7-09 evidence](docs/validation/PHASE-7.md#p7-09--saved-replay-sessions) for the current Foundation gate and restart check. The P7-03 handoff audit rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed in that audit.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

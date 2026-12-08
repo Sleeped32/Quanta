@@ -67,3 +67,11 @@ The Python replay fixture checked zero cost basis, value and unrealized P&L befo
 In native Sway, the selected pending order showed its requested size and submission with no fill values. Stepping to the next open updated that same inspector to a 2 BTC fill at 120 USDT, a gross value of 240 USDT and a zero fee. Position details updated the mark from the released close to the open, and displayed 240 USDT of cost basis and market value. Restart cleared the order inspector and reset the position values.
 
 The locked Foundation gate passed 341 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-09 — Saved replay sessions
+
+The Rust integration test saved a named checkpoint with a pending manual order, closed and reopened the private catalog, and restored the observed cursor in a fresh replay runtime. It rejected a forward candle query and a save while playing, then reproduced the fill at the next eligible open. A mismatched pinned dataset was rejected while the active window stayed available.
+
+In native Sway, a published strategy checkpoint was saved while paused at event three with a pending buy. A fresh Quanta process listed the saved session and reopened the same revision and three-event cursor. The buy was still pending and the chart had only one released candle. **Next event** released the fourth event and filled 2 BTC at 120 USDT.
+
+The locked Foundation gate passed 342 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

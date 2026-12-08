@@ -7,6 +7,7 @@ use quanta_desktop_host::experiment_queue::{
 };
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
+use quanta_desktop_host::historical_replay::saved::{self, SavedReplay};
 use quanta_desktop_host::historical_replay::{
     Breakpoint, HistoricalReplay, ObservedCandle, OrderSide, ReplaySnapshot, ReplayTimeline,
 };
@@ -66,6 +67,21 @@ async fn start_historical_replay(
     start_ms: u64,
     strategy_revision: Option<String>,
 ) -> Result<ReplaySnapshot, String> {
+    let generation = with_historical_replay(app.clone(), |replay| Ok(replay.reserve())).await?;
+    let (timeline, python) =
+        prepare_historical_replay(&app, dataset_id, start_ms, strategy_revision).await?;
+    with_historical_replay(app, move |replay| {
+        replay.install(generation, timeline, python)
+    })
+    .await
+}
+
+async fn prepare_historical_replay(
+    app: &tauri::AppHandle,
+    dataset_id: String,
+    start_ms: u64,
+    strategy_revision: Option<String>,
+) -> Result<(ReplayTimeline, PathBuf), String> {
     if dataset_id.len() != 64 || !dataset_id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return Err("Choose a pinned historical dataset.".into());
     }
@@ -74,8 +90,7 @@ async fn start_historical_replay(
     }) {
         return Err("Choose a published replay strategy.".into());
     }
-    let generation = with_historical_replay(app.clone(), |replay| Ok(replay.reserve())).await?;
-    let root = market_root(&app)?;
+    let root = market_root(app)?;
     let python = std::env::var_os("QUANTA_PYTHON")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
@@ -109,8 +124,8 @@ async fn start_historical_replay(
         }
         let timeline: ReplayTimeline =
             serde_json::from_value(report).map_err(|_| "Invalid historical replay timeline.")?;
-        if timeline.dataset_id != dataset_id {
-            return Err("Historical replay returned the wrong dataset identity.".into());
+        if timeline.dataset_id != dataset_id || timeline.start_ms != start_ms {
+            return Err("Historical replay returned the wrong dataset window.".into());
         }
         if timeline.strategy_id() != strategy_revision.as_deref() {
             return Err("Historical replay returned the wrong strategy identity.".into());
@@ -119,10 +134,7 @@ async fn start_historical_replay(
     })
     .await
     .map_err(|error| error.to_string())??;
-    with_historical_replay(app, move |replay| {
-        replay.install(generation, timeline, python)
-    })
-    .await
+    Ok((timeline, python))
 }
 
 // Settlement can do subprocess I/O. Serialize transitions off the webview thread.
@@ -137,6 +149,60 @@ async fn with_historical_replay<T: Send + 'static>(
     })
     .await
     .map_err(|_| "Replay operation could not finish.")?
+}
+
+fn replay_catalog(app: &tauri::AppHandle) -> Result<Arc<Catalog>, String> {
+    app.state::<CatalogState>()
+        .0
+        .clone()
+        .ok_or_else(|| "The saved replay catalog is unavailable.".into())
+}
+
+#[tauri::command]
+async fn list_historical_replay_sessions(
+    app: tauri::AppHandle,
+    before: Option<u32>,
+) -> Result<Vec<SavedReplay>, String> {
+    let catalog = replay_catalog(&app)?;
+    tauri::async_runtime::spawn_blocking(move || saved::list(&catalog, before))
+        .await
+        .map_err(|_| "Could not list saved replay sessions.")?
+}
+
+#[tauri::command]
+async fn save_historical_replay_session(
+    app: tauri::AppHandle,
+    generation: u32,
+    name: String,
+) -> Result<SavedReplay, String> {
+    let catalog = replay_catalog(&app)?;
+    with_historical_replay(app, move |replay| {
+        replay.save_session(&catalog, generation, &name)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn open_historical_replay_session(
+    app: tauri::AppHandle,
+    id: u32,
+) -> Result<ReplaySnapshot, String> {
+    let catalog = replay_catalog(&app)?;
+    let generation = with_historical_replay(app.clone(), |replay| Ok(replay.reserve())).await?;
+    let checkpoint = tauri::async_runtime::spawn_blocking(move || saved::read(&catalog, id))
+        .await
+        .map_err(|_| "Could not load the saved replay session.")??;
+    let (timeline, python) = prepare_historical_replay(
+        &app,
+        checkpoint.dataset_id.clone(),
+        checkpoint.start_ms,
+        checkpoint.strategy_id.clone(),
+    )
+    .await?;
+    with_historical_replay(app, move |replay| {
+        replay.restore(generation, timeline, python, checkpoint)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -1328,6 +1394,9 @@ fn main() {
             open_dataset,
             chart_page,
             start_historical_replay,
+            list_historical_replay_sessions,
+            save_historical_replay_session,
+            open_historical_replay_session,
             step_historical_replay,
             step_historical_replay_signal,
             submit_historical_replay_order,

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { VersionPicker, type Version } from "../research/StrategyVersions";
 import { readUtc } from "./utc";
 import { ReplayCandles } from "./ReplayCandles";
+import { ReplaySessions, type SavedReplay } from "./ReplaySessions";
 import "../research/decisionInspector.css";
 import "./historicalReplay.css";
 
@@ -126,6 +127,37 @@ export function HistoricalReplay() {
     }
   }
 
+  async function saveSession(name: string) {
+    if (!replay) return;
+    setBusy(true);
+    setError("");
+    try {
+      return await invoke<SavedReplay>("save_historical_replay_session", { generation: replay.generation, name });
+    } catch (reason) {
+      setError(typeof reason === "string" ? reason : "Could not save the replay session.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openSession(sessionId: number) {
+    setBusy(true);
+    setError("");
+    try {
+      const restored = await invoke<Snapshot>("open_historical_replay_session", { id: sessionId });
+      setReplay(restored);
+      setPauseOn("none");
+      setBreakpointEvent("");
+      setSignalExhausted(false);
+      return true;
+    } catch (reason) {
+      setError(typeof reason === "string" ? reason : "Could not open the saved replay session.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function control(action: "step" | "signal" | "restart" | "play" | "pause") {
     if (!replay) return;
     setBusy(true);
@@ -190,6 +222,7 @@ export function HistoricalReplay() {
     </div>
     <Button disabled={playing || !id || strategyRevision === undefined || !Number.isSafeInteger(startMs) || startMs < 0} busy={busy}
       onClick={() => void begin()}>Start replay</Button>
+    <ReplaySessions disabled={busy || playing} canSave={replay !== undefined} save={saveSession} open={openSession} />
     {error && <p role="status">{error}</p>}
     {replay && <>
       <p role="status">{replay.instrument} · {replay.venue} · {replay.timeframeMs / 1000}s candles

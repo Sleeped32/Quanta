@@ -1,5 +1,7 @@
 //! Native-owned cursor over verified, availability-ordered historical events.
 
+pub mod saved;
+
 use serde::{Deserialize, Serialize};
 use std::{
     io::Write,
@@ -69,6 +71,7 @@ impl ReplayEvent {
 #[serde(rename_all = "camelCase")]
 pub struct ReplayTimeline {
     pub dataset_id: String,
+    pub start_ms: u64,
     instrument: String,
     venue: String,
     timeframe_ms: u64,
@@ -125,7 +128,7 @@ pub enum OrderSide {
     Sell,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Submission {
     position: usize,
@@ -539,11 +542,24 @@ impl HistoricalReplay {
         timeline: ReplayTimeline,
         python: PathBuf,
     ) -> Result<ReplaySnapshot, String> {
+        let session = self.prepare_session(generation, timeline, python)?;
+        let snapshot = session.snapshot();
+        self.session = Some(session);
+        Ok(snapshot)
+    }
+
+    fn prepare_session(
+        &self,
+        generation: u32,
+        timeline: ReplayTimeline,
+        python: PathBuf,
+    ) -> Result<Session, String> {
         if generation != self.generation {
             return Err("A newer replay request is active.".into());
         }
         if timeline.instrument != timeline.instrument_spec.instrument_id
             || timeline.venue != timeline.instrument_spec.venue
+            || timeline.start_ms > MAX_SAFE_TIMESTAMP
             || timeline.timeframe_ms == 0
             || timeline.events.is_empty()
             || timeline.events.len() > MAX_EVENTS
@@ -555,7 +571,7 @@ impl HistoricalReplay {
         {
             return Err("Historical replay timeline failed validation.".into());
         }
-        let session = Session {
+        Ok(Session {
             generation,
             revision: 0,
             cursor: Cursor::default(),
@@ -564,10 +580,7 @@ impl HistoricalReplay {
             timeline,
             python,
             orders: Vec::new(),
-        };
-        let snapshot = session.snapshot();
-        self.session = Some(session);
-        Ok(snapshot)
+        })
     }
 
     fn session(&mut self, generation: u32) -> Result<&mut Session, String> {
@@ -753,7 +766,7 @@ mod tests {
 
     fn timeline() -> ReplayTimeline {
         serde_json::from_value(serde_json::json!({
-            "datasetId": "a".repeat(64), "instrument": "BTCUSDT", "venue": "binance",
+            "startMs": 0, "datasetId": "a".repeat(64), "instrument": "BTCUSDT", "venue": "binance",
             "timeframeMs": 60000, "more": false, "initialCash": "10000",
             "instrumentSpec": {
                 "version": 1, "kind": "instrument", "marketType": "spot",
@@ -1119,6 +1132,93 @@ mod tests {
         assert!(continued.complete);
         assert!(continued.breakpoint_hit.is_none());
         assert_eq!(continued.account.fills[0].price, "125");
+    }
+
+    #[test]
+    fn a_named_checkpoint_reopens_with_pending_orders_and_the_observed_cursor() {
+        use crate::catalog::Catalog;
+
+        let Some(python) = std::env::var_os("QUANTA_TEST_PYTHON") else {
+            return;
+        };
+        fn session_timeline() -> ReplayTimeline {
+            let mut timeline = timeline();
+            timeline.events.push(ReplayEvent::Open {
+                at_ms: 60_000,
+                price: "125".into(),
+            });
+            timeline
+        }
+
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().join("private");
+        let catalog = Catalog::open(&root).unwrap();
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, session_timeline(), PathBuf::from(&python))
+            .unwrap();
+        let open = runtime.step(generation, false).unwrap();
+        runtime
+            .submit(generation, open.revision, OrderSide::Buy, "2".into())
+            .unwrap();
+        let saved = runtime
+            .save_session(&catalog, generation, "Pending entry")
+            .unwrap();
+        assert_eq!(saved.position, 1);
+        drop(catalog);
+        drop(runtime);
+
+        let catalog = Catalog::open(&root).unwrap();
+        assert_eq!(
+            saved::list(&catalog, None).unwrap()[0].name,
+            "Pending entry"
+        );
+        let checkpoint = saved::read(&catalog, saved.id).unwrap();
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        let restored = runtime
+            .restore(
+                generation,
+                session_timeline(),
+                PathBuf::from(&python),
+                checkpoint,
+            )
+            .unwrap();
+        assert_eq!(restored.position, 1);
+        assert_eq!(restored.clock_ms, Some(0));
+        assert!(!restored.playing);
+        assert_eq!(restored.account.orders[0].status, OrderStatus::Pending);
+        assert!(runtime.visible_candles(generation, 2).is_err());
+        let now = Instant::now();
+        runtime.play_at(generation, 1, None, now).unwrap();
+        assert!(
+            runtime
+                .save_session(&catalog, generation, "Playing")
+                .is_err()
+        );
+        runtime.pause_at(generation, now).unwrap();
+        assert!(
+            runtime
+                .step(generation, false)
+                .unwrap()
+                .account
+                .fills
+                .is_empty()
+        );
+        let result = runtime.step(generation, false).unwrap();
+        assert!(result.complete);
+        assert_eq!(result.account.fills[0].price, "125");
+
+        let mut wrong = saved::read(&catalog, saved.id).unwrap();
+        wrong.dataset_id = "b".repeat(64);
+        let rejected = runtime.reserve();
+        assert!(
+            runtime
+                .restore(rejected, session_timeline(), PathBuf::from(python), wrong)
+                .is_err()
+        );
+        assert!(runtime.step(generation, false).unwrap().complete);
     }
 
     #[test]

@@ -17,7 +17,7 @@ use std::{
     time::Duration,
 };
 
-pub const VERSION: u32 = 15;
+pub const VERSION: u32 = 16;
 const NAME: &str = "catalog.sqlite3";
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -280,6 +280,21 @@ fn migrate(connection: &mut Connection) -> Result<()> {
             "ALTER TABLE experiment_jobs ADD COLUMN recovery_mode TEXT
              CHECK (recovery_mode IN ('pending','checkpoint','replay'))",
             [],
+        )?;
+    }
+    if version < 16 {
+        transaction.execute_batch(
+            "CREATE TABLE historical_replay_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 80),
+                dataset_id TEXT NOT NULL CHECK(length(dataset_id) = 64),
+                start_ms INTEGER NOT NULL CHECK(start_ms BETWEEN 0 AND 9007199254740991),
+                strategy_id TEXT CHECK(strategy_id = 'buy-hold' OR length(strategy_id) = 64),
+                position INTEGER NOT NULL CHECK(position BETWEEN 0 AND 20000),
+                clock_ms INTEGER CHECK(clock_ms BETWEEN 0 AND 9007199254740991),
+                submissions TEXT NOT NULL CHECK(length(CAST(submissions AS BLOB)) <= 65536),
+                saved_at INTEGER NOT NULL DEFAULT (unixepoch()) CHECK(saved_at BETWEEN 0 AND 253402300799)
+            );",
         )?;
     }
     transaction.pragma_update(None, "user_version", VERSION)?;

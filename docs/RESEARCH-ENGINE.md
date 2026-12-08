@@ -315,3 +315,7 @@ Before choosing **Play**, set **Pause on** to an event number, the next open, th
 ### Position and order inspectors
 
 Open **Position details** in either account to inspect the last observed mark, remaining cost basis, position value and unrealized P&L. Use **Inspect** on an order to see its requested size, submission time, status and resolution. A filled order additionally shows its reference and fill prices, quantity, gross value, fee and realized P&L. A pending order gains settlement details only when the eligible open is observed. Restarting clears inspection of the old orders.
+
+### Saved replay sessions
+
+Open **Saved replay sessions**, enter a name and use **Save session** while paused. Each save records the dataset, window start, optional strategy revision, simulation clock, observed event position and manual submissions in the private local catalog. Reopen a checkpoint with **Open session**. Quanta verifies the pinned inputs, reconstructs the account through the saved cursor and opens the window paused. The selected breakpoint and inspector state apply to the live window. Each save creates a separate checkpoint.

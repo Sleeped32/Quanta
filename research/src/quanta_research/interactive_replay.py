@@ -42,7 +42,7 @@ def prepare_timeline(
 
         strategy = resolve_replay_strategy(catalog.root, strategy_selection, manifest["timeframeMs"])
     return {
-        "strategy": strategy,
+        "strategy": strategy, "startMs": start_ms,
         "datasetId": dataset, "instrument": instrument["instrumentId"], "venue": instrument["venue"],
         "instrumentSpec": instrument, "initialCash": str(INITIAL_CASH),
         "timeframeMs": manifest["timeframeMs"], "more": len(rows) > limit,

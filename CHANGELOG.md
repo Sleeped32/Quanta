@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-09 Saved Historical Replay sessions — 8 December 2026
+
+- Added named local replay checkpoints. Reopen a saved session after restarting Quanta to reconstruct the verified replay at its saved position.
+
 ## P7-08 Historical Replay inspectors — 8 December 2026
 
 - Added position details and per-order inspection, including the observed mark, cost basis, unrealized P&L, and exact settlement details.
