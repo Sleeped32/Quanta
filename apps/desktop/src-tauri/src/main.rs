@@ -7,7 +7,9 @@ use quanta_desktop_host::experiment_queue::{
 };
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
-use quanta_desktop_host::historical_replay::{HistoricalReplay, ReplaySnapshot, ReplayTimeline};
+use quanta_desktop_host::historical_replay::{
+    HistoricalReplay, ObservedCandle, ReplaySnapshot, ReplayTimeline,
+};
 use quanta_desktop_host::ipc::JobState;
 use quanta_desktop_host::jobs::{Job, Scheduler};
 use quanta_desktop_host::mentor::{FIXTURE_CONTEXT, MODEL, MODEL_NAME, Mentor, Turn, Update};
@@ -162,6 +164,19 @@ fn tick_historical_replay(
         .lock()
         .map_err(|_| "Replay runtime unavailable.")?
         .tick_at(generation, Instant::now())
+}
+
+#[tauri::command]
+fn visible_replay_candles(
+    state: State<'_, HistoricalReplayState>,
+    generation: u32,
+    position: usize,
+) -> Result<Vec<ObservedCandle>, String> {
+    state
+        .0
+        .lock()
+        .map_err(|_| "Replay runtime unavailable.")?
+        .visible_candles(generation, position)
 }
 
 #[tauri::command]
@@ -1279,6 +1294,7 @@ fn main() {
             play_historical_replay,
             pause_historical_replay,
             tick_historical_replay,
+            visible_replay_candles,
             dataset_quality,
             diagnostic_entries,
             report_ui_failure,

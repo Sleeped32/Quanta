@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-03 Replay visibility boundary — 8 December 2026
+
+- Added a candle chart restricted to completed candles revealed by the native replay cursor. The chart clears on restart, and replay reports observed counts only.
+
 ## P7-02 Playback controls and simulation clock — 7 December 2026
 
 - Added play, pause, resume and four playback speeds to Historical Replay. The simulation clock advances from native elapsed time and preserves market event order.

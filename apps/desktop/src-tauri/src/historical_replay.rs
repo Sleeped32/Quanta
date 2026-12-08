@@ -6,6 +6,7 @@ use std::time::Instant;
 const MAX_EVENTS: usize = 20_000;
 const MAX_EVENTS_PER_TICK: usize = 128;
 const RECENT_EVENTS: usize = 16;
+const MAX_VISIBLE_CANDLES: usize = 240;
 const MAX_SAFE_TIMESTAMP: u64 = 9_007_199_254_740_991;
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -35,6 +36,13 @@ impl ReplayEvent {
     fn at_ms(&self) -> u64 {
         match self {
             Self::Open { at_ms, .. } | Self::Close { at_ms, .. } => *at_ms,
+        }
+    }
+
+    fn ordering_key(&self) -> (u64, bool, u64) {
+        match self {
+            Self::Open { at_ms, .. } => (*at_ms, true, *at_ms),
+            Self::Close { at_ms, candle } => (*at_ms, false, candle.open_time_ms),
         }
     }
 
@@ -71,7 +79,7 @@ pub struct ReplaySnapshot {
     timeframe_ms: u64,
     more: bool,
     position: usize,
-    total: usize,
+    complete: bool,
     event: Option<ReplayEvent>,
     clock_ms: Option<u64>,
     playing: bool,
@@ -82,6 +90,13 @@ pub struct ReplaySnapshot {
 struct ObservedEvent {
     position: usize,
     event: ReplayEvent,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ObservedCandle {
+    available_ms: u64,
+    candle: ReplayCandle,
 }
 
 struct Playback {
@@ -128,6 +143,7 @@ impl Session {
     fn snapshot(&self) -> ReplaySnapshot {
         let timeline = &self.timeline;
         let recent_start = self.position.saturating_sub(RECENT_EVENTS);
+        let complete = self.position == timeline.events.len();
         ReplaySnapshot {
             generation: self.generation,
             revision: self.revision,
@@ -135,9 +151,9 @@ impl Session {
             instrument: timeline.instrument.clone(),
             venue: timeline.venue.clone(),
             timeframe_ms: timeline.timeframe_ms,
-            more: timeline.more,
+            more: complete && timeline.more,
             position: self.position,
-            total: timeline.events.len(),
+            complete,
             event: self
                 .position
                 .checked_sub(1)
@@ -189,7 +205,7 @@ impl HistoricalReplay {
             || timeline
                 .events
                 .windows(2)
-                .any(|events| events[0].at_ms() > events[1].at_ms())
+                .any(|events| events[0].ordering_key() >= events[1].ordering_key())
         {
             return Err("Historical replay timeline failed validation.".into());
         }
@@ -262,6 +278,38 @@ impl HistoricalReplay {
         session.advance(now);
         session.playback = None;
         Ok(session.changed())
+    }
+
+    pub fn visible_candles(
+        &self,
+        generation: u32,
+        position: usize,
+    ) -> Result<Vec<ObservedCandle>, String> {
+        let session = self
+            .session
+            .as_ref()
+            .filter(|session| session.generation == generation)
+            .ok_or("This historical replay is no longer active.")?;
+        if position > session.position {
+            return Err("This replay position has not been observed.".into());
+        }
+        let mut released: Vec<_> = session.timeline.events[..position]
+            .iter()
+            .filter_map(|event| match event {
+                ReplayEvent::Close { at_ms, candle } => Some((*at_ms, candle)),
+                ReplayEvent::Open { .. } => None,
+            })
+            .collect();
+        released.sort_unstable_by_key(|(_, candle)| candle.open_time_ms);
+        Ok(
+            released[released.len().saturating_sub(MAX_VISIBLE_CANDLES)..]
+                .iter()
+                .map(|&(available_ms, candle)| ObservedCandle {
+                    available_ms,
+                    candle: candle.clone(),
+                })
+                .collect(),
+        )
     }
 }
 
@@ -377,5 +425,86 @@ mod tests {
         assert_eq!((last.position, last.clock_ms), (250, Some(249)));
         assert_eq!(last.recent[15].event.at_ms(), 249);
         assert!(!last.playing);
+    }
+
+    #[test]
+    fn candle_view_follows_observation_even_when_source_opens_are_out_of_order() {
+        let mut timeline = timeline();
+        let ReplayEvent::Close { mut candle, .. } = timeline.events.remove(1) else {
+            panic!("fixture requires a close");
+        };
+        let mut delayed = candle.clone();
+        delayed.high = "901".into();
+        delayed.volume = "671".into();
+        candle.open_time_ms = 60_000;
+        candle.close_time_ms = 120_000;
+        timeline.events.extend([
+            ReplayEvent::Open {
+                at_ms: 60_000,
+                price: "125".into(),
+            },
+            ReplayEvent::Close {
+                at_ms: 120_000,
+                candle,
+            },
+            ReplayEvent::Close {
+                at_ms: 180_000,
+                candle: delayed,
+            },
+        ]);
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime.install(generation, timeline).unwrap();
+        assert!(runtime.visible_candles(generation, 1).is_err());
+        assert!(runtime.visible_candles(generation, 0).unwrap().is_empty());
+        for _ in 0..3 {
+            runtime.step(generation, false).unwrap();
+        }
+        let visible = runtime.visible_candles(generation, 3).unwrap();
+        assert_eq!(visible.len(), 1);
+        assert_eq!(visible[0].candle.open_time_ms, 60_000);
+        let market = serde_json::to_string(&visible).unwrap();
+        assert!(!market.contains("901"));
+        assert!(!market.contains("671"));
+        assert!(runtime.visible_candles(generation, 4).is_err());
+
+        runtime.step(generation, false).unwrap();
+        let visible = runtime.visible_candles(generation, 4).unwrap();
+        assert_eq!(visible.len(), 2);
+        assert_eq!(visible[0].available_ms, 180_000);
+        assert_eq!(visible[0].candle.high, "901");
+        assert_eq!(visible[1].available_ms, 120_000);
+        assert_eq!(runtime.visible_candles(generation, 3).unwrap().len(), 1);
+
+        runtime.step(generation, true).unwrap();
+        assert!(runtime.visible_candles(generation, 4).is_err());
+        assert!(runtime.visible_candles(generation, 0).unwrap().is_empty());
+    }
+
+    #[test]
+    fn snapshots_withhold_completion_metadata_and_reject_open_before_tied_close() {
+        let open = ReplayEvent::Open {
+            at_ms: 60_000,
+            price: "125".into(),
+        };
+        let mut invalid = timeline();
+        invalid.events.insert(1, open.clone());
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        assert!(runtime.install(generation, invalid).is_err());
+        let mut valid = timeline();
+        valid.more = true;
+        valid.events.push(open);
+        let start = serde_json::to_value(runtime.install(generation, valid).unwrap()).unwrap();
+        assert!(start.get("total").is_none());
+        assert_eq!(start["more"], false);
+        assert_eq!(start["complete"], false);
+        assert_eq!(start["recent"], serde_json::json!([]));
+        for _ in 0..2 {
+            assert!(!runtime.step(generation, false).unwrap().more);
+        }
+        let end = runtime.step(generation, false).unwrap();
+        assert!(end.more);
+        assert!(end.complete);
     }
 }

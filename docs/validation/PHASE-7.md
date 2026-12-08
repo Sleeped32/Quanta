@@ -17,3 +17,11 @@ The fixed-clock fixture advances half an interval and pauses at 36 seconds of si
 Native Sway playback paused at 00:01:18 UTC with two events revealed. A second screenshot 1.2 seconds later was pixel-identical. Resuming revealed all eight events and stopped at the final close at 00:04 UTC. The standalone speed change is covered by the fixed-clock test.
 
 The locked Foundation gate passed 328 automated tests and native Sway smoke. Desktop-feature strict Clippy and the Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-03 — Future-data visibility restrictions
+
+The native fixture uses distinct high and volume values for a delayed close. After a newer candle has closed, the earlier candle and its sentinel values stay absent from the observed view. Native rejects a forward cursor query. After the delayed release, both candles are available and sorted by source open. A query for the prior prefix still returns its original observation set. Rewind empties the view and invalidates the former cursor. A separate fixture rejects same-time opens ordered before an available close and checks that the initial snapshot withholds the total and continuation flag.
+
+In native Sway, the chart was empty after the first open. It showed only the second candle at 00:02 UTC, added the earlier candle when it became available at 00:03 UTC, and returned to an empty chart on restart.
+
+The locked Foundation gate passed 330 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

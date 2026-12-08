@@ -2,16 +2,17 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { Button } from "@quanta/desktop/ui";
 import { useEffect, useRef, useState } from "react";
 import { readUtc } from "./utc";
+import { ReplayCandles } from "./ReplayCandles";
 import "../research/decisionInspector.css";
 
 type Dataset = { id: string; instrument: string; rows: number };
-type Candle = {
+export type Candle = {
   openTimeMs: number; closeTimeMs: number; open: string; high: string; low: string; close: string; volume: string;
 };
 type Event = { kind: "open"; atMs: number; price: string } | { kind: "close"; atMs: number; candle: Candle };
 type Snapshot = {
   generation: number; datasetId: string; instrument: string; venue: string; timeframeMs: number;
-  total: number; position: number; more: boolean; clockMs: number | null; playing: boolean;
+  complete: boolean; position: number; more: boolean; clockMs: number | null; playing: boolean;
   revision: number; recent: Observed[];
 };
 type Observed = { position: number; event: Event };
@@ -111,7 +112,7 @@ export function HistoricalReplay() {
     {error && <p role="status">{error}</p>}
     {replay && <>
       <p role="status">{replay.instrument} · {replay.venue} · {replay.timeframeMs / 1000}s candles
-        {" · "}{replay.position} of {replay.total} events
+        {" · "}{replay.position} observed {replay.position === 1 ? "event" : "events"}
         {replay.clockMs !== null && ` · ${utc.format(replay.clockMs)} UTC`}</p>
       <label>Playback speed <select value={rate} disabled={busy || playing}
         onChange={event => setRate(Number(event.currentTarget.value))}>
@@ -119,13 +120,14 @@ export function HistoricalReplay() {
           {speed} {speed === 1 ? "candle interval" : "candle intervals"}/s
         </option>)}
       </select></label>
-      <Button disabled={busy || replay.position === replay.total}
+      <Button disabled={busy || replay.complete}
         onClick={() => void control(playing ? "pause" : "play")}>{playing ? "Pause" : "Play"}</Button>
-      <Button disabled={busy || playing || replay.position === replay.total}
+      <Button disabled={busy || playing || replay.complete}
         onClick={() => void control("step")}>Next event</Button>
       <Button disabled={busy || replay.position === 0} onClick={() => void control("restart")}>Restart window</Button>
-      {replay.position === replay.total && <p>{replay.more
+      {replay.complete && <p>{replay.more
         ? "Window complete. Start a later window to continue through this dataset." : "Replay complete."}</p>}
+      <ReplayCandles generation={replay.generation} position={replay.position} />
       {replay.recent.length > 0 && <div className="decision-inspector__table">
         <table aria-label="Observed replay events">
           <thead><tr><th scope="col">Event</th><th scope="col">Available (UTC)</th><th scope="col">Market data</th></tr></thead>
