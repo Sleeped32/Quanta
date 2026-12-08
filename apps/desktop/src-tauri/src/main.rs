@@ -8,7 +8,7 @@ use quanta_desktop_host::experiment_queue::{
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
 use quanta_desktop_host::historical_replay::{
-    HistoricalReplay, ObservedCandle, ReplaySnapshot, ReplayTimeline,
+    HistoricalReplay, ObservedCandle, OrderSide, ReplaySnapshot, ReplayTimeline,
 };
 use quanta_desktop_host::ipc::JobState;
 use quanta_desktop_host::jobs::{Job, Scheduler};
@@ -62,25 +62,21 @@ async fn dataset_quality(
 #[tauri::command]
 async fn start_historical_replay(
     app: tauri::AppHandle,
-    state: State<'_, HistoricalReplayState>,
     dataset_id: String,
     start_ms: u64,
 ) -> Result<ReplaySnapshot, String> {
     if dataset_id.len() != 64 || !dataset_id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return Err("Choose a pinned historical dataset.".into());
     }
-    let generation = state
-        .0
-        .lock()
-        .map_err(|_| "Replay runtime unavailable.")?
-        .reserve();
+    let generation = with_historical_replay(app.clone(), |replay| Ok(replay.reserve())).await?;
     let root = market_root(&app)?;
     let python = std::env::var_os("QUANTA_PYTHON")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .ok_or("Configure the research interpreter.")?;
+    let reader = python.clone();
     let timeline = tauri::async_runtime::spawn_blocking(move || {
-        let output = std::process::Command::new(python)
+        let output = std::process::Command::new(reader)
             .env_clear()
             .args(["-I", "-B", "-m", "quanta_research.interactive_replay"])
             .arg(root)
@@ -109,74 +105,93 @@ async fn start_historical_replay(
     })
     .await
     .map_err(|error| error.to_string())??;
-    state
-        .0
-        .lock()
-        .map_err(|_| "Replay runtime unavailable.")?
-        .install(generation, timeline)
+    with_historical_replay(app, move |replay| {
+        replay.install(generation, timeline, python)
+    })
+    .await
+}
+
+// Settlement can do subprocess I/O. Serialize transitions off the webview thread.
+async fn with_historical_replay<T: Send + 'static>(
+    app: tauri::AppHandle,
+    operation: impl FnOnce(&mut HistoricalReplay) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<HistoricalReplayState>();
+        let mut replay = state.0.lock().map_err(|_| "Replay runtime unavailable.")?;
+        operation(&mut replay)
+    })
+    .await
+    .map_err(|_| "Replay operation could not finish.")?
 }
 
 #[tauri::command]
-fn step_historical_replay(
-    state: State<'_, HistoricalReplayState>,
+async fn step_historical_replay(
+    app: tauri::AppHandle,
     generation: u32,
     restart: bool,
 ) -> Result<ReplaySnapshot, String> {
-    state
-        .0
-        .lock()
-        .map_err(|_| "Replay runtime unavailable.")?
-        .step(generation, restart)
+    with_historical_replay(app, move |replay| replay.step(generation, restart)).await
 }
 
 #[tauri::command]
-fn play_historical_replay(
-    state: State<'_, HistoricalReplayState>,
+async fn submit_historical_replay_order(
+    app: tauri::AppHandle,
+    generation: u32,
+    revision: u32,
+    side: OrderSide,
+    quantity: String,
+) -> Result<ReplaySnapshot, String> {
+    with_historical_replay(app, move |replay| {
+        replay.submit(generation, revision, side, quantity)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn play_historical_replay(
+    app: tauri::AppHandle,
     generation: u32,
     rate: u8,
 ) -> Result<ReplaySnapshot, String> {
-    state
-        .0
-        .lock()
-        .map_err(|_| "Replay runtime unavailable.")?
-        .play_at(generation, rate, Instant::now())
+    with_historical_replay(app, move |replay| {
+        replay.play_at(generation, rate, Instant::now())
+    })
+    .await
 }
 
 #[tauri::command]
-fn pause_historical_replay(
-    state: State<'_, HistoricalReplayState>,
+async fn pause_historical_replay(
+    app: tauri::AppHandle,
     generation: u32,
 ) -> Result<ReplaySnapshot, String> {
-    state
-        .0
-        .lock()
-        .map_err(|_| "Replay runtime unavailable.")?
-        .pause_at(generation, Instant::now())
+    with_historical_replay(app, move |replay| {
+        replay.pause_at(generation, Instant::now())
+    })
+    .await
 }
 
 #[tauri::command]
-fn tick_historical_replay(
-    state: State<'_, HistoricalReplayState>,
+async fn tick_historical_replay(
+    app: tauri::AppHandle,
     generation: u32,
 ) -> Result<ReplaySnapshot, String> {
-    state
-        .0
-        .lock()
-        .map_err(|_| "Replay runtime unavailable.")?
-        .tick_at(generation, Instant::now())
+    with_historical_replay(app, move |replay| {
+        replay.tick_at(generation, Instant::now())
+    })
+    .await
 }
 
 #[tauri::command]
-fn visible_replay_candles(
-    state: State<'_, HistoricalReplayState>,
+async fn visible_replay_candles(
+    app: tauri::AppHandle,
     generation: u32,
     position: usize,
 ) -> Result<Vec<ObservedCandle>, String> {
-    state
-        .0
-        .lock()
-        .map_err(|_| "Replay runtime unavailable.")?
-        .visible_candles(generation, position)
+    with_historical_replay(app, move |replay| {
+        replay.visible_candles(generation, position)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -1291,6 +1306,7 @@ fn main() {
             chart_page,
             start_historical_replay,
             step_historical_replay,
+            submit_historical_replay_order,
             play_historical_replay,
             pause_historical_replay,
             tick_historical_replay,

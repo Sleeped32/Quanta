@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**8 December 2026.** Resume Interactive Laboratories at **P7-04, manual simulated trading**. The latest production code checkpoint is `6e33017` (P7-03). Phase 6 is complete through P6-28. Historical Replay now supports a pinned dataset, native playback and a candle chart scoped to observed events. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-03--future-data-visibility-restrictions)
+**8 December 2026.** Resume Interactive Laboratories at **P7-05, strategy execution during replay**. Phase 6 is complete through P6-28. Historical Replay opens a pinned dataset, plays it on a native clock and charts observed candles. P7-04 added manual orders that settle at the next observed open. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-04--manual-simulated-trading)
 
 ## Open the project
 
@@ -32,13 +32,12 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-04 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
-2. Start from the [native replay session](apps/desktop/src-tauri/src/historical_replay.rs), the [desktop controls](apps/desktop/src/market/HistoricalReplay.tsx) and the [shared Python spot account](research/src/quanta_research/spot_execution.py). Implement long-only simulated orders using the observed event prefix and test the native submission, fill, rejection and restart paths.
-3. On this machine, run `git stash list` to locate **Quanta P7-04 manual replay Python draft**. The stash at `0e17754f5381e5df8096a7e8f817e6dc89ecfe10` contains only the proposed Python settlement adapter and its two passing focused tests. Apply it to the clean checkout with `git stash apply 0e17754f5381e5df8096a7e8f817e6dc89ecfe10`. Desktop commands, UI integration and end-to-end verification are still pending. The draft is local to this Git repository.
+1. Read [P7-05 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
+2. Start from the [native replay session](apps/desktop/src-tauri/src/historical_replay.rs), the [desktop controls](apps/desktop/src/market/HistoricalReplay.tsx), the [manual settlement adapter](research/src/quanta_research/manual_replay.py) and the [shared Python spot account](research/src/quanta_research/spot_execution.py). Use the shared spot accounting and native event order for strategy execution. Preserve the observed-prefix boundary, resolve orders from available market events and verify restart.
 
 ## Verification baseline
 
-P7-03 passed 330 automated tests, native Sway smoke and desktop-feature strict Clippy. A native replay fixture confirmed that the chart revealed each close only on release and cleared on rewind. One live public OpenCode Go discovery test is intentionally ignored by the offline gate. The existing Vite bundle-size and module-directive warnings remain. The handoff audit also rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed. Phase 6 and Phase 7 task IDs match the owning backlog.
+See [P7-04 evidence](docs/validation/PHASE-7.md#p7-04--manual-simulated-trading) for the current Foundation gate and native order checks. The P7-03 handoff audit rebuilt Quanta Lab and passed all 40 prototype checks, including the three Rust integration tests that require the pinned prototype Python. Git object integrity and all tracked local Markdown links and anchors passed in that audit.
 
 Run the same checks from the primary checkout before publishing the next checkpoint.
 

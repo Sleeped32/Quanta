@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-04 Manual simulated trading — 8 December 2026
+
+- Added long-only market orders to Historical Replay with next-observed-open settlement, a simulated balance and position, and a ledger of fills, rejections and cancellations. Restarting the window resets the account.
+
 ## P7-03 Replay visibility boundary — 8 December 2026
 
 - Added a candle chart restricted to completed candles revealed by the native replay cursor. The chart clears on restart, and replay reports observed counts only.

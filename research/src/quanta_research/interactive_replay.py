@@ -6,6 +6,7 @@ from pathlib import Path
 import signal
 import sys
 
+from quanta_research.manual_replay import INITIAL_CASH
 from quanta_research.market_catalog import DatasetCatalog
 from quanta_research.market_parquet import CandleFile
 from quanta_research.simulation_clock import OpenEvent, market_events
@@ -35,6 +36,7 @@ def prepare_timeline(catalog: DatasetCatalog, dataset: str, start_ms: int, limit
                              "candle": {key: event.candle[key] for key in fields}})
     return {
         "datasetId": dataset, "instrument": instrument["instrumentId"], "venue": instrument["venue"],
+        "instrumentSpec": instrument, "initialCash": str(INITIAL_CASH),
         "timeframeMs": manifest["timeframeMs"], "more": len(rows) > limit,
         "events": timeline,
     }

@@ -10,12 +10,25 @@ export type Candle = {
   openTimeMs: number; closeTimeMs: number; open: string; high: string; low: string; close: string; volume: string;
 };
 type Event = { kind: "open"; atMs: number; price: string } | { kind: "close"; atMs: number; candle: Candle };
+type OrderSide = "buy" | "sell";
+type ManualAccount = {
+  cash: string; quantity: string; realized: string; equity: string; baseAsset: string; quoteAsset: string;
+  orders: {
+    id: number; intent: { side: OrderSide; quantity: string }; submitted_ms: number; resolved_ms: number | null;
+    status: "pending" | "filled" | "rejected" | "cancelled"; reason: string | null;
+  }[];
+  fills: { order_id: number; price: string; quantity: string }[];
+};
 type Snapshot = {
   generation: number; datasetId: string; instrument: string; venue: string; timeframeMs: number;
   complete: boolean; position: number; more: boolean; clockMs: number | null; playing: boolean;
-  revision: number; recent: Observed[];
+  revision: number; recent: Observed[]; account: ManualAccount;
 };
 type Observed = { position: number; event: Event };
+const orderReasons: Record<string, string> = {
+  end_of_data: "Replay window ended before the next open",
+  insufficient_balance_or_size: "Insufficient balance or quantity below the market lot size",
+};
 const utc = new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "medium", timeZone: "UTC" });
 
 export function HistoricalReplay() {
@@ -97,6 +110,22 @@ export function HistoricalReplay() {
     }
   }
 
+  async function submitOrder(side: OrderSide, quantity: string) {
+    if (!replay) return;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await invoke<Snapshot>("submit_historical_replay_order", {
+        generation: replay.generation, revision: replay.revision, side, quantity,
+      });
+      setReplay(current => acceptSnapshot(current, next));
+    } catch (reason) {
+      setError(typeof reason === "string" ? reason : "Could not submit the simulated order.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return <section aria-label="Historical replay controls">
     <label>Dataset <select value={id} disabled={busy} onChange={event => setId(event.currentTarget.value)}>
       {datasets.map(dataset => <option key={dataset.id} value={dataset.id}>
@@ -127,6 +156,7 @@ export function HistoricalReplay() {
       <Button disabled={busy || replay.position === 0} onClick={() => void control("restart")}>Restart window</Button>
       {replay.complete && <p>{replay.more
         ? "Window complete. Start a later window to continue through this dataset." : "Replay complete."}</p>}
+      <ManualTrading key={replay.generation} replay={replay} busy={busy} submit={submitOrder} />
       <ReplayCandles generation={replay.generation} position={replay.position} />
       {replay.recent.length > 0 && <div className="decision-inspector__table">
         <table aria-label="Observed replay events">
@@ -144,6 +174,46 @@ export function HistoricalReplay() {
       </div>}
     </>}
   </section>;
+}
+
+function ManualTrading({ replay, busy, submit }: {
+  replay: Snapshot; busy: boolean; submit: (side: OrderSide, quantity: string) => Promise<void>;
+}) {
+  const [quantity, setQuantity] = useState("1");
+  const { cash, quantity: position, realized, equity, baseAsset, quoteAsset, orders, fills } = replay.account;
+  const pending = orders[orders.length - 1]?.status === "pending";
+  const available = replay.position > 0 && !replay.playing && !replay.complete && !pending;
+  const validSize = /^[0-9]{1,16}(\.[0-9]{1,8})?$/.test(quantity) && /[1-9]/.test(quantity);
+  const fillsByOrder = new Map(fills.map(fill => [fill.order_id, fill]));
+
+  return <fieldset>
+    <legend>Simulated spot orders</legend>
+    <p>Cash {cash} {quoteAsset} · Position {position} {baseAsset} · Equity {equity} {quoteAsset}
+      {" · "}Realized P&L {realized} {quoteAsset}</p>
+    <p>{pending ? "Order pending until the next observed open." : replay.complete
+      ? "This replay window is complete."
+      : "Pause after observing a market event to place a market order. Orders settle at the next observed open."}</p>
+    <label>Quantity ({baseAsset}) <input value={quantity} inputMode="decimal" maxLength={25}
+      disabled={!available || busy} onChange={event => setQuantity(event.currentTarget.value)} /></label>
+    <Button disabled={!available || !validSize || busy} onClick={() => void submit("buy", quantity)}>Buy</Button>
+    <Button disabled={!available || !validSize || busy} onClick={() => void submit("sell", quantity)}>Sell</Button>
+    {orders.length > 0 && <div className="decision-inspector__table" style={{ maxBlockSize: "12rem" }}>
+      <table aria-label="Simulated orders">
+        <thead><tr><th scope="col">Order</th><th scope="col">Submitted (UTC)</th>
+          <th scope="col">Status</th><th scope="col">Settlement (UTC)</th></tr></thead>
+        <tbody>{[...orders].reverse().map(order => {
+          const fill = fillsByOrder.get(order.id);
+          return <tr key={order.id}>
+            <th scope="row">#{order.id} · {order.intent.side} {order.intent.quantity} {baseAsset}</th>
+            <td>{utc.format(order.submitted_ms)}</td>
+            <td>{order.status}{order.reason && ` · ${orderReasons[order.reason] ?? order.reason}`}</td>
+            <td>{order.resolved_ms === null ? "—" : utc.format(order.resolved_ms)}
+              {fill && ` · ${fill.quantity} ${baseAsset} at ${fill.price} ${quoteAsset}`}</td>
+          </tr>;
+        })}</tbody>
+      </table>
+    </div>}
+  </fieldset>;
 }
 
 function acceptSnapshot(current: Snapshot | undefined, next: Snapshot): Snapshot | undefined {

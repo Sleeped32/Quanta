@@ -1,12 +1,12 @@
 # Quanta status
 
-**8 December 2026.** P7-03 added an observed-only candle chart and a native visibility boundary for replay. [Evidence](docs/validation/PHASE-7.md#p7-03--future-data-visibility-restrictions)
+**8 December 2026.** P7-04 added manual simulated spot trading to Historical Replay, including next-observed-open settlement and a restartable account. [Evidence](docs/validation/PHASE-7.md#p7-04--manual-simulated-trading)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 7 — Interactive laboratories. |
-| Next task | P7-04 Manual simulated trading. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
-| Latest verification | The locked native Foundation gate passed 330 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. The native chart showed the delayed close only on release and cleared on rewind. [Evidence](docs/validation/PHASE-7.md#p7-03--future-data-visibility-restrictions) |
+| Next task | P7-05 Strategy execution during replay. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
+| Latest verification | The locked native Foundation gate passed 333 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. A separate native replay confirmed fills, rejection, end-of-window cancellation and account reset. [Evidence](docs/validation/PHASE-7.md#p7-04--manual-simulated-trading) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

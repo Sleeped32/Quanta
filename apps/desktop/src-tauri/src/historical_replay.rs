@@ -1,12 +1,20 @@
 //! Native-owned cursor over verified, availability-ordered historical events.
 
 use serde::{Deserialize, Serialize};
-use std::time::Instant;
+use std::{
+    io::Write,
+    path::PathBuf,
+    process::{Command, Stdio},
+    time::Instant,
+};
 
 const MAX_EVENTS: usize = 20_000;
 const MAX_EVENTS_PER_TICK: usize = 128;
 const RECENT_EVENTS: usize = 16;
 const MAX_VISIBLE_CANDLES: usize = 240;
+const MAX_ORDER_QUANTITY_BYTES: usize = 25;
+const MAX_SETTLEMENT_INPUT: usize = 16 * 1024 * 1024;
+const MAX_SETTLEMENT_OUTPUT: usize = 1024 * 1024;
 const MAX_SAFE_TIMESTAMP: u64 = 9_007_199_254_740_991;
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -64,8 +72,114 @@ pub struct ReplayTimeline {
     instrument: String,
     venue: String,
     timeframe_ms: u64,
+    instrument_spec: ReplayInstrument,
+    initial_cash: String,
     more: bool,
     events: Vec<ReplayEvent>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ReplayInstrument {
+    instrument_id: String,
+    venue: String,
+    base_asset: String,
+    quote_asset: String,
+    #[serde(flatten)]
+    market_fields: serde_json::Map<String, serde_json::Value>,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OrderSide {
+    Buy,
+    Sell,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Submission {
+    position: usize,
+    at_ms: u64,
+    side: OrderSide,
+    quantity: String,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum OrderStatus {
+    Pending,
+    Filled,
+    Cancelled,
+    Rejected,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+struct ManualOrder {
+    id: u32,
+    intent: OrderIntent,
+    submitted_ms: u64,
+    status: OrderStatus,
+    resolved_ms: Option<u64>,
+    reason: Option<String>,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+struct OrderIntent {
+    side: OrderSide,
+    quantity: String,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+struct ManualFill {
+    order_id: u32,
+    price: String,
+    quantity: String,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ManualAccount {
+    cash: String,
+    quantity: String,
+    realized: String,
+    equity: String,
+    base_asset: String,
+    quote_asset: String,
+    orders: Vec<ManualOrder>,
+    fills: Vec<ManualFill>,
+}
+
+impl ManualAccount {
+    fn initial(timeline: &ReplayTimeline) -> Self {
+        Self {
+            cash: timeline.initial_cash.clone(),
+            quantity: "0".into(),
+            realized: "0".into(),
+            equity: timeline.initial_cash.clone(),
+            base_asset: timeline.instrument_spec.base_asset.clone(),
+            quote_asset: timeline.instrument_spec.quote_asset.clone(),
+            orders: Vec::new(),
+            fills: Vec::new(),
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SettlementRequest<'a> {
+    instrument: &'a ReplayInstrument,
+    events: &'a [ReplayEvent],
+    orders: &'a [Submission],
+    clock_ms: Option<u64>,
+    complete: bool,
+}
+
+#[derive(Deserialize)]
+struct SettlementResponse {
+    valid: bool,
+    account: Option<ManualAccount>,
+    error: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -84,6 +198,7 @@ pub struct ReplaySnapshot {
     clock_ms: Option<u64>,
     playing: bool,
     recent: Vec<ObservedEvent>,
+    account: ManualAccount,
 }
 
 #[derive(Serialize)]
@@ -99,33 +214,32 @@ pub struct ObservedCandle {
     candle: ReplayCandle,
 }
 
+#[derive(Clone, Copy)]
 struct Playback {
     start: Instant,
     start_ms: u64,
     rate: u8,
 }
 
-struct Session {
-    generation: u32,
-    revision: u32,
+#[derive(Clone, Copy, Default)]
+struct Cursor {
     position: usize,
     clock_ms: Option<u64>,
     playback: Option<Playback>,
-    timeline: ReplayTimeline,
 }
 
-impl Session {
-    fn advance(&mut self, now: Instant) {
+impl Cursor {
+    fn advance(&mut self, timeline: &ReplayTimeline, now: Instant) {
         let Some(playback) = &self.playback else {
             return;
         };
         let scaled_nanos = now
             .saturating_duration_since(playback.start)
             .as_nanos()
-            .saturating_mul(u128::from(self.timeline.timeframe_ms) * u128::from(playback.rate));
+            .saturating_mul(u128::from(timeline.timeframe_ms) * u128::from(playback.rate));
         let target = (u128::from(playback.start_ms) + scaled_nanos / 1_000_000_000)
             .min(u128::from(MAX_SAFE_TIMESTAMP)) as u64;
-        let events = &self.timeline.events;
+        let events = &timeline.events;
         let due = events[self.position..].partition_point(|event| event.at_ms() <= target);
         self.position += due.min(MAX_EVENTS_PER_TICK);
         let limited = due > MAX_EVENTS_PER_TICK;
@@ -139,11 +253,74 @@ impl Session {
             self.playback = None;
         }
     }
+}
+
+struct Session {
+    generation: u32,
+    revision: u32,
+    cursor: Cursor,
+    timeline: ReplayTimeline,
+    python: PathBuf,
+    orders: Vec<Submission>,
+    account: ManualAccount,
+}
+
+impl Session {
+    fn settle(&self, cursor: Cursor) -> Result<ManualAccount, String> {
+        let request = SettlementRequest {
+            instrument: &self.timeline.instrument_spec,
+            events: &self.timeline.events[..cursor.position],
+            orders: &self.orders,
+            clock_ms: cursor.clock_ms,
+            complete: cursor.position == self.timeline.events.len(),
+        };
+        let body =
+            serde_json::to_vec(&request).map_err(|_| "Could not encode replay settlement.")?;
+        if body.len() > MAX_SETTLEMENT_INPUT {
+            return Err("The replay context exceeded the manual order size limit.".into());
+        }
+        let mut child = Command::new(&self.python)
+            .env_clear()
+            .args(["-I", "-B", "-m", "quanta_research.manual_replay"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|_| "Could not start manual replay settlement.")?;
+        let written = child.stdin.take().expect("piped stdin").write_all(&body);
+        let output = child
+            .wait_with_output()
+            .map_err(|_| "Could not read manual replay settlement.")?;
+        if written.is_err()
+            || !output.status.success()
+            || output.stdout.len() > MAX_SETTLEMENT_OUTPUT
+        {
+            return Err("Manual replay settlement failed.".into());
+        }
+        let response: SettlementResponse = serde_json::from_slice(&output.stdout)
+            .map_err(|_| "Invalid manual replay settlement response.")?;
+        if !response.valid {
+            return Err(response
+                .error
+                .unwrap_or_else(|| "Manual replay settlement failed.".into()));
+        }
+        response
+            .account
+            .ok_or_else(|| "Missing manual replay account.".into())
+    }
+
+    fn commit_cursor(&mut self, cursor: Cursor) -> Result<ReplaySnapshot, String> {
+        if !self.orders.is_empty() && cursor.position != self.cursor.position {
+            self.account = self.settle(cursor)?;
+        }
+        self.cursor = cursor;
+        Ok(self.changed())
+    }
 
     fn snapshot(&self) -> ReplaySnapshot {
         let timeline = &self.timeline;
-        let recent_start = self.position.saturating_sub(RECENT_EVENTS);
-        let complete = self.position == timeline.events.len();
+        let recent_start = self.cursor.position.saturating_sub(RECENT_EVENTS);
+        let complete = self.cursor.position == timeline.events.len();
         ReplaySnapshot {
             generation: self.generation,
             revision: self.revision,
@@ -152,16 +329,18 @@ impl Session {
             venue: timeline.venue.clone(),
             timeframe_ms: timeline.timeframe_ms,
             more: complete && timeline.more,
-            position: self.position,
+            position: self.cursor.position,
             complete,
             event: self
+                .cursor
                 .position
                 .checked_sub(1)
                 .and_then(|index| timeline.events.get(index))
                 .cloned(),
-            clock_ms: self.clock_ms,
-            playing: self.playback.is_some(),
-            recent: timeline.events[recent_start..self.position]
+            clock_ms: self.cursor.clock_ms,
+            playing: self.cursor.playback.is_some(),
+            account: self.account.clone(),
+            recent: timeline.events[recent_start..self.cursor.position]
                 .iter()
                 .enumerate()
                 .map(|(index, event)| ObservedEvent {
@@ -194,11 +373,14 @@ impl HistoricalReplay {
         &mut self,
         generation: u32,
         timeline: ReplayTimeline,
+        python: PathBuf,
     ) -> Result<ReplaySnapshot, String> {
         if generation != self.generation {
             return Err("A newer replay request is active.".into());
         }
-        if timeline.timeframe_ms == 0
+        if timeline.instrument != timeline.instrument_spec.instrument_id
+            || timeline.venue != timeline.instrument_spec.venue
+            || timeline.timeframe_ms == 0
             || timeline.events.is_empty()
             || timeline.events.len() > MAX_EVENTS
             || timeline.events.iter().any(|event| !event.valid())
@@ -212,10 +394,11 @@ impl HistoricalReplay {
         let session = Session {
             generation,
             revision: 0,
-            position: 0,
-            clock_ms: None,
-            playback: None,
+            cursor: Cursor::default(),
+            account: ManualAccount::initial(&timeline),
             timeline,
+            python,
+            orders: Vec::new(),
         };
         let snapshot = session.snapshot();
         self.session = Some(session);
@@ -229,19 +412,59 @@ impl HistoricalReplay {
             .ok_or_else(|| "This historical replay is no longer active.".into())
     }
 
+    pub fn submit(
+        &mut self,
+        generation: u32,
+        revision: u32,
+        side: OrderSide,
+        quantity: String,
+    ) -> Result<ReplaySnapshot, String> {
+        let session = self.session(generation)?;
+        let cursor = session.cursor;
+        if revision != session.revision {
+            return Err("The replay changed. Review the current event before submitting.".into());
+        }
+        if cursor.playback.is_some() || cursor.position == session.timeline.events.len() {
+            return Err("Pause an active replay window before placing an order.".into());
+        }
+        let at_ms = cursor
+            .clock_ms
+            .ok_or("Observe a market event before placing an order.")?;
+        if quantity.len() > MAX_ORDER_QUANTITY_BYTES {
+            return Err("Enter a positive base quantity with up to eight decimal places.".into());
+        }
+        session.orders.push(Submission {
+            position: cursor.position,
+            at_ms,
+            side,
+            quantity,
+        });
+        match session.settle(cursor) {
+            Ok(account) => session.account = account,
+            Err(error) => {
+                session.orders.pop();
+                return Err(error);
+            }
+        }
+        Ok(session.changed())
+    }
+
     pub fn step(&mut self, generation: u32, restart: bool) -> Result<ReplaySnapshot, String> {
         let session = self.session(generation)?;
         if restart {
-            session.position = 0;
-            session.clock_ms = None;
-            session.playback = None;
-        } else if session.playback.is_some() {
-            return Err("Pause playback before stepping.".into());
-        } else if let Some(event) = session.timeline.events.get(session.position) {
-            session.position += 1;
-            session.clock_ms = Some(event.at_ms());
+            session.orders.clear();
+            session.account = ManualAccount::initial(&session.timeline);
+            return session.commit_cursor(Cursor::default());
         }
-        Ok(session.changed())
+        let mut cursor = session.cursor;
+        if cursor.playback.is_some() {
+            return Err("Pause playback before stepping.".into());
+        }
+        if let Some(event) = session.timeline.events.get(cursor.position) {
+            cursor.position += 1;
+            cursor.clock_ms = Some(event.at_ms());
+        }
+        session.commit_cursor(cursor)
     }
 
     pub fn play_at(
@@ -254,30 +477,36 @@ impl HistoricalReplay {
             return Err("Unsupported replay speed.".into());
         }
         let session = self.session(generation)?;
-        if session.playback.is_none() && session.position < session.timeline.events.len() {
-            session.playback = Some(Playback {
+        let mut cursor = session.cursor;
+        if cursor.playback.is_none() && cursor.position < session.timeline.events.len() {
+            cursor.playback = Some(Playback {
                 start: now,
-                start_ms: session
+                start_ms: cursor
                     .clock_ms
                     .unwrap_or(session.timeline.events[0].at_ms()),
                 rate,
             });
         }
-        session.advance(now);
-        Ok(session.changed())
+        cursor.advance(&session.timeline, now);
+        session.commit_cursor(cursor)
     }
 
     pub fn tick_at(&mut self, generation: u32, now: Instant) -> Result<ReplaySnapshot, String> {
         let session = self.session(generation)?;
-        session.advance(now);
-        Ok(session.changed())
+        let mut cursor = session.cursor;
+        if cursor.playback.is_none() {
+            return Ok(session.snapshot());
+        }
+        cursor.advance(&session.timeline, now);
+        session.commit_cursor(cursor)
     }
 
     pub fn pause_at(&mut self, generation: u32, now: Instant) -> Result<ReplaySnapshot, String> {
         let session = self.session(generation)?;
-        session.advance(now);
-        session.playback = None;
-        Ok(session.changed())
+        let mut cursor = session.cursor;
+        cursor.advance(&session.timeline, now);
+        cursor.playback = None;
+        session.commit_cursor(cursor)
     }
 
     pub fn visible_candles(
@@ -290,7 +519,7 @@ impl HistoricalReplay {
             .as_ref()
             .filter(|session| session.generation == generation)
             .ok_or("This historical replay is no longer active.")?;
-        if position > session.position {
+        if position > session.cursor.position {
             return Err("This replay position has not been observed.".into());
         }
         let mut released: Vec<_> = session.timeline.events[..position]
@@ -320,7 +549,12 @@ mod tests {
     fn timeline() -> ReplayTimeline {
         serde_json::from_value(serde_json::json!({
             "datasetId": "a".repeat(64), "instrument": "BTCUSDT", "venue": "binance",
-            "timeframeMs": 60000, "more": false,
+            "timeframeMs": 60000, "more": false, "initialCash": "10000",
+            "instrumentSpec": {
+                "version": 1, "kind": "instrument", "marketType": "spot",
+                "instrumentId": "BTCUSDT", "venue": "binance", "baseAsset": "BTC",
+                "quoteAsset": "USDT", "priceTick": "0.01", "quantityStep": "0.00001"
+            },
             "events": [
                 {"kind":"open","atMs":0,"price":"100"},
                 {"kind":"close","atMs":60000,"candle":{
@@ -332,10 +566,83 @@ mod tests {
     }
 
     #[test]
+    fn manual_account_follows_the_cursor_and_restarts_atomically() {
+        let Some(python) = std::env::var_os("QUANTA_TEST_PYTHON") else {
+            return;
+        };
+        let mut timeline = timeline();
+        for (at_ms, price) in [(60_000, "120"), (120_000, "130"), (180_000, "140")] {
+            timeline.events.push(ReplayEvent::Open {
+                at_ms,
+                price: price.into(),
+            });
+        }
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        let start = runtime
+            .install(generation, timeline, python.into())
+            .unwrap();
+        assert!(
+            runtime
+                .submit(generation, start.revision, OrderSide::Buy, "1".into())
+                .is_err()
+        );
+        let open = runtime.step(generation, false).unwrap();
+        assert!(
+            runtime
+                .submit(generation, start.revision, OrderSide::Buy, "1".into())
+                .is_err()
+        );
+        assert!(
+            runtime
+                .submit(generation, open.revision, OrderSide::Buy, "0".into())
+                .is_err()
+        );
+        let pending = runtime
+            .submit(generation, open.revision, OrderSide::Buy, "2".into())
+            .unwrap();
+        assert!(
+            runtime
+                .submit(generation, pending.revision, OrderSide::Buy, "1".into())
+                .is_err()
+        );
+        assert_eq!(pending.account.cash, "10000");
+        assert!(pending.account.fills.is_empty());
+
+        let close = runtime.step(generation, false).unwrap();
+        assert!(close.account.fills.is_empty());
+        let now = Instant::now();
+        let playing = runtime.play_at(generation, 1, now).unwrap();
+        assert_eq!(playing.account.cash, "9760");
+        assert_eq!(playing.account.fills[0].price, "120");
+        assert!(
+            runtime
+                .submit(generation, playing.revision, OrderSide::Sell, "1".into())
+                .is_err()
+        );
+        let paused = runtime.pause_at(generation, now).unwrap();
+        let pending_sale = runtime
+            .submit(generation, paused.revision, OrderSide::Sell, "3".into())
+            .unwrap();
+        assert_eq!(pending_sale.account.quantity, "2");
+        let rejected = runtime.step(generation, false).unwrap();
+        assert_eq!(rejected.account.orders[1].status, OrderStatus::Rejected);
+        assert_eq!(rejected.account.quantity, "2");
+
+        let rewound = runtime.step(generation, true).unwrap();
+        assert_eq!(rewound.account.cash, "10000");
+        assert_eq!(rewound.account.quantity, "0");
+        assert!(rewound.account.orders.is_empty());
+        assert!(rewound.account.fills.is_empty());
+    }
+
+    #[test]
     fn snapshots_expose_only_the_active_event_and_can_rewind() {
         let mut runtime = HistoricalReplay::default();
         let generation = runtime.reserve();
-        let initial = runtime.install(generation, timeline()).unwrap();
+        let initial = runtime
+            .install(generation, timeline(), PathBuf::new())
+            .unwrap();
         assert!(initial.event.is_none());
         let opened = serde_json::to_value(runtime.step(generation, false).unwrap()).unwrap();
         assert_eq!(
@@ -354,8 +661,10 @@ mod tests {
         let mut runtime = HistoricalReplay::default();
         let stale = runtime.reserve();
         let current = runtime.reserve();
-        assert!(runtime.install(stale, timeline()).is_err());
-        runtime.install(current, timeline()).unwrap();
+        assert!(runtime.install(stale, timeline(), PathBuf::new()).is_err());
+        runtime
+            .install(current, timeline(), PathBuf::new())
+            .unwrap();
         assert!(runtime.step(stale, false).is_err());
     }
 
@@ -365,7 +674,9 @@ mod tests {
 
         let mut runtime = HistoricalReplay::default();
         let generation = runtime.reserve();
-        runtime.install(generation, timeline()).unwrap();
+        runtime
+            .install(generation, timeline(), PathBuf::new())
+            .unwrap();
         let now = Instant::now();
         let opened = runtime.play_at(generation, 1, now).unwrap();
         assert_eq!(opened.position, 1);
@@ -412,7 +723,9 @@ mod tests {
             .collect();
         let mut runtime = HistoricalReplay::default();
         let generation = runtime.reserve();
-        runtime.install(generation, timeline).unwrap();
+        runtime
+            .install(generation, timeline, PathBuf::new())
+            .unwrap();
         let now = Instant::now();
         let initial = runtime.play_at(generation, 1, now).unwrap();
         let due = now + Duration::from_secs(1);
@@ -454,7 +767,9 @@ mod tests {
         ]);
         let mut runtime = HistoricalReplay::default();
         let generation = runtime.reserve();
-        runtime.install(generation, timeline).unwrap();
+        runtime
+            .install(generation, timeline, PathBuf::new())
+            .unwrap();
         assert!(runtime.visible_candles(generation, 1).is_err());
         assert!(runtime.visible_candles(generation, 0).unwrap().is_empty());
         for _ in 0..3 {
@@ -491,11 +806,17 @@ mod tests {
         invalid.events.insert(1, open.clone());
         let mut runtime = HistoricalReplay::default();
         let generation = runtime.reserve();
-        assert!(runtime.install(generation, invalid).is_err());
+        assert!(
+            runtime
+                .install(generation, invalid, PathBuf::new())
+                .is_err()
+        );
         let mut valid = timeline();
         valid.more = true;
         valid.events.push(open);
-        let start = serde_json::to_value(runtime.install(generation, valid).unwrap()).unwrap();
+        let start =
+            serde_json::to_value(runtime.install(generation, valid, PathBuf::new()).unwrap())
+                .unwrap();
         assert!(start.get("total").is_none());
         assert_eq!(start["more"], false);
         assert_eq!(start["complete"], false);
