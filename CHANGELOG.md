@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-14 Compound synthetic market regimes — 8 December 2026
+
+- Added synthetic scenarios with two to eight successive regimes, each with its own length, trend, volatility and optional missing minutes before it.
+
 ## P7-13 Synthetic scenario templates — 8 December 2026
 
 - Added editable Quiet range, Steady rise and Volatile decline templates. Generated datasets and exported reports retain the template identity, version and actual settings.

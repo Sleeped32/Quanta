@@ -81,3 +81,28 @@ class SyntheticMarketTests(unittest.TestCase):
             self.assertNotEqual(key, publish_scenario(catalog, settings))
             with self.assertRaisesRegex(ValueError, "template"):
                 publish_scenario(catalog, settings, template_id="unknown")
+
+    def test_compound_regimes_chain_prices_across_an_explicit_gap(self):
+        regimes = [
+            {"candles": 2, "trendBps": 1000, "volatilityBps": 0, "gapBefore": 0},
+            {"candles": 2, "trendBps": -2000, "volatilityBps": 0, "gapBefore": 2},
+        ]
+        settings = {
+            "seed": 10, "candles": 4, "startPriceCents": 10000,
+            "trendBps": 0, "volatilityBps": 0, "regimes": regimes,
+        }
+        with TemporaryDirectory() as folder:
+            catalog = DatasetCatalog(Path(folder))
+            key = publish_scenario(catalog, settings)
+            self.assertEqual(key, publish_scenario(catalog, settings))
+            manifest, artifact = catalog.resolve(key)
+            self.assertEqual(manifest["acquisition"]["parameters"]["regimes"], regimes)
+            with CandleFile(artifact) as source:
+                candles = list(source.candles())
+            start = candles[0]["openTimeMs"]
+            self.assertEqual([item["openTimeMs"] - start for item in candles], [0, 60_000, 240_000, 300_000])
+            self.assertEqual([item["close"] for item in candles], ["105", "110", "99", "88"])
+            self.assertEqual(candles[2]["open"], "110")
+            self.assertEqual(manifest["acquisition"]["endMs"], start + 360_000)
+            with self.assertRaisesRegex(ValueError, "total"):
+                publish_scenario(catalog, dict(settings, candles=5))

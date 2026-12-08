@@ -107,3 +107,11 @@ The generator tests checked the template registry, publication with edited templ
 In native Sway, the template picker listed three presets. Selecting Volatile decline populated its seed, trend and volatility. Increasing the candle count to 241 generated a labeled dataset whose saved manifest recorded the Volatile decline template at version 1 and the 241-candle override.
 
 The locked Foundation gate passed 347 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-14 — Compound market regimes
+
+The generator fixture chained rising and falling regimes over a two-minute gap. It verified four exact close prices, the inherited opening price at the second regime, missing timestamps, the final timestamp and repeated dataset identity. A contradictory total was rejected. Regenerating a previously verified single-regime scenario still produced its original dataset ID.
+
+In native Sway, the compound editor generated two 120-candle regimes with two missing minutes before the second. Reading the verified Parquet confirmed 240 candles, the exact 120,000 ms gap, and that the second regime opened at the previous closing price.
+
+The locked Foundation gate passed 348 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

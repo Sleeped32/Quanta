@@ -337,3 +337,7 @@ Quanta labels synthetic input in Market Explorer, Historical Replay and Results.
 ### Scenario templates
 
 Choose **Quiet range**, **Steady rise** or **Volatile decline** in the synthetic market form to copy the template settings. Adjust the settings before generating any dataset. The dataset and report record the template identity and version together with the values used. **Custom scenario** resets the form to its custom defaults.
+
+### Compound market regimes
+
+Enable **Compound regimes** to build a scenario with two to eight sequential regimes. Each regime has its own candle count, total trend and volatility. A later regime can begin after a gap of up to 1,440 missing minutes. Each regime starts from the previous closing price, and no candles are emitted during a gap. The manifest and report retain the full ordered sequence. The total remains bounded to 10,000 candles.

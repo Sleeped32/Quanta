@@ -1094,12 +1094,23 @@ fn market_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SyntheticRegime {
+    candles: u16,
+    trend_bps: i16,
+    volatility_bps: u16,
+    gap_before: u16,
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct SyntheticSettings {
     seed: u32,
     candles: u16,
     start_price_cents: u32,
     trend_bps: i16,
     volatility_bps: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    regimes: Option<Vec<SyntheticRegime>>,
 }
 
 fn synthetic_market_request(
@@ -1150,6 +1161,13 @@ async fn generate_synthetic_dataset(
     template_id: Option<String>,
 ) -> Result<String, String> {
     let root = market_root(&app)?;
+    if settings
+        .regimes
+        .as_ref()
+        .is_some_and(|regimes| regimes.len() > 8)
+    {
+        return Err("Choose two to eight market regimes.".into());
+    }
     let payload =
         serde_json::to_string(&settings).map_err(|_| "Could not encode scenario settings.")?;
     if template_id.as_ref().is_some_and(|id| id.len() > 64) {
