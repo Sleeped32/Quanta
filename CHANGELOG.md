@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-06 Historical Replay stepping — 8 December 2026
+
+- Added **Next signal** to paused strategy replay. It stops at the first new buy or sell decision so the triggering close and any pending order can be inspected before the next open.
+
 ## P7-05 Strategy execution in Historical Replay — 8 December 2026
 
 - Added Buy and hold and pinned published structured strategies to Historical Replay. The strategy account shows decisions, simulated fills and balances as events are revealed.

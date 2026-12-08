@@ -149,6 +149,14 @@ async fn step_historical_replay(
 }
 
 #[tauri::command]
+async fn step_historical_replay_signal(
+    app: tauri::AppHandle,
+    generation: u32,
+) -> Result<ReplaySnapshot, String> {
+    with_historical_replay(app, move |replay| replay.step_signal(generation)).await
+}
+
+#[tauri::command]
 async fn submit_historical_replay_order(
     app: tauri::AppHandle,
     generation: u32,
@@ -1320,6 +1328,7 @@ fn main() {
             chart_page,
             start_historical_replay,
             step_historical_replay,
+            step_historical_replay_signal,
             submit_historical_replay_order,
             play_historical_replay,
             pause_historical_replay,

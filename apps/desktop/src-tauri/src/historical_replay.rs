@@ -206,6 +206,7 @@ struct SettlementRequest<'a> {
     orders: &'a [Submission],
     clock_ms: Option<u64>,
     complete: bool,
+    signal_after: Option<usize>,
 }
 
 #[derive(Deserialize)]
@@ -214,6 +215,13 @@ struct SettlementResponse {
     account: Option<ReplayAccount>,
     error: Option<String>,
     decision: Option<StrategyDecision>,
+    position: Option<usize>,
+}
+
+struct Settlement {
+    account: ReplayAccount,
+    decision: Option<StrategyDecision>,
+    position: usize,
 }
 
 #[derive(Serialize)]
@@ -303,7 +311,7 @@ struct Session {
 }
 
 impl Session {
-    fn settle(&self, cursor: Cursor) -> Result<(ReplayAccount, Option<StrategyDecision>), String> {
+    fn settle(&self, cursor: Cursor, signal_after: Option<usize>) -> Result<Settlement, String> {
         let request = SettlementRequest {
             timeframe_ms: self.timeline.timeframe_ms,
             strategy: self.timeline.strategy.as_ref(),
@@ -312,6 +320,7 @@ impl Session {
             orders: &self.orders,
             clock_ms: cursor.clock_ms,
             complete: cursor.position == self.timeline.events.len(),
+            signal_after,
         };
         let body =
             serde_json::to_vec(&request).map_err(|_| "Could not encode replay settlement.")?;
@@ -343,14 +352,45 @@ impl Session {
                 .error
                 .unwrap_or_else(|| "Historical replay settlement failed.".into()));
         }
-        let account = response.account.ok_or("Missing replay account.")?;
-        Ok((account, response.decision))
+        let position = response
+            .position
+            .ok_or("Missing settled replay position.")?;
+        let matches_signal = response.decision.as_ref().is_some_and(|decision| {
+            decision.position == position && matches!(decision.action.as_str(), "buy" | "sell")
+        });
+        let valid_position = match signal_after {
+            Some(after) => {
+                position > after
+                    && (position == cursor.position
+                        || (position < cursor.position && matches_signal))
+            }
+            None => position == cursor.position,
+        };
+        let valid_decision = response.decision.as_ref().is_none_or(|decision| {
+            decision.position <= position
+                && decision.position.checked_sub(1).is_some_and(|index| {
+                    matches!(
+                        request.events.get(index),
+                        Some(ReplayEvent::Close { at_ms, .. }) if *at_ms == decision.at_ms
+                    )
+                })
+        });
+        if !valid_position || !valid_decision {
+            return Err("Settlement returned an invalid replay position.".into());
+        }
+        Ok(Settlement {
+            account: response.account.ok_or("Missing replay account.")?,
+            decision: response.decision,
+            position,
+        })
     }
 
     fn commit_cursor(&mut self, cursor: Cursor) -> Result<ReplaySnapshot, String> {
         let runs_account = self.timeline.strategy.is_some() || !self.orders.is_empty();
         if runs_account && cursor.position > 0 && cursor.position != self.cursor.position {
-            (self.account, self.decision) = self.settle(cursor)?;
+            let result = self.settle(cursor, None)?;
+            self.account = result.account;
+            self.decision = result.decision;
         }
         self.cursor = cursor;
         Ok(self.changed())
@@ -487,8 +527,8 @@ impl HistoricalReplay {
             side,
             quantity,
         });
-        match session.settle(cursor) {
-            Ok((account, _)) => session.account = account,
+        match session.settle(cursor, None) {
+            Ok(result) => session.account = result.account,
             Err(error) => {
                 session.orders.pop();
                 return Err(error);
@@ -514,6 +554,32 @@ impl HistoricalReplay {
             cursor.clock_ms = Some(event.at_ms());
         }
         session.commit_cursor(cursor)
+    }
+
+    pub fn step_signal(&mut self, generation: u32) -> Result<ReplaySnapshot, String> {
+        let session = self.session(generation)?;
+        if session.timeline.strategy.is_none() {
+            return Err("Choose a strategy before stepping to a signal.".into());
+        }
+        if session.cursor.playback.is_some() {
+            return Err("Pause playback before stepping to a signal.".into());
+        }
+        let events = &session.timeline.events;
+        let current = session.cursor.position;
+        if current == events.len() {
+            return Ok(session.snapshot());
+        }
+        let end = Cursor {
+            position: events.len(),
+            clock_ms: events.last().map(ReplayEvent::at_ms),
+            playback: None,
+        };
+        let result = session.settle(end, Some(current))?;
+        session.cursor.position = result.position;
+        session.cursor.clock_ms = Some(events[result.position - 1].at_ms());
+        session.account = result.account;
+        session.decision = result.decision;
+        Ok(session.changed())
     }
 
     pub fn play_at(
@@ -723,6 +789,54 @@ mod tests {
         assert_eq!(rewound.account.order_count, 0);
         assert_eq!(rewound.account.cash, "10000");
         assert_eq!(rewound.strategy.unwrap().id, "buy-hold");
+    }
+
+    #[test]
+    fn signal_step_commits_only_through_the_trigger_and_keeps_event_step_available() {
+        let Some(python) = std::env::var_os("QUANTA_TEST_PYTHON") else {
+            return;
+        };
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, timeline(), PathBuf::new())
+            .unwrap();
+        assert!(runtime.step_signal(generation).is_err());
+        let mut timeline = timeline();
+        timeline.strategy = Some(ReplayStrategy {
+            id: "buy-hold".into(),
+            name: "Buy and hold".into(),
+            definition: None,
+        });
+        timeline.events.push(ReplayEvent::Open {
+            at_ms: 60_000,
+            price: "125".into(),
+        });
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, timeline, python.into())
+            .unwrap();
+        let now = Instant::now();
+        runtime.play_at(generation, 1, now).unwrap();
+        assert!(runtime.step_signal(generation).is_err());
+        runtime.pause_at(generation, now).unwrap();
+
+        let signal = runtime.step_signal(generation).unwrap();
+        assert_eq!(signal.position, 2);
+        assert_eq!(signal.clock_ms, Some(60_000));
+        assert!(!signal.playing);
+        assert_eq!(signal.account.orders[0].status, OrderStatus::Pending);
+        assert!(signal.account.fills.is_empty());
+        assert!(runtime.visible_candles(generation, 3).is_err());
+        let next = runtime.step(generation, false).unwrap();
+        assert_eq!(next.position, 3);
+        assert_eq!(next.account.fills[0].price, "125");
+        runtime.step(generation, true).unwrap();
+        runtime.step_signal(generation).unwrap();
+        let end = runtime.step_signal(generation).unwrap();
+        assert!(end.complete);
+        assert_eq!(end.position, 3);
+        assert_eq!(end.account.fills.len(), 1);
     }
 
     #[test]

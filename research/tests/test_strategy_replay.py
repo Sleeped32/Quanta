@@ -69,8 +69,27 @@ class StrategyReplayTests(unittest.TestCase):
                 opened(0, "105"), closed(60_000, 0, "110"), opened(60_000, "120"),
                 closed(120_000, 60_000, "100"), opened(120_000, "95"),
             ]
+            entry = simulate_strategy_replay(INSTRUMENT, 60_000, events, strategy, True, signal_after=0)
+            self.assertEqual((entry["position"], entry["decision"]["action"]), (2, "buy"))
+            exit_signal = simulate_strategy_replay(INSTRUMENT, 60_000, events, strategy, True, signal_after=2)
+            self.assertEqual((exit_signal["position"], exit_signal["decision"]["action"]), (4, "sell"))
+            self.assertEqual(exit_signal["account"]["orders"][-1]["status"], "pending")
             report = simulate_strategy_replay(INSTRUMENT, 60_000, events, strategy, True)
             self.assertEqual(report["decision"]["action"], "sell")
             self.assertEqual([fill["price"] for fill in report["account"]["fills"]], ["120", "95"])
             self.assertEqual(report["account"]["cash"], "9950")
             self.assertEqual(report["account"]["quantity"], "0")
+
+    def test_signal_step_stops_before_a_same_timestamp_open(self):
+        events = [opened(0, "100"), closed(60_000, 0, "110"), opened(60_000, "125"),
+                  closed(120_000, 60_000, "111")]
+        strategy = {"id": "buy-hold", "name": "Buy and hold"}
+        first = simulate_strategy_replay(INSTRUMENT, 60_000, events, strategy, True, signal_after=0)
+        self.assertEqual(first["position"], 2)
+        self.assertEqual(first["decision"]["action"], "buy")
+        self.assertEqual(first["account"]["orders"][0]["status"], "pending")
+        self.assertEqual(first["account"]["fills"], [])
+        exhausted = simulate_strategy_replay(INSTRUMENT, 60_000, events, strategy, True, signal_after=2)
+        self.assertEqual(exhausted["position"], 4)
+        self.assertEqual(exhausted["decision"]["action"], "hold")
+        self.assertEqual(exhausted["account"]["fills"][0]["price"], "125")

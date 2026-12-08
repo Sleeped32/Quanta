@@ -35,8 +35,11 @@ def resolve_replay_strategy(root: Path, selection: str, timeframe_ms: int) -> di
 
 def simulate_strategy_replay(
     instrument: dict, timeframe_ms: int, events: list, strategy: dict, complete: bool,
+    *, signal_after: int | None = None,
 ) -> dict:
-    """Evaluate each available close and settle eligible orders as opens are observed."""
+    """Replay in availability order, optionally stopping at the first new order intent."""
+    if signal_after is not None and (type(signal_after) is not int or not 0 <= signal_after < len(events)):
+        raise ValueError("Invalid signal step cursor.")
     graph = None if strategy["id"] == "buy-hold" else StructuredEvaluator(
         compile_strategy(strategy["definition"]),
     )
@@ -44,6 +47,7 @@ def simulate_strategy_replay(
     latest_open = -1
     entered = False
     mark = decision = None
+    position = 0
     for position, event in enumerate(events, start=1):
         timestamp = event["atMs"]
         if event["kind"] == "open":
@@ -74,6 +78,8 @@ def simulate_strategy_replay(
         decision = {
             "position": position, "atMs": timestamp, "action": intent.side if intent else "hold", "reason": reason,
         }
-    if complete and events:
+        if intent is not None and signal_after is not None and position > signal_after:
+            break
+    if complete and position == len(events) and events:
         account.finish(events[-1]["atMs"])
-    return {"account": account_snapshot(account, mark, RECENT_ORDERS), "decision": decision}
+    return {"account": account_snapshot(account, mark, RECENT_ORDERS), "decision": decision, "position": position}

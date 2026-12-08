@@ -52,6 +52,7 @@ export function HistoricalReplay() {
   const [rate, setRate] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [signalExhausted, setSignalExhausted] = useState(false);
   const playingGeneration = useRef<number | undefined>(undefined);
   const startMs = start.trim() === "" ? 0 : readUtc(start);
   const generation = replay?.generation;
@@ -95,6 +96,7 @@ export function HistoricalReplay() {
 
   async function begin() {
     setBusy(true);
+    setSignalExhausted(false);
     setError("");
     try {
       setReplay(await invoke<Snapshot>("start_historical_replay", { datasetId: id, startMs, strategyRevision }));
@@ -105,17 +107,25 @@ export function HistoricalReplay() {
     }
   }
 
-  async function control(action: "step" | "restart" | "play" | "pause") {
+  async function control(action: "step" | "signal" | "restart" | "play" | "pause") {
     if (!replay) return;
     setBusy(true);
     setError("");
+    setSignalExhausted(false);
     try {
       const generation = replay.generation;
-      const next = action === "play"
-        ? await invoke<Snapshot>("play_historical_replay", { generation, rate })
-        : action === "pause"
-          ? await invoke<Snapshot>("pause_historical_replay", { generation })
-          : await invoke<Snapshot>("step_historical_replay", { generation, restart: action === "restart" });
+      let next: Snapshot;
+      if (action === "signal") {
+        next = await invoke<Snapshot>("step_historical_replay_signal", { generation });
+        const decision = next.decision;
+        setSignalExhausted(next.complete && !(decision?.position === next.position && decision.action !== "hold"));
+      } else if (action === "play") {
+        next = await invoke<Snapshot>("play_historical_replay", { generation, rate });
+      } else if (action === "pause") {
+        next = await invoke<Snapshot>("pause_historical_replay", { generation });
+      } else {
+        next = await invoke<Snapshot>("step_historical_replay", { generation, restart: action === "restart" });
+      }
       setReplay(current => acceptSnapshot(current, next));
     } catch (reason) {
       setError(typeof reason === "string" ? reason : "Could not control historical replay.");
@@ -176,7 +186,10 @@ export function HistoricalReplay() {
         onClick={() => void control(playing ? "pause" : "play")}>{playing ? "Pause" : "Play"}</Button>
       <Button disabled={busy || playing || replay.complete}
         onClick={() => void control("step")}>Next event</Button>
+      {replay.strategy && <Button disabled={busy || playing || replay.complete}
+        onClick={() => void control("signal")}>Next signal</Button>}
       <Button disabled={busy || replay.position === 0} onClick={() => void control("restart")}>Restart window</Button>
+      {signalExhausted && <p role="status">No further signals in this replay window.</p>}
       {replay.complete && <p>{replay.more
         ? "Window complete. Start a later window to continue through this dataset." : "Replay complete."}</p>}
       {replay.strategy

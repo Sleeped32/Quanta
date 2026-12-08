@@ -303,3 +303,7 @@ The reference spot ledger uses the pinned price tick and quantity step, with zer
 Choose **Buy and hold** or **Published structured strategy** under **Trading** before starting a window. Buy and hold places one entry at the first available close. Published structured strategies use one-minute candles and the built-in component library. The replay pins the selected revision at start. Changes to a draft or publication of a newer revision leave the active window on its pinned version. Run strategies that execute approved Python in Results.
 
 The strategy receives available closes in replay order. An older candle released after a newer close contributes no new trading decision. Orders follow the reference spot rules for the scheduled next open. A missing or already passed open cancels the order. The strategy panel shows the latest decision, balances and up to 32 recent orders. Restarting resets the account and evaluator at the same pinned revision.
+
+### Event and signal stepping
+
+While paused, **Next event** reveals one market event in a manual or strategy window. **Next signal** in a strategy window processes events in availability order and stops on the first new buy or sell decision. It reveals the triggering close and its order. A same-time open remains hidden until it is observed by a later step or playback. If the rest of the window produces no signal, replay advances to the end and reports that outcome.

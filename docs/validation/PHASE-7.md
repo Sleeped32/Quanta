@@ -43,3 +43,11 @@ The Python checks covered a signal triggered only when its close was released, a
 In native Sway, selecting the published threshold revision started with zero observed events and 10,000 USDT. Opening events did not trigger a decision. Event three released the first available close and displayed a pending buy for 2 BTC. Resuming playback released event four at the same simulation timestamp and filled the order at 120 USDT, leaving 9,760 USDT and 2 BTC. Restart cleared the decision, tape, chart and account while retaining the revision.
 
 The locked Foundation gate passed 337 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-06 — Event and signal stepping
+
+The Python fixtures found consecutive buy and sell signals in a published graph and stopped before their eligible opens. A separate Buy and hold fixture stopped at the buy signal, kept its order pending, and reached the end when searched again. The Rust integration test used the managed Python process. It rejected signal stepping in manual mode and during playback, masked the same-timestamp open at the stopping position, settled the fill on the single-event step, and advanced to completion when no new signal remained.
+
+In native Sway, **Next signal** moved a published strategy from zero to three observed events and showed a pending buy of 2 BTC. **Next event** revealed the fourth event at the same timestamp and filled the order at 120 USDT. A later **Next signal** advanced to all eight events and reported no further signals. Restart cleared that message, the observed events and the account while retaining the pinned revision.
+
+The locked Foundation gate passed 339 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.

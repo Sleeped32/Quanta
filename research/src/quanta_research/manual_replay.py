@@ -106,12 +106,13 @@ if __name__ == "__main__":
 
             result = simulate_strategy_replay(
                 data["instrument"], data["timeframeMs"], data["events"], data["strategy"], data["complete"],
+                signal_after=data.get("signalAfter"),
             )
         else:
             account = simulate_manual_replay(
                 data["instrument"], data["events"], data["orders"], data["clockMs"], data["complete"],
             )
-            result = {"account": account}
+            result = {"account": account, "position": len(data["events"])}
         print(json.dumps({"valid": True, **result}))
     except ValueError as error:
         print(json.dumps({"valid": False, "error": str(error)}))
