@@ -130,6 +130,52 @@ pub fn read(catalog: &Catalog, id: u32) -> Result<ReplayCheckpoint, String> {
         .ok_or_else(|| "The saved replay session was not found.".into())
 }
 
+pub struct ReplayPair {
+    pub manual: ReplayCheckpoint,
+    pub strategy: ReplayCheckpoint,
+}
+
+#[derive(Serialize)]
+pub struct ReplayComparison {
+    pub manual: ReplaySnapshot,
+    pub strategy: ReplaySnapshot,
+}
+
+pub fn read_comparison(
+    catalog: &Catalog,
+    manual_id: u32,
+    strategy_id: u32,
+) -> Result<ReplayPair, String> {
+    let manual = read(catalog, manual_id)?;
+    let strategy = read(catalog, strategy_id)?;
+    if manual.strategy_id.is_some() || strategy.strategy_id.is_none() {
+        return Err("Choose one manual replay and one strategy replay.".into());
+    }
+    if manual.dataset_id != strategy.dataset_id || manual.start_ms != strategy.start_ms {
+        return Err("Save both replays on the same pinned dataset and window start.".into());
+    }
+    if manual.position != strategy.position {
+        return Err("Save both replays at the same observed event.".into());
+    }
+    Ok(ReplayPair { manual, strategy })
+}
+
+impl ReplayPair {
+    pub fn restore(
+        self,
+        manual_timeline: ReplayTimeline,
+        strategy_timeline: ReplayTimeline,
+        python: PathBuf,
+    ) -> Result<ReplayComparison, String> {
+        let mut replay = HistoricalReplay::default();
+        let generation = replay.reserve();
+        let manual = replay.restore(generation, manual_timeline, python.clone(), self.manual)?;
+        let generation = replay.reserve();
+        let strategy = replay.restore(generation, strategy_timeline, python, self.strategy)?;
+        Ok(ReplayComparison { manual, strategy })
+    }
+}
+
 pub fn branch(catalog: &Catalog, source: u32, name: &str) -> Result<SavedReplay, String> {
     let name = session_name(name)?;
     let mut connection = catalog.connection().map_err(catalog_error)?;

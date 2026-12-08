@@ -7,7 +7,7 @@ use quanta_desktop_host::experiment_queue::{
 };
 use quanta_desktop_host::external_editor::{EditorUpdate, ExternalEditor};
 use quanta_desktop_host::go::{Go, Model};
-use quanta_desktop_host::historical_replay::saved::{self, SavedReplay};
+use quanta_desktop_host::historical_replay::saved::{self, ReplayComparison, SavedReplay};
 use quanta_desktop_host::historical_replay::{
     Breakpoint, HistoricalReplay, ObservedCandle, OrderSide, ReplaySnapshot, ReplayTimeline,
 };
@@ -192,6 +192,39 @@ async fn branch_historical_replay_session(
     tauri::async_runtime::spawn_blocking(move || saved::branch(&catalog, source, &name))
         .await
         .map_err(|_| "Could not create the replay branch.")?
+}
+
+#[tauri::command]
+async fn compare_historical_replay_sessions(
+    app: tauri::AppHandle,
+    manual_id: u32,
+    strategy_id: u32,
+) -> Result<ReplayComparison, String> {
+    let catalog = replay_catalog(&app)?;
+    let pair = tauri::async_runtime::spawn_blocking(move || {
+        saved::read_comparison(&catalog, manual_id, strategy_id)
+    })
+    .await
+    .map_err(|_| "Could not load the replay comparison.")??;
+    let (manual_timeline, python) = prepare_historical_replay(
+        &app,
+        pair.manual.dataset_id.clone(),
+        pair.manual.start_ms,
+        None,
+    )
+    .await?;
+    let (strategy_timeline, _) = prepare_historical_replay(
+        &app,
+        pair.strategy.dataset_id.clone(),
+        pair.strategy.start_ms,
+        pair.strategy.strategy_id.clone(),
+    )
+    .await?;
+    tauri::async_runtime::spawn_blocking(move || {
+        pair.restore(manual_timeline, strategy_timeline, python)
+    })
+    .await
+    .map_err(|_| "Could not reconstruct the replay comparison.")?
 }
 
 #[tauri::command]
@@ -1409,6 +1442,7 @@ fn main() {
             list_historical_replay_sessions,
             save_historical_replay_session,
             branch_historical_replay_session,
+            compare_historical_replay_sessions,
             open_historical_replay_session,
             step_historical_replay,
             step_historical_replay_signal,

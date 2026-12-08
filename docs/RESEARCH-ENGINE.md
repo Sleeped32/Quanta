@@ -323,3 +323,7 @@ Open **Saved replay sessions**, enter a name and use **Save session** while paus
 ### Replay branches
 
 Select a saved checkpoint, enter a new name and choose **Branch selected session**. The branch starts with the same pinned inputs, clock, observed events and manual submissions. Open it and continue independently. A subsequent save from the reopened branch records that branch as its parent. Saved sessions show their source by checkpoint number, and the source remains available to reopen at its original position.
+
+### Manual versus strategy comparison
+
+Save a manual replay and a strategy replay on the same dataset, window start and observed event. In **Saved replay sessions**, choose each and select **Use for comparison**. **Compare saved sessions** reconstructs both accounts and shows their balances, positions, P&L and total submitted orders side by side. Each order ledger can be inspected separately. Comparisons run independently of the active replay window.

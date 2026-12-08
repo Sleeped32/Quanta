@@ -16,8 +16,8 @@ Use the [roadmap](docs/ROADMAP.md) and [implementation backlog](docs/IMPLEMENTAT
 | P7-08 | Implement replay position and order inspectors | Passed. [Evidence](docs/validation/PHASE-7.md#p7-08--replay-position-and-order-inspectors) |
 | P7-09 | Implement saved replay sessions | Passed. [Evidence](docs/validation/PHASE-7.md#p7-09--saved-replay-sessions) |
 | P7-10 | Implement replay branching | Passed. [Evidence](docs/validation/PHASE-7.md#p7-10--replay-branching) |
-| P7-11 | Implement manual versus automated comparisons | Ready |
-| P7-12 | Implement configurable synthetic market generation | Planned |
+| P7-11 | Implement manual versus automated comparisons | Passed. [Evidence](docs/validation/PHASE-7.md#p7-11--manual-versus-automated-comparisons) |
+| P7-12 | Implement configurable synthetic market generation | Ready |
 | P7-13 | Implement scenario templates | Planned |
 | P7-14 | Implement compound market scenarios | Planned |
 | P7-15 | Implement deterministic scenario seeds | Planned |

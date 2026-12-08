@@ -1,5 +1,9 @@
 # Changelog
 
+## P7-11 Manual versus strategy replay — 8 December 2026
+
+- Added side-by-side comparisons of saved manual and strategy accounts at the same observed market event, with both order ledgers available for inspection.
+
 ## P7-10 Historical Replay branching — 8 December 2026
 
 - Added named branches from saved replay checkpoints. Each branch keeps its source link and can take a different path without changing the original checkpoint.

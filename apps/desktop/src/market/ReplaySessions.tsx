@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { Button } from "@quanta/desktop/ui";
 import { useEffect, useState } from "react";
+import { ReplayComparison, type ReplayComparisonResult } from "./ReplayComparison";
 
 export type SavedReplay = {
   id: number;
@@ -32,8 +33,13 @@ export function ReplaySessions({ disabled, canSave, save, open }: {
   const [loading, setLoading] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [branching, setBranching] = useState(false);
+  const [manual, setManual] = useState<SavedReplay>();
+  const [strategy, setStrategy] = useState<SavedReplay>();
+  const [comparing, setComparing] = useState(false);
+  const [comparison, setComparison] = useState<ReplayComparisonResult>();
+  const [comparisonError, setComparisonError] = useState("");
   const selectedSession = sessions.find(session => String(session.id) === selectedId);
-  const controlsDisabled = disabled || branching;
+  const controlsDisabled = disabled || branching || comparing;
 
   useEffect(() => {
     if (!expanded || !isTauri()) return;
@@ -91,6 +97,30 @@ export function ReplaySessions({ disabled, canSave, save, open }: {
     }
   }
 
+  function useForComparison() {
+    if (!selectedSession) return;
+    if (selectedSession.strategyId === null) setManual(selectedSession);
+    else setStrategy(selectedSession);
+    setComparison(undefined);
+    setComparisonError("");
+  }
+
+  async function compareSessions() {
+    if (!manual || !strategy) return;
+    setComparing(true);
+    setComparison(undefined);
+    setComparisonError("");
+    try {
+      setComparison(await invoke<ReplayComparisonResult>("compare_historical_replay_sessions", {
+        manualId: manual.id, strategyId: strategy.id,
+      }));
+    } catch (reason) {
+      setComparisonError(typeof reason === "string" ? reason : "Could not compare the saved replays.");
+    } finally {
+      setComparing(false);
+    }
+  }
+
   return <details onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary>Saved replay sessions</summary>
     <label>Saved session <select value={selectedId} disabled={controlsDisabled || loading || !sessions.length}
@@ -102,6 +132,8 @@ export function ReplaySessions({ disabled, canSave, save, open }: {
       </option>)}
     </select></label>
     <Button disabled={controlsDisabled || loading || !selectedId} onClick={() => void openWindow()}>Open session</Button>
+    {selectedSession && <Button disabled={controlsDisabled || loading}
+      onClick={useForComparison}>Use for comparison</Button>}
     {before !== null && <Button disabled={controlsDisabled || loading} onClick={() => setBefore(null)}>Latest sessions</Button>}
     {sessions.length === pageSize && <Button disabled={controlsDisabled || loading}
       onClick={() => setBefore(sessions[sessions.length - 1].id)}>Older sessions</Button>}
@@ -113,6 +145,16 @@ export function ReplaySessions({ disabled, canSave, save, open }: {
       {selectedSession && <Button disabled={controlsDisabled || loading || !name.trim()}
         onClick={() => void branchWindow()}>Branch selected session</Button>}
     </div>}
+    {(manual || strategy) && <fieldset>
+      <legend>Manual versus strategy</legend>
+      <p>Manual · {manual?.name ?? "Choose a manual session"}</p>
+      <p>Strategy · {strategy?.name ?? "Choose a strategy session"}</p>
+      <Button disabled={controlsDisabled || !manual || !strategy}
+        onClick={() => void compareSessions()}>Compare saved sessions</Button>
+      {comparisonError && <p role="status">{comparisonError}</p>}
+      {comparison && manual && strategy && <ReplayComparison result={comparison}
+        manualName={manual.name} strategyName={strategy.name} />}
+    </fieldset>}
     {(notice || listError) && <p role="status">{listError || notice}</p>}
   </details>;
 }

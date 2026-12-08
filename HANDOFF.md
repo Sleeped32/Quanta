@@ -1,6 +1,6 @@
 # Quanta development handoff
 
-**8 December 2026.** Resume Interactive Laboratories at **P7-11, manual versus automated comparisons**. Phase 6 is complete through P6-28. Historical Replay supports named checkpoints, paused restore and branches with persistent source links. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-10--replay-branching)
+**8 December 2026.** Resume Interactive Laboratories at **P7-12, configurable synthetic market generation**. Phase 6 is complete through P6-28. Historical Replay compares saved manual and strategy accounts at a matched market cursor. [Current status](STATUS.md) · [Replay verification](docs/validation/PHASE-7.md#p7-11--manual-versus-automated-comparisons)
 
 ## Open the project
 
@@ -32,8 +32,8 @@ Keep status, the task tracker, validation evidence and the changelog current. Re
 
 ## Resume Interactive Laboratories
 
-1. Read [P7-11 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
-2. Use the [saved replay checkpoints](apps/desktop/src-tauri/src/historical_replay/saved.rs) and [desktop controls](apps/desktop/src/market/ReplaySessions.tsx) to compare manual and automated activity through the same observed market cursor.
+1. Read [P7-12 onward in the tracker](TASKS.md#phase-7--interactive-laboratories), the [product specification](docs/SPECIFICATION.md#interactive-labs-and-portfolio), the [backlog](docs/IMPLEMENTATION-BACKLOG.md#phase-7--interactive-laboratories) and the [replay contract](docs/RESEARCH-ENGINE.md#interactive-historical-replay).
+2. Start from the [dataset catalog](research/src/quanta_research/market_catalog.py), [market normalization](research/src/quanta_research/market_normalize.py) and [replay dataset selector](apps/desktop/src/market/HistoricalReplay.tsx). Keep synthetic datasets identifiable from creation through replay and saved results.
 
 ## Verification baseline
 

@@ -1293,6 +1293,68 @@ mod tests {
     }
 
     #[test]
+    fn saved_manual_and_strategy_activity_compare_only_on_matching_observations() {
+        use crate::catalog::Catalog;
+
+        let Some(python) = std::env::var_os("QUANTA_TEST_PYTHON") else {
+            return;
+        };
+        fn session_timeline(strategy: bool) -> ReplayTimeline {
+            let mut timeline = timeline();
+            timeline.events.push(ReplayEvent::Open {
+                at_ms: 60_000,
+                price: "125".into(),
+            });
+            timeline.strategy = strategy.then(|| ReplayStrategy {
+                id: "buy-hold".into(),
+                name: "Buy and hold".into(),
+                definition: None,
+            });
+            timeline
+        }
+
+        let directory = tempfile::tempdir().unwrap();
+        let catalog = Catalog::open(&directory.path().join("private")).unwrap();
+        let mut runtime = HistoricalReplay::default();
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, session_timeline(false), PathBuf::from(&python))
+            .unwrap();
+        runtime.step(generation, false).unwrap();
+        let early = runtime.save_session(&catalog, generation, "Early").unwrap();
+        runtime.step(generation, false).unwrap();
+        runtime.step(generation, false).unwrap();
+        let manual = runtime
+            .save_session(&catalog, generation, "Manual")
+            .unwrap();
+
+        let generation = runtime.reserve();
+        runtime
+            .install(generation, session_timeline(true), PathBuf::from(&python))
+            .unwrap();
+        runtime.step_signal(generation).unwrap();
+        runtime.step(generation, false).unwrap();
+        let strategy = runtime
+            .save_session(&catalog, generation, "Strategy")
+            .unwrap();
+        assert!(saved::read_comparison(&catalog, early.id, strategy.id).is_err());
+        assert!(saved::read_comparison(&catalog, strategy.id, manual.id).is_err());
+        let pair = saved::read_comparison(&catalog, manual.id, strategy.id).unwrap();
+        let comparison = pair
+            .restore(
+                session_timeline(false),
+                session_timeline(true),
+                PathBuf::from(python),
+            )
+            .unwrap();
+        assert_eq!(comparison.manual.position, 3);
+        assert_eq!(comparison.manual.account.cash, "10000");
+        assert_eq!(comparison.strategy.account.cash, "0");
+        assert_eq!(comparison.strategy.account.fills[0].price, "125");
+        assert_eq!(runtime.step(generation, false).unwrap().position, 3);
+    }
+
+    #[test]
     fn a_backlog_keeps_event_order_and_limits_the_observed_window() {
         use std::time::Duration;
 

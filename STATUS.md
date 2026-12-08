@@ -1,12 +1,12 @@
 # Quanta status
 
-**8 December 2026.** P7-10 added independent branches and source links for saved Historical Replay sessions. [Evidence](docs/validation/PHASE-7.md#p7-10--replay-branching)
+**8 December 2026.** P7-11 added side-by-side comparisons of saved manual and strategy accounts at matched observed events. [Evidence](docs/validation/PHASE-7.md#p7-11--manual-versus-automated-comparisons)
 
 | Field | Current value |
 |---|---|
 | Active phase | Phase 7 — Interactive laboratories. |
 | Next task | P7-11 Manual versus automated comparisons. [Interactive laboratories tracker](TASKS.md#phase-7--interactive-laboratories) |
-| Latest verification | The locked native Foundation gate passed 343 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. A separate native replay verified a divergent branch fill and reopening the untouched source. [Evidence](docs/validation/PHASE-7.md#p7-10--replay-branching) |
+| Latest verification | The locked native Foundation gate passed 344 automated tests and the Sway smoke check. Desktop-feature strict Clippy passed. A separate native replay comparison verified exact balances and positions for the matched manual and strategy checkpoints. [Evidence](docs/validation/PHASE-7.md#p7-11--manual-versus-automated-comparisons) |
 | Architecture | Validated Dockview, native Inspector, bounded charts, React Flow, Monaco and canvas. The Python lifecycle, IPC, bounded workers and SQLite/Parquet/DuckDB probes passed. Historical Preview reads Parquet through DuckDB. The reference simulator and bounded batch evaluator emit matching strategy, order, fill and equity traces on eligible data. |
 | Git | Commit verified work locally and push it to `origin/main` at `git@github.com:Sleeped32/Quanta.git`. |
 | Runtime AI | Trading Mentor uses OpenCode Go with GLM-5.3. Authenticated model discovery, live streaming and conversation recall after native restart passed. [Live evidence](docs/validation/PHASE-1.md#authenticated-trading-mentor-check) |

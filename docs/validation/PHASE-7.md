@@ -83,3 +83,11 @@ The Rust test forked a saved manual checkpoint, reopened the branch and placed a
 In native Sway, a manual checkpoint at event one was branched and reopened. The branch bought 1 BTC at 110 USDT on event two, and its saved result showed both parent links in the session picker. Reopening the original restored event one, 10,000 USDT, zero BTC and no order.
 
 The locked Foundation gate passed 343 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
+
+## P7-11 — Manual versus automated comparisons
+
+The Rust integration fixture reconstructed a matched pair through the same third event and verified the strategy fill and distinct cash values. It rejected a pair with different observed positions and rejected reversed trading modes. Comparing did not modify the active replay state.
+
+In native Sway, two saved checkpoints compared at event four. The manual account displayed 1 BTC and 9,890 USDT cash. Buy and hold displayed 83.33333 BTC and 0.0004 USDT cash. The comparison used both saved inputs without opening either one into the active replay window.
+
+The locked Foundation gate passed 344 automated tests and native Sway smoke. Desktop-feature strict Clippy and the local Markdown link audit passed. The existing Vite warnings remained, and the offline gate skipped the live OpenCode Go discovery case.
